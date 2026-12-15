@@ -1731,7 +1731,9 @@
      * sentence words out of the tab order; the word page leaves them in.
      * `o.all` also opens the short, common words (in, its): an article
      * promises that any word answers, and a word that does nothing reads
-     * as broken. Those words wear a quieter rule so the page stays calm.
+     * as broken. (A former "quieter rule" class for common words was
+     * deleted in Round 3: article tap-words are underline-free at rest
+     * since the articles rebuild, so the distinction has no consumer.)
      */
     tapWords(text, o) {
       const opts = o || {};
@@ -1755,7 +1757,7 @@
           const m = /^[,.;:!?…%)\]}’”"]+/.exec(parts[i + 1]);
           if (m) { tail = m[0]; parts[i + 1] = parts[i + 1].slice(1); }
         }
-        return VS.raw(`<button class="tap-word${common ? " tap-word-common" : ""}${t.length === 1 ? " is-single" : ""}" type="button" dir="ltr" data-action="word-pop" data-word="${VS.escape(t)}"${opts.tab === false ? ' tabindex="-1"' : ""}>${VS.escape(t + tail)}</button>`);
+        return VS.raw(`<button class="tap-word${t.length === 1 ? " is-single" : ""}" type="button" dir="ltr" data-action="word-pop" data-word="${VS.escape(t)}"${opts.tab === false ? ' tabindex="-1"' : ""}>${VS.escape(t + tail)}</button>`);
       })}`;
     },
 

@@ -159,7 +159,7 @@ check('tapWords default "the" stays plain (skip list)', !hasWord(tw("the word"),
 check('tapWords default "A" tappable single (B1 repro)', hasWord(tw("A cat"), "A") && tw("A cat").includes("is-single"), tw("A cat"));
 check('tapWords default "I" tappable single (B1 repro)', hasWord(tw("I go"), "I"));
 check('tapWords default "a" tappable single (B1 repro)', hasWord(tw("a cat"), "a"));
-check('tapWords all "A" tappable single+common', hasWord(tw("A cat", { all: true }), "A") && tw("A cat", { all: true }).includes("tap-word-common") && tw("A cat", { all: true }).includes("is-single"));
+check('tapWords all "A" tappable single (no dead common class, R3 C4)', hasWord(tw("A cat", { all: true }), "A") && tw("A cat", { all: true }).includes("is-single") && !tw("A cat", { all: true }).includes("tap-word-common"));
 check('tapWords all "I" tappable single', hasWord(tw("I go", { all: true }), "I") && tw("I go", { all: true }).includes("is-single"));
 check('tapWords all "a" tappable single', hasWord(tw("a cat", { all: true }), "a"));
 check('tapWords default "look up the word": look/up/word buttons, the plain',

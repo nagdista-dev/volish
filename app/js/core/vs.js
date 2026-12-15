@@ -370,7 +370,54 @@
     if (v === false || v == null) return "";
     return VS.escape(v);
   }
+  /* ── UI language (opt-in Arabic chrome) ──────────────────────────
+     VOLISH_UI (core/ui-ar.js) may already be inline in <head> or arrive
+     in the bundle right after this file, so it is read at call time,
+     never at load. With no VOLISH_UI — or lang "en" — every helper here
+     is the identity it was before i18n existed: English default. */
+  VS.lang = () => (window.VOLISH_UI ? window.VOLISH_UI.lang() : "en");
+  VS.isAr = () => VS.lang() === "ar";
+  VS.setLang = (lang) => {
+    const next = lang === "ar" ? "ar" : "en";
+    if (window.VOLISH_UI) window.VOLISH_UI.setLang(next);
+    return next;
+  };
+  VS.t = (source) => (window.VOLISH_UI ? window.VOLISH_UI.t(source) : source);
+  /* VS.msg(key, params): the catalogue string for key with each {name}
+     replaced by String(params[name]) ("" for a missing name). */
+  VS.msg = (key, params) => {
+    const template = VS.t(key);
+    if (typeof template !== "string") return template;
+    const values = params || {};
+    return template.replace(/\{([a-z]+)\}/g, (_, name) =>
+      Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : "");
+  };
+  /* VS.uiCount(n, unit): "unit" is the English singular catalogue stem
+     ("count:word", "count:day", …). English (or an unknown unit) is
+     VS.plural(n, unit). Arabic picks the form Intl.PluralRules("ar")
+     selects — crucially "two" (n=2) uses the dual for every unit,
+     returned bare as Arabic duals already say "two" — and "few"
+     (3–10) uses the :few form after the numeral. */
+  VS.uiCount = (n, unit) => {
+    const key = "count:" + unit;
+    if (!VS.isAr()) return VS.plural(n, unit);
+    const localized = VS.t(key);
+    if (localized === key) return VS.plural(n, unit);
+    const category = new Intl.PluralRules("ar").select(Number(n));
+    if (category === "two") {
+      const dualKey = key + ":two";
+      const dual = VS.t(dualKey);
+      if (dual !== dualKey) return dual;
+    }
+    if (category === "few") {
+      const fewKey = key + ":few";
+      const few = VS.t(fewKey);
+      if (few !== fewKey) return n + " " + few;
+    }
+    return n + " " + localized;
+  };
   VS.html = function (strings, ...values) {
+    if (VS.isAr() && window.VOLISH_UI) strings = window.VOLISH_UI.markup(strings);
     let out = strings[0];
     values.forEach((v, i) => {
       // Inside an attribute (aria-pressed="${on}", data-value="${false}") a

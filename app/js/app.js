@@ -741,6 +741,9 @@
     document.documentElement.dataset.lang = lang;
     if (VS.setLang) VS.setLang(lang);
     if (VS.db && VS.db.mirrorLang) VS.db.mirrorLang(lang);
+    /* Static shell skip link: keep its text in the UI language too. */
+    const skip = document.querySelector(".skip-link");
+    if (skip && VS.t) skip.textContent = VS.t("Skip to content");
   }
 
   function applySettings() {

@@ -374,4 +374,15 @@ browser gate run: 0 failures (280 dumps).
 
 ## Ship record
 
-TBD after merge/tag/live-check.
+Shipped 2026-12-16: branch `typography-pass` (HEAD c9c2415) CI-green via
+PR #4 trigger (run 49663269287), fast-forward merged to `main` and
+pushed; design-check (49663519214) + Publish site (49663519158) green on
+main. Tagged `design-system-v1.1` at the ship-record commit below.
+Live check (volish.nagdista.com): boots clean, 0 console errors,
+deployed tokens.css has no `--text-2xs`, wallet.css carries the select
+fix, woff2 fonts serve 200, Arabic guide renders. Production wallet at
+390px via CDP (fresh seeded profile): Show/Sort/dest selects all fit
+their longest options, placeholder "English or Arabic" (127px) fits its
+198px box, h1 30px vs word titles 20px — screenshot in the session log.
+Merged branch deleted local + remote. User's uncommitted
+`.agents/product-marketing.md` edit untouched throughout.

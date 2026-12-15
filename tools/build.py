@@ -18,6 +18,7 @@ app, and it stays on their device. Then it runs tools/check.py.
 
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -63,6 +64,7 @@ STYLES = [
 ]
 SCRIPTS = [
     "app/js/core/vs.js",          # must come first: defines VS.addWords
+    "app/js/core/ui-ar.js",       # Arabic UI catalogue runtime (VS.* in vs.js reads it at call time)
     "app/js/core/word-forms.js",
     "app/js/core/icons.js",
     "app/js/core/db.js",            # the IndexedDB engine + record mapping (store.js writes through it)
@@ -176,9 +178,17 @@ def render(root: str, title: str, description: str, body_attrs: str, startup: st
     styles = "\n".join(f'<link rel="stylesheet" href="{root}{url_of(p)}?v={version(p)}">' for p in STYLES)
     scripts = f'<script src="{root}{startup}"></script>'
     page = TEMPLATE.read_text(encoding="utf-8")
+    # Inline the Arabic UI catalogue + its runtime before the bundle, so
+    # it is usable on file:// with no fetch (and precached with the page).
+    # Escape "<" so no catalogue string can close the script element. The
+    # bundle copy of ui-ar.js (SCRIPTS) then no-ops.
+    messages = json.loads((ROOT / "app/data/ui-ar.json").read_text(encoding="utf-8"))
+    payload = json.dumps(messages, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    locale = (ROOT / "app/js/core/ui-ar.js").read_text(encoding="utf-8")
+    ui_script = f"<script>window.VOLISH_AR_MESSAGES={payload};\n{locale}</script>"
     for key, value in {
         "{{ROOT}}": root, "{{TITLE}}": title, "{{DESCRIPTION}}": description,
-        "{{BODY_ATTRS}}": body_attrs, "{{STYLES}}": styles, "{{SCRIPTS}}": scripts,
+        "{{BODY_ATTRS}}": body_attrs, "{{STYLES}}": styles, "{{UI_LOCALE}}": ui_script, "{{SCRIPTS}}": scripts,
         "{{GENERATED_NOTE}}": NOTE + " Template: app/page.html",
     }.items():
         page = page.replace(key, value)

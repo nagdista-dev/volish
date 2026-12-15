@@ -53,7 +53,8 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   `design-system/VISUAL_REPORT.md`.
 - Round 3 (closeout): the same pass, locked in — a slightly deeper focus
   ring in light themes, the Claude provider tile a touch deeper, night
-  hint text a touch brighter (all contrast-verified), dead styles removed,
+  hint text a touch brighter, the rose Night button hover and the OpenAI
+  tile a touch deeper (all contrast-verified), dead styles removed,
   and the design gate now runs automatically on every push (CI) so the
   system cannot drift again. Nothing you learned moves.
 

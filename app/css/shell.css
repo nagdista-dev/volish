@@ -500,6 +500,16 @@ body[data-mode="start"] main[data-view] { padding-inline-start: 0; padding-botto
         stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .icon-sm { width: var(--icon-sm); height: var(--icon-sm); }
 .icon-lg { width: var(--icon-lg); height: var(--icon-lg); }
+/* Genuinely directional icons mirror in RTL (by the icon-<name> class
+   core/icons.js stamps): back/forward arrows and the disclosure /
+   forward chevron point toward inline-end in both directions — Back,
+   the start CTA, Home doors, You rows, the settings chevron. Never
+   flipped: undo (a curved return, not a direction), external (out of
+   the app), play and other media (convention-locked), chevron-down
+   (vertical), refresh/review (circular). */
+[dir="rtl"] .icon-arrow-left,
+[dir="rtl"] .icon-arrow-right,
+[dir="rtl"] .icon-chevron-right { transform: scaleX(-1); }
 
 /* ── The practice desk slab (moved from views/activities.css
    2026-12-15: layout container, beside .activity above). ── */

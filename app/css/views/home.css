@@ -275,6 +275,7 @@
   transform: scaleX(var(--w, 0)); transform-origin: left center;
   transition: transform var(--slow) var(--ease);
 }
+[dir="rtl"] .home-goal-bar i { transform-origin: right center; }
 .home-goal.is-done .home-goal-bar i { background: var(--mark); }
 .home-goal-unit {
   margin: 0; color: var(--ink-3);

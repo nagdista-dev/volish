@@ -139,6 +139,7 @@
 .wk-milestone b { color: var(--ink); font-weight: 600; }
 .wk-track { height: 10px; border-radius: var(--r-sm); background: var(--surface-2); overflow: hidden; }
 .wk-track i { display: block; width: 100%; height: 100%; background: var(--mark); border-radius: inherit; transform: scaleX(var(--fill, 0)); transform-origin: left; }
+[dir="rtl"] .wk-track i { transform-origin: right; }
 
 .wk-best { margin-top: calc(var(--s-2) * -1); }
 

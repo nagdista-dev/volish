@@ -54,6 +54,9 @@ main[data-view] > .view-enter { animation-name: screen-in; animation-duration: v
 .view-enter .home-streak { animation: badge-in var(--base) var(--ease) both; }
 .view-enter .home-goal-bar i { transform-origin: left center; animation: grow-x var(--draw) var(--ease) backwards; }
 .view-enter .wk-track i { transform-origin: left; animation: grow-x var(--draw) var(--ease) backwards; }
+/* The draw-in starts at the reading start: right in RTL. */
+[dir="rtl"] .view-enter .home-goal-bar i { transform-origin: right center; }
+[dir="rtl"] .view-enter .wk-track i { transform-origin: right; }
 .home-streak.is-fresh { animation: badge-soft var(--fast) var(--ease) backwards; }
 .home-goal.is-just-done { animation: badge-soft var(--base) var(--ease) backwards; }
 .milestone-hit { animation: badge-soft var(--base) var(--ease) backwards; }

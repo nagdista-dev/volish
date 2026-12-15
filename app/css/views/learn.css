@@ -47,6 +47,7 @@
   background: var(--brand-fill); transform: scaleX(var(--value, 0)); transform-origin: left;
   transition: transform var(--slow) var(--ease);
 }
+[dir="rtl"] .learn-track i { transform-origin: right; }
 
 /* The round has two steps and the head says where you are in them. */
 .learn-steps { display: flex; align-items: center; gap: var(--s-2); margin: 0; padding: 0; list-style: none; min-width: 0; }

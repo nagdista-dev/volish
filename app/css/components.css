@@ -141,6 +141,8 @@
   transition: transform var(--slow) var(--ease);
 }
 .progress.is-good > i { background: var(--good); }
+/* Progress fills from the reading start: inline-start in RTL is right. */
+[dir="rtl"] .progress > i { transform-origin: right; }
 
 /* The highlighter: a marker band across the lower half of the text.
    A plain band (no feathered edges) stays aligned on short words and long
@@ -247,12 +249,14 @@
 }
 .switch[aria-checked="true"] .switch-track { background: var(--brand-fill); }
 .switch-thumb {
-  position: absolute; top: 50%; left: 3px; width: 20px; height: 20px;
+  position: absolute; top: 50%; inset-inline-start: 3px; width: 20px; height: 20px;
   border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--line-strong);
   transform: translate(0, -50%);
   transition: transform var(--fast) var(--ease);
 }
 .switch[aria-checked="true"] .switch-thumb { transform: translate(26px, -50%); }
+/* Checked travel is toward inline-end: leftwards in RTL. */
+[dir="rtl"] .switch[aria-checked="true"] .switch-thumb { transform: translate(-26px, -50%); }
 @media (forced-colors: active) {
   .switch-track { border-color: ButtonText; }
   .switch[aria-checked="true"] .switch-track { background: Highlight; }
@@ -878,12 +882,16 @@
   transform: translateX(calc(var(--k, 0) * 100%));
   transition: transform 450ms var(--ease-spring);
 }
+/* The tile sits at inline-start and travels to inline-end: in RTL that
+   is leftwards (the profile sheet's pickLevel sets --k either way). */
+[dir="rtl"] .level-tile { transform: translateX(calc(var(--k, 0) * -100%)); }
 .level-tile::after {
   content: ""; position: absolute; bottom: var(--s-2); inset-inline-start: 50%;
   width: 18px; height: 4px;
   border-radius: var(--r-pill); background: var(--logo-yellow);
   transform: translateX(-50%);
 }
+[dir="rtl"] .level-tile::after { transform: translateX(50%); }
 .level-stop {
   position: relative; z-index: var(--z-base);
   display: grid; place-items: center;

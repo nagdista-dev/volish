@@ -56,6 +56,35 @@ a { color: var(--brand); text-underline-offset: 3px; }
   direction: rtl;
   unicode-bidi: isolate;
 }
+/* In Arabic UI the <html> element itself matches [lang="ar"] above: its
+   font-size must stay the text-scale base (the html rule at the top),
+   never the Arabic scale — or every rem token in the app grows by
+   --arabic-scale on top of the learner's own text-size setting. The
+   body then takes the Arabic voice; screen-level classes that set their
+   own font (words, IPA) still win over both by cascade order. */
+:root[lang="ar"] { font-size: calc(100% * var(--text-scale, 1)); }
+html[lang="ar"] body { font-family: var(--font-arabic); letter-spacing: 0; }
+/* English islands inside Arabic UI (and Arabic islands' English runs):
+   the Latin voice at the local size, never the Arabic scale. Component
+   classes in later files still override size/tracking where they must. */
+[lang="en"] {
+  font-family: var(--font-body);
+  font-size: 1em;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+/* Caps-tracked chrome labels (audited: every --track-caps/uppercase
+   label class that renders translated UI copy, not English practice
+   text — .spell-diff and the spell inputs are English content and keep
+   their tracking). Arabic letters join; tracked-out Arabic disconnects. */
+:root[lang="ar"] :is(.summary-kicker, .install-nudge-kicker, .toast-stamp,
+  .nav-group-title, .match-cols-head, .home-kicker, .home-today-title,
+  .home-step-state, .home-strip-kicker, .home-wotd-label, .learn-kicker,
+  .learn-prompt-label, .learn-label, .lib-table-head, .you-stat-label,
+  .you-group-title, .pairs-label, .reset-label b, .start-kicker,
+  .start-five-label, .word-mistake-lab, .word-prevnext-label) {
+  letter-spacing: 0;
+}
 .ipa { font-family: var(--font-ipa); font-size: var(--text-md); font-weight: 400; font-style: normal; letter-spacing: 0; line-height: var(--lh-normal); color: var(--ink-2); overflow-wrap: anywhere; }
 
 /* One visible focus style for every interactive element. */

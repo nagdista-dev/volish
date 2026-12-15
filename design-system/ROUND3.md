@@ -33,4 +33,4 @@ User edit `.agents/product-marketing.md` (uncommitted) — untouched throughout.
 - Audits: `design-system/AUDIT.md` Round 3 section; `LEGACY.md` R3 rows.
 
 ## Next exact step
-Ship: push branch → confirm design-check CI green on final commit → fast-forward merge to main → push → completion docs commit on main → tag `design-system-v1` → live check volish.nagdista.com → delete merged round-2/round-3 branches (local+remote) → final report. Verification (V1–V4) is clean; do not merge before CI on the final push is green.
+DONE — shipped: branch pushed (design-check run 49646043236 green on the final branch commit), fast-forward merged to main and pushed, this completion commit pushed, tagged `design-system-v1` at this commit. Live check + branch hygiene recorded in the Round 3 final report.

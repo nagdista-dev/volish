@@ -550,4 +550,10 @@
     try { localStorage.setItem("volish-theme", theme); } catch (e) { /* private mode */ }
     try { localStorage.setItem("volish-accent", accent); } catch (e) { /* private mode */ }
   };
+  /* The language mirror: the same first-paint hint for UI language, so
+     the <head> script can set <html lang/dir> before IndexedDB answers.
+     The setting itself (settings.lang) stays in IndexedDB. */
+  VS.db.mirrorLang = (lang) => {
+    try { localStorage.setItem("volish-lang", lang === "ar" ? "ar" : "en"); } catch (e) { /* private mode */ }
+  };
 })();

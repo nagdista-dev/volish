@@ -14,7 +14,7 @@
    choice to localStorage (the setting itself lives in IndexedDB), so a
    night (or chosen-accent) page never flashes white. */
 (function(){try{
-var t=localStorage.getItem("volish-theme"),a=localStorage.getItem("volish-accent");
+var t=localStorage.getItem("volish-theme"),a=localStorage.getItem("volish-accent"),l=localStorage.getItem("volish-lang");
 var night=t==="night"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
 if(t==="night"||t==="light"||night)document.documentElement.dataset.theme=night?"night":"light";
 if(/^(teal|sky|violet|plum|rose|cocoa|amber|graphite)$/.test(a||""))document.documentElement.dataset.accent=a;
@@ -22,6 +22,10 @@ if(/^(teal|sky|violet|plum|rose|cocoa|amber|graphite)$/.test(a||""))document.doc
    presence means this browser has opened VOLISH before: the next open
    gets the short logo-only splash. A first open gets the full film. */
 document.documentElement.dataset.boot=(t!==null||a!==null)?"warm":"first";
+var lg=l==="ar"?"ar":"en";
+document.documentElement.lang=lg;
+document.documentElement.dir=lg==="ar"?"rtl":"ltr";
+document.documentElement.dataset.lang=lg;
 document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=night?"#15171c":"#f3f5f9";});
 }catch(e){}})();
 </script>
@@ -235,6 +239,7 @@ html[data-theme="night"] .boot{background:#15171c;color:#e6e3dc}
    a brand motif built from the real review days; it is not a progress bar,
    and the status line is the only loading indicator. */
 window.VS_BOOT = (function () {
+  var uiLangAr = document.documentElement.dataset.lang === "ar";
   var cfg = {
     firstMinMs: 1800,
     firstMaxMs: 3500,
@@ -251,11 +256,20 @@ window.VS_BOOT = (function () {
     statusDwellMs: 420,
     retryAfterMs: 10000,
     days: [1, 3, 7, 14, 30, 60],
-    copy: {
+    copy: uiLangAr ? {
+      opening: "جارٍ فتح مكتبتك",
+      words: "جارٍ تحميل كلماتك",
+      plan: "جارٍ تجهيز خطة اليوم",
+      ready: "جاهز",
+      timeout: "ما زلنا نفتح مكتبتك",
+      failed: "تعذّر فتح مكتبتك"
+    } : {
       opening: "Opening your library",
       words: "Loading your words",
       plan: "Getting today ready",
-      ready: "Ready"
+      ready: "Ready",
+      timeout: "Still opening your library",
+      failed: "Couldn't open your library"
     }
   };
 
@@ -273,6 +287,7 @@ window.VS_BOOT = (function () {
   var mark = boot.querySelector(".boot-mark");
   var timeline = document.getElementById("bootTimeline");
   var status = document.getElementById("bootStatusText");
+  if (status && uiLangAr) status.textContent = cfg.copy.opening;
   var loading = document.getElementById("appLoading");
   var loadingHint = document.getElementById("appLoadingHint");
   var loadingRetry = document.getElementById("appLoadingRetry");
@@ -422,7 +437,7 @@ window.VS_BOOT = (function () {
        state. Show it rather than lifting the splash onto a blank view.
        After an eager render the node is already disconnected: no-op. */
     else if (loading && loading.isConnected) showLoading();
-    if (status) status.textContent = kind === "timeout" ? "Still opening your library" : cfg.copy.ready;
+    if (status) status.textContent = kind === "timeout" ? cfg.copy.timeout : cfg.copy.ready;
     markOrigin();
     boot.classList.add("is-revealing");
 
@@ -461,7 +476,7 @@ window.VS_BOOT = (function () {
     clearTimeout(maxTimer);
     clearTimeout(retryTimer);
     clearTimeout(exitTimer);
-    if (status) status.textContent = "Couldn't open your library";
+    if (status) status.textContent = cfg.copy.failed;
     boot.classList.add("is-failed");
     setTimeout(finish, fadeMs + 20);
     return released;

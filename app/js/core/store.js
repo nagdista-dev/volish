@@ -77,7 +77,7 @@
     wotd: null,                                    // today's word-of-the-day card cache (core/wotd.js)
     best: {},                                      // "match" → best time in ms
     settings: { sound: true, rate: 0.9, textScale: 1, roundSize: 20, breakEvery: 50, dailyGoal: 50, effects: true, celebrations: true,
-                accent: "blue", voice: "us", recorded: false, recordedChosen: false, autoplay: true, newPerDay: 10, autofill: true, grammarOnline: "ask", theme: "light", speak: false,
+                accent: "blue", voice: "us", recorded: false, recordedChosen: false, autoplay: true, newPerDay: 10, autofill: true, grammarOnline: "ask", theme: "light", speak: false, lang: "en",
                 readingSize: "md", readingFace: "serif", readingLead: "normal", readingMarks: true,
                 quizTypes: ["meaning", "wordmean", "gap", "listen"], votubeOnline: "ask", wotdOnline: true },
   };
@@ -151,6 +151,9 @@
       // The accent list is ACCENTS (Settings → Look): an old save carrying a
       // removed (or unknown) accent falls back to Ink blue, the default.
       if (!ACCENTS.includes(st.settings.accent)) st.settings.accent = "blue";
+      // UI language is opt-in Arabic chrome (English default): only
+      // "en" / "ar" survive a save or restore, like the accent list.
+      if (!["en", "ar"].includes(st.settings.lang)) st.settings.lang = "en";
       return st;
     } catch (e) {
       return null;

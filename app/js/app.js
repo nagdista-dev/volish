@@ -726,11 +726,25 @@
   }
   if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener("change", applyTheme);
 
+  /* UI language (opt-in Arabic chrome, English default): <html> lang/dir
+     plus the VS current language, and its first-paint mirror. Runs from
+     applySettings() at boot, so it lands before the first go() — still
+     under the splash. */
+  function applyLang() {
+    const lang = VS.store.settings().lang === "ar" ? "ar" : "en";
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.documentElement.dataset.lang = lang;
+    if (VS.setLang) VS.setLang(lang);
+    if (VS.db && VS.db.mirrorLang) VS.db.mirrorLang(lang);
+  }
+
   function applySettings() {
     const st = VS.store.settings();
     /* Mirror for the pre-paint script in <head> (and the static pages):
        the setting lives in IndexedDB, too late for the first paint. */
     if (VS.db && VS.db.mirrorTheme) VS.db.mirrorTheme(st.theme || "light", st.accent || "blue");
+    applyLang();
     document.documentElement.style.setProperty("--text-scale", st.textScale);
     document.documentElement.dataset.accent = st.accent || "blue";
     applyTheme();

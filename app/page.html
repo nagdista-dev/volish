@@ -290,6 +290,10 @@ window.VS_BOOT = (function () {
   var status = document.getElementById("bootStatusText");
   if (status && uiLangAr) status.textContent = cfg.copy.opening;
   var loading = document.getElementById("appLoading");
+  if (uiLangAr && loading) {
+    var loadingStatus = loading.querySelector(".app-loading-status");
+    if (loadingStatus) loadingStatus.textContent = cfg.copy.opening;
+  }
   var loadingHint = document.getElementById("appLoadingHint");
   var loadingRetry = document.getElementById("appLoadingRetry");
   var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);

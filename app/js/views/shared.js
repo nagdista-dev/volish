@@ -2207,7 +2207,7 @@
             <button class="btn btn-quiet word-menu-item" type="button" data-action="word-image" data-id="${w.id}"><span class="word-menu-ico">${icon("image", "icon-sm")}</span><span class="word-menu-text">Card image</span></button>
             <a class="btn btn-quiet word-menu-item" href="#/share?ids=${encodeURIComponent(w.id)}"><span class="word-menu-ico">${icon("share", "icon-sm")}</span><span class="word-menu-text">Share</span></a>
             ${mixDoor}
-            <button class="btn btn-danger-quiet word-menu-item word-menu-danger" type="button" data-action="word-delete" data-id="${w.id}" aria-label="Delete “${w.word}”"><span class="word-menu-ico">${icon("trash", "icon-sm")}</span><span class="word-menu-text">Delete</span></button>
+            <button class="btn btn-danger-quiet word-menu-item word-menu-danger" type="button" data-action="word-delete" data-id="${w.id}" aria-label="${VS.msg("Delete “{word}”", { word: w.word })}"><span class="word-menu-ico">${icon("trash", "icon-sm")}</span><span class="word-menu-text">Delete</span></button>
           </div>
         </details>`;
       const hero = html`
@@ -2218,7 +2218,7 @@
                 <h1 class="word-card-title word-hero-word" id="wordCardTitle" tabindex="-1"><mark class="mark" lang="en">${VS.cap(w.word)}</mark></h1>
                 <div class="word-title-tools">
                   ${VS.ui.speakButton(w.word, `Hear “${w.word}”`)}
-                  <button class="link-btn word-slow" type="button" data-action="speak" data-say="${w.word}" data-rate="0.7" aria-label="Hear “${w.word}” slowly">Slow</button>
+                  <button class="link-btn word-slow" type="button" data-action="speak" data-say="${w.word}" data-rate="0.7" aria-label="${VS.msg("Hear “{word}” slowly", { word: w.word })}">Slow</button>
                 </div>
               </div>
               ${sense ? html`<p class="word-sense">${sense.toLowerCase().replace(/\bi\b/g, "I")}</p>` : ""}
@@ -2314,8 +2314,8 @@
             </div>
           </div>
           ${prevW || nextW ? html`<nav class="word-prevnext" aria-label="More words">
-            ${prevW ? html`<a class="word-prev" href="#/word?id=${encodeURIComponent(prevW.id)}" aria-label="Previous word: ${prevW.word}"><span class="word-prevnext-label">${icon("arrow-left", "icon-sm")} Previous</span><span class="word-prevnext-word" lang="en">${VS.cap(prevW.word)}</span></a>` : ""}
-            ${nextW ? html`<a class="word-next" href="#/word?id=${encodeURIComponent(nextW.id)}" aria-label="Next word: ${nextW.word}"><span class="word-prevnext-label">Next ${icon("chevron-right", "icon-sm")}</span><span class="word-prevnext-word" lang="en">${VS.cap(nextW.word)}</span></a>` : ""}
+            ${prevW ? html`<a class="word-prev" href="#/word?id=${encodeURIComponent(prevW.id)}" aria-label="${VS.msg("Previous word: {word}", { word: prevW.word })}"><span class="word-prevnext-label">${icon("arrow-left", "icon-sm")} Previous</span><span class="word-prevnext-word" lang="en">${VS.cap(prevW.word)}</span></a>` : ""}
+            ${nextW ? html`<a class="word-next" href="#/word?id=${encodeURIComponent(nextW.id)}" aria-label="${VS.msg("Next word: {word}", { word: nextW.word })}"><span class="word-prevnext-label">Next ${icon("chevron-right", "icon-sm")}</span><span class="word-prevnext-word" lang="en">${VS.cap(nextW.word)}</span></a>` : ""}
           </nav>` : ""}
           <p class="word-shortcuts">H hear · P practise · E edit · ← → previous or next word</p>
         </div>`;

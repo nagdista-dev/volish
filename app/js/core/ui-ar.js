@@ -39,6 +39,7 @@
   const native = (source) => {
     if (typeof source !== "string") return source;
     const k = key(source);
+    if (k.indexOf("native-language:") !== 0) return source;
     return own(k) ? messages[k] : source;
   };
   const escape = (s) => s.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);

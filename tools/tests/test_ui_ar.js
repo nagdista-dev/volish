@@ -50,6 +50,13 @@ assert.equal(VS.uiCount(2, "day"), "2 days");
 assert.equal(VS.uiCount(5, "word"), "5 words");
 assert.equal(VS.uiCount(2, "change"), "2 changes");
 assert.equal(pageTitle({ title: () => "Home" }), "Home · VOLISH");
+// VS.native prefix enforcement (en): only native-language: keys resolve;
+// a catalogue UI key handed to native() comes back unchanged.
+assert.equal(VS.native("native-language:en"), "English");
+assert.equal(VS.native("native-language:ar"), "العربية");
+assert.equal(VS.native("Home"), "Home");
+assert.equal(global.window.VOLISH_UI.native("Home"), "Home");
+assert.equal(VS.native("no-such-key"), "no-such-key");
 assert.equal(
   String(VS.html`<p aria-label="Close">Close</p>${"Home"}`),
   '<p aria-label="Close">Close</p>Home');
@@ -80,6 +87,16 @@ assert.equal(VS.msg("Level {level}", { level: "B1" }), "Level B1");
 assert.equal(VS.msg("Hear {word}", { word: "borrow" }), "Hear borrow");
 assert.equal(pageTitle({ title: () => "Shared with you" }), "Shared with you · VOLISH");
 assert.equal(pageTitle({ title: () => "Word", contentTitle: () => "Home" }), "Home · VOLISH");
+// Dynamic aria-labels converted to VS.msg (quasi attributes with ${} cannot
+// translate): English identity for every converted key.
+for (const [k, p, v] of [
+  ["Delete “{word}”", "word", "borrow"], ["Hear “{word}” slowly", "word", "borrow"],
+  ["Previous word: {word}", "word", "borrow"], ["Next word: {word}", "word", "borrow"],
+  ["Correct spelling: {word}", "word", "borrow"],
+  ["Rename “{name}”", "name", "My list"], ["Delete “{name}”", "name", "My list"],
+  ["Retry checking {title}", "title", "Some channel"], ["Remove {title}", "title", "Some channel"],
+  ["Latest video: {title}", "title", "Some video"],
+]) assert.equal(VS.msg(k, { [p]: v }), k.replace("{" + p + "}", v), k);
 
 /* ── Arabic mode ─────────────────────────────────────────────────────── */
 assert.equal(VS.setLang("ar"), "ar");
@@ -120,6 +137,10 @@ assert.equal(VS.native("native-language:en"), "English");
 assert.equal(VS.native("native-language:ar"), "العربية");
 assert.equal(VS.native("native-language:ar-note"), "المتابعة بالعربية الفصحى");
 assert.equal(VS.native("no-such-key"), "no-such-key");
+// Prefix enforcement also in Arabic mode: non-native keys never resolve.
+assert.equal(VS.native("Home"), "Home");
+assert.equal(global.window.VOLISH_UI.native("Home"), "Home");
+assert.equal(global.window.VOLISH_UI.native("Backup & move"), "Backup & move");
 assert.equal(
   VS.msg("Learn {words} today.", { words: VS.uiCount(2, "new word") }),
   messages["Learn {words} today."].replace("{words}", messages["count:new word:two"]));
@@ -156,6 +177,15 @@ assert.equal(VS.msg("Hear {word}", { word: "borrow" }), "استمع إلى borro
 assert.equal(pageTitle({ title: () => "Shared with you" }), "ما تمت مشاركته معك · VOLISH");
 assert.equal(pageTitle({ title: () => "Shared with you", contentTitle: () => "Home" }), "Home · VOLISH");
 assert.equal(pageTitle({ title: () => "Word", contentTitle: () => "Home" }), "Home · VOLISH");
+// The same converted aria-labels resolve through the catalogue in Arabic.
+for (const [k, p, v] of [
+  ["Delete “{word}”", "word", "borrow"], ["Hear “{word}” slowly", "word", "borrow"],
+  ["Previous word: {word}", "word", "borrow"], ["Next word: {word}", "word", "borrow"],
+  ["Correct spelling: {word}", "word", "borrow"],
+  ["Rename “{name}”", "name", "My list"], ["Delete “{name}”", "name", "My list"],
+  ["Retry checking {title}", "title", "Some channel"], ["Remove {title}", "title", "Some channel"],
+  ["Latest video: {title}", "title", "Some video"],
+]) assert.equal(VS.msg(k, { [p]: v }), messages[k].replace("{" + p + "}", v), k);
 // Calques flagged by the PR audit are gone from the touched entries.
 assert.equal(messages["All done"], "تم كل شيء");
 assert.ok(!messages["Nothing due"].includes("مستحقة"));

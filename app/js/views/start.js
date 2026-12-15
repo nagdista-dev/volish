@@ -191,7 +191,7 @@
   function languageField() {
     const card = (value, codeKey, nameKey, noteKey, islandLang, islandDir) => html`
       <label class="level-card-opt">
-        <input class="sr-only level-card-input" type="radio" name="lang" value="${value}"${lang === value ? VS.raw(" checked") : ""}>
+        <input class="sr-only level-card-input" type="radio" id="start-lang-${value}" name="lang" value="${value}"${lang === value ? VS.raw(" checked") : ""}>
         <span class="level-card">
           <span class="level-code" lang="${islandLang}" dir="${islandDir}">${VS.native(codeKey)}</span>
           <span class="level-text" lang="${islandLang}" dir="${islandDir}">
@@ -488,10 +488,13 @@
          finished (or is returning with words — existing users are never
          moved), then this session's unfinished draft (flipped live, so
          the first render is already in it), then an Arabic browser
-         language as a mere seed for the picker card, then English.
-         The seed never overrides a saved setting or a draft, and unlike
-         the draft it does not flip the UI: the first render stays in
-         the default language until the learner picks. */
+         language as a seed, then English. The seed never overrides a
+         saved setting or a draft. When it seeds Arabic the runtime
+         flips with it (applyRuntimeLang), so the first render is
+         already Arabic and the checked card is live — tapping the
+         already-checked radio would fire no change event and leave a
+         learner whose browser is Arabic stuck on an English step.
+         settings.lang is still written only by finish(). */
       const savedLang = VS.store.settings().lang;
       const draftLang = draft && validLang(draft.lang) ? draft.lang : null;
       if (known || VS.profileSet()) {
@@ -504,7 +507,10 @@
         try {
           const navs = (Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [])
             .concat(navigator.language ? [navigator.language] : []);
-          if (navs.some((l) => /^ar(?:[-_]|$)/i.test(String(l)))) lang = "ar";
+          if (navs.some((l) => /^ar(?:[-_]|$)/i.test(String(l)))) {
+            lang = "ar";
+            applyRuntimeLang(lang);
+          }
         } catch (e) { /* no browser language to read: English stands */ }
       }
       step = "language";
@@ -600,8 +606,9 @@
             saveDraft();
             /* The sanctioned exception to this file's no-re-render rule:
                a language pick must flip the whole step (and doc) at
-               once. VS.app.render() captures focus by its data
-               name/value key and restores the twin radio, so a keyboard
+               once. VS.app.render() captures focus by element id
+               (focusKey in app.js) and restores the twin radio by its
+               stable id (start-lang-en / start-lang-ar), so a keyboard
                learner stays on the card they just picked. */
             applyRuntimeLang(lang);
             if (VS.app && VS.app.render) VS.app.render();

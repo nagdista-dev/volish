@@ -1272,9 +1272,9 @@
       <span class="votube-list-count">${plural(n, "channel")}</span>
       <span class="votube-list-actions">
         <button class="icon-btn" type="button" data-action="votube-list-rename" data-id="${l.id}"
-          aria-label="Rename “${l.name}”" title="Rename">${icon("pen", "icon-sm")}</button>
+          aria-label="${VS.msg("Rename “{name}”", { name: l.name })}" title="Rename">${icon("pen", "icon-sm")}</button>
         <button class="icon-btn" type="button" data-action="votube-list-delete" data-id="${l.id}"
-          aria-label="Delete “${l.name}”" title="Delete">${icon("trash", "icon-sm")}</button>
+          aria-label="${VS.msg("Delete “{name}”", { name: l.name })}" title="Delete">${icon("trash", "icon-sm")}</button>
       </span>
     </li>`;
   }
@@ -1813,13 +1813,13 @@
         <p class="votube-chan-meta"><bdi dir="auto">${metaParts.join(" · ")}</bdi></p>
       </div>
       ${latest ? html`
-        <a class="votube-chan-thumb" href="${watchAddress(latest.id)}" aria-label="Latest video: ${latest.title}">
+        <a class="votube-chan-thumb" href="${watchAddress(latest.id)}" aria-label="${VS.msg("Latest video: {title}", { title: latest.title })}">
           ${thumbImg(latest, true)}
           ${watchedOf(latest) ? "" : html`<span class="votube-new-dot" aria-hidden="true"></span>`}
         </a>` : ""}
       <div class="votube-chan-actions">
-        ${failedChannels.has(ch.id) && enabled() ? html`<button class="icon-btn" type="button" data-action="votube-retry" data-id="${ch.id}" aria-label="Retry checking ${title}" title="Retry">${icon("refresh", "icon-sm")}</button>` : ""}
-        <button class="icon-btn" type="button" data-action="votube-remove-channel-row" data-id="${ch.id}" aria-label="Remove ${title}" title="Remove">${icon("trash", "icon-sm")}</button>
+        ${failedChannels.has(ch.id) && enabled() ? html`<button class="icon-btn" type="button" data-action="votube-retry" data-id="${ch.id}" aria-label="${VS.msg("Retry checking {title}", { title })}" title="Retry">${icon("refresh", "icon-sm")}</button>` : ""}
+        <button class="icon-btn" type="button" data-action="votube-remove-channel-row" data-id="${ch.id}" aria-label="${VS.msg("Remove {title}", { title })}" title="Remove">${icon("trash", "icon-sm")}</button>
       </div>
     </li>`;
   }

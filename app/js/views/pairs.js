@@ -797,6 +797,15 @@
 
   /* ── The view ──────────────────────────────────────────────────── */
   VS.views.pairs = {
+    /* The learner's two words are content: pageTitle must never run
+       them through the chrome catalogue. Chrome fallbacks ("Compare
+       two words", "Words you mix up") stay in title() below. */
+    contentTitle(p) {
+      if (!p || p.mode !== "one") return "";
+      const pair = VS.store.pair(p.id);
+      return pair ? VS.cap(pair.a) + " / " + VS.cap(pair.b) : "";
+    },
+
     title(p) {
       if (p.mode === "new") return "Compare two words";
       if (p.mode === "one") {

@@ -287,6 +287,13 @@
 
   VS.views = VS.views || {};
   VS.views.lookup = {
+    /* The looked-up word is learner content: pageTitle must never run
+       it through the chrome catalogue (it could equal a UI key). */
+    contentTitle(params) {
+      const word = lookupState(params).word;
+      return word ? `“${word}”` : "";
+    },
+
     title(params) {
       const word = lookupState(params).word;
       return word ? `“${word}”` : "Lookup";

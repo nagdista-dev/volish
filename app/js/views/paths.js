@@ -459,6 +459,13 @@
   }
 
   VS.views.path = {
+    /* The composed badge title is catalogue content, not chrome copy:
+       pageTitle must never run it through the UI catalogue. */
+    contentTitle(params) {
+      const rm = VS.paths && params ? VS.paths.byId(params.id) : null;
+      return rm ? rm.badge + " roadmap" : "";
+    },
+
     title(params) {
       const rm = VS.paths && params ? VS.paths.byId(params.id) : null;
       return rm ? rm.badge + " roadmap" : "Roadmap not found";

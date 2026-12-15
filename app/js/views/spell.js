@@ -200,7 +200,7 @@
                     ? html`<p class="spell-line"><span class="feedback-word"><span class="mark" lang="en">${VS.cap(answer)}</span></span> <span class="ipa">${VS.ipaText(w)}</span></p>`
                     : html`
                       <p class="spell-line"><span class="hint">You wrote</span><span class="spell-typed">${s.typed}</span></p>
-                      <p class="spell-line"><span class="hint">Correct</span><span class="spell-diff" lang="en" aria-label="Correct spelling: ${answer}">${VS.ui.letters(s.typed, answer)}</span></p>
+                      <p class="spell-line"><span class="hint">Correct</span><span class="spell-diff" lang="en" aria-label="${VS.msg("Correct spelling: {word}", { word: answer })}">${VS.ui.letters(s.typed, answer)}</span></p>
                       <p class="spell-legend hint"><span class="ch-bad">marked</span> = the letters to learn · <span class="ipa">${VS.ipaText(w)}</span></p>`}
                   ${VS.ui.soundTraps(w)}
                   ${w.example ? html`<p class="feedback-example">${VS.ui.quote(w)}</p>` : ""}

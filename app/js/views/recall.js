@@ -271,7 +271,7 @@
               <div class="row">
                 <p class="recall-word" lang="en"><span class="mark">${s.verdict === "almost" || s.verdict === "wrong"
                   // The word once, with the slip marked inside it — not a diff and then the word again.
-                  ? html`<span class="spell-diff" aria-label="Correct spelling: ${w.word}">${VS.ui.letters(s.typed, VS.spellingOf(w))}</span>`
+                  ? html`<span class="spell-diff" aria-label="${VS.msg("Correct spelling: {word}", { word: w.word })}">${VS.ui.letters(s.typed, VS.spellingOf(w))}</span>`
                   : VS.cap(w.word)}</span></p>
                 ${VS.ui.speakButton(w.word)}
               </div>

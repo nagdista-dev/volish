@@ -157,8 +157,9 @@ same brand pairs for **all sixteen accent blocks** (light + night:
 `--on-brand`/`--brand-fill`, `--brand`/`--surface`, `--brand`/`--brand-soft`;
 worst 4.72:1 on that original set; Round 3 expanded the pairs (brand-hover
 grounds, ink on `--brand-soft`, focus ring on every soft ground, chart/
-switch non-text) — worst text 4.69:1 and worst focus 3.26:1 over the
-expanded set, floors 4.5:1/3:1). Deliberately not gated (Round 3 matrix):
+switch non-text) — worst text 4.72:1 and worst focus 3.26:1 over the
+expanded set after minimal rose/OpenAI retunes (the newly gated pairs
+computed 4.69/4.71:1 before them), floors 4.5:1/3:1). Deliberately not gated (Round 3 matrix):
 `--mark`/`--line-strong` on `--surface` (decorative grounds; the text on
 them is gated), night `--brand-fill` fills on surfaces (always labelled;
 `--chart-brand` is the gated data fill), `--focus-ring` on `--brand-fill`

@@ -286,7 +286,7 @@
   --sheet-gutter: 32px;   /* a sheet's side inset: calc(100vw - var(--sheet-gutter)) (overlays.css) */
   /* Provider brands (ai-bits.css tiles): each AI's own mark colours, day and
      night pairs — primitives so no hex lives outside this file. */
-  --provider-openai: #0b7a5c;      --provider-openai-soft: #e4f5ef;
+  --provider-openai: #0b785a;      --provider-openai-soft: #e4f5ef; /* Round 3 A2: was #0b7a5c = 4.71:1 on its soft */
   --provider-claude: #a54d2f;      --provider-claude-soft: #faebe4; /* Round 3 A2: darkened from #bc5835 (3.94:1 on its soft) */
   /* Share channels (views/share.css tiles): third-party brand primitives,
      fixed in both themes, like the providers above. (share.css keeps its
@@ -516,7 +516,7 @@
   :root[data-theme="night"][data-accent="sky"]      { --brand: #98bad0; --brand-fill: #3590c4; --brand-fill-hover: #51a0cc; --on-brand: #0d1017; }
   :root[data-theme="night"][data-accent="violet"]   { --brand: #b6addb; --brand-fill: #664acb; --brand-fill-hover: #7760cc; --on-brand: #ffffff; }
   :root[data-theme="night"][data-accent="plum"]     { --brand: #c9a9c3; --brand-fill: #9a3c7d; --brand-fill-hover: #a8578f; --on-brand: #ffffff; }
-  :root[data-theme="night"][data-accent="rose"]     { --brand: #d2a9b9; --brand-fill: #b0325c; --brand-fill-hover: #bb4f73; --on-brand: #ffffff; }
+  :root[data-theme="night"][data-accent="rose"]     { --brand: #d2a9b9; --brand-fill: #b0325c; --brand-fill-hover: #b74d71; /* Round 3 A2: was #bb4f73 = 4.69:1 under white label */ --on-brand: #ffffff; }
   :root[data-theme="night"][data-accent="cocoa"]    { --brand: #c5b09f; --brand-fill: #a87848; --brand-fill-hover: #b48b62; --on-brand: #0d1017; }
   :root[data-theme="night"][data-accent="amber"]    { --brand: #cdb185; --brand-fill: #b97d16; --brand-fill-hover: #c38f37; --on-brand: #0d1017; }
   :root[data-theme="night"][data-accent="graphite"] { --brand: #a6b0be; --brand-fill: #7d8aa0; --brand-fill-hover: #8f9aad; --on-brand: #0d1017; }

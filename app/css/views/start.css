@@ -73,6 +73,10 @@ body[data-mode="start"] main {
 .start-art {
   display: block; width: min(100%, 220px); height: auto;
   margin-inline: auto;
+  /* English artwork (the advice card): pin direction so the SVG
+     <text> start anchors stay at the card's left edge in RTL too —
+     inherited RTL direction otherwise grows them left off-canvas. */
+  direction: ltr;
 }
 .start-art-mark {
   transform-box: fill-box; transform-origin: left center;

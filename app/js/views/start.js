@@ -137,7 +137,7 @@
      copy carry the meaning, and the aria-hidden SVG is never read out. */
   function artMarkup() {
     return html`
-      <svg class="start-art" viewBox="0 0 520 420" aria-hidden="true" focusable="false">
+      <svg class="start-art" viewBox="0 0 520 420" dir="ltr" lang="en" aria-hidden="true" focusable="false">
         <g transform="rotate(3 260 180)">
           <rect x="96" y="78" width="356" height="216" rx="12" style="fill: var(--hero-ink)" opacity=".08"/>
         </g>

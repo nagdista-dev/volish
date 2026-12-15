@@ -43,6 +43,20 @@ system can be found from the repo root).
 - **Add an exception:** only as a tuple in `DESIGN_TOKEN_ALLOWLIST` with a
   written, falsifiable reason beside it — or better, tokenise it
   (precedents: `--z-rain`, `--r-xl`, `--lh-145`).
+- **Choose a type role** (typography pass, D-013…D-019): pick by role, never
+  by a size you like — display / page-title / title-compact (activity
+  screens) / section / card / item / body / secondary / caption / label /
+  badge (count discs only) / control. The table lives in
+  [design-system/TYPOGRAPHY.md](design-system/TYPOGRAPHY.md) Phase 2 and
+  the canonical tiers in `docs/design/tokens-and-type.md`. Headings take
+  their level's role (h1 page-title, h2 section, h3 card); label-size text
+  goes on a non-heading element. Nothing below 12px; phone inputs/selects
+  at 16px+; `tabular-nums` only on counters/stats/timers/aligning columns
+  (enumerated in `tools/check.py`); raw `font-feature-settings` banned —
+  the slashed zero is Atkinson's only zero glyph, by design. Verify with
+  `python3 tools/type_measure.py --check` (CDP browser gate; needs Chrome
+  + network for the seed, ~8 min full run — the static gates in
+  `tools/check.py` carry CI).
 - **Legacy policy:** delete and rebuild correctly — never override old
   styles. The register of what was removed, and why, is
   [design-system/LEGACY.md](design-system/LEGACY.md); git history is the

@@ -345,6 +345,33 @@ errors, warnings = design({"app/css/views/print.css": ".ok { box-shadow: 0 2px 8
 expect("(xix3) lazy pure shadow warns, does not error",
        not any("box-shadow" in e for e in errors)
        and any("box-shadow-pure" in w for w in warnings), f"errors={errors} warnings={warnings}")
+# (xx) Round 3 G1: an all-token shadow layer list is tokenised, no warn.
+errors, warnings = design({"app/css/components.css": ".ok { box-shadow: var(--shadow-1), var(--shadow-1); }\n"})
+expect("(xx) multi-token shadow layers clean",
+       not any("box-shadow" in e for e in errors)
+       and not any("box-shadow" in w for w in warnings), f"errors={errors} warnings={warnings}")
+# (xxi) Round 3 G2: a leading-dot duration equal to a token fails.
+errors, _ = design({"app/css/components.css": ".bad { animation: x .32s var(--ease) both; }\n"})
+expect("(xxi) leading-dot .32s equals --slow and fails",
+       any("design-token duration" in e for e in errors), "; ".join(errors))
+# (xxii) Round 3 G3: nested calc stagger duration does not leak a warn.
+errors, warnings = design({"app/css/components.css": ".ok { animation-delay: calc(min(var(--i, 0), 7) * 40ms); }\n"})
+expect("(xxii) nested calc stagger clean",
+       not any("duration" in e for e in errors)
+       and not any("duration" in w for w in warnings), f"errors={errors} warnings={warnings}")
+
+# (xx-xxii) Round 3 gate-artifact fixes G1/G2/G3 (Audit B).
+errors, warnings = design({"app/css/components.css": ".ok { box-shadow: var(--shadow-1), var(--ring-brand); }\n"})
+expect("(xx) multi-token shadow list passes clean",
+       not any("box-shadow" in e for e in errors)
+       and not any("box-shadow" in w for w in warnings), f"errors={errors} warnings={warnings}")
+errors, _ = design({"app/css/components.css": ".bad { animation: x .32s var(--ease) both; }\n"})
+expect("(xxi) leading-dot .32s equals --slow and fails",
+       any("design-token duration" in e for e in errors), "; ".join(errors))
+errors, warnings = design({"app/css/components.css": ".ok { animation-delay: calc(min(var(--i, 0), 7) * 40ms); }\n"})
+expect("(xxii) nested-calc stagger step does not warn",
+       not any("duration" in e for e in errors)
+       and not any("duration" in w for w in warnings), f"errors={errors} warnings={warnings}")
 
 print(f"design-tokens FAILED: {len(fails)} check(s)" if fails else "design-tokens OK")
 sys.exit(1 if fails else 0)

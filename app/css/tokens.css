@@ -221,6 +221,7 @@
   --shadow-2: 0 10px 30px -12px rgb(20 27 45 / .25), 0 2px 6px rgb(20 27 45 / .06);
   --shadow-tray: 0 1px 2px rgb(var(--shadow-rgb) / .03), 0 18px 40px -38px rgb(var(--shadow-rgb) / .4); /* the word tray's soft seat: a named exception to the two-level pair */
   --shadow-mic: 0 0 0 14px transparent; /* mic-pulse keyframe ring (motion.css) */
+  --shadow-nav-current: var(--shadow-1), inset 0 0 0 1px var(--nav-card-edge); /* current nav card elevation (shell.css ×2; R3 §B exact repeat, both layers re-theme) */
   /* Right/wrong answer rings: the repeated 3px soft halo (activities.css
      spell-retype, library word-edit, reset word field). */
   --ring-good: 0 0 0 3px var(--good-soft);

@@ -103,7 +103,7 @@ html.studio-busy { overflow: hidden; }
   transition: opacity var(--base) var(--ease), transform var(--base) var(--ease);
 }
 .studio-stage.is-ready .studio-canvas { opacity: 1; transform: none; }
-.studio-canvas.is-repainting { animation: studio-repaint .32s var(--ease) both; }
+.studio-canvas.is-repainting { animation: studio-repaint var(--slow) var(--ease) both; }
 @keyframes studio-repaint {
   from { opacity: .55; transform: scale(.996); }
   to { opacity: 1; transform: none; }

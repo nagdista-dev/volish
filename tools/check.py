@@ -1451,6 +1451,12 @@ def check_design_tokens(errors: list[str], warnings: list[str] | None = None) ->
                     continue
                 if re.fullmatch(r"var\(--(?:shadow|ring)-[a-z0-9-]+\)", value):
                     continue
+                # Round 3 G1: a comma list whose every layer is itself a
+                # --shadow/--ring token is tokenised (notes.css false positive).
+                layers = [lay.strip() for lay in value.split(",")]
+                if layers and all(re.fullmatch(r"var\(--(?:shadow|ring)-[a-z0-9-]+\)", lay)
+                                   for lay in layers):
+                    continue
                 if "var(" not in value:
                     if strict:
                         fail(rel, text, m.start(), "box-shadow",
@@ -1501,10 +1507,19 @@ def check_design_tokens(errors: list[str], warnings: list[str] | None = None) ->
                     continue
                 if is_boot or is_reduced or is_print:
                     continue
-                blanked = re.sub(r"calc\((?:[^()]|\([^()]*\))*\)", " ", val)
-                blanked = re.sub(r"var\([^)]*\)", " ", blanked)
+                # Round 3 G3: blank calc()/var() repeatedly so nested
+                # calc(min(var(--i, 0), 7) * 40ms) staggers do not leak their
+                # step as a raw duration (was inconsistent with flat calcs).
+                blanked = val
+                for _pass in range(6):
+                    nxt = re.sub(r"var\([^)]*\)", " ",
+                                 re.sub(r"calc\((?:[^()]|\([^()]*\))*\)", " ", blanked))
+                    if nxt == blanked:
+                        break
+                    blanked = nxt
+                # Round 3 G2: leading-dot durations (.32s) parse as seconds.
                 raw_durs = [(float(n) * (1000 if u == "s" else 1), n + u)
-                            for n, u in re.findall(r"(\d+(?:\.\d+)?)(ms|s)\b", blanked)]
+                            for n, u in re.findall(r"(\d+(?:\.\d+)?|\.\d+)(ms|s)\b", blanked)]
                 for ms, tok in raw_durs:
                     if ms in duration_token_values:
                         fail(rel, raw_text, decl_pos, "duration",
@@ -1543,9 +1558,27 @@ def check_unused_tokens(errors: list[str]) -> None:
                     and "vendor" not in path.parts and path != tokens_path:
                 corpus_parts.append(path.read_text(encoding="utf-8", errors="ignore"))
     corpus = "\n".join(corpus_parts)
+    direct_used = {name for name in defined
+                   if re.search(r"var\(\s*" + re.escape(name) + r"\b", corpus)
+                   or f"'{name}'" in corpus or f'"{name}"' in corpus}
+    # Round 3: usage propagates through token chains (--shadow-nav-current
+    # references --nav-card-edge inside tokens.css; the referenced token is
+    # consumed whenever its referrer is).
+    refs_of: dict[str, set[str]] = {}
+    for def_name, def_value in re.findall(r"(--[a-z0-9-]+)\s*:\s*([^;]+);", tokens_text):
+        refs_of.setdefault(def_name, set()).update(
+            re.findall(r"var\(\s*(--[a-z0-9-]+)\b", def_value))
+    used = set(direct_used)
+    frontier = list(direct_used)
+    while frontier:
+        nxt = []
+        for tok in frontier:
+            for ref in refs_of.get(tok, ()):
+                if ref not in used:
+                    used.add(ref); nxt.append(ref)
+        frontier = nxt
     for name in defined:
-        if not re.search(r"var\(\s*" + re.escape(name) + r"\b", corpus) \
-                and f"'{name}'" not in corpus and f'"{name}"' not in corpus:
+        if name not in used:
             errors.append(
                 f"app/css/tokens.css: token {name} is defined but never used outside tokens.css — delete it or use it")
 

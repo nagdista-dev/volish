@@ -19,3 +19,18 @@ moves and level-picker merge (LEGACY.md L-016/L-022) — each needs its own
 careful pass; L-017/L-020/L-025 opportunistic.
 
 Pre-existing unrelated edit `.agents/product-marketing.md` left uncommitted throughout.
+
+---
+
+# Round 3 — Final Closeout & Lock-in (2026-12-15, branch `design-system-round-3`)
+
+| Phase | Status | Evidence |
+|---|---|---|
+| 0 Baseline + harness | DONE | Baseline recorded in ROUND3.md (build PASS, 41 warn, CSS 743,080 B); CDP harness seeded 22-word learner per ref |
+| 1 Audits A–E (sub-agents) | DONE | AUDIT.md Round 3 section: A2 themes/print, B warnings, C risky changes, D-E detector/dead-code/docs |
+| 2 Fixes | DONE | B: 850575f (41→39 warn lines). C4: 18b6c88. D detector hover fix + specimens: 01c218b (0 anti-patterns, doctor clean). E1 dead deletions: fc795f2. Contrast gate expansion + retunes: 9fd3910, 6b14fe9 (worst text 4.72, focus 3.26). Quiz cascade bug found by pixel diff + transplant + cascade gate: 16154e6. Axe semantics fixes: 16154e6 (rerun 0/28) |
+| 3 Lock-in | DONE | CI workflow + pre-commit (1631586, run 49635972576 success); cascade-order gate; mutation fixtures (xxiii)–(xxviii) + live VS_BOOT mutation; docs sync (ce069e2) |
+| 4 Verification | DONE | V1 gates/mutations 6/6 PASS, V2 legacy/behavior PASS (2 cosmetic duplications fixed a5d4584), V3 a11y PASS incl. independent axe spot-checks, V4 visual/docs/CI PASS. Fix loop clean |
+| Ship | in progress | Push → CI → FF merge main → tag design-system-v1 → live check → branch hygiene (see ROUND3.md) |
+
+Final metrics vs Round 2 end (`b17fda2`): warnings 41→39 lines (composites 29→26 decls, durations 26→22); CSS 743,080→743,066 B; contrast worst text 4.72→4.72 over the expanded pair set (pre-R3 set unchanged), focus 3.20→3.26; fixtures 46→59 PASS lines; axe 12 serious violations → 0. Unverified (honest): forced-colors holes spot-checked not exhaustive; in-app raster PDF/studio PNG not captured.

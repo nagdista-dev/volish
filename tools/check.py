@@ -1492,7 +1492,7 @@ def check_design_tokens(errors: list[str], warnings: list[str] | None = None) ->
                 prop = dm.group(1)
                 val = " ".join(dm.group(2).split())
                 preludes = " ".join(stack)
-                is_boot = "boot" in preludes or "logo-anim" in preludes
+                is_boot = "boot" in preludes
                 is_reduced = "prefers-reduced-motion" in preludes
                 is_print = bool(re.search(r"@media[^{]*\bprint\b", preludes))
                 if "!important" in seg:

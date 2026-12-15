@@ -103,14 +103,14 @@
   };
 
   /* The brand mark: a blue tile with a highlighted "V". Same artwork as
-     favicon.svg. The stroke classes and pathLength let any caller wrap it
-     in .logo-anim for the splash's one-shot draw (motion.css); without
-     that wrapper the mark is simply still. */
+     favicon.svg, and simply still (the splash draws its own .boot-mark
+     copy in page.html; a reusable .logo-anim wrapper existed until
+     Round 3 with zero callers, so the draw classes went with it). */
   VS.brandMark = VS.raw(
     '<svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">' +
       '<rect width="32" height="32" rx="8" fill="var(--logo-blue)"/>' +
-      '<path class="brand-mark-bar" pathLength="1" d="M6.4 21.6h19.2" fill="none" stroke="var(--logo-yellow)" stroke-width="4.8" stroke-linecap="round"/>' +
-      '<path class="brand-mark-v" pathLength="1" d="M8.6 8.4 16 22.2 23.4 8.4" fill="none" stroke="var(--logo-white)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M6.4 21.6h19.2" fill="none" stroke="var(--logo-yellow)" stroke-width="4.8" stroke-linecap="round"/>' +
+      '<path d="M8.6 8.4 16 22.2 23.4 8.4" fill="none" stroke="var(--logo-white)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>' +
     "</svg>"
   );
 

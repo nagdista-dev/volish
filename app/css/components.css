@@ -56,14 +56,14 @@
 /* Key hints take the button's own colour, so they read on every fill. */
 /* The choice card (V3.3): one look for "pick one of these" — the meaning
    picker and the Arabic→English picker. Not a button: a row you choose. */
-.choice, .sense-opt, .ar-pick-opt {
+.sense-opt, .ar-pick-opt {
   min-height: var(--tap); text-align: start; font: inherit; color: var(--ink);
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); cursor: pointer;
   transition: border-color var(--fast), background var(--fast);
 }
-@media (hover: hover) { .choice:hover, .sense-opt:hover, .ar-pick-opt:hover { border-color: var(--brand); } }
-.choice[aria-pressed="true"], .sense-opt[aria-pressed="true"] { border-color: var(--brand); background: var(--surface); }
-.choice:disabled, .sense-opt:disabled, .ar-pick-opt:disabled { opacity: var(--disabled-opacity); pointer-events: none; cursor: default; }
+@media (hover: hover) { .sense-opt:hover, .ar-pick-opt:hover { border-color: var(--brand); } }
+.sense-opt[aria-pressed="true"] { border-color: var(--brand); background: var(--surface); }
+.sense-opt:disabled, .ar-pick-opt:disabled { opacity: var(--disabled-opacity); pointer-events: none; cursor: default; }
 .btn kbd {
   font: 600 var(--text-xs)/1 var(--font-mono); padding: 3px var(--s-15); border-radius: var(--r-sm); min-width: 0;
   color: inherit; border: 1px solid color-mix(in srgb, currentColor 35%, transparent);

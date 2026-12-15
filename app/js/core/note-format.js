@@ -260,5 +260,4 @@
   VS.notePlainText = notePlainText;
   VS.noteExcerpt = noteExcerpt;
   VS.noteIsEmpty = noteIsEmpty;
-  VS._MAX_NOTE_BODY = MAX_BODY;
 })();

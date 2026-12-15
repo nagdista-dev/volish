@@ -256,9 +256,3 @@
   color: var(--ink-2); pointer-events: none;
 }
 .field-select-chev .icon { width: var(--icon-sm); height: var(--icon-sm); }
-@media (forced-colors: active) {
-  .start-selectwrap { border-color: ButtonText; box-shadow: none; }
-  .start-selectwrap select { appearance: auto; -webkit-appearance: auto; padding-inline: var(--s-3); }
-  .start-select-flag, .start-select-chev { display: none; }
-  .start-selectwrap:has(select:focus-visible) { outline: 2px solid Highlight; outline-offset: -1px; }
-}

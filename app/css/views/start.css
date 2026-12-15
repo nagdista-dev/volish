@@ -433,8 +433,6 @@ body[data-mode="start"] main {
 }
 
 @media (max-width: 374px) {
-  .start-level-card { grid-template-columns: 40px minmax(0, 1fr) 18px; gap: var(--s-2); }
-  .start-level-code { width: 40px; height: 34px; }
   .start-progress { gap: var(--s-2); }
   .start-step-label { font-size: var(--text-2xs); }
 }

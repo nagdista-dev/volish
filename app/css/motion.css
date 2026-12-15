@@ -326,29 +326,6 @@ html[data-boot="warm"] .boot-status {
   html[data-boot="warm"] .boot-word-ink { animation: none !important; clip-path: none; }
 }
 
-/* Reusable brand entrance: wrap any VS.brandMark in .logo-anim to get the
-   splash's tile pop and the two strokes drawn once (empty states, a manual
-   refresh). The splash's own .boot-mark uses the same keyframes. */
-.logo-anim { display: inline-flex; }
-.logo-anim .brand-mark {
-  animation: boot-pop 380ms var(--ease-out) var(--boot-tile) both;
-}
-.logo-anim .brand-mark-bar,
-.logo-anim .brand-mark-v {
-  stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0;
-  animation: boot-draw var(--boot-draw-dur) cubic-bezier(.5, .05, .25, 1) both;
-}
-.logo-anim .brand-mark-bar { animation-delay: var(--boot-bar); }
-.logo-anim .brand-mark-v { animation-delay: var(--boot-v); }
-@media (prefers-reduced-motion: reduce) {
-  .logo-anim .brand-mark, .logo-anim .brand-mark-bar, .logo-anim .brand-mark-v {
-    animation: none !important;
-  }
-  .logo-anim .brand-mark-bar, .logo-anim .brand-mark-v {
-    stroke-dashoffset: 0; opacity: 1;
-  }
-}
-
 /* 9. The one loop: the live mic. It is a listening status, not decoration. */
 @keyframes mic-pulse {
   0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bad) 40%, transparent); }

@@ -55,6 +55,31 @@ assert.equal(
   '<p aria-label="Close">Close</p>Home');
 assert.deepEqual(chunks(['<button aria-label="Close">Close</button>']),
   ['<button aria-label="Close">Close</button>']);
+// Task 3 holes: English identity for every new composition/key below.
+assert.equal(VS.t("Now"), "Now");
+assert.equal(VS.t("Shared with you"), "Shared with you");
+assert.equal(VS.t("DONE"), "DONE");
+assert.equal(VS.t("NOTE"), "NOTE");
+assert.equal(VS.t("WARNING"), "WARNING");
+assert.equal(VS.t("ERROR"), "ERROR");
+assert.equal(VS.t("Error:"), "Error:");
+assert.equal(VS.t("Warning:"), "Warning:");
+assert.equal(VS.t("Close notification"), "Close notification");
+assert.equal(VS.msg("{count} in a row", { count: VS.uiCount(2, "day") }), "2 days in a row");
+assert.equal(VS.msg("{count} in a row", { count: VS.uiCount(3, "day") }), "3 days in a row");
+assert.equal(
+  VS.msg("{label}, {count} to try again", { label: VS.msg("{current} of {total}", { current: 3, total: 10 }), count: VS.uiCount(2, "attempt") }),
+  "3 of 10, 2 attempts to try again");
+assert.equal(
+  VS.msg("{count} a day · goal {goal}", { count: VS.uiCount(10, "new word"), goal: VS.t("Off") }),
+  "10 new words a day · goal Off");
+assert.equal(
+  VS.msg("{voice} · effects {state}", { voice: VS.t("British"), state: VS.t("on") }),
+  "British · effects on");
+assert.equal(VS.msg("Level {level}", { level: "B1" }), "Level B1");
+assert.equal(VS.msg("Hear {word}", { word: "borrow" }), "Hear borrow");
+assert.equal(pageTitle({ title: () => "Shared with you" }), "Shared with you · VOLISH");
+assert.equal(pageTitle({ title: () => "Word", contentTitle: () => "Home" }), "Home · VOLISH");
 
 /* ── Arabic mode ─────────────────────────────────────────────────────── */
 assert.equal(VS.setLang("ar"), "ar");
@@ -104,6 +129,38 @@ assert.equal(VS.t("Interface language"), "لغة الواجهة");
 // Native names stay own-script even while the UI is Arabic.
 assert.equal(VS.native("native-language:en"), "English");
 assert.equal(VS.native("native-language:ar"), "العربية");
+// Task 3 holes in Arabic: fully-Arabic compositions, stamps/prefixes, guards.
+assert.equal(VS.t("Now"), "الآن");
+assert.equal(VS.t("Shared with you"), "ما تمت مشاركته معك");
+assert.equal(VS.t("DONE"), "تم");
+assert.equal(VS.t("NOTE"), "ملاحظة");
+assert.equal(VS.t("WARNING"), "تحذير");
+assert.equal(VS.t("ERROR"), "خطأ");
+assert.equal(VS.t("Error:"), "خطأ:");
+assert.equal(VS.t("Warning:"), "تحذير:");
+assert.equal(VS.t("Close notification"), "إغلاق الإشعار");
+assert.equal(VS.msg("{count} in a row", { count: VS.uiCount(2, "day") }), "يومان على التوالي");
+assert.equal(VS.msg("{count} in a row", { count: VS.uiCount(3, "day") }), "3 أيام على التوالي");
+assert.equal(VS.msg("{count} in a row", { count: VS.uiCount(1, "day") }), "1 يوم على التوالي");
+assert.equal(
+  VS.msg("{label}, {count} to try again", { label: VS.msg("{current} of {total}", { current: 3, total: 10 }), count: VS.uiCount(2, "attempt") }),
+  "3 من 10، محاولتان للمحاولة مجددًا");
+assert.equal(
+  VS.msg("{count} a day · goal {goal}", { count: VS.uiCount(10, "new word"), goal: VS.t("Off") }),
+  "10 كلمات جديدة يوميًا · الهدف: متوقف");
+assert.equal(
+  VS.msg("{voice} · effects {state}", { voice: VS.t("British"), state: VS.t("on") }),
+  "بريطاني · المؤثرات الصوتية مفعّلة");
+assert.equal(VS.msg("Level {level}", { level: "B1" }), "المستوى B1");
+assert.equal(VS.msg("Hear {word}", { word: "borrow" }), "استمع إلى borrow");
+assert.equal(pageTitle({ title: () => "Shared with you" }), "ما تمت مشاركته معك · VOLISH");
+assert.equal(pageTitle({ title: () => "Shared with you", contentTitle: () => "Home" }), "Home · VOLISH");
+assert.equal(pageTitle({ title: () => "Word", contentTitle: () => "Home" }), "Home · VOLISH");
+// Calques flagged by the PR audit are gone from the touched entries.
+assert.equal(messages["All done"], "تم كل شيء");
+assert.ok(!messages["Nothing due"].includes("مستحقة"));
+assert.ok(!messages["due today"].includes("مستحقة"));
+assert.ok(!messages["Nothing is waiting. Add a word, or get ahead below."].includes("مستحقة"));
 
 /* ── Switching back to English restores the identity (cache safe). ───── */
 assert.equal(VS.setLang("en"), "en");

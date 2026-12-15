@@ -38,8 +38,11 @@
 .btn-good { background: var(--good-soft); border-color: transparent; color: var(--good); }
 .btn-bad  { background: var(--bad-soft);  border-color: transparent; color: var(--bad); }
 @media (hover: hover) {
-  .btn-good:hover { background: color-mix(in srgb, var(--good-soft) 82%, var(--good)); }
-  .btn-bad:hover { background: color-mix(in srgb, var(--bad-soft) 82%, var(--bad)); }
+  /* 95% soft: at 82% the hover text fell to 3.9:1 (impeccable detector,
+     Round 3 D1). Computed at 95%: good 4.70:1 light / 6.28:1 night,
+     bad 4.74:1 / 6.43:1 — hover stays visible, text stays AA. */
+  .btn-good:hover { background: color-mix(in srgb, var(--good-soft) 95%, var(--good)); }
+  .btn-bad:hover { background: color-mix(in srgb, var(--bad-soft) 95%, var(--bad)); }
 }
 .btn-lg { min-height: var(--btn-lg-h); padding: 0 var(--s-5); font-size: var(--text-md); border-radius: var(--r-md); }
 .btn-block { width: 100%; }

@@ -27,7 +27,7 @@
   .swatch i { width: 56px; height: 56px; border-radius: var(--r-md); border: 1px solid var(--line-strong); display: block; }
   .swatch span { font-size: var(--text-xs); color: var(--ink-2); font-family: var(--font-mono); }
   .row { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
-  .type-row { display: grid; gap: var(--s-1); padding-block: var(--s-2); border-bottom: 1px solid var(--line); }
+  .type-row { display: grid; gap: var(--s-1); padding-block: var(--s-4); padding-bottom: 16px; border-bottom: 1px solid var(--line); }
   .type-row span { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-3); }
   .scale { display: flex; align-items: end; gap: var(--s-3); flex-wrap: wrap; }
   .scale i { display: block; background: var(--brand-fill); border-radius: var(--r-xs); }
@@ -76,7 +76,7 @@
     <div class="type-row"><span>--text-3xl · 700 · --lh-word</span><span style="font-size:var(--text-3xl);font-weight:700;line-height:var(--lh-word);color:var(--ink);font-family:var(--font-body)">The word being learned</span></div>
     <div class="type-row"><span>--text-2xl · page h1 at every width</span><span style="font-size:var(--text-2xl);font-weight:700;color:var(--ink);font-family:var(--font-body)">Your words</span></div>
     <div class="type-row"><span>--text-lg · 600</span><span style="font-size:var(--text-lg);font-weight:600;color:var(--ink);font-family:var(--font-body)">Section title</span></div>
-    <div class="type-row"><span>--text-md · body</span><span style="font-size:var(--text-md);color:var(--ink);font-family:var(--font-body)">Body text at 17px reads easier over long sessions. The word <span class="mark">borrow</span> carries the highlighter.</span></div>
+    <div class="type-row"><span>--text-md · body</span><span style="font-size:var(--text-md);color:var(--ink);font-family:var(--font-body)">Body text at 17px reads easier over long sessions. The word <span class="mark" style="color:var(--on-mark)">borrow</span> carries the highlighter.</span></div>
     <div class="type-row"><span>--text-xs · meta floor 13px</span><span style="font-size:var(--text-xs);color:var(--ink-3);font-family:var(--font-body)">Hints and counts never go below this.</span></div>
   </section>
 

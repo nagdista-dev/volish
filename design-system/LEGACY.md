@@ -62,6 +62,19 @@
 | R2-19 | Confetti z + .final radius warts | **resolved** --z-rain/--r-xl, allowlists deleted (4fd6f81) |
 | R2-20 | Boot inline sync gaps | **resolved**: check_system_pages now verifies page.html boot inline hexes are exactly --paper/--ink (light+night) and VS_BOOT sweep/disc/fade equal --boot-sweep-dur/--boot-disc-dur/--boot-fade-dur; fixture (xi4) both directions |
 
+## Round 3 addendum (2026-12-15)
+
+| # | Item | Status |
+|---|---|---|
+| R3-01 | R2-11 tap-word-common retained as test-asserted hook | **resolved DELETE** (18b6c88): zero CSS/JS consumers since 5467801; retention was circular (test asserted the producer). Test repointed to behaviour. See DECISIONS D-012 |
+| R3-02 | btn-good/btn-bad hover text 3.92:1 (detector D1, gate-blind) | **resolved RETUNE** (01c218b): hover mix 82%→95% soft (4.70/4.74 light, 6.28/6.43 night, computed) |
+| R3-03 | Focus ring on soft grounds 2.79–2.99:1 (teal/rose/amber light) | **resolved RETUNE** (9fd3910): light mix 72%→80% (worst 3.26:1 matrix-verified) |
+| R3-04 | provider-claude on own soft 3.94:1; violet-night hover label 4.61:1; ink-3/mark-soft night 4.53:1 | **resolved RETUNE** (9fd3910): #a54d2f (4.88:1 soft), #7760cc (4.85:1), night ink-3 #a8a59c (4.81:1); all now gated |
+| R3-05 | Dead CSS/JS hooks (Audit D-E E1) | **resolved DELETE** (fc795f2): .start-level-card/code, .start-selectwrap forced block, bare .choice branches, VS._MAX_NOTE_BODY, .logo-anim + brand-mark-bar/-v hooks |
+| R3-06 | .layout-opt has no tap floor (only choice fork without one) | **resolved FIX** (ce069e2): min-height var(--tap) |
+| R3-07 | Gate artifacts: multi-token shadows warn, .32s misread as 32s, nested-calc durations leak | **resolved GATE-FIX** (850575f): G1/G2/G3 + fixtures (xx)-(xxii) |
+| R3-08 | Mutation-test GAPs: negative letter-spacing, a11y presence blocks, system-page structure, VS_BOOT | **resolved FIXTURES + live mutation**: (xxiii)-(xxvii) fixtured; VS_BOOT live mutation proven (451≠450 fails, restored) |
+
 Verified-clean negatives (Phase 1 + re-verified Phase 8): 0 transition:all,
 0 float/table layout, 0 commented-out code, 0 orphan files, 0 duplicate
 loads, 0 hex in enforced surfaces, 0 non-canonical breakpoints.

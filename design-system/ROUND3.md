@@ -15,17 +15,17 @@ User edit `.agents/product-marketing.md` (uncommitted) — untouched throughout.
 ## Tasks (brief § → owner → status)
 | # | Task | Owner | Status |
 |---|---|---|---|
-| A1 | Desktop-width identity: controlled-width BEFORE (620a010 pre-R1, 59a6e11 R2-start) vs AFTER at 390/768/1280/1600 light+dark LTR/RTL, headless Chrome explicit viewports | Orchestrator (harness) + V-visual reviewer | harness next |
-| A2 | forced-colors, violet-light + all 18 accents contrast/states, print/PDF, reduced-motion — real captures | Orchestrator + a11y reviewer | pending harness |
-| A3 | Live site check if URL exists (identify pipeline) | Orchestrator | pending |
-| B | Warnings 41 → lowest truthful; convert shadow/duration literals provably, lower ratchets; og + boot literals disposition | Orchestrator (tokens/check single owner) | pending audit |
-| C1 | Picker keyboard wrap decision (APG evidence) | Orchestrator + a11y reviewer | pending audit |
-| C2 | ≤2px snaps review per site at widths | Orchestrator + visual reviewer | pending harness |
-| C3 | Variant duplicates R3/R4/R8/R10 re-challenge | Orchestrator | pending audit |
-| C4 | `tap-word-common` contract/document | Orchestrator | pending audit |
-| D | Detector 9 specimen findings → principled exemption; doctor clean; mutation-test every gate rule | Orchestrator | pending |
-| E | Perf (CSS/requests) + axe scan light/dark/RTL; dead CSS/JS removal (prove-before-delete) | Orchestrator + perf/a11y reviewers | pending |
-| F | CI/pre-commit gate proven; contributor docs; docs↔code agreement script; tag `design-system-v1`; CHANGELOG; branch hygiene | Orchestrator | pending |
+| A1 | Desktop-width identity: controlled-width BEFORE (620a010, 59a6e11) vs AFTER at 390/768/1280/1600 light+dark LTR/RTL, headless Chrome CDP | Orchestrator (harness) + V-visual reviewer | IN PROGRESS — harness v2 seeded captures at /tmp/opencode/r3/caps (pre620 done, r2start+head finishing; r2start night+head violet-390 recapture via UI clicks) |
+| A2 | forced-colors, violet-light + all 18 accent combos contrast/states, print/PDF, reduced-motion | Orchestrator + a11y reviewer | contrast matrix DONE (9fd3910); forced/reduced/violet/print captures in harness specials |
+| A3 | Live site: https://volish.nagdista.com (Pages on push to main, pages.yml) | Orchestrator | pipeline identified; live check after merge |
+| B | Warnings 41 → 39 lines (composites 29→26 decls, durations 26→22); og keep-with-reason; boot already gated | Orchestrator | DONE 850575f (Tier1+Tier2+G1/G2/G3, wallet ring fix) |
+| C1 | Picker keyboard: KEEP native radios (D-010) | Orchestrator + Audit C | DONE (decision recorded; keyboard test in verification) |
+| C2 | ≤2px snaps: all 14 keep (Audit C code-level + captures) | Orchestrator + visual reviewer | DONE per Audit C; visual confirm in A1 diff |
+| C3 | Variants R3/R4/R8/R10 keep with reasons; docs subsection + .layout-opt floor | Orchestrator | DONE ce069e2 |
+| C4 | `tap-word-common`: DELETE (no consumer; D-012) | Orchestrator | DONE 18b6c88 |
+| D | Detector: fixed product hover defect + specimen-local; 0 anti-patterns, doctor clean (01c218b). Mutation fixtures (xxiii)-(xxvii) + live VS_BOOT mutation (8ca7551) | Orchestrator | DONE |
+| E | Dead CSS/JS E1 deletions (fc795f2); axe sweep script written (/tmp/opencode/r3/axe.py) run after captures; perf sizes in VISUAL_REPORT | Orchestrator + reviewers | axe pending captures |
+| F | CI workflow + pre-commit (1631586; run 49635972576 completed success on branch push); docs sync (ce069e2); tag + branch hygiene at merge | Orchestrator | CI DONE; tag/hygiene at closeout |
 | P5 | Independent verification (author ≠ verifier) + fix loop | Reviewers | last |
 
 ## Evidence links

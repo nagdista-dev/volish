@@ -295,7 +295,7 @@
           .filter((v) => v !== "due" || counts[v] || f.status === "due")
           .map((v) => html`
           <button class="lib-tab" type="button" data-action="lib-status" data-value="${v}" aria-pressed="${f.status === v}">
-            <span>${F.STATUS[v]}</span><span class="lib-tab-n">${counts[v]}</span>
+            <span>${VS.t(F.STATUS[v])}</span><span class="lib-tab-n">${counts[v]}</span>
           </button>`)}
       </div>`;
   }

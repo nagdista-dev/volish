@@ -114,6 +114,10 @@ for (const [k, p, v] of [
   ["Retry checking {title}", "title", "Some channel"], ["Remove {title}", "title", "Some channel"],
   ["Latest video: {title}", "title", "Some video"],
 ]) assert.equal(VS.msg(k, { [p]: v }), k.replace("{" + p + "}", v), k);
+// Library status tabs: VS.t(F.STATUS[v]) in views/library.js — English
+// identity for every tab label (the count stays a bare numeral beside it).
+for (const label of ["All", "New", "Learning", "Mastered", "Due today"])
+  assert.equal(VS.t(label), label, label);
 
 /* ── Arabic mode ─────────────────────────────────────────────────────── */
 assert.equal(VS.setLang("ar"), "ar");
@@ -223,6 +227,13 @@ assert.equal(VS.t("Its meaning is filling in — then it's ready in Learn."), "�
 assert.equal(VS.t("Their meanings are filling in — then they're ready in Learn."), "معانيها قيد الاستكمال الآن — ثم تصبح جاهزة في قسم «تعلّم».");
 assert.equal(VS.t("It's waiting for you in Learn."), "تنتظرك في قسم «تعلّم».");
 assert.equal(VS.t("They're waiting for you in Learn."), "تنتظرك في قسم «تعلّم».");
+// Library status tabs in Arabic: invariant status predicates (no noun is
+// counted beside the bare numeral, so no uiCount agreement applies);
+// "Due today" reuses the nav precedent for "due today".
+for (const [label, ar] of [
+  ["All", "الكل"], ["New", "جديد"], ["Learning", "التعلّم"],
+  ["Mastered", "متقَن"], ["Due today", "للمراجعة اليوم"],
+]) assert.equal(VS.t(label), ar, label);
 // Calques flagged by the PR audit are gone from the touched entries.
 assert.equal(messages["All done"], "تم كل شيء");
 assert.ok(!messages["Nothing due"].includes("مستحقة"));

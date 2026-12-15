@@ -90,7 +90,7 @@
 .practice-stage-node .icon { width: var(--icon-xs); height: var(--icon-xs); }
 .practice-stage-copy { display: grid; gap: var(--s-05); min-width: 0; }
 .practice-stage-label { color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-word); }
-.practice-stage-meta { color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.practice-stage-meta { color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-145); overflow-wrap: anywhere; }
 .practice-stage.is-done .practice-stage-node { background: var(--surface-2); color: var(--ink-2); }
 .practice-stage.is-now .practice-stage-node {
   border-color: var(--brand-fill); background: var(--brand-fill); color: var(--on-brand);
@@ -148,10 +148,10 @@
 }
 .practice-ico .icon { width: 20px; height: 20px; }
 .practice-copy { display: grid; gap: var(--s-05); min-width: 0; }
-.practice-title { color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-word); }
+.practice-title { color: var(--ink); font-size: var(--text-md); font-weight: 600; line-height: var(--lh-tight); }
 .practice-detail {
   display: flex; align-items: center; gap: var(--s-1);
-  color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: 1.35; overflow-wrap: anywhere;
+  color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-145); overflow-wrap: anywhere;
 }
 /* Done today stays ink with a tick, never green: green is right/wrong. */
 .practice-detail .icon { width: var(--icon-xs); height: var(--icon-xs); flex: none; color: var(--ink-2); }
@@ -229,6 +229,6 @@
   padding: var(--s-5);
 }
 .practice-empty .practice-ico { width: 48px; height: 48px; }
-.practice-empty h2 { margin: 0; font-size: var(--text-md); font-weight: 600; line-height: var(--lh-tight); }
+/* The empty-state h2 takes the base section role (xl/600/tight/head). */
 .practice-empty p { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal); max-width: 42ch; }
 .practice-empty-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }

@@ -233,7 +233,7 @@
       <section class="p-answers">
         <p class="p-fold-hint">Fold along the dashed line to hide the answers.</p>
         <section class="p-key">
-          <h3>${title}</h3>
+          <h2>${title}</h2>
           <ol>${rows.map((r) => html`<li>${r}</li>`)}</ol>
         </section>
       </section>`;

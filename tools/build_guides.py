@@ -648,7 +648,7 @@ def footer_html(page: dict) -> str:
   </div>
   <nav class="foot-nav" aria-label="موقع ڤوليش">
     <div class="foot-col">
-      <h2 class="foot-head">استكشف</h2>
+      <p class="foot-head">استكشف</p>
       <div class="foot-links">
         <a href="/">افتح التطبيق</a>
         <a href="/ar/"{cur("/ar/")}>الدليل العربي</a>
@@ -657,7 +657,7 @@ def footer_html(page: dict) -> str:
       </div>
     </div>
     <div class="foot-col">
-      <h2 class="foot-head">تعلّم</h2>
+      <p class="foot-head">تعلّم</p>
       <div class="foot-links">
         <a href="/ar/best-vocabulary-apps/"{cur("/ar/best-vocabulary-apps/")}>أفضل التطبيقات</a>
         <a href="/ar/how-to-memorize-english-words/"{cur("/ar/how-to-memorize-english-words/")}>طريقة الحفظ</a>
@@ -666,7 +666,7 @@ def footer_html(page: dict) -> str:
       </div>
     </div>
     <div class="foot-col foot-col-machines">
-      <h2 class="foot-head">للآلات</h2>
+      <p class="foot-head">للآلات</p>
       <div class="foot-links">
         <a href="/llms.txt">llms.txt</a>
         <a href="/llms-full.txt">llms-full.txt</a>
@@ -693,7 +693,7 @@ def footer_html(page: dict) -> str:
   </div>
   <nav class="foot-nav" aria-label="VOLISH site">
     <div class="foot-col">
-      <h2 class="foot-head">Explore</h2>
+      <p class="foot-head">Explore</p>
       <div class="foot-links">
         <a href="/">Open the app</a>
         <a href="/en/"{cur("/en/")}>English guide</a>
@@ -702,7 +702,7 @@ def footer_html(page: dict) -> str:
       </div>
     </div>
     <div class="foot-col">
-      <h2 class="foot-head">Learn</h2>
+      <p class="foot-head">Learn</p>
       <div class="foot-links">
         <a href="/en/best-vocabulary-apps/"{cur("/en/best-vocabulary-apps/")}>Best vocabulary apps</a>
         <a href="/en/how-to-memorize-english-words/"{cur("/en/how-to-memorize-english-words/")}>How to memorize words</a>
@@ -711,7 +711,7 @@ def footer_html(page: dict) -> str:
       </div>
     </div>
     <div class="foot-col foot-col-machines">
-      <h2 class="foot-head">For machines</h2>
+      <p class="foot-head">For machines</p>
       <div class="foot-links">
         <a href="/llms.txt">llms.txt</a>
         <a href="/llms-full.txt">llms-full.txt</a>

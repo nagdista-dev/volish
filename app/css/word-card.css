@@ -48,7 +48,7 @@
   margin: 0; min-width: 0;
   font-family: var(--font-word); font-weight: 700;
   font-size: calc(var(--text-word) * 1.35);
-  line-height: 1.02; letter-spacing: var(--track-word);
+  line-height: var(--lh-none); letter-spacing: var(--track-word);
   overflow-wrap: anywhere;
 }
 .word-title-tools { display: inline-flex; align-items: center; gap: var(--s-2); flex: none; }
@@ -98,7 +98,7 @@
 }
 .word-ar-label {
   flex: none; margin: 0;
-  font-size: var(--text-2xs); font-weight: 600; color: var(--ink-3);
+  font-size: var(--text-xs); font-weight: 600; color: var(--ink-3);
 }
 .word-hero-ar {
   flex-wrap: wrap;
@@ -165,7 +165,7 @@
   .word-menu-item:focus-visible .word-menu-ico { color: var(--brand); }
 }
 .word-menu-text b { display: block; font-size: var(--text-sm); font-weight: 600; }
-.word-menu-text small { display: block; font-size: var(--text-2xs); color: var(--ink-3); line-height: 1.35; }
+.word-menu-text small { display: block; font-size: var(--text-xs); color: var(--ink-3); line-height: var(--lh-145); }
 .word-menu-panel .btn { justify-content: flex-start; }
 /* Delete is a quiet row among its neighbours: ink, never red, until the
    final confirm spends the colour. */
@@ -195,7 +195,7 @@
   display: flex; align-items: center; flex: 0 1 auto;
   max-width: 12rem; min-width: 0; min-height: 48px; margin: 0;
   font-family: var(--font-word); font-size: var(--text-sm); font-weight: 700;
-  line-height: 1.2; color: var(--ink);
+  line-height: var(--lh-tight); color: var(--ink);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .word-chapter-nav { flex: 1 1 0; min-width: 0; }
@@ -253,9 +253,9 @@
 .word-chapter + .word-chapter {
   border-top: 1px solid color-mix(in srgb, var(--line) 74%, transparent);
 }
+/* Chapter titles are h2: the base section role (xl/600/tight/track-head). */
 .word-chapter-title {
   margin: 0 0 var(--s-4);
-  font-size: var(--text-lg); font-weight: 700; line-height: var(--lh-word);
   color: var(--ink); text-wrap: balance;
 }
 .word-chapter-body { min-width: 0; }
@@ -319,7 +319,7 @@
 /* ── Meaning and example ────────────────────────────────────────── */
 .word-definition {
   margin: 0; max-width: 64ch;
-  font-size: var(--text-lg); line-height: var(--lh-155); font-weight: 500;
+  font-size: var(--text-lg); line-height: var(--lh-relaxed); font-weight: 500;
   color: var(--ink); text-wrap: pretty;
 }
 .word-other { margin-top: var(--s-2); min-height: var(--tap); font-size: var(--text-sm); }
@@ -327,7 +327,7 @@
 .word-example blockquote {
   margin: 0; max-width: 62ch; padding: 0; border: 0;
   font-family: var(--font-ipa); font-style: italic; font-weight: 400;
-  font-size: calc(var(--text-lg) + 1px); line-height: var(--lh-155); color: var(--ink);
+  font-size: var(--text-lg); line-height: var(--lh-relaxed); color: var(--ink);
 }
 .word-ex-tools {
   display: flex; flex-wrap: wrap; align-items: center;
@@ -338,7 +338,7 @@
   display: inline-flex; align-items: center; gap: var(--s-15);
   width: auto; height: auto; min-height: var(--tap); padding: 0;
   border: 0; background: none; color: var(--ink-2);
-  font: 600 var(--text-sm)/1 var(--font-body); cursor: pointer;
+  font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-none); cursor: pointer;
 }
 .word-hear .icon { width: var(--icon-xs); height: var(--icon-xs); }
 @media (hover: hover) {
@@ -363,19 +363,19 @@
   column-gap: var(--s-3); row-gap: var(--s-1); align-items: baseline;
   font-size: var(--text-md); line-height: var(--lh-normal);
 }
-.word-mistake-lab { font-size: var(--text-2xs); font-weight: 700; letter-spacing: .05em; }
+.word-mistake-lab { font-size: var(--text-xs); font-weight: 700; letter-spacing: var(--track-caps); }
 .word-mistake-lab.is-avoid { color: var(--bad); }
 .word-mistake-lab.is-say { color: var(--good); }
 .word-mistake-right { font-weight: 600; color: var(--ink); }
 .word-mistake-why {
   grid-column: 2; margin: 0;
-  font-size: var(--text-sm); color: var(--ink-2); line-height: var(--lh-155);
+  font-size: var(--text-sm); color: var(--ink-2); line-height: var(--lh-145);
 }
 
 /* ── Remember: the learner's hook, in their own words ───────────── */
 .word-remember-text {
   margin: 0; max-width: 62ch;
-  font-size: calc(var(--text-lg) - 1px); line-height: var(--lh-relaxed); color: var(--ink);
+  font-size: var(--text-lg); line-height: var(--lh-relaxed); color: var(--ink);
 }
 
 /* ── Words around it ─────────────────────────────────────────────── */
@@ -384,13 +384,13 @@
   display: grid; grid-template-columns: 6rem minmax(0, 1fr);
   column-gap: var(--s-3); align-items: baseline;
 }
-.word-around-row dt { margin: 0; font-size: var(--text-2xs); font-weight: 600; color: var(--ink-3); }
-.word-around-row dd { margin: 0; font-size: var(--text-md); line-height: var(--lh-155); color: var(--ink); }
+.word-around-row dt { margin: 0; font-size: var(--text-xs); font-weight: 600; color: var(--ink-3); }
+.word-around-row dd { margin: 0; font-size: var(--text-md); line-height: var(--lh-relaxed); color: var(--ink); }
 
 /* ── Sounds ──────────────────────────────────────────────────────── */
 .word-sound-line {
   margin: 0 0 var(--s-2); max-width: 66ch;
-  font-size: var(--text-md); line-height: 1.65; color: var(--ink-2);
+  font-size: var(--text-md); line-height: var(--lh-relaxed); color: var(--ink-2);
 }
 .word-sound-line b { color: var(--ink); font-weight: 600; }
 .word-sound-line:last-child { margin-bottom: 0; }
@@ -400,37 +400,39 @@
 .word-memory-head { margin: 0 0 var(--s-6); }
 /* No mark and no oversized title: the cream page itself is the signature,
    and this heading sits level with "Meaning" across the spread. */
+/* Memory title is h2: the base section role (xl/600/tight/track-head). */
 .word-memory-title {
-  margin: 0; font-size: var(--text-lg); font-weight: 700; line-height: var(--lh-word);
+  margin: 0;
   color: var(--ink); text-wrap: balance;
 }
 .word-memory-fact {
   margin: var(--s-2) 0 0;
-  font-size: var(--text-2xs); font-weight: 600; color: var(--ink-3);
+  font-size: var(--text-xs); font-weight: 600; color: var(--ink-3);
 }
 .word-mem-sec {
   padding-block: var(--s-5);
   border-top: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
   scroll-margin-top: calc(env(safe-area-inset-top) + var(--word-rail-h) + var(--s-4));
 }
-.word-mem-title { margin: 0 0 var(--s-3); font-size: var(--text-md); font-weight: 700; line-height: var(--lh-tight); }
+/* Mem titles are h3: the base card role (lg/600/tight/track-head). */
+.word-mem-title { margin: 0 0 var(--s-3); }
 .word-mem-body { min-width: 0; }
 
 .word-band-note {
   margin: 0 0 var(--s-3);
-  font-size: var(--text-sm); line-height: var(--lh-155); color: var(--ink-2);
+  font-size: var(--text-sm); line-height: var(--lh-145); color: var(--ink-2);
 }
 .word-met-quote {
   margin: 0;
   font-family: var(--font-ipa); font-style: italic;
-  font-size: var(--text-md); line-height: 1.65; color: var(--ink);
+  font-size: var(--text-md); line-height: var(--lh-relaxed); color: var(--ink);
 }
-.word-met-source { margin: var(--s-2) 0 0; font-size: var(--text-2xs); color: var(--ink-3); }
+.word-met-source { margin: var(--s-2) 0 0; font-size: var(--text-xs); color: var(--ink-3); }
 .word-write { margin-top: var(--s-3); justify-self: start; }
 
 /* Where you met it and your sentences are the learner's own writing: no
    extra card around them, just their words and a quiet action. */
-.word-memory-register .mine li { line-height: var(--lh-155); }
+.word-memory-register .mine li { line-height: var(--lh-relaxed); }
 .word-memory-register .mine li + li { border-top: 1px solid color-mix(in srgb, var(--line) 64%, transparent); padding-top: var(--s-2); }
 
 /* Recall: the path and its six stops. The shared .ruler-mini keeps its
@@ -480,7 +482,7 @@
 .word-tags-list .tag {
   min-height: 0; padding: 0; border: 0; border-radius: 0;
   background: none; color: var(--ink-3);
-  font-size: var(--text-2xs); font-weight: 600;
+  font-size: var(--text-xs); font-weight: 600;
   text-decoration: underline 1px dotted color-mix(in srgb, var(--ink-3) 46%, transparent);
   text-underline-offset: 4px;
 }
@@ -510,7 +512,7 @@
   display: flex; justify-content: space-between; align-items: baseline;
   gap: var(--s-3); margin-top: var(--s-6); padding-top: var(--s-4);
   border-top: 1px solid var(--line-strong);
-  font-size: var(--text-2xs); color: var(--ink-3);
+  font-size: var(--text-xs); color: var(--ink-3);
 }
 .word-memory-foot-label { font-weight: 600; }
 .word-memory-foot-value { font-weight: 700; color: var(--ink-2); }
@@ -560,7 +562,7 @@
 }
 .word-prevnext-label {
   display: inline-flex; align-items: center; gap: var(--s-1);
-  font-size: var(--text-2xs); font-weight: 700;
+  font-size: var(--text-xs); font-weight: 700;
   letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink-3);
 }
 .word-prevnext-word {
@@ -572,7 +574,7 @@
 .word-shortcuts {
   display: none;
   margin: var(--s-5) 0 0; text-align: center;
-  font-size: var(--text-2xs); color: var(--ink-3);
+  font-size: var(--text-xs); color: var(--ink-3);
 }
 @media (pointer: fine) { .word-shortcuts { display: block; } }
 
@@ -612,8 +614,10 @@
 
 /* ── Edit and AI, on the same page ──────────────────────────────── */
 .word-edit-wrap, .word-ai-wrap { display: grid; gap: var(--s-4); padding: var(--s-6) 0 var(--s-8); }
-.word-edit-head h1, .word-edit-head h2 { font-size: var(--text-xl); }
-.word-edit-head h1 span, .word-edit-head h2 span { color: var(--ink-2); font-weight: 600; }
+/* Both edit heads are a single h1 ("Edit “word”" / "Fill in “word” with AI",
+   shared.js) — title-compact role; there is no h2 branch (dead selector). */
+.word-edit-head h1 { font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-tight); letter-spacing: var(--track-head); }
+.word-edit-head h1 span { color: var(--ink-2); font-weight: 600; }
 .word-edit-head .hint { margin-top: var(--s-05); }
 .word-ai-wrap { grid-template-columns: minmax(0, 1fr); }
 .word-ai-wrap > * { min-width: 0; }
@@ -700,7 +704,7 @@
   .word-card-title.word-hero-word { font-size: calc(var(--text-word) * 1.32); }
   .word-sense { font-size: var(--text-md); }
   .word-hero-ar { margin-top: var(--s-4); padding-top: var(--s-3); }
-  .word-hero-ar [lang="ar"] { font-size: calc(2.125rem * var(--arabic-scale)); line-height: var(--lh-155); }
+  .word-hero-ar [lang="ar"] { font-size: calc(2.125rem * var(--arabic-scale)); line-height: var(--lh-arabic); }
   .word-hero-actions { gap: var(--s-2); }
   .word-practise-hero .word-practise-btn { padding-inline: var(--s-3); }
 
@@ -713,7 +717,7 @@
 
   .word-reading { padding: var(--s-6) var(--word-pad) var(--s-7); }
   .word-chapter { padding-block: var(--s-6); }
-  .word-chapter-title { font-size: var(--text-md); margin-bottom: var(--s-3); }
+  .word-chapter-title { margin-bottom: var(--s-3); }
   .word-definition { font-size: var(--text-md); }
   .word-example blockquote { font-size: var(--text-lg); }
   .word-memory-register {

@@ -277,9 +277,46 @@ below the home stage h1 display clamp (≥32.5px) and above sections.
 
 TBD.
 
-## Phase 4 — Enforcement
+## Phase 4 — Enforcement (spec, implemented after migration)
 
-TBD.
+Static gates in `tools/check.py` (+ bidirectional fixtures in
+`tools/tests/test_design_tokens.py`), all mutation-tested:
+
+- **T1 role sizes:** `font-size` on heading-ish selectors (h1–h3 elements or
+  classes matching title|head) only in role-home files (base.css,
+  components.css, shell.css, views/home.css, views/articles.css,
+  views/learn.css, views/start.css, views/votube.css, word-card.css,
+  website site/guide/about.css) — and there only as `--text-*` tokens
+  (existing gate). View files outside the list may not size a heading.
+- **T2 floors:** every `--text-*` token ≥ 12px at scale 1 (badge == 12px
+  exactly); print.css em sizes < .9em fail (9pt floor); boot clamps are
+  allowlisted brand type with a 12px floor asserted in the browser gate.
+- **T3 line-height:** raw numeric line-height literals fail outside a
+  reasoned allowlist (role definitions, reader user-pref vars, tap-target
+  geometry). Token values via `--lh-*` only.
+- **T4 numeric features:** any `font-feature-settings` fails (no allowlist
+  entries expected); `font-variant-numeric` other than tabular-nums fails;
+  tabular-nums only on an enumerated selector allowlist (counters/stats/
+  timers/columns) — new sites must classify first.
+- **T5 Arabic tracking:** letter-spacing ≠ 0 on [lang="ar"]/:dir(rtl)
+  Arabic rules fails.
+- Retired tokens (`--text-2xs`, `--lh-155`) fail via the existing
+  undefined-token path if referenced again.
+
+Browser gate (`tools/type_measure.py --check`, reusing the harness):
+per screen × width (360/390/768/1280/1600 sampled in CI decision below):
+exactly 1 visible h1; no skipped levels in visible heading order;
+h2 sizes ∈ {20, 24} (×1.12 Arabic variants), h3 == 20 (×1.12 ar),
+h1 == 30 or display/word/title-clamp or compact-20 allowlist by screen;
+no h3 larger than any h2 on the same screen (sr-only headings exempt
+from size asserts, included in order); no heading < 20px;
+`.home-hello` == 30px and `.wallet-word` == 20px probes; every visible
+text row ≥ 12px except about `.mini-*`; every input/select/textarea
+≥ 16px at 360/390; zero clipped rows except the intentional-ellipsis
+allowlist (library `.lib-ex`, adjudicated). CI wiring: decide by measured
+runtime/stability — static gates always in CI via design-check; browser
+gate wired only if a reduced run is fast and flake-free, else documented
+run-book in DESIGN_SYSTEM.md.
 
 ## Phase 5 — Verification
 

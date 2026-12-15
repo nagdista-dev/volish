@@ -65,7 +65,7 @@
 .sense-opt[aria-pressed="true"] { border-color: var(--brand); background: var(--surface); }
 .sense-opt:disabled, .ar-pick-opt:disabled { opacity: var(--disabled-opacity); pointer-events: none; cursor: default; }
 .btn kbd {
-  font: 600 var(--text-xs)/1 var(--font-mono); padding: 3px var(--s-15); border-radius: var(--r-sm); min-width: 0;
+  font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 600; line-height: var(--lh-none); padding: 3px var(--s-15); border-radius: var(--r-sm); min-width: 0;
   color: inherit; border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
@@ -282,6 +282,7 @@
    a clear progress line. The title never repeats the scope with a dot. */
 .activity-head { display: grid; gap: var(--s-25); margin-bottom: var(--s-5); }
 .activity-head .row { flex-wrap: nowrap; gap: var(--s-25); }
+/* Title-compact role home (TYPOGRAPHY.md Phase 2): --text-lg/600/--lh-tight/--track-head. */
 .activity-head h1 { font-family: var(--font-body); font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-tight); letter-spacing: var(--track-head); }
 .activity-title { display: grid; gap: 1px; min-width: 0; flex: 1; }
 .activity-sub {
@@ -352,7 +353,8 @@
   text-align: center; padding: var(--s-6) var(--s-5);
   border: 1px dashed var(--line-strong); border-radius: var(--r-lg); color: var(--ink-2);
 }
-.empty h1, .empty h2 { font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-tight); letter-spacing: var(--track-head); color: var(--ink); margin-bottom: var(--s-2); }
+.empty h1 { font-size: var(--text-2xl); font-weight: 700; line-height: var(--lh-word); letter-spacing: 0; color: var(--ink); margin-bottom: var(--s-2); }   /* page-title role */
+.empty h2 { font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-tight); letter-spacing: var(--track-head); color: var(--ink); margin-bottom: var(--s-2); }   /* card role */
 .empty .btn { margin-top: var(--s-4); }
 .empty p { margin-inline: auto; }   /* the 70ch reading cap stays centred under the heading */
 .empty p + p { margin-top: var(--s-2); }
@@ -412,7 +414,7 @@
 .speak-xl { width: 76px; height: 76px; }
 /* One span per letter has no break opportunity between the spans: a 22-letter
    word would push the whole card past the screen. Let it break when needed. */
-.spell-diff { font-family: var(--font-word); font-size: var(--text-xl); font-weight: 700; letter-spacing: var(--track-caps); line-height: 1.2; overflow-wrap: anywhere; }
+.spell-diff { font-family: var(--font-word); font-size: var(--text-xl); font-weight: 700; letter-spacing: var(--track-caps); line-height: var(--lh-word); overflow-wrap: anywhere; }
 /* ── Results ───────────────────────────────────────────────────────
    A page at the end of a round, not a dashboard: one editorial column,
    left-aligned, a highlighter title, and the score kept as a ruled tally
@@ -423,7 +425,7 @@
 }
 .summary-head { display: grid; gap: var(--s-2); justify-items: start; }
 .summary-kicker {
-  margin: 0; color: var(--ink-3); font-size: var(--text-2xs); font-weight: 700;
+  margin: 0; color: var(--ink-3); font-size: var(--text-xs); font-weight: 700;
   letter-spacing: .09em; text-transform: uppercase;
 }
 .summary h1 { font-family: var(--font-body); font-size: var(--text-3xl); font-weight: 700; line-height: var(--lh-word); letter-spacing: 0; max-width: 18ch; }
@@ -445,7 +447,7 @@
   line-height: var(--lh-word); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .summary-stat span {
-  order: -1; color: var(--ink-3); font-size: var(--text-2xs); font-weight: 600;
+  order: -1; color: var(--ink-3); font-size: var(--text-xs); font-weight: 600;
 }
 .summary-stat.is-good b { color: var(--good); }
 .summary-stat.is-bad b { color: var(--bad); }
@@ -496,7 +498,6 @@
 @media (max-width: 599px) {
   .summary { padding-top: var(--s-4); gap: var(--s-4); }
   .summary-main { gap: var(--s-4); }
-  .summary h1 { font-size: var(--text-2xl); }
   .summary-lead { font-size: var(--text-md); }
   .summary-stat { padding: var(--s-3) var(--s-2) var(--s-3) 0; }
   .summary-stat + .summary-stat { padding-inline-start: var(--s-2); }
@@ -659,7 +660,7 @@
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1;
   line-clamp: 1; overflow: hidden;
   color: var(--ink-2); font-size: var(--text-sm); font-weight: 400;
-  line-height: 1.42; letter-spacing: 0; text-wrap: pretty;
+  line-height: var(--lh-145); letter-spacing: 0; text-wrap: pretty;
 }
 /* Auto-fill is still working: a quiet English status where the state would
    be, so the row never pretends to be finished. */
@@ -691,7 +692,7 @@
 .word-row[data-status="mastered"] .word-row-dot { background: var(--good); }
 .word-row-meta {
   min-width: 0;
-  font-size: var(--text-2xs); font-weight: 500; color: var(--ink-3); line-height: var(--lh-normal);
+  font-size: var(--text-xs); font-weight: 500; color: var(--ink-3); line-height: var(--lh-normal);
 }
 .word-row-freq { font-variant-numeric: tabular-nums; }
 .word-row-type { font-variant-numeric: tabular-nums; }
@@ -725,7 +726,7 @@
      thumb targets that must never be confused (≥8px edge-to-edge). */
   .word-row { column-gap: var(--s-3); }
   .word-row-open { padding-inline-start: 14px; column-gap: var(--s-15); padding-block: var(--s-3); }
-  .word-row-meta { font-size: var(--text-2xs); line-height: var(--lh-normal); }
+  .word-row-meta { font-size: var(--text-xs); line-height: var(--lh-normal); }
   .word-row-freq { white-space: nowrap; }
   .word-row-note { display: none; }
 }
@@ -745,7 +746,7 @@
     max-width: 11.25rem; line-height: var(--lh-compact);
   }
   .word-row-facts > * { display: block; }
-  .word-row-facts .word-row-type { line-height: 20px; }
+  .word-row-facts .word-row-type { line-height: var(--lh-normal); }
   .word-row-facts .word-row-level { margin-inline-start: var(--s-1); }
   .word-row-sep { display: none; }
   .word-row-freq::before, .word-row-note::before { content: none; }
@@ -890,7 +891,7 @@
   background: transparent; border: 0;
   color: var(--ink-2); font: inherit; font-size: var(--text-sm); cursor: pointer;
 }
-.level-stop-code { font-weight: 600; line-height: 1.2; }
+.level-stop-code { font-weight: 600; line-height: var(--lh-tight); }
 .level-stop:has(input:checked) { color: var(--on-brand); font-weight: 700; }
 .level-stop:has(input:checked) .level-stop-code { font-weight: 700; }
 .level-stop:has(> .level-stop-input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--r-md); }

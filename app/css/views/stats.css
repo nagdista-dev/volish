@@ -9,13 +9,13 @@
 .stat-tiles > div { padding: var(--s-4) var(--s-5); display: grid; gap: var(--s-05); min-width: 0; }
 .stat-tiles > div + div { border-inline-start: 1px solid var(--line); }
 .stat-tiles dt { display: flex; align-items: center; gap: var(--s-15); color: var(--ink-3); font-size: var(--text-sm); }
-.stat-tiles dd { font-family: var(--font-body); font-size: var(--text-xl); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.stat-tiles dd { font-family: var(--font-body); font-size: var(--text-xl); font-weight: 600; font-variant-numeric: tabular-nums; line-height: var(--lh-tight); }
 .stat-tiles small { font-family: var(--font-body); font-size: var(--text-sm); font-weight: 400; color: var(--ink-3); }
 
 .chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); margin-top: var(--s-5); }
 .chart { padding: var(--s-5); display: grid; gap: var(--s-4); margin: 0; }
 .chart figcaption { display: grid; gap: var(--s-05); }
-.chart h2 { font-size: var(--text-md); }
+/* Chart titles are h3 (card role from base.css) — no size override. */
 
 .bars {
   display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--s-05);
@@ -75,7 +75,7 @@
 }
 .fc-bars li { display: grid; justify-items: center; gap: var(--s-15); font-variant-numeric: tabular-nums; }
 .fc-bars b { font-size: var(--text-sm); font-weight: 600; min-height: 1.2em; }
-.fc-bars small { color: var(--ink-3); font-size: var(--text-2xs); white-space: nowrap; }
+.fc-bars small { color: var(--ink-3); font-size: var(--text-xs); white-space: nowrap; }
 .fc-bar { display: flex; align-items: end; width: 100%; max-width: 44px; height: 72px; border-radius: var(--r-sm); background: var(--surface-2); overflow: hidden; }
 .fc-bar i { display: block; width: 100%; background: var(--brand-fill); border-radius: var(--r-sm) var(--r-sm) 0 0; transform-origin: bottom; animation: rise var(--draw) var(--ease) both; animation-delay: calc(min(var(--i, 0), 7) * 40ms); }
 .fc-bars .is-today .fc-bar i { background: var(--mark); }
@@ -105,7 +105,7 @@
 
 .wk-days { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-1); }
 .wk-days li { display: grid; justify-items: center; gap: var(--s-1); }
-.wk-days small { font-size: var(--text-2xs); color: var(--ink-3); white-space: nowrap; }
+.wk-days small { font-size: var(--text-xs); color: var(--ink-3); white-space: nowrap; }
 /* Seven columns and "Today" collide on a 320px phone with Larger text;
    "Now" says the same thing in three letters. (.today-long/-short live
    in components.css with the other small parts.) */
@@ -123,7 +123,7 @@
 .wk-numbers > div { display: grid; gap: var(--s-05); padding-top: var(--s-3); border-top: 1px solid var(--line); }
 .wk-numbers > div:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* five numbers: the fifth spans, no empty cell */
 .wk-numbers dt { font-size: var(--text-sm); color: var(--ink-2); }
-.wk-numbers dd { margin: 0; font-family: var(--font-body); font-size: var(--text-2xl); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.wk-numbers dd { margin: 0; font-family: var(--font-body); font-size: var(--text-2xl); font-weight: 600; font-variant-numeric: tabular-nums; line-height: var(--lh-tight); }
 .wk-numbers dd small { font-family: var(--font-body); font-size: var(--text-sm); color: var(--ink-2); }
 .wk-delta { display: block; font-size: var(--text-xs); color: var(--ink-3); } /* block: keeps its own line inside <dd> (Round 3 axe fix) */
 @media (min-width: 600px) { .wk-numbers { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); } .wk-numbers > div:last-child:nth-child(odd) { grid-column: auto; } }
@@ -147,7 +147,7 @@
 
 /* Progress, polish (v11.1): a countdown is not a number — quiet, body type; and on a
    phone the charts are short enough that three fit in the time one used to. */
-.stat-tiles .muted-num { font: 500 var(--text-sm)/1.4 var(--font-body); color: var(--ink-3); }
+.stat-tiles .muted-num { font-family: var(--font-body); font-size: var(--text-sm); font-weight: 500; line-height: var(--lh-compact); color: var(--ink-3); }
 @media (max-width: 599px) {
   .bars { height: 112px; padding-top: 18px; }
 }

@@ -1122,6 +1122,92 @@ DESIGN_TOKEN_ALLOWLIST = [
 ]
 
 
+# Typography role gates (D-013..D-019, 2026-12-15). Heading elements take
+# heading-role sizes only; title/head classes take >= item size, except the
+# diarised label-role exemptions below (label text is xs on NON-headings).
+TYPE_ELEM_OK = {"lg", "xl", "2xl", "3xl", "word", "display", "title"}
+TYPE_CLASS_OK = TYPE_ELEM_OK | {"md"}
+TYPE_LABEL_EXEMPTIONS = {  # (file, selector needle) — label role, verified non-heading markup
+    ("app/css/views/more.css", ".you-group-title"),          # <p> group label (converted)
+    ("app/css/views/library.css", ".filter-group-title"),    # <p> sheet label
+    ("app/css/views/library.css", ".lib-table-head"),        # <th> label row
+    ("app/css/views/library.css", ".lib-menu-head"),         # menu label div
+    ("app/css/views/activities.css", ".match-cols-head"),    # <p> column label
+    ("app/css/views/activities.css", ".write-note-title"),   # <p> note label
+    ("app/css/word-bits.css", ".mine-head"),                 # <p> label
+    ("app/css/shell.css", ".nav-group-title"),               # <p> rail group label
+    ("app/css/components.css", ".pd-side-title"),            # <p> practice-desk label
+    ("app/css/overlays.css", ".toast-title"),                # <p> toast title (vs.js creates <p>)
+    ("app/css/views/home.css", ".home-today-title"),         # <p> label (converted)
+    ("app/css/views/home.css", ".home-mastery-head"),        # label row (non-heading)
+    ("app/css/views/articles.css", ".articles-rail-title"),  # <p> (converted)
+    ("app/css/views/articles.css", ".reading-mini-title"),   # <span> mini label
+    ("app/css/views/articles.css", ".reading-head-meta"),    # meta line under title (non-heading)
+    ("app/css/views/articles.css", ".reading-contents-title"),  # <p> (converted)
+    ("app/css/views/articles.css", ".reading-pref-title"),   # <p> pref label
+    ("app/css/views/learn.css", ".learn-head-sub"),          # <p> sub-line
+    ("app/css/views/votube.css", ".votube-mini-title"),      # mini card label
+    ("website/css/footer.css", ".foot-head"),                # <p> (converted)
+}
+# Line-height literals survive only as documented geometry/brand type.
+TYPE_LH_EXEMPTIONS = {  # (file, selector needle)
+    ("app/css/forms.css", ".tap-word.is-single"),       # 24px hit-area geometry
+    ("app/css/shell.css", ".brand"),                    # wordmark lockup 1.1
+    ("app/css/shell.css", ".brand-name"),
+    ("website/css/site.css", ".brand"),
+    ("website/css/site.css", ".brand-name"),
+    ("app/css/profile-sheet.css", ".flag-chip"),        # lh 0 glyph box
+    ("app/css/components.css", ".icon-btn .count"),     # /18px disc geometry
+}
+# tabular-nums only where values align (counters/stats/timers/columns).
+TYPE_TABULAR_OK = {  # (file, selector needle) — enumerated 2026-12-15 (72 sites)
+    ("app/css/components.css", ".chip-n"), ("app/css/components.css", ".activity-head .count"),
+    ("app/css/components.css", ".summary-stat b"), ("app/css/components.css", ".pd-row b"),
+    ("app/css/components.css", ".pd-side-big"), ("app/css/components.css", ".step-n"),
+    ("app/css/components.css", ".word-row-freq"), ("app/css/components.css", ".word-row-type"),
+    ("app/css/components.css", ".word-row-level"), ("app/css/components.css", ".level-code"),
+    ("app/css/overlays.css", ".settings-sec-hint b"),
+    ("app/css/shell.css", ".boot-node em"), ("app/css/shell.css", ".nav-link .count"),
+    ("app/css/shell.css", ".nav-profile-avatar"), ("app/css/shell.css", ".dock-link .count"),
+    ("app/css/views/activities.css", ".match-bar"),
+    ("app/css/views/articles.css", ".articles-countline"), ("app/css/views/articles.css", ".articles-topic-count"),
+    ("app/css/views/articles.css", ".reading-progress-text"),
+    ("app/css/views/data.css", ".data-facts dd"), ("app/css/views/data.css", ".data-picked-facts"),
+    ("app/css/views/data.css", ".qr-count"),
+    ("app/css/views/home.css", ".home-streak-copy b"), ("app/css/views/home.css", ".home-step-node"),
+    ("app/css/views/home.css", ".home-goal-value"), ("app/css/views/home.css", ".home-week-number b"),
+    ("app/css/views/home.css", ".home-mastery-head b"),
+    ("app/css/views/import.css", ".text-passage-count"), ("app/css/views/import.css", ".ai-add-ready b"),
+    ("app/css/views/learn.css", ".learn-count"),
+    ("app/css/views/library.css", ".lib-tab-n"),
+    ("app/css/views/more.css", ".you-stat-value"), ("app/css/views/more.css", ".you-row-count"),
+    ("app/css/views/pairs.css", ".pairs-page .step-n"),
+    ("app/css/views/paths.css", ".paths-plan-weeks b"), ("app/css/views/paths.css", ".paths-phase-node"),
+    ("app/css/views/paths.css", ".paths-skill-pct"),
+    ("app/css/views/practice.css", ".practice-sec-count"), ("app/css/views/practice.css", ".practice-stage-node"),
+    ("app/css/views/practice.css", ".practice-count"),
+    ("app/css/views/reset.css", ".reset-ledger dd"),
+    ("app/css/views/share.css", ".act-n"), ("app/css/views/share.css", ".share-picked"),
+    ("app/css/views/start.css", ".start-step-label"), ("app/css/views/start.css", ".start-five-num"),
+    ("app/css/views/stats.css", ".stat-tiles dd"), ("app/css/views/stats.css", ".chart-table td + td"),
+    ("app/css/views/stats.css", ".fc-bars li"), ("app/css/views/stats.css", ".wk-numbers dd"),
+    ("app/css/views/today.css", ".paths-stat-value"), ("app/css/views/today.css", ".paths-week-dot"),
+    ("app/css/views/today.css", ".paths-tasks-minutes"),
+    ("app/css/views/votube.css", ".votube-shelf-count"), ("app/css/views/votube.css", ".votube-shelf-left"),
+    ("app/css/views/votube.css", ".votube-duration"), ("app/css/views/votube.css", ".votube-timestamp"),
+    ("app/css/views/votube.css", ".votube-list-count"),
+    ("app/css/views/wallet.css", ".wallet-count"), ("app/css/views/wallet.css", ".wallet-bulk-count b"),
+    ("app/css/views/wallet.css", ".wallet-ways li::before"), ("app/css/views/wallet.css", ".wallet-folder-n"),
+    ("app/css/views/wallet.css", ".wallet-move-n"),
+    ("app/css/views/word-image.css", ".studio-chip"), ("app/css/views/word-image.css", ".studio-export"),
+    ("app/css/views/word-image.css", ".studio-veil-sub"),
+    ("app/css/word-bits.css", ".meaning-n"), ("app/css/word-bits.css", ".ruler-mini"),
+    ("app/css/word-card.css", ".word-recall-head b"), ("app/css/word-card.css", ".word-recall-score"),
+    ("website/css/about.css", ".mini-top"),
+    ("website/css/site.css", ".step-n"), ("website/css/site.css", ".ruler b"),
+}
+
+
 def _design_allowlisted(rel: str, kind: str, value: str) -> bool:
     return any(a["file"] == rel and a["kind"] == kind and a["value"] == value
                for a in DESIGN_TOKEN_ALLOWLIST)
@@ -1260,6 +1346,21 @@ def check_design_tokens(errors: list[str], warnings: list[str] | None = None) ->
     lh_token_values = _num_values("--lh-", "")
     track_token_values = _num_values("--track-", "em")
     spacing_token_values = _num_values("--s-", "px")
+    # Typography floor (D-018): no --text-* token below 12px at scale 1.
+    for _tn, _tv in sorted(_root_props.items()):
+        if not _tn.startswith("--text-"):
+            continue
+        _px = None
+        _m = re.fullmatch(r"([\d.]+)rem", _tv) or re.fullmatch(r"clamp\(([\d.]+)rem,.*\)", _tv)
+        if _m:
+            _px = float(_m.group(1)) * 16
+        elif _tv.endswith("px"):
+            try:
+                _px = float(_tv[:-2])
+            except ValueError:
+                pass
+        if _px is not None and _px < 12:
+            findings.append(f"app/css/tokens.css: design-token type-floor — {_tn} is {_tv} (<12px; D-018)")
     defined_text_tokens = {n for n in _root_props if n.startswith("--text-")}
     defined_font_tokens = {n for n in _root_props if n.startswith("--font-")}
     # Documented font-size patterns (Round 2): Arabic-scale mechanism,
@@ -1445,6 +1546,69 @@ def check_design_tokens(errors: list[str], warnings: list[str] | None = None) ->
                     continue
                 fail(rel, text, m.start(), "font-family",
                      f"font-family {value!r} is not a --font-* token — type stacks live in tokens.css")
+            # Typography roles (D-013..D-019): selector-aware scan.
+            for rm in re.finditer(r"([^{}]+)\{([^{}]*)\}", text):
+                sel = " ".join(rm.group(1).split())
+                if sel.startswith("@") or not sel:
+                    continue
+                decls = {}
+                for dm in re.finditer(r"([a-z-]+)\s*:\s*([^;{}]+);", rm.group(2)):
+                    decls[dm.group(1)] = " ".join(dm.group(2).split()).removesuffix("!important").strip()
+                rpos = rm.start()
+                if "font-feature-settings" in decls:
+                    fail(rel, text, rpos, "font-features",
+                         "font-feature-settings — raw font features are banned; "
+                         "use font-variant-* properties (the zero glyph is the font's, D-013)")
+                _fvn = decls.get("font-variant-numeric")
+                if _fvn:
+                    if "tabular-nums" in _fvn:
+                        if not any(rel == _f and _n in sel for _f, _n in TYPE_TABULAR_OK):
+                            fail(rel, text, rpos, "numeric",
+                                 f"tabular-nums on {sel[:50]!r} — only counters/stats/timers/aligning columns "
+                                 "may use it (D-017); classify the site in TYPE_TABULAR_OK with a reason")
+                    elif _fvn != "normal":
+                        fail(rel, text, rpos, "numeric",
+                             f"font-variant-numeric {_fvn!r} — only tabular-nums (aligned) or normal")
+                _lh_ex = any(rel == _f and _n in sel for _f, _n in TYPE_LH_EXEMPTIONS)
+                _lh = decls.get("line-height", "")
+                if re.fullmatch(r"\d+(?:\.\d+)?(?:px)?", _lh) and not _lh_ex:
+                    fail(rel, text, rpos, "line-height",
+                         f"line-height {_lh!r} on {sel[:50]!r} — line-heights fold into roles via var(--lh-*) (D-017)")
+                _sm = re.search(r"/(\d+(?:\.\d+)?(?:px)?)\s+(?:var\(--font|['\"])", decls.get("font", ""))
+                if _sm and not _lh_ex:
+                    fail(rel, text, rpos, "line-height",
+                         f"font shorthand /{_sm.group(1)} on {sel[:50]!r} — split into longhands with var(--lh-*) (D-017)")
+                if ('[lang="ar"]' in sel or ":dir(rtl)" in sel) and "letter-spacing" in decls:
+                    if decls["letter-spacing"] not in ("0", "normal"):
+                        fail(rel, text, rpos, "letter-spacing",
+                             f"Arabic rule {sel[:50]!r} tracks text — Arabic letter-spacing is always 0 (joining)")
+                _fs = decls.get("font-size")
+                if _fs and rel.endswith("app/css/views/print.css"):
+                    _em = re.fullmatch(r"([\d.]+)em", _fs)
+                    if _em and float(_em.group(1)) < 0.9:
+                        fail(rel, text, rpos, "type-floor",
+                             f"print font-size {_fs!r} on {sel[:50]!r} — below the 9pt (12px) paper floor (D-018)")
+                if _fs and not rel.endswith("app/css/views/print.css"):
+                    _toks = re.findall(r"var\((--text-[a-z0-9-]+)\)", _fs)
+                    for _seg in sel.split(","):
+                        _last = re.split(r"[\s>+~]+", _seg.strip())[-1]
+                        _is_elem = re.search(r"(?<![\w-])h[1-6](?=[^\w-]|$|:)", _last)
+                        _is_class = re.search(r"\.(?:[a-z0-9_-]*?(?:title|head)[a-z0-9_-]*)", _last, re.I)
+                        if not (_is_elem or _is_class):
+                            continue
+                        _okset = TYPE_ELEM_OK if _is_elem else TYPE_CLASS_OK
+                        _calc_ok = ("arabic-scale" in _fs or _fs.startswith("calc(var(--text-word)"))
+                        if _toks and all(_t.removeprefix("--text-") in _okset for _t in _toks) and ("calc(" not in _fs or _calc_ok):
+                            continue
+                        if _design_allowlisted(rel, "font-size", _fs):
+                            continue
+                        if not _is_elem and any(rel == _f and _n in sel for _f, _n in TYPE_LABEL_EXEMPTIONS):
+                            continue
+                        fail(rel, text, rpos, "type-role",
+                             f"{_seg.strip()[:60]!r} font-size {_fs!r} is not its role's size — "
+                             "heading elements take >= --text-lg, title classes >= --text-md; "
+                             "label-size text belongs on non-heading label elements (D-014/D-016)")
+                        break
             for m in re.finditer(r"box-shadow\s*:\s*([^;{}]+);", text):
                 value = " ".join(m.group(1).split()).removesuffix("!important").strip()
                 if value == "none" or _design_allowlisted(rel, "box-shadow", value):

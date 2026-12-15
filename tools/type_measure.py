@@ -256,25 +256,78 @@ def main():
     sys.exit(1 if failures else 0)
 
 
+COMPACT_SCREENS = {"cards", "quiz", "spell", "match"}          # title-compact h1 = 20px
+DISPLAY_SCREENS = {"home", "word", "lookup", "start", "about", "guide-ar", "guide-en"}  # clamp h1 >= 30
+CLIP_ALLOW = (".lib-ex", "me-chip-text")                       # intentional ellipsis truncation
+
+
+def _near(v, targets, tol=0.6):
+    return any(abs(v - t) <= tol for t in targets)
+
+
 def check_invariants(out: Path, widths, themes, screens):
-    """Gate assertions over the dumps (Phase 4). Filled in during Phase 4;
-    deliberately strict skeleton: min size + heading structure."""
+    """Typography browser gate (D-014..D-019): heading structure, role
+    sizes, floors, mobile controls, clipping — over type_measure dumps."""
     fails = []
     for (w, _h) in widths:
         for theme in themes:
             for name in screens:
                 p = out / f"{name}-{w}-{theme}.json"
-                if not p.exists(): continue
+                if not p.exists():
+                    continue
                 d = json.loads(p.read_text())
-                if d.get("h1count", 0) > 1:
-                    fails.append(f"{name}@{w}/{theme}: {d['h1count']} h1 elements")
-                levels = [int(x["tag"][1]) for x in d.get("heads", [])]
+                tag = f"{name}@{w}/{theme}"
+                heads = d.get("heads", [])
+                h1s = [h for h in heads if h["tag"] == "h1"]
+                if len(h1s) != 1:
+                    fails.append(f"{tag}: {len(h1s)} visible h1 elements (want 1)")
+                levels = [int(x["tag"][1]) for x in heads]
                 for a, b in zip(levels, levels[1:]):
                     if b > a + 1:
-                        fails.append(f"{name}@{w}/{theme}: heading skip h{a}->h{b}")
+                        fails.append(f"{tag}: heading skip h{a}->h{b}")
+                h2sizes, h3sizes = [], []
+                for h in heads:
+                    sr = "sr-only" in h["sel"]
+                    if h["tag"] == "h1":
+                        if name in COMPACT_SCREENS:
+                            if not _near(h["size"], [20]):
+                                fails.append(f"{tag}: compact h1 {h['size']}px != 20px")
+                        elif name in DISPLAY_SCREENS:
+                            if h["size"] < 29.4:
+                                fails.append(f"{tag}: display h1 {h['size']}px < 30px floor")
+                        elif not _near(h["size"], [30]):
+                            fails.append(f"{tag}: page-title h1 {h['size']}px != 30px ({h['text'][:30]})")
+                    elif h["tag"] == "h2" and not sr:
+                        h2sizes.append(h["size"])
+                        if not _near(h["size"], [24, 20, 26.88, 22.4]):
+                            fails.append(f"{tag}: h2 {h['size']}px not a role size ({h['text'][:34]})")
+                    elif h["tag"] == "h3" and not sr:
+                        h3sizes.append(h["size"])
+                        if not _near(h["size"], [20, 22.4]):
+                            fails.append(f"{tag}: h3 {h['size']}px != card role 20px ({h['text'][:34]})")
+                    if not sr and h["size"] < 19.4:
+                        fails.append(f"{tag}: heading below role floor: {h['tag']} {h['size']}px '{h['text'][:30]}'")
+                if h2sizes and h3sizes and max(h3sizes) > min(h2sizes) + 0.6:
+                    fails.append(f"{tag}: h3 ({max(h3sizes)}px) larger than h2 ({min(h2sizes)}px) — hierarchy inversion")
                 for r in d.get("rows", []):
-                    if r["size"] < 11.9 and r["text"]:
-                        fails.append(f"{name}@{w}/{theme}: {r['size']}px <12px: {r['sel']} '{r['text'][:30]}'")
+                    if r["size"] < 11.9 and (r["text"] or r.get("placeholder")):
+                        if name == "about" and "mini-" in r["sel"]:
+                            continue  # documented miniature specimen
+                        fails.append(f"{tag}: {r['size']}px <12px: {r['sel'][-50:]} '{(r['text'] or r.get('placeholder') or '')[:26]}'")
+                    if w <= 390 and r["tag"] in ("input", "select", "textarea") and r["size"] < 15.9:
+                        fails.append(f"{tag}: mobile control {r['size']}px <16px: {r['sel'][-50:]}")
+                    if r.get("clip") and r["tag"] != "textarea":
+                        if any(a in r["sel"] for a in CLIP_ALLOW):
+                            continue
+                        fails.append(f"{tag}: clipped {r['tag']} tw={r['tw']} cw={r['cw']} '{(r['text'] or r.get('placeholder') or '')[:30]}' [{r['sel'][-50:]}] ({r.get('clipWhy')})")
+                if name == "home":
+                    for r in d.get("rows", []):
+                        if "home-hello" in r["sel"] and not _near(r["size"], [30]):
+                            fails.append(f"{tag}: greeting probe {r['size']}px != 30px page-title treatment")
+                if name == "wallet":
+                    for r in d.get("rows", []):
+                        if "wallet-word" in r["sel"] and r["tag"] == "h3" and not _near(r["size"], [20, 22.4]):
+                            fails.append(f"{tag}: wallet word probe {r['size']}px != card role 20px")
     return fails
 
 

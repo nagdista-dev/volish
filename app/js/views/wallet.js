@@ -799,7 +799,7 @@
             <label class="wallet-keep-label" for="walletKeepWord">Keep a word for later</label>
             <div class="wallet-keep-row">
               <span class="field wallet-keep-field">
-                <input id="walletKeepWord" name="word" dir="auto" value="${st.draft}" placeholder="An English or Arabic word"
+                <input id="walletKeepWord" name="word" dir="auto" value="${st.draft}" placeholder="English or Arabic"
                   aria-describedby="walletKeepNote" spellcheck="false" autocapitalize="off" maxlength="80" enterkeyhint="done" required/>
               </span>
               <button class="btn btn-primary wallet-keep-btn" type="submit">${icon("plus", "icon-sm")}<span>Save</span></button>

@@ -35,7 +35,7 @@
 .home-head-copy { display: grid; gap: var(--s-05); min-width: 0; }
 .home-hello {
   margin: 0; color: var(--ink);
-  font-size: var(--text-md); font-weight: 600; line-height: 1.35;
+  font-size: var(--text-2xl); font-weight: 700; line-height: var(--lh-word); letter-spacing: 0;
 }
 .home-date {
   margin: 0; color: var(--ink-3);
@@ -64,7 +64,7 @@
   font-variant-numeric: tabular-nums;
 }
 .home-streak-copy span {
-  font-size: var(--text-2xs); font-weight: 600; line-height: var(--lh-display);
+  font-size: var(--text-xs); font-weight: 600; line-height: var(--lh-display);
 }
 
 /* ── The stage: one index card, the step and today's plan ────── */
@@ -86,7 +86,7 @@
 .home-kicker {
   display: inline-flex; align-items: center; gap: var(--s-2);
   margin: 0; color: var(--ink-3);
-  font-size: var(--text-2xs); font-weight: 600;
+  font-size: var(--text-xs); font-weight: 600;
   letter-spacing: .08em; line-height: var(--lh-compact); text-transform: uppercase;
 }
 .home-kicker-dot {
@@ -97,8 +97,8 @@
 .home-stage h1 {
   margin: 0; max-width: 19ch;
   color: var(--ink); font-family: var(--font-body);
-  font-size: clamp(1.9rem, 1.15rem + 3.7vw, 2.3rem);
-  font-weight: 700; line-height: 1.1; letter-spacing: 0;
+  font-size: var(--text-3xl);
+  font-weight: 700; line-height: var(--lh-display); letter-spacing: 0;
   text-wrap: balance; overflow-wrap: normal;
 }
 .home-stage h1:focus { outline: none; }
@@ -115,7 +115,7 @@
 }
 .home-stage-line {
   margin: 0; max-width: 46ch;
-  color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-155);
+  color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-145);
   text-wrap: pretty;
 }
 
@@ -147,12 +147,12 @@
 .home-cta-ico .icon { width: 22px; height: 22px; }
 .home-cta-copy { display: grid; gap: 3px; min-width: 0; }
 .home-cta-label {
-  font-size: var(--text-md); font-weight: 700; line-height: 1.2;
+  font-size: var(--text-md); font-weight: 700; line-height: var(--lh-tight);
   letter-spacing: 0; text-wrap: balance;
 }
 .home-cta-sub {
   color: var(--hero-ink-2);
-  font-size: var(--text-2xs); font-weight: 500; line-height: var(--lh-compact);
+  font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-compact);
 }
 .home-cta-go {
   display: grid; place-items: center; flex: none;
@@ -173,7 +173,7 @@
   max-width: 32rem;
   border-radius: var(--r-md);
   background: var(--mark-soft); color: var(--on-mark-soft);
-  font-size: var(--text-2xs); font-weight: 500; line-height: var(--lh-normal);
+  font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-normal);
 }
 .home-cheer .icon { flex: none; margin-top: 1px; color: var(--on-mark-soft); }
 
@@ -188,8 +188,8 @@
 }
 .home-today-title {
   margin: 0; color: var(--ink-3);
-  font-size: var(--text-2xs); font-weight: 600;
-  letter-spacing: .08em; line-height: var(--lh-compact); text-transform: uppercase;
+  font-size: var(--text-xs); font-weight: 600;
+  letter-spacing: var(--track-caps); line-height: var(--lh-tight); text-transform: uppercase;
 }
 .home-steps {
   display: grid; gap: 0;
@@ -228,8 +228,8 @@
   font-weight: 600; line-height: var(--lh-tight);
 }
 .home-step-detail {
-  color: var(--ink-3); font-size: var(--text-2xs);
-  font-weight: 500; line-height: 1.35;
+  color: var(--ink-3); font-size: var(--text-xs);
+  font-weight: 500; line-height: var(--lh-145);
 }
 .home-step-state {
   padding: 0 var(--s-2);
@@ -260,7 +260,7 @@
 }
 .home-goal-label { color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-tight); }
 .home-goal-value {
-  color: var(--ink-3); font-size: var(--text-2xs); font-weight: 600;
+  color: var(--ink-3); font-size: var(--text-xs); font-weight: 600;
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .home-goal-value b { color: var(--ink); font-size: var(--text-md); font-weight: 700; }
@@ -278,7 +278,7 @@
 .home-goal.is-done .home-goal-bar i { background: var(--mark); }
 .home-goal-unit {
   margin: 0; color: var(--ink-3);
-  font-size: var(--text-2xs); font-weight: 500; line-height: var(--lh-145);
+  font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-145);
 }
 
 /* The shared .field-xl base lives in forms.css (Spell resizes it in activities.css). */
@@ -306,12 +306,11 @@
 }
 .home-sec-head h2 {
   margin: 0; color: var(--ink);
-  font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-tight);
 }
 .home-card-link {
   display: inline-flex; align-items: center; gap: var(--s-1);
   min-height: var(--tap);
-  color: var(--brand); font-size: var(--text-2xs);
+  color: var(--brand); font-size: var(--text-xs);
   font-weight: 600; line-height: var(--lh-tight); text-decoration: none;
 }
 @media (hover: hover) {
@@ -351,7 +350,7 @@
 .home-tool[data-shortcut="add"] .home-tool-ico { color: var(--brand); }
 .home-tool-copy { display: grid; gap: var(--s-05); min-width: 0; }
 .home-tool-name { color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-tight); }
-.home-tool-note { color: var(--ink-3); font-size: var(--text-2xs); font-weight: 500; line-height: 1.35; }
+.home-tool-note { color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-145); }
 .home-tool-go { color: var(--ink-3); transition: transform var(--fast) var(--ease), color var(--fast); }
 @media (hover: hover) {
   .home-tool:hover .home-tool-go { transform: translateX(2px); color: var(--brand); }
@@ -373,13 +372,13 @@
 .home-week-figure { display: grid; gap: var(--s-05); align-content: center; min-width: 0; }
 .home-week-number { display: flex; align-items: baseline; gap: var(--s-2); margin: 0; color: var(--ink); }
 .home-week-number b {
-  font-size: var(--text-3xl); font-weight: 700; line-height: .95;
+  font-size: var(--text-3xl); font-weight: 700; line-height: var(--lh-none);
   letter-spacing: 0; font-variant-numeric: tabular-nums;
 }
 .home-week-number span { color: var(--ink-3); font-size: var(--text-sm); font-weight: 600; }
 .home-week-meta {
   margin: 0; max-width: 26ch;
-  color: var(--ink-3); font-size: var(--text-2xs);
+  color: var(--ink-3); font-size: var(--text-xs);
   font-weight: 500; line-height: var(--lh-145);
 }
 .home-week-days {
@@ -410,7 +409,7 @@
 .home-mastery-head {
   display: flex; align-items: baseline; justify-content: space-between;
   gap: var(--s-3); margin: 0;
-  color: var(--ink-2); font-size: var(--text-2xs); font-weight: 600;
+  color: var(--ink-2); font-size: var(--text-xs); font-weight: 600;
 }
 .home-mastery-head b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .home-mastery-track {
@@ -428,7 +427,7 @@
 .home-mastery-counts {
   display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3);
   margin: 0; color: var(--ink-2);
-  font-size: var(--text-2xs); font-weight: 500; line-height: var(--lh-compact);
+  font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-compact);
 }
 .home-mastery-counts span { display: inline-flex; align-items: center; gap: var(--gap-icon); white-space: nowrap; }
 .home-mastery-counts i { display: block; flex: none; width: var(--dot); height: var(--dot); border-radius: var(--r-pill); }
@@ -474,15 +473,15 @@
   font: inherit; text-align: start; cursor: pointer;
 }
 .home-word-card-word {
-  color: var(--ink); font-size: var(--text-xl); font-weight: 700;
-  line-height: 1.2; overflow-wrap: anywhere; hyphens: auto;
+  color: var(--ink); font-size: var(--text-lg); font-weight: 600;
+  line-height: var(--lh-tight); letter-spacing: var(--track-head); overflow-wrap: anywhere; hyphens: auto;
 }
 .home-word-card-sense { color: var(--ink-2); font-size: var(--text-sm); font-weight: 500; line-height: var(--lh-compact); }
 .home-word-card-ex {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
   overflow: hidden;
   color: var(--ink-2); font-family: var(--font-ipa);
-  font-size: var(--text-sm); font-style: italic; line-height: var(--lh-155);
+  font-size: var(--text-sm); font-style: italic; line-height: var(--lh-145);
 }
 .home-word-card-foot {
   display: flex; align-items: center; justify-content: space-between;
@@ -492,7 +491,7 @@
 .home-word-card-meta {
   display: inline-flex; align-items: center; gap: var(--gap-icon);
   min-width: 0; color: var(--ink-3);
-  font-size: var(--text-2xs); font-weight: 500; line-height: 1.35;
+  font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-145);
 }
 .home-word-card-meta i { display: block; flex: none; width: var(--dot); height: var(--dot); border-radius: var(--r-pill); background: var(--ink-3); }
 .home-word-card-meta[data-s="new"] i { background: var(--brand); }
@@ -520,16 +519,15 @@
 .home-strip-copy { display: grid; gap: var(--s-05); min-width: 0; }
 .home-strip-kicker {
   margin: 0; color: var(--ink-3);
-  font-size: var(--text-2xs); font-weight: 600;
+  font-size: var(--text-xs); font-weight: 600;
   letter-spacing: var(--track-caps); line-height: var(--lh-tight); text-transform: uppercase;
 }
 .home-strip-copy h2 {
   margin: 0; color: var(--ink);
-  font-size: var(--text-sm); font-weight: 600; line-height: 1.35;
 }
 .home-strip-meta {
   margin: 0; color: var(--ink-3);
-  font-size: var(--text-2xs); font-weight: 500; line-height: var(--lh-compact);
+  font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-compact);
 }
 .home-strip-bar { max-width: 220px; margin-top: var(--s-1); }
 .home-roadmap .home-strip-bar { max-width: 260px; }
@@ -554,19 +552,20 @@
 .home-wotd-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); min-width: 0; }
 .home-wotd-word {
   margin: 0; color: var(--ink);
-  font-size: var(--text-xl); font-weight: 700; line-height: 1.2;
+  /* Card role (Typography D-014): the featured word is this card's title. */
+  font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-tight); letter-spacing: var(--track-head);
   overflow-wrap: anywhere; hyphens: auto;
 }
 .home-wotd-block { display: grid; gap: var(--s-1); min-width: 0; }
 .home-wotd-label {
   margin: 0; color: var(--ink-3);
-  font-size: var(--text-2xs); font-weight: 600;
+  font-size: var(--text-xs); font-weight: 600;
   letter-spacing: var(--track-caps); line-height: var(--lh-tight); text-transform: uppercase;
 }
 
 .home-wotd-meta {
   margin: 0; color: var(--ink-3);
-  font-size: var(--text-2xs); font-weight: 500; line-height: var(--lh-compact);
+  font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-compact);
 }
 .home-wotd-ipa { font-family: var(--font-ipa); }
 .home-wotd-def {
@@ -576,11 +575,11 @@
 .home-wotd-ex {
   margin: 0; color: var(--ink-2);
   font-family: var(--font-ipa); font-size: var(--text-sm);
-  font-style: italic; line-height: var(--lh-155);
+  font-style: italic; line-height: var(--lh-145);
 }
 .home-wotd-source {
   margin: 0; color: var(--ink-3);
-  font-size: var(--text-2xs); line-height: var(--lh-145);
+  font-size: var(--text-xs); line-height: var(--lh-145);
 }
 .home-wotd-source summary {
   min-height: var(--tap); padding-block: var(--s-2);
@@ -609,7 +608,6 @@
 @container (min-width: 680px) {
   .home-stage { grid-template-columns: minmax(0, 1fr) var(--home-rail-w); }
   .home-stage-main { padding: var(--s-6); }
-  .home-stage h1 { font-size: clamp(2.1rem, 1.3rem + 2.2vw, 2.75rem); }
   .home-stage-line { font-size: var(--text-md); }
   .home-today {
     padding: var(--s-5) var(--s-4);
@@ -618,8 +616,6 @@
 }
 
 @media (min-width: 600px) {
-  .home-hello { font-size: var(--text-lg); }
-  .home-sec-head h2 { font-size: var(--text-xl); }
   .home-cta { min-height: 84px; padding: 14px var(--s-4) 14px 14px; gap: var(--s-3) var(--s-4); }
   .home-cta-ico { width: 46px; height: 46px; }
   .home-cta-label { font-size: var(--text-lg); }
@@ -670,7 +666,6 @@
    width (--home-rail-w), so the page reads as two clean columns. */
 @media (min-width: 1200px) {
   .home-stage-main { padding: var(--s-7); }
-  .home-stage h1 { font-size: clamp(2.5rem, 1.5rem + 2vw, 3.25rem); }
   .home-more {
     grid-template-columns: minmax(0, 1fr) var(--home-rail-w);
     align-items: start; gap: var(--s-6);
@@ -680,7 +675,6 @@
   .home-tools-grid:has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-words { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
   .home-word-card { min-height: 196px; padding: calc(var(--s-4) + 3px) var(--s-4) var(--s-3); }
-  .home-word-card-word { font-size: var(--text-xl); }
   /* The week report stacks in the side column: number, bars, mastery. */
   .home-week-card { padding: var(--s-5); }
   .home-week-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
@@ -766,9 +760,13 @@
   border-radius: var(--r-lg);
   background: var(--surface-2); color: var(--brand);
 }
-.empty-home h1, .empty-home h2 {
+.empty-home h1 {
   font-family: var(--font-body); font-weight: 700;
   font-size: var(--text-2xl); line-height: var(--lh-word); letter-spacing: 0;
+}
+.empty-home h2 {
+  font-family: var(--font-body); font-weight: 600;
+  font-size: var(--text-xl); line-height: var(--lh-tight); letter-spacing: var(--track-head);
 }
 .empty-home .empty-actions { margin-top: var(--s-4); justify-content: center; }
 .empty-home .empty-actions .btn { margin-top: 0; }

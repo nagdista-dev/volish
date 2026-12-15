@@ -11,9 +11,9 @@
    arrival, and system.css removes it under reduced motion. */
 
 .paths-muted { color: var(--ink-3); }
+/* Section titles take the base h2 section role (xl/600/tight/track-head). */
 .paths-section-title {
   margin: 0 0 var(--s-3);
-  font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-tight); letter-spacing: var(--track-head);
 }
 .paths-panel { padding: var(--s-4); }
 
@@ -157,7 +157,7 @@
 .paths-plan-label { margin: var(--s-2) 0 0; color: var(--ink-2); font-size: var(--text-xs); font-weight: 600; }
 .paths-minutes { margin-top: var(--s-1); }
 .paths-plan-weeks { display: flex; align-items: baseline; gap: var(--s-2); margin: var(--s-3) 0 0; }
-.paths-plan-weeks b { font-size: var(--text-3xl); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.paths-plan-weeks b { font-size: var(--text-3xl); font-weight: 700; line-height: var(--lh-display); font-variant-numeric: tabular-nums; }
 .paths-plan-weeks span { color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; }
 .paths-plan-finish { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-145); }
 .paths-plan-note { margin: 0; font-size: var(--text-xs); line-height: var(--lh-compact); }
@@ -170,7 +170,7 @@
 .paths-outcomes {
   display: grid; gap: var(--s-2);
   margin: 0; padding-inline-start: var(--s-5);
-  color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-155);
+  color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-145);
 }
 .paths-outcomes li { padding-inline-start: var(--s-1); }
 
@@ -192,7 +192,7 @@
 .paths-phase-node .icon { width: 16px; height: 16px; }
 .paths-phase-copy { display: grid; gap: var(--s-05); min-width: 0; }
 .paths-phase-name { margin: 0; font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-tight); }
-.paths-phase-meta { margin: 0; font-size: var(--text-xs); font-weight: 600; line-height: 1.35; }
+.paths-phase-meta { margin: 0; font-size: var(--text-xs); font-weight: 600; line-height: var(--lh-tight); }
 .paths-phase-focus { margin: 0; font-size: var(--text-xs); line-height: var(--lh-normal); }
 
 .paths-skills { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
@@ -219,7 +219,7 @@
   .paths-resource-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4) var(--s-5); }
 }
 .paths-resource-group { min-width: 0; }
-.paths-resource-title { margin: 0 0 var(--s-2); font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-tight); }
+.paths-resource-title { margin: 0 0 var(--s-2); font-size: var(--text-md); font-weight: 700; line-height: var(--lh-tight); }
 .paths-resource-list { display: grid; gap: var(--s-1); margin: 0; padding: 0; list-style: none; }
 .paths-resource-item { display: grid; gap: 0; padding-bottom: var(--s-2); }
 .paths-resource-item + .paths-resource-item { padding-top: var(--s-2); border-top: 1px solid var(--line); }

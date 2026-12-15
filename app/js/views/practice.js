@@ -252,8 +252,8 @@
   const today = (d) => {
     const next = d.next;
     return html`
-      <section class="practice-next" aria-labelledby="practiceNextLabel">
-        <h2 class="practice-kicker" id="practiceNextLabel">Today</h2>
+      <section class="practice-next" aria-label="Today">
+        <p class="practice-kicker">Today</p>
         ${plan(d.stages)}
         <div class="practice-next-body">
           <div class="practice-next-copy">

@@ -182,7 +182,7 @@
       <div class="data-rows">
         <div class="data-row">
           <div class="data-row-head">
-            <h3>Export words</h3>
+            <p class="data-row-title">Export words</p>
             <p>Status, place on the ruler, next recall, right and wrong answers, and your notes. ${VS.plural(wordsFor(exportOpts.which).length, "word")}.</p>
           </div>
           <div class="row data-actions">
@@ -196,7 +196,7 @@
         </div>
         <div class="data-row">
           <div class="data-row-head">
-            <h3>Import words</h3>
+            <p class="data-row-title">Import words</p>
             <p>A <code>.csv</code> or <code>.tsv</code> from this app, Excel, Google Sheets or Notion. Only the word is needed; the meaning, definition and example fill in.</p>
           </div>
           <div class="row data-actions">

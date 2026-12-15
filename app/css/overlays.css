@@ -33,10 +33,10 @@
 .install-nudge-ico .brand-mark { width: 42px; height: 42px; border-radius: var(--r-sm); }
 .install-nudge-copy { min-width: 0; }
 .install-nudge-kicker {
-  font-size: var(--text-2xs); font-weight: 700; letter-spacing: .08em;
-  text-transform: uppercase; color: var(--ink-3); line-height: 1.2;
+  font-size: var(--text-xs); font-weight: 700; letter-spacing: var(--track-caps);
+  text-transform: uppercase; color: var(--ink-3); line-height: var(--lh-tight);
 }
-.install-nudge-title { font-family: var(--font-body); font-weight: 600; font-size: var(--text-md); line-height: var(--lh-word); }
+.install-nudge-title { font-family: var(--font-body); font-weight: 600; font-size: var(--text-md); line-height: var(--lh-tight); }
 .install-nudge-text { margin-top: var(--s-2); color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal); }
 .install-nudge-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3); }
 .install-nudge-actions .btn { flex: 1 1 auto; }
@@ -71,13 +71,14 @@
 .toast[data-kind="warning"] .toast-glyph { color: var(--note); }
 .toast[data-kind="error"] .toast-glyph { color: var(--bad); }
 .toast[data-kind="undo"] .toast-glyph { color: var(--brand); }
-.toast-title { flex: 1 1 auto; min-width: 0; font-size: var(--text-md); font-weight: 600; color: var(--ink); line-height: var(--lh-word); }
+/* Toast title keeps its documented md/600 variant; leading is the tight role. */
+.toast-title { flex: 1 1 auto; min-width: 0; font-size: var(--text-md); font-weight: 600; color: var(--ink); line-height: var(--lh-tight); }
 .toast.is-compact .toast-title { font-size: var(--text-sm); font-weight: 500; line-height: var(--lh-compact); }
 .toast-body { margin-top: var(--s-1); font-size: var(--text-sm); color: var(--ink-2); line-height: var(--lh-normal); }
 .toast-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-top: var(--s-3); }
 .toast-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
 .toast-action { min-height: var(--tap); min-width: var(--tap); display: inline-flex; align-items: center; justify-content: center;
-  padding: 0 var(--s-4); border-radius: var(--r-md); font: inherit; font-size: var(--text-sm); font-weight: 600; line-height: 1.2;
+  padding: 0 var(--s-4); border-radius: var(--r-md); font: inherit; font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-tight);
   text-decoration: none; cursor: pointer; transition: background-color var(--fast), border-color var(--fast), color var(--fast); }
 .toast-action-primary { background: var(--brand-fill); border: 1px solid var(--brand-fill); color: var(--on-brand); }
 @media (hover: hover) { .toast-action-primary:hover { background: var(--brand-fill-hover); border-color: var(--brand-fill-hover); } }
@@ -89,7 +90,7 @@
 /* Stamp: the kind word pressed onto the card (foot row inline-end; compact:
    inline-start prefix). Static -4deg tilt; press-in on promotion. */
 .toast-stamp { margin-inline-start: auto; flex: none; padding: var(--s-1) var(--s-2);
-  font-size: var(--text-2xs); font-weight: 700; letter-spacing: .04em; line-height: 1.2;
+  font-size: var(--text-xs); font-weight: 700; letter-spacing: var(--track-caps); line-height: var(--lh-tight);
   border-radius: var(--r-sm); transform: rotate(-4deg);
   animation: toast-stamp var(--fast) var(--ease) var(--base) backwards; }
 .toast-head > .toast-stamp { margin-inline-start: 0; }
@@ -157,7 +158,7 @@ body:has(.studio-canvas) .update-bar { display: none; }
   position: sticky; bottom: 0; z-index: var(--z-base); display: flex; justify-content: flex-end;
   padding: var(--s-3) var(--s-5); background: var(--surface); border-top: 1px solid var(--line);
 }
-.sheet-head h2 { font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-tight); letter-spacing: var(--track-head); }
+/* .sheet-head h2 takes the base section role (xl/600/tight/track-head). */
 .sheet-head .icon-btn { margin-inline-start: auto; }
 .sheet-body { padding: var(--s-4) var(--s-5) var(--s-5); display: grid; gap: var(--s-5); }
 
@@ -168,7 +169,7 @@ body:has(.studio-canvas) .update-bar { display: none; }
   width: 100%; min-height: 160px; max-height: 40dvh;
   padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm);
   background: var(--paper, var(--surface-2)); color: var(--ink);
-  font: 400 var(--text-sm)/1.5 var(--font-body); resize: vertical; overflow: auto;
+  font-family: var(--font-body); font-size: var(--text-sm); font-weight: 400; line-height: var(--lh-normal); resize: vertical; overflow: auto;
 }
 .copy-text:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 @media (max-width: 599px) {
@@ -187,7 +188,7 @@ body:has(.studio-canvas) .update-bar { display: none; }
   border-radius: var(--r-md); background: var(--bad-soft); color: var(--bad);
 }
 .confirm-mark .icon { width: 22px; height: 22px; }
-.confirm-body h2 { font-size: var(--text-xl); line-height: var(--lh-tight); text-wrap: balance; }
+.confirm-body h2 { text-wrap: balance; }
 .confirm-body p { max-width: 42ch; color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-relaxed); text-wrap: pretty; }
 .confirm-foot { display: flex; justify-content: flex-end; gap: var(--s-2); padding: 0 var(--s-5) var(--s-5); }
 @media (max-width: 599px) {
@@ -195,7 +196,6 @@ body:has(.studio-canvas) .update-bar { display: none; }
      desktop confirm is a small centred page. */
   .confirm { width: 100%; }
   .confirm-body { padding: var(--s-5) var(--s-4) var(--s-4); }
-  .confirm-body h2 { font-size: var(--text-lg); }
   .confirm-foot { padding: 0 var(--s-4) calc(var(--s-4) + env(safe-area-inset-bottom)); }
   .confirm-foot .btn { flex: 1; }
 }
@@ -209,7 +209,7 @@ body:has(.studio-canvas) .update-bar { display: none; }
 kbd {
   display: inline-block; min-width: 22px; padding: 1px var(--s-15); border-radius: var(--r-sm); text-align: center;
   border: 1px solid var(--line-strong); border-bottom-width: 2px; background: var(--surface);
-  font: 600 var(--text-xs)/1.5 var(--font-mono); color: var(--ink-2);
+  font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 600; line-height: var(--lh-normal); color: var(--ink-2);
 }
 .sheet-group { font-size: var(--text-xs); color: var(--ink-3); font-weight: 600; letter-spacing: 0;
   padding-top: var(--s-3); border-top: 1px solid var(--line); margin-bottom: calc(var(--s-2) * -1); }
@@ -252,7 +252,7 @@ kbd {
   transition: background var(--fast), border-color var(--fast);
 }
 .settings-nav-item b { font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-tight); }
-.settings-nav-item small { color: var(--ink-2); font-size: var(--text-xs); font-weight: 500; line-height: 1.35; }
+.settings-nav-item small { color: var(--ink-2); font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-145); }
 .settings-nav-item.is-reset small { color: var(--bad); }
 @media (hover: hover) {
   .settings-nav-item:hover { background: var(--surface-2); }

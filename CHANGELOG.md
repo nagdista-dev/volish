@@ -38,6 +38,23 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- Typography pass (hierarchy fixed): page titles now clearly outrank
+  section titles, which outrank card and word titles, on every screen.
+  The Home greeting ("Good evening.") is now the size of a page title;
+  section titles share one size everywhere (slightly larger on phones);
+  word titles in the Wallet and on Home cards step down below them;
+  activity screens keep their compact title as a named style. Small
+  meta text keeps one caption size and one leading; numbers line up
+  only where they should (counters, timers, stats), not inside
+  sentences. Arabic headings take their documented leading on the
+  guides and About. On phones the Wallet Show/Sort selectors no longer
+  clip their words, and two long field hints were shortened to fit
+  their boxes ("English or Arabic", "e.g. tool — two meanings"). The
+  printed sheet's smallest lines rise to the same 12px floor as the
+  app. Headings a screen reader meets are now strictly ordered
+  (one h1 per screen, no skipped levels — including the Notes editor,
+  which announced none). Decisions D-013–D-019 in
+  [design-system/DECISIONS.md](design-system/DECISIONS.md).
 - Design unification pass: every selected chip, filter and toggle now uses
   the same solid logo-blue "chosen" look (the profile region chips and the
   reminder week included), disabled controls share one dimming, error lines

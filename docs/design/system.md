@@ -48,7 +48,7 @@ the selection bar (`.sel-bar`, `forms.css`), the one anchored row that is
 not a dialog. The toast, update bar
 and install card float above the action bar, never over a primary button.
 
-**Type floor:** nothing you read is under 13px (`--text-2xs` = .8125rem).
+**Type floor:** nothing you read is under 13px (`--text-xs` = .8125rem), badge numerals 12px; phone form controls floor at 16px (D-018).
 The one exception is a number inside a badge (`--text-badge` = .75rem).
 Reading text is 15–17px; a definition longer than a line is left-aligned.
 

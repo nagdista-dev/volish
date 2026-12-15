@@ -20,7 +20,7 @@ them, it does not restate them.
 | Feedback | `--good`, `--good-soft`, `--bad`, `--bad-soft`, `--on-bad` |
 | CEFR badges | `--lvl-a`/`-b`/`-c` (badges pair them with `--surface`, never softs), `--lvl-a-soft` |
 | Type stacks | `--font-word`/`--font-body`, `--font-brand`, `--font-arabic`, `--font-ipa`, `--font-mono`, `--arabic-scale` |
-| Type scale + leading | `--text-2xs`…`--text-3xl`, `--text-display`, `--text-title`, `--text-word`, `--lh-tight`/`-compact`/`-normal`/`-relaxed`/`-word`/`-none`/`-display`/`-arabic`/`-guide`/`-145`/`-155`, `--track-word`/`-head`/`-caps`, `--text-brand` (wordmark 18px), `--text-badge` |
+| Type scale + leading | `--text-badge`…`--text-3xl`, `--text-display`, `--text-title`, `--text-word`, `--lh-tight`/`-compact`/`-normal`/`-relaxed`/`-word`/`-none`/`-display`/`-arabic`/`-guide`/`-145`, `--track-word`/`-head`/`-caps`, `--text-brand` (wordmark 18px), `--text-badge` |
 | Spacing | `--s-1`…`--s-8`, half-steps `--s-05`/`-15`/`-25`/`-45`, `--gutter`, `--gap-icon` |
 | Icons | `--icon-xs` (14px) … `--icon-xl` (32px) |
 | Radii | `--r-xs` 2 · `--r-sm` 6 · `--r-md` 8 · `--r-lg` 12 · `--r-hero` 20 (stage panels only) · `--r-1`/`-3`/`-5` micro radii (studio/print/share outlines) · `--r-xl` 16 (website closing card) · `--r-pill` (true circles only) |

@@ -203,7 +203,7 @@
               ${field("definition", "Definition (English)", { wide: true, long: true, placeholder: "What it means, in simple English" })}
               ${field("example", "Example sentence", { wide: true, long: true, placeholder: "A sentence that uses the word" })}
               ${field("ipa", "Pronunciation (IPA)", { placeholder: "/ˈhæbɪt/" })}
-              ${field("sense", "Sense", { placeholder: "e.g. tool — only if the word has two meanings" })}
+              ${field("sense", "Sense", { placeholder: "e.g. tool — two meanings" })}
             </div>
             ${VS.ui.tagList()}
           </details>

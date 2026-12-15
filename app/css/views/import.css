@@ -39,7 +39,6 @@
 
 /* ── The open chapter ──────────────────────────────────────────── */
 .add-chapter-head { display: grid; gap: var(--s-1); min-width: 0; }
-.add-h2 { font-size: var(--text-lg); line-height: var(--lh-tight); }
 .add-h2:focus { outline: none; }
 .add-h2:focus-visible {
   outline: 2px solid var(--focus-ring); outline-offset: 3px;
@@ -47,7 +46,7 @@
 }
 .add-intro {
   margin: 0; color: var(--ink-2);
-  font-size: var(--text-sm); font-weight: 400; line-height: var(--lh-155);
+  font-size: var(--text-sm); font-weight: 400; line-height: var(--lh-145);
   max-width: 58ch;
 }
 
@@ -55,7 +54,6 @@
 .add-card { padding: var(--s-4); }
 @media (min-width: 600px) {
   .add-page { gap: var(--s-6); }
-  .add-h2 { font-size: var(--text-xl); }
   .add-grid { gap: var(--s-6); }
   .add-main { gap: var(--s-5); }
   .add-card { padding: var(--s-5); }
@@ -128,7 +126,7 @@
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--s-3);
 }
-.add-sec-head h2 { font-size: var(--text-lg); line-height: var(--lh-tight); }
+/* .add-sec-head h2 takes the base section role — no size override. */
 .add-sec-link {
   display: inline-flex; align-items: center;
   min-height: var(--tap);
@@ -245,7 +243,7 @@
   margin: 0;
   font-family: var(--font-word);
   font-size: var(--text-lg);
-  line-height: 1.85;
+  line-height: var(--lh-relaxed);
   overflow-wrap: anywhere;
 }
 /* Documented sub-44px exception (DESIGN.md Touch): tokens are inline
@@ -296,7 +294,7 @@
 }
 .text-picks-hint {
   margin: 0; color: var(--ink-3);
-  font-size: var(--text-sm); line-height: var(--lh-155);
+  font-size: var(--text-sm); line-height: var(--lh-145);
 }
 .collect-chips {
   display: flex; flex-wrap: wrap; gap: var(--s-2);
@@ -335,7 +333,7 @@
 .text-capture > summary::-webkit-details-marker { display: none; }
 .text-capture p {
   margin: var(--s-2) 0 0; color: var(--ink-2);
-  font-size: var(--text-sm); line-height: var(--lh-155);
+  font-size: var(--text-sm); line-height: var(--lh-145);
 }
 .text-capture p b { color: var(--ink); }
 .text-bookmarklet { cursor: grab; }
@@ -360,7 +358,7 @@
 .ai-profile .me-chip { width: 100%; min-width: 0; gap: var(--s-2); }
 .ai-profile .me-chip-text {
   white-space: normal; overflow: visible; text-overflow: clip;
-  line-height: 1.35;
+  line-height: var(--lh-145);
 }
 
 .add-card.ai-add { padding: var(--s-4); }
@@ -382,7 +380,7 @@
 .ai-panel[hidden] { display: none; }
 .ai-panel-head { display: grid; gap: var(--s-1); }
 .ai-panel-title {
-  font-size: var(--text-xl); line-height: 1.2;
+  font-size: var(--text-lg); line-height: var(--lh-tight);
   scroll-margin-top: calc(env(safe-area-inset-top) + var(--s-4));
 }
 .ai-panel-title:focus { outline: none; }
@@ -392,7 +390,7 @@
 }
 .ai-panel-desc {
   margin: 0; color: var(--ink-2);
-  font-size: var(--text-sm); line-height: var(--lh-155);
+  font-size: var(--text-sm); line-height: var(--lh-145);
 }
 .ai-in-row {
   display: grid; grid-template-columns: minmax(0, 1fr);
@@ -509,7 +507,7 @@
   gap: var(--s-3);
 }
 .ai-row-fields .form-field input,
-.ai-row-fields .form-field textarea { font-size: var(--text-sm); }
+.ai-row-fields .form-field textarea { font-size: var(--text-md); }
 .ai-row-divide {
   margin: var(--s-1) 0 0;
   padding-top: var(--s-3);
@@ -568,7 +566,6 @@
 /* ── Phones ────────────────────────────────────────────────────── */
 @media (max-width: 599px) {
   .write-field .write-input { font-size: var(--text-lg); }
-  .add-sec-head h2 { font-size: var(--text-md); }
   .ai-row-status { white-space: normal; text-align: end; }
   .ai-add-bar { padding: var(--s-2); }
   .ai-add-ready { font-size: var(--text-xs); }

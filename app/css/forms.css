@@ -100,7 +100,7 @@
 /* Goes with / Similar — one phrase per chip, never one dotted paragraph.
    The label stays quiet; the words are the thing to read. */
 .rel { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: var(--s-15) var(--s-2); max-width: 100%; min-width: 0; }
-.rel-label { flex: none; font-size: var(--text-xs); font-weight: 600; letter-spacing: .02em; color: var(--ink-3); }
+.rel-label { flex: none; font-size: var(--text-xs); font-weight: 600; letter-spacing: 0; color: var(--ink-3); }
 .rel-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-15); min-width: 0; }
 .rel-chip {
   display: inline-flex; align-items: center; padding: var(--s-05) 9px;

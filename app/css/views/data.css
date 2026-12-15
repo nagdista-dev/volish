@@ -47,7 +47,6 @@
   border-radius: var(--r-md); background: var(--brand-soft); color: var(--brand);
 }
 .data-here-copy { display: grid; gap: var(--s-1); min-width: 0; }
-.data-here-copy h2 { font-size: var(--text-lg); }
 .data-here-copy p { color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal); }
 
 /* The four facts: label over value, a hairline above and below. */
@@ -102,7 +101,9 @@
 .data-rows { display: grid; border-top: 1px solid var(--line); }
 .data-row { display: grid; gap: var(--s-3); padding: var(--s-4) 0; border-bottom: 1px solid var(--line); min-width: 0; }
 .data-row-head { display: grid; gap: var(--s-05); }
-.data-row h3 { font-size: var(--text-md); font-weight: 600; }
+/* Row titles are item titles on a <p>, not headings (the section h2 names
+   the group); scoped over .data-row p (the description) on purpose. */
+.data-row-head .data-row-title { color: var(--ink); font-size: var(--text-md); font-weight: 700; line-height: var(--lh-tight); }
 .data-row p { color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal); max-width: 58ch; }
 
 /* ── Start over: a quiet strip after the jobs, not another card ──── */
@@ -110,7 +111,6 @@
   display: grid; gap: var(--s-3); align-items: center;
   padding-top: var(--s-5); border-top: 1px solid var(--line);
 }
-.data-start h2 { font-size: var(--text-lg); font-weight: 600; }
 .data-start p { color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal); max-width: 58ch; }
 .data-foot { margin: 0; }
 

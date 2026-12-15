@@ -63,10 +63,9 @@
 
           <div class="you-groups">
             ${GROUPS.map(([title, ids]) => {
-              const gid = "you-g-" + title.toLowerCase().replace(/\s+/g, "-");
               return html`
-                <section class="you-group" aria-labelledby="${gid}">
-                  <h2 class="you-group-title" id="${gid}">${title}</h2>
+                <section class="you-group" aria-label="${title}">
+                  <p class="you-group-title">${title}</p>
                   <div class="you-card">${ids.map((id) => rowMarkup(VS.navItem(id)))}</div>
                 </section>`;
             })}

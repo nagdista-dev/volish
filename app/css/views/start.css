@@ -172,14 +172,14 @@ body[data-mode="start"] main {
 .start-kicker {
   color: var(--ink-3);
   font-size: var(--text-xs); font-weight: 600;
-  letter-spacing: .08em; line-height: var(--lh-compact); text-transform: uppercase;
+  letter-spacing: var(--track-caps); line-height: var(--lh-compact); text-transform: uppercase;
 }
-.start-kicker-soft { color: var(--ink-3); font-weight: 500; letter-spacing: .03em; }
+.start-kicker-soft { color: var(--ink-3); font-weight: 500; letter-spacing: var(--track-head); }
 .start-title {
   margin-top: var(--s-2);
   color: var(--ink);
   font-family: var(--font-body); font-weight: 700;
-  font-size: var(--text-title); line-height: 1.2; letter-spacing: 0;
+  font-size: var(--text-title); line-height: var(--lh-word); letter-spacing: 0;
   text-wrap: balance;
 }
 .start-title-display { font-size: var(--text-display); line-height: var(--lh-display); max-width: 16ch; }
@@ -288,7 +288,7 @@ body[data-mode="start"] main {
 .start-wordcard-def {
   margin-top: var(--s-3);
   color: var(--ink-2);
-  font-size: var(--text-md); line-height: var(--lh-155);
+  font-size: var(--text-md); line-height: var(--lh-relaxed);
   text-wrap: pretty;
 }
 .start-wordcard-ex {
@@ -303,7 +303,7 @@ body[data-mode="start"] main {
 .start-five-label {
   color: var(--ink-3);
   font-size: var(--text-xs); font-weight: 600;
-  letter-spacing: .04em; line-height: var(--lh-compact); text-transform: uppercase;
+  letter-spacing: var(--track-caps); line-height: var(--lh-compact); text-transform: uppercase;
 }
 .start-five-list {
   display: flex; flex-wrap: wrap; gap: var(--s-2);
@@ -434,7 +434,7 @@ body[data-mode="start"] main {
 
 @media (max-width: 374px) {
   .start-progress { gap: var(--s-2); }
-  .start-step-label { font-size: var(--text-2xs); }
+  .start-step-label { font-size: var(--text-xs); }
 }
 
 /* ── Short landscape phones: the art steps aside ──────────────── */

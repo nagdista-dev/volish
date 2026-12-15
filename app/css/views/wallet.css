@@ -81,8 +81,13 @@
 .wallet-dest:focus-within, .wallet-pick:focus-within { border-color: var(--brand); }
 .wallet-dest select, .wallet-pick select {
   min-width: 0; max-width: 12rem; border: 0; background: transparent;
-  color: var(--ink); font: 600 var(--text-sm)/1.2 var(--font-body);
+  color: var(--ink); font-size: var(--text-md); font-weight: 600; line-height: var(--lh-normal);
   cursor: pointer;
+}
+/* Desktop: the longest Show/Sort words ("Newest first" class, counts included)
+   plus the native arrow need ~104px — never clipped by the pick's own box. */
+@media (min-width: 600px) {
+  .wallet-dest select, .wallet-pick select { min-width: 6.5rem; }
 }
 
 .wallet-keep-sentence { align-items: stretch; padding: 0; }
@@ -150,7 +155,7 @@
    in one row. */
 .wallet-slips { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); min-width: 0; }
 .wallet-tools { display: grid; gap: var(--s-2); min-width: 0; }
-.wallet-search { background: var(--surface); }
+.wallet-search { background: var(--surface); min-width: 10rem; }
 .wallet-search input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 .wallet-search-clear { flex: none; }
 .wallet-search-clear[hidden] { display: none; }
@@ -165,7 +170,9 @@
 @media (min-width: 1200px) {
   /* One row, but the search keeps its floor: the pickers shrink and
      truncate instead of crushing the search field. */
-  .wallet-tools { grid-template-columns: minmax(170px, 1fr) auto; align-items: center; }
+  /* Search floor 13rem (208px): placeholder (~137px at control size) + search
+     icon + clear button + field padding must fit before picks get a column. */
+  .wallet-tools { grid-template-columns: minmax(13rem, 1fr) auto; align-items: center; }
   .wallet-tools-row { flex-wrap: nowrap; min-width: 0; }
   .wallet-tools-row .wallet-pick { flex: 0 1 auto; }
   .wallet-tools-row .wallet-pick select { max-width: 9rem; }
@@ -189,16 +196,17 @@
 .wallet-slip[hidden] { display: none; }
 .wallet-slip-body { display: grid; gap: var(--s-2); min-width: 0; }
 .wallet-slip-head { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+/* The word is an h3: the base card role (lg/600/tight) is its size — no
+   per-component size override (it once matched the 30px page title). */
 .wallet-word {
   margin: 0; min-width: 0; overflow-wrap: anywhere;
-  font-family: var(--font-body); font-size: var(--text-xl); font-weight: 700; line-height: var(--lh-word); letter-spacing: 0;
   color: var(--ink);
 }
-/* An Arabic headword is Plex at the scaled step, never the Latin tracking. */
+/* An Arabic headword is Plex at the scaled card step, never the Latin tracking. */
 .wallet-word.is-arabic {
   font-family: var(--font-arabic);
-  font-size: calc(var(--text-xl) * var(--arabic-scale));
-  font-weight: 600; line-height: var(--lh-arabic); letter-spacing: 0;
+  font-size: calc(var(--text-lg) * var(--arabic-scale));
+  line-height: var(--lh-arabic); letter-spacing: 0;
 }
 .wallet-def {
   margin: 0; max-width: 62ch;
@@ -272,8 +280,6 @@
   .wallet-slip { padding-block: var(--s-5); }
 }
 @media (min-width: 1200px) {
-  .wallet-word { font-size: var(--text-2xl); }
-  .wallet-word.is-arabic { font-size: calc(var(--text-2xl) * var(--arabic-scale)); }
   .wallet-actions { justify-content: flex-end; }
   .wallet-actions .wallet-remove { margin-inline-start: 0; }
 }
@@ -335,11 +341,11 @@
    numbered in the margin the way a teacher numbers points on the board,
    with one way to go and find one. */
 .wallet-start { display: grid; gap: var(--s-4); justify-items: start; max-width: var(--card-max); min-width: 0; padding-top: var(--s-2); border-top: 1px solid var(--line); }
-.wallet-start h2 { margin: var(--s-3) 0 0; font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-tight); color: var(--ink); }
+.wallet-start h2 { margin: var(--s-3) 0 0; color: var(--ink); }
 .wallet-ways { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; counter-reset: way; }
 .wallet-ways li {
   position: relative; padding-inline-start: calc(var(--s-5) + var(--s-2));
-  color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-155);
+  color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-relaxed);
   counter-increment: way;
 }
 .wallet-ways li::before {
@@ -423,8 +429,10 @@ li.wallet-folder-row.is-renaming { display: block; padding: var(--s-3) 0; }
 @media (max-width: 599px) {
   .wallet-page { gap: var(--s-4); }
   .wallet-keep-btn { padding-inline: var(--s-3); }
-  .wallet-tools-row .wallet-pick { flex: 1 1 0; }
-  .wallet-tools-row .wallet-pick select { flex: 1; max-width: none; }
+  /* Each pick takes its own row on a phone: label + the longest option fit
+     at 360px (sharing a row clipped "Newest first" to "New…"). */
+  .wallet-tools-row .wallet-pick { flex: 1 1 100%; }
+  .wallet-tools-row .wallet-pick select { flex: 1; min-width: 0; max-width: none; }
   .wallet-select-btn { margin-inline-start: 0; }
   .wallet-bulkbar {
     position: fixed;

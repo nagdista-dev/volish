@@ -195,8 +195,8 @@
   function todayPlan(p, goalMarkup) {
     const rows = planRows(p);
     return html`
-      <aside class="home-today" aria-labelledby="homeTodayTitle">
-        <h2 class="home-today-title" id="homeTodayTitle">Today's plan</h2>
+      <aside class="home-today" aria-label="Today's plan">
+        <p class="home-today-title">Today's plan</p>
         <ol class="home-steps">
           ${rows.map((r, i) => html`
             <li class="home-step ${r.state ? "is-" + r.state : ""}" ${r.state === "now" ? VS.raw('aria-current="step"') : ""}>

@@ -8,7 +8,7 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 | --- | --- | --- |
 | `--paper` | `#f3f5f9` | page background |
 | `--surface` | `#ffffff` | cards |
-| Night surfaces and ink | `--paper` `#15171c` → `--surface` `#1c1f25` → `--surface-2` `#24272e` → `--surface-3` `#2d3038`; lines `#2e323a` / `#4c525d`; ink `#e6e3dc` / `#b8b4ac` / `#a3a097` | the lamplit night desk (tokens.css → Night; DESIGN.md → Direction) |
+| Night surfaces and ink | `--paper` `#15171c` → `--surface` `#1c1f25` → `--surface-2` `#24272e` → `--surface-3` `#2d3038`; lines `#2e323a` / `#4c525d`; ink `#e6e3dc` / `#b8b4ac` / `#a8a59c` | the lamplit night desk (tokens.css → Night; DESIGN.md → Direction) |
 | `--ink` / `--ink-2` / `--ink-3` | `#141b2d` / `#465066` / `#56617a` | text, secondary, hints |
 | `--brand` | `#2b48d6` | actions as text/links/rings (night: a quiet slate-blue tint, `#aab6dd`) |
 | `--brand-fill` / `-hover` | `var(--brand)` / `var(--brand-hover)` | the saturated button/fill form of the action blue (night: `#3a54cf` / `#4a63d6`, white label); every accent defines its own pair at night |
@@ -30,11 +30,11 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 | `--practice-rail-w` | `300px` | the Practice page's Focus rail (≥1200px two-column layout); the practice desk rail (all five practice views; floor `--rail-w` 240px via clamp) |
 | `--word-page-max` / `--word-pad` / `--word-ar-w` | `1120px` / `40px` (20px ≤599px) / `240px` | the word page canvas, the phone's side padding (the page is full-bleed there), and the hero's Arabic column from 1200px |
 | `--sheet-narrow` | `440px` | narrow sheets and their kin: toast, install invitation, confirm, the word card's own toast |
-| `--provider-openai` / `-soft`, `--provider-claude` / `-soft` | OpenAI `#0b7a5c`/`#e4f5ef`, Claude `#bc5835`/`#faebe4` (night pairs in tokens.css) | the AI provider tiles' brand colours — primitives, so no hex lives outside tokens.css |
+| `--provider-openai` / `-soft`, `--provider-claude` / `-soft` | OpenAI `#0b785a`/`#e4f5ef`, Claude `#a54d2f`/`#faebe4` (night pairs in tokens.css) | the AI provider tiles' brand colours — primitives, so no hex lives outside tokens.css |
 | `--switch-off` | `var(--ink-3)` (night `#6b727e`) | an off switch's track: ≥ 3:1 on its surface in both themes, never a pale pill at night |
 | `--rail-w` / `--rail-offset` | `15rem` / `0px` (→ `15rem` from 1024px) | the rail's width and the layout shift it causes on `#view`; splash/start force the offset back to 0 |
 | `--rail-bg` / `--rail-line` / `--rail-hover` / `--rail-current` | `var(--paper)` / `var(--line)` / `var(--surface-2)` / `var(--hero-bg)` | the rail is the page's own paper field in both themes; current is the pinned stage fill (logo blue), its label/detail in `--hero-ink` (detail at 94%) |
-| `--dock-h` / `--dock-clear` / `--dock-label` | `60px` (`64px` from 600px) / dock + 18px + safe area (0 from 1024px) / `var(--text-2xs)` | the dock's height, the offset pages and messages keep above it, and the stop label's size; an activity or the studio can zero the clearance |
+| `--dock-h` / `--dock-clear` | `60px` (`64px` from 600px) / dock + 18px + safe area (0 from 1024px) | the dock's height and the offset pages and messages keep above it; an activity or the studio can zero the clearance (stop labels take the caption role, `--text-xs`) |
 | `--hero-bg` / `--hero-ink` / `--hero-ink-2` / `--hero-line` / `--hero-track` / `--hero-focus` | `var(--logo-blue)` / `var(--logo-white)` / white at 84% / white at 58% / white at 8% / `var(--hero-ink)` | the pinned stage (first-run hero; also the rail's current card): stage, text, quiet text, rules, tracks and the on-stage focus ring — identical in both themes |
 | `--hero-btn-bg` / `--hero-btn-ink` | `var(--logo-white)` / `var(--logo-blue)` | the stage's inverted key (white fill, logo-blue ink) — night: key fill softens to `--ink` |
 | `--home-rail-w` / `--home-side-w` / `--print-side-w` | `320px` / `196px` / `340px` (≥1024px: `300px` / `232px` / `300px`) | right-rail widths on two-column screens, the Articles side column (`--home-side-w`; Home's stage margin and side column both use `--home-rail-w`), and the print shelf width; the rail takes its 240px and these give back the rest. Home uses its side column from 1200px |
@@ -46,7 +46,7 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 | `--scrim` | `rgb(10 14 25 / .45)` | sheet and dialog backdrop |
 | `--lh-tight` / `-compact` / `-normal` / `-relaxed` | `1.3` / `1.4` / `1.5` / `1.6` | leading steps (1.45/1.55 stay literal: they sit between steps) |
 | `--lh-word` / `-none` / `-display` / `-arabic` / `-guide` | `1.25` / `1` / `1.12` / `1.7` / `1.75` | the remaining documented tiers, tokenised 2026-12-15 (exact-match gate: a raw value equal to any `--lh-*` must use the var) |
-| `--lh-145` / `-155` | `1.45` / `1.55` | the between-steps tiers, tokenised in Round 2 (66 enforced decls at identical values; the gate now enforces them) |
+| `--lh-145` | `1.45` | caption/secondary leading (the `--lh-155` tier was retired by the typography pass, D-014; its sites took their role's leading) |
 | `--track-word` / `-head` / `-caps` | `.01em` / `.005em` / `.06em` | tracking tiers (the word, 20/24px heads, uppercase labels); same exact-match gate |
 | `--s-05` / `-15` / `-25` / `-45` | `2px` / `6px` / `10px` / `20px` | half-steps of the 4px grid (name = the lower step + 5) |
 | `--icon-xs` … `--icon-xl` | `14px` … `32px` | the shell icon sizes (`.icon` steps in `shell.css`) |
@@ -94,18 +94,29 @@ from query text, no px radius literals, token-only radius/z-index vars,
 no hex outside `tokens.css` — gate table in
 [design-system.md](design-system.md)):**
 
-| Size | Weight / line-height / letter-spacing |
-| --- | --- |
-| 40–56px, first-run welcome (`--text-display`) | 700 / 1.12 / 0 |
-| 30–40px, first-run step title (`--text-title`) | 700 / 1.20 / 0 |
-| ≥32px, the word | 700 / 1.25 / +.01em |
-| ≥30px, hero / h1 | 700 / 1.25 / 0 |
-| 24px | 600 / 1.30 / +.005em |
-| 20px | 600 / 1.30 / +.005em |
-| Labels ≤17px | 600 max |
-| 13px meta | 500 |
+Roles (one size per role at every width; full table + decisions in
+[design-system/TYPOGRAPHY.md](../../design-system/TYPOGRAPHY.md) and
+DECISIONS D-013…D-019; the gate enforces heading role sizes,
+line-height-through-tokens, and the 12px floor):
 
-Scale: tuned for phones — 13 / 15 / 17 / 20 / 24 / 30 / 32–56px (12px only for numbers in badges). The first run has two named tokens beyond the scale, `--text-display` (its welcome line) and `--text-title` (its step questions), so its opening voice is not an invented clamp; no other screen uses them.
+| Role | Size | Weight / line-height / letter-spacing |
+| --- | --- | --- |
+| display (website h1, summaries) | `--text-3xl` clamp 32–48px | 700 / 1.12 / 0 |
+| display-hero (first-run welcome only) | `--text-display` clamp 40–56px | 700 / 1.12 / 0 |
+| title (first-run steps only) | `--text-title` clamp 30–40px | 700 / 1.25 / 0 |
+| page-title (h1) | 30px (`--text-2xl`) | 700 / 1.25 / 0 |
+| title-compact (activity screens' h1) | 20px (`--text-lg`) | 600 / 1.30 / +.005em |
+| section-title (h2) | 24px (`--text-xl`) | 600 / 1.30 / +.005em |
+| card-title (h3) | 20px (`--text-lg`) | 600 / 1.30 / +.005em |
+| item-title (list rows) | 17px (`--text-md`) | 700 / 1.30 / 0 |
+| the word | `--text-word` clamp | 700 / 1.25 / +.01em |
+| body | 17px | 400 / 1.60 / 0 |
+| secondary | 15px | 400 / 1.45 / 0 |
+| caption/meta | 13px (`--text-xs`) | 500 / 1.45 / 0 |
+| label (non-heading eyebrows) | 13px | 600 / 1.30 / caps-tracking if uppercase |
+| badge numerals only | 12px (`--text-badge`) | 600–700 / 1 / 0 |
+
+Scale: tuned for phones — 12 / 13 / 15 / 17 / 20 / 24 / 30 / 32–56px (12px only for numerals in badges; nothing learner-facing below 12px, and phone form controls floor at 16px). The first run has two named tokens beyond the scale, `--text-display` (its welcome line) and `--text-title` (its step questions), so its opening voice is not an invented clamp; no other screen uses them. `--text-2xs` was retired by the typography pass (it duplicated `--text-xs` exactly).
 Settings → Text size multiplies everything (`--text-scale`: Normal, Large 1.12,
 Larger 1.25).
 

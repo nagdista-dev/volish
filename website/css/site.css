@@ -51,6 +51,15 @@ h1, h2, h3 {
   line-height: var(--lh-compact); font-weight: 600; letter-spacing: 0;
   text-wrap: balance;
 }
+/* Display weight: one home for the guide and about h1s (both load site.css
+   first; each page rule supplies the display size and --lh-display). */
+h1 { font-weight: 700; }
+/* Arabic guide/about headings take the documented 1.45 Arabic-heading leading
+   (guide.css resets its own headings to the same value). */
+html[lang=ar] h1,
+html[lang=ar] h2,
+html[lang=ar] h3 { line-height: var(--lh-145); }
+
 p { text-wrap: pretty; max-width: 68ch; }
 ul, ol { margin: 0; padding: 0; }
 button, input, select { font: inherit; color: inherit; }
@@ -186,7 +195,7 @@ mark {
   border-top: 1px solid var(--line);
 }
 .section-head { display: grid; gap: var(--s-15); margin-bottom: var(--s-45); }
-h2 { font-size: var(--text-2xl); line-height: var(--lh-145); }
+h2 { font-size: var(--text-xl); line-height: var(--lh-tight); }
 .sub { color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-guide); max-width: 56ch; }
 .fine { font-size: var(--text-sm); line-height: var(--lh-arabic); color: var(--ink-3); }
 
@@ -203,7 +212,7 @@ h2 { font-size: var(--text-2xl); line-height: var(--lh-145); }
   font-family: var(--font-word); font-size: var(--text-md); font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.steps h3 { font-size: var(--text-lg); line-height: var(--lh-compact); }
+.steps h3 { font-size: var(--text-lg); line-height: var(--lh-tight); }
 .steps p { color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-guide); }
 /* One column on phones; two columns from 600px, where three narrow
    columns would wrap every other word. Exactly three steps (about.html)
@@ -244,7 +253,7 @@ h2 { font-size: var(--text-2xl); line-height: var(--lh-145); }
   background: var(--surface); border: 1px solid var(--line);
 }
 .ruler li:nth-child(n+4) { background: var(--mark-soft); border-color: transparent; }
-.ruler b { font-size: var(--text-md); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.ruler b { font-size: var(--text-md); line-height: var(--lh-none); font-variant-numeric: tabular-nums; }
 .ruler span { font-size: var(--text-xs); line-height: var(--lh-compact); color: var(--ink-3); }
 @media (min-width: 600px) {
   .ruler-card { grid-template-columns: minmax(0, 1fr) minmax(340px, .9fr); align-items: center; gap: var(--s-5); }
@@ -295,7 +304,6 @@ h2 { font-size: var(--text-2xl); line-height: var(--lh-145); }
   border: 1px solid color-mix(in srgb, var(--brand) 14%, transparent);
   border-radius: var(--r-xl);
 }
-.final h2 { font-size: var(--text-xl); line-height: var(--lh-normal); }
 .final p { margin-top: var(--s-2); color: var(--ink-2); font-size: var(--text-md); }
 .final .btn { justify-self: start; }
 @media (min-width: 1024px) {

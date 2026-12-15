@@ -361,8 +361,8 @@
     if (!others.length) return "";
     const few = others.slice(0, 5);
     return html`
-      <aside class="pairs-others" aria-labelledby="pairsOthersTitle">
-        <h2 id="pairsOthersTitle">Your other pairs</h2>
+      <aside class="pairs-others" aria-label="Your other pairs">
+        <p class="pairs-label">Your other pairs</p>
         <ul>
           ${few.map((o) => html`<li><a href="#/pairs/${encodeURIComponent(o.id)}">
             <span lang="en">${VS.cap(o.a)}</span> <span class="pairs-vs">vs</span> <span lang="en">${VS.cap(o.b)}</span>
@@ -418,14 +418,14 @@
         <div class="pairs-one-grid">
           <article class="pairs-read" aria-label="${VS.cap(p.a) + " and " + VS.cap(p.b)}">
             ${p.difference ? html`
-              <section class="pairs-difference" aria-labelledby="pairsDiffTitle">
-                <h2 id="pairsDiffTitle">The difference</h2>
+              <section class="pairs-difference" aria-label="The difference">
+                <p class="pairs-label">The difference</p>
                 <p dir="auto" ${VS.isWhollyArabic(p.difference) ? VS.raw('lang="ar"') : ""}>${p.difference}</p>
               </section>` : ""}
 
             ${!hasParts && p.answer ? html`
-              <section class="pairs-difference" aria-labelledby="pairsAnswerTitle">
-                <h2 id="pairsAnswerTitle">The AI's answer</h2>
+              <section class="pairs-difference" aria-label="The AI's answer">
+                <p class="pairs-label">The AI's answer</p>
                 <div class="pairs-prose" dir="auto">${rawAnswer(p)}</div>
               </section>` : ""}
 
@@ -435,8 +435,8 @@
             ${hasUses ? html`<div class="pairs-uses">${useSection(p, "a")}${useSection(p, "b")}</div>` : ""}
 
             ${(p.trap || p.wrong || p.right) ? html`
-              <section class="pairs-trap" aria-labelledby="pairsTrapTitle">
-                <h2 id="pairsTrapTitle">${icon("info", "icon-sm")} The trap</h2>
+              <section class="pairs-trap" aria-label="The trap">
+                <p class="pairs-label">${icon("info", "icon-sm")} The trap</p>
                 ${p.trap ? html`<p dir="auto" ${VS.isWhollyArabic(p.trap) ? VS.raw('lang="ar"') : ""}>${p.trap}</p>` : ""}
                 ${(p.wrong || p.right) ? html`
                   <div class="pairs-wrong-right">
@@ -514,8 +514,8 @@
     const parts = ["The difference in one sentence", "When to use each word", "An example for each word",
       "The trap, with a wrong and a right sentence", "A short memory hook"];
     return html`
-      <aside class="pairs-keep" aria-labelledby="pairsKeepTitle">
-        <h2 id="pairsKeepTitle">What you keep</h2>
+      <aside class="pairs-keep" aria-label="What you keep">
+        <p class="pairs-label">What you keep</p>
         <ul>${parts.map((t) => html`<li>${icon("check", "icon-sm")}<span>${t}</span></li>`)}</ul>
         <p class="hint">${icon("lock", "icon-sm")} Saved on this device and in your backup. Nothing is sent from this page.</p>
       </aside>`;

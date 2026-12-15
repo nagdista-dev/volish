@@ -117,7 +117,7 @@
 .article-slip-title {
   margin: 0; max-width: 34ch;
   font-family: var(--font-body);
-  font-size: var(--text-xl); font-weight: 600;
+  font-size: var(--text-lg); font-weight: 600;
   line-height: var(--lh-tight); letter-spacing: var(--track-head); overflow-wrap: break-word; text-wrap: balance;
 }
 .article-card-link { color: inherit; text-decoration: none; }
@@ -143,7 +143,6 @@
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-15);
   margin: 0; color: var(--ink-3);
   font-size: var(--text-xs); line-height: var(--lh-normal);
-  font-variant-numeric: tabular-nums;
 }
 .article-byline { color: var(--ink-2); font-weight: 500; }
 .article-meta-item { white-space: nowrap; }
@@ -201,7 +200,7 @@
 .articles-rail-title {
   display: flex; align-items: center; gap: var(--s-15);
   margin: 0; color: var(--ink-2);
-  font-size: var(--text-sm); font-weight: 700; line-height: var(--lh-compact);
+  font-size: var(--text-xs); font-weight: 600; line-height: var(--lh-tight);
 }
 .articles-rail-list {
   display: grid; gap: var(--s-05);
@@ -367,8 +366,8 @@
 .reading-title {
   margin: var(--s-4) 0 0; max-width: 24ch;
   font-family: var(--font-body);
-  font-size: clamp(1.875rem, calc(var(--text-lg) + 1.7vw), 2.5rem);
-  font-weight: 700; line-height: var(--lh-word); letter-spacing: 0;
+  font-size: var(--text-3xl);
+  font-weight: 700; line-height: var(--lh-display); letter-spacing: 0;
   overflow-wrap: break-word;
   text-wrap: balance;
 }
@@ -379,7 +378,7 @@
 }
 .reading-byline {
   margin: var(--s-4) 0 0; color: var(--ink-2);
-  font-size: var(--text-xs); line-height: var(--lh-155); max-width: 68ch;
+  font-size: var(--text-xs); line-height: var(--lh-145); max-width: 68ch;
 }
 .reading-byline summary {
   display: inline-flex; align-items: baseline; gap: var(--s-15);
@@ -406,7 +405,6 @@
 .reading-head-meta {
   margin-inline-start: auto;
   color: var(--ink-3); font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
 }
 
 /* Body and margin share one row on wide screens; the margin stacks
@@ -503,9 +501,7 @@
   .reading-margin { padding-top: 0; border-top: 0; padding-left: var(--s-5); border-left: 1px solid var(--hairline); }
 }
 .reading-margin-head { display: grid; gap: var(--s-2); }
-.reading-margin-head h2 {
-  margin: 0; font-size: var(--text-lg); font-weight: 700; line-height: var(--lh-tight);
-}
+/* The margin h2 (the aside's aria-labelledby target) takes the base section role. */
 .reading-margin-note { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-relaxed); }
 .reading-kept-list {
   display: grid; gap: var(--s-05);
@@ -535,7 +531,7 @@
 .reading-contents { display: grid; gap: var(--s-2); }
 .reading-contents-title {
   margin: 0; color: var(--ink-2);
-  font-family: var(--font-body); font-size: var(--text-sm); font-weight: 700; line-height: var(--lh-compact);
+  font-family: var(--font-body); font-size: var(--text-xs); font-weight: 600; line-height: var(--lh-tight);
 }
 .reading-contents-list { display: grid; gap: var(--s-05); margin: 0; padding: 0; list-style: none; }
 .reading-contents-item {
@@ -561,7 +557,7 @@
 .reading-lookup-input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
 .reading-lookup-note { margin: 0; color: var(--ink-3); font-size: var(--text-xs); line-height: var(--lh-relaxed); }
 .reading-margin-foot { padding-top: var(--s-4); border-top: 1px solid var(--line); }
-.reading-credit { color: var(--ink-3); font-size: var(--text-xs); line-height: 1.65; }
+.reading-credit { color: var(--ink-3); font-size: var(--text-xs); line-height: var(--lh-relaxed); }
 .reading-credit summary {
   display: inline-flex; align-items: center; gap: var(--s-15);
   min-height: var(--tap); list-style: none; cursor: pointer;
@@ -651,10 +647,10 @@
 }
 .reading[data-read-marks="off"] .reading-preview-text .tap-word { text-decoration-color: transparent; }
 .reading-pref { display: grid; gap: var(--s-2); }
-.reading-pref-title { margin: 0; font-size: var(--text-sm); font-weight: 600; line-height: 1.35; }
+.reading-pref-title { margin: 0; font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-145); }
 .reading-pref .seg { width: 100%; }
 .reading-pref .seg button { flex: 1; }
-.reading-pref-note { margin: 0; color: var(--ink-3); font-size: var(--text-xs); line-height: var(--lh-155); }
+.reading-pref-note { margin: 0; color: var(--ink-3); font-size: var(--text-xs); line-height: var(--lh-145); }
 .reading-pref-reset { justify-self: start; min-height: var(--tap); }
 
 /* ── Phones: room to read, not room for chrome ────────────────────
@@ -665,15 +661,13 @@
   .articles-controls { gap: var(--s-15); }
   .articles-control { padding: 0 var(--s-3); }
   .article-slip { padding: var(--s-4) 0; }
-  .article-slip-title { font-size: var(--text-lg); line-height: var(--lh-tight); }
-  .article-slip-deck { font-size: var(--text-sm); line-height: var(--lh-155); }
-  .article-meta { font-size: var(--text-2xs); line-height: var(--lh-normal); }
+  .article-slip-deck { font-size: var(--text-sm); line-height: var(--lh-145); }
 
   .reading { padding-inline: var(--gutter); }
   .reading-mini-title { display: none; }
   .reading-head { padding-top: var(--s-5); }
-  .reading-title { max-width: none; font-size: var(--text-2xl); line-height: var(--lh-word); }
-  .reading-deck { font-size: var(--text-md); line-height: var(--lh-155); }
+  .reading-title { max-width: none; }
+  .reading-deck { font-size: var(--text-md); line-height: var(--lh-normal); }
   .reading-byline { font-size: var(--text-xs); line-height: var(--lh-relaxed); }
   .reading-hint { font-size: var(--text-xs); }
   .reading[data-read-size="md"] {
@@ -682,9 +676,7 @@
     --read-gap: 1.4em;
   }
   .reading-body { padding-top: var(--s-5); }
-  .reading-end h2 { font-size: var(--text-lg); }
   .reading-actions .reading-mark { flex-basis: 100%; }
-  .reading-next-title { font-size: var(--text-md); }
 }
 @media (max-width: 374px) {
   .chip-easy .icon, .chip-saved .icon { display: none; }

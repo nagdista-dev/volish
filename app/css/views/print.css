@@ -15,7 +15,7 @@
 }
 /* Options scroll, the two actions stay in reach at the bottom of the card. */
 .print-options { display: grid; gap: var(--s-4); padding: var(--s-5); overflow-y: auto; min-height: 0; }
-.print-controls h1 { font-size: var(--text-xl); font-weight: 600; line-height: var(--lh-tight); letter-spacing: var(--track-head); }
+/* The controls h1 takes the base page-title role (30/700) — no xl override. */
 .print-lead { margin-top: calc(var(--s-2) * -1); }
 .print-controls fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: var(--s-3); min-width: 0; }
 .print-controls legend { font-weight: 600; font-size: var(--text-sm); margin-bottom: var(--s-2); padding: 0; }
@@ -31,7 +31,7 @@
   border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: var(--text-sm);
 }
 
-@media (pointer: coarse), (max-width: 599px) { .ctl-grid select { font-size: 16px; } }   /* no iPhone zoom on focus */
+@media (pointer: coarse), (max-width: 599px) { .ctl-grid select { font-size: var(--text-md); } }   /* control role: no iPhone zoom on focus */
 
 .layout-pick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
 .layout-opt {
@@ -78,31 +78,34 @@
 .p-brand .brand-mark { width: 18px; height: 18px; }
 /* The maker's credit on paper: one grey line at the end. The PDF stamps it
    on every page itself, so the drawn copy leaves it out. */
-.p-foot { margin-top: 14px; padding-top: var(--s-15); border-top: 1px solid var(--print-line); color: var(--print-soft); font-size: .85em; }
+.p-foot { margin-top: 14px; padding-top: var(--s-15); border-top: 1px solid var(--print-line); color: var(--print-soft); font-size: .9em; }
 .print-doc.pdf-render .p-foot, .layout-cards .p-foot { display: none; }
-.p-name { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--s-3); margin-bottom: var(--s-3); font-size: .85em; color: var(--print-mid-soft); }
+.p-name { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--s-3); margin-bottom: var(--s-3); font-size: .9em; color: var(--print-mid-soft); }
 .p-name span { border-bottom: 1px solid var(--print-line-strong); padding: var(--s-25) 0 var(--s-05); }
 .p-howto { margin-bottom: var(--s-25); color: var(--print-mid); font-size: .9em; }
-.p-meta { display: block; color: var(--print-soft); font-size: .85em; }
-/* Size-small is 9pt: .85em would be 7.65pt, so meta/th and the other
-   .85em lines hold an 8pt floor. */
+.p-meta { display: block; color: var(--print-soft); font-size: .9em; }
+/* Size-small is 9pt: .9em would be 8.1pt (<12px floor), so meta/th and the
+   other .9em lines hold a 9pt (=12px) floor here. */
 .print-doc.size-small .p-meta,
 .print-doc.size-small .p-table th,
 .print-doc.size-small .p-bank b,
 .print-doc.size-small .p-note,
 .print-doc.size-small .p-n,
 .print-doc.size-small .p-fold-hint,
-.print-doc.size-small .p-name { font-size: 8pt; }
+.print-doc.size-small .p-name,
+.print-doc.size-small .p-foot,
+.print-doc.size-small .p-howto,
+.print-doc.size-small .p-back i { font-size: 9pt; }
 .p-sense { color: var(--print-mid-soft); font-weight: 400; }
 .p-w { font-family: var(--font-word); font-size: 1.1em; font-weight: 600; }
 .p-ipa { display: block; font-family: var(--font-ipa); color: var(--print-mid); font-size: 1em; letter-spacing: var(--track-word); }
-.p-note { display: block; margin-top: 3px; color: var(--print-gold-ink); font-size: .85em; }
-.p-n { color: var(--print-faint); font-size: .85em; width: 2.2em; }
+.p-note { display: block; margin-top: 3px; color: var(--print-gold-ink); font-size: .9em; }
+.p-n { color: var(--print-faint); font-size: .9em; width: 2.2em; }
 .p-empty-note { color: var(--print-soft); padding: var(--s-5) 0; }
 
 /* Word sheet and self-test tables */
 .p-table { width: 100%; border-collapse: collapse; }
-.p-table th { text-align: start; font-size: .85em; font-weight: 600; color: var(--print-mid-soft); border-bottom: 1px solid var(--print-line-strong); padding: var(--s-1) var(--s-15); }
+.p-table th { text-align: start; font-size: .9em; font-weight: 600; color: var(--print-mid-soft); border-bottom: 1px solid var(--print-line-strong); padding: var(--s-1) var(--s-15); }
 .p-table td { padding: var(--s-15); border-bottom: 1px solid var(--print-line); vertical-align: top; }
 .p-table tr { break-inside: avoid; }
 .p-sheet .p-word { width: 26%; }
@@ -126,7 +129,7 @@
 
 /* Fill the gap */
 .p-bank { display: flex; flex-wrap: wrap; gap: var(--s-15) var(--s-25); padding: var(--s-2) var(--s-25); margin-bottom: var(--s-3); border: 1.2px solid var(--print-line-strong); border-radius: var(--r-sm); }
-.p-bank b { width: 100%; font-size: .85em; font-weight: 600; color: var(--print-mid-soft); }
+.p-bank b { width: 100%; font-size: .9em; font-weight: 600; color: var(--print-mid-soft); }
 .p-bank span { font-family: var(--font-word); }
 .p-gaps { display: grid; gap: 7px; padding-inline-start: 1.6em; }
 .p-gaps li { break-inside: avoid; }
@@ -152,10 +155,10 @@
 .p-answers { margin-top: var(--s-4); break-inside: avoid; }
 .p-fold-hint {
   border-top: 1.5px dashed var(--print-line-strong); padding-top: var(--s-1); margin-bottom: var(--s-2);
-  color: var(--print-soft); font-size: .85em;
+  color: var(--print-soft); font-size: .9em;
 }
 .p-key { margin-top: 0; padding-top: 0; border-top: 0; }
-.p-key h3 { font-size: 1em; margin-bottom: var(--s-15); }
+.p-key h2 { font-size: 1em; margin-bottom: var(--s-15); }
 .p-key ol { columns: 4; padding-inline-start: 1.6em; font-size: .9em; }
 
 /* Cut-out cards: 2 × 4 per A4 page */
@@ -172,9 +175,9 @@
    behind as a stray dashed line above the footer. The paper edge is the
    top cut line. */
 .p-card:nth-child(odd) { border-left: 1px dashed var(--print-line-strong); }
-.p-front .p-w { font-size: 20pt; font-weight: 600; line-height: 1.1; }
+.p-front .p-w { font-size: 20pt; font-weight: 600; line-height: var(--lh-none); }
 .p-back .p-def { font-size: .95em; }
-.p-back i { font-size: .85em; color: var(--print-mid); }
+.p-back i { font-size: .9em; color: var(--print-mid); }
 
 /* Download PDF: render the preview exactly like paper (A4 text width = 186mm) */
 .print-doc.pdf-render {
@@ -197,7 +200,6 @@
   .print-go { position: static; }
 }
 @media (max-width: 599px) {
-  .print-controls h1 { font-size: var(--text-xl); }
   /* Room for the fixed Download bar AND the dock under it, so the last layout card is never covered. */
   .print-page { padding-top: var(--s-4); padding-bottom: calc(var(--dock-clear) + 76px); }
   /* Keep the action in reach while the learner scrolls the options. The

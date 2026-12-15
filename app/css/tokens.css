@@ -140,7 +140,6 @@
 
   /* Type scale — tuned for reading on a phone first.
      13 / 15 / 17 / 20 / 24 / 30 / 32–56. */
-  --text-2xs: .8125rem;    /* 13px: no readable text is smaller (V3.4) */
   --text-badge: .75rem;    /* 12px: ONLY numerals inside a small circle or chip (counts) */
   --text-brand: 1.125rem;  /* 18px: the wordmark lockup only (.brand, shell.css) */
   --text-xs:  .8125rem;    /* 13px: meta, hints, chips */
@@ -176,7 +175,6 @@
   --lh-arabic:  1.7;   /* Arabic in the app */
   --lh-guide:   1.75;  /* Arabic guide body (website) */
   --lh-145:     1.45;  /* between-steps leading, tokenised in Round 2 (was literal ×81) */
-  --lh-155:     1.55;
 
   /* Letter-tracking tiers (negative tracking is banned; DESIGN.md → Type) */
   --track-word: .01em;  /* the word being learned */

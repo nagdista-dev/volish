@@ -8,7 +8,7 @@
 
 /* The receipt: exactly what leaves the browser, in four rows. */
 .reset-ledger { padding: var(--s-5); display: grid; gap: var(--s-3); }
-.reset-ledger h2 { font-size: var(--text-lg); font-weight: 600; }
+/* Ledger and step titles take the base h2 section role — no size override. */
 .reset-ledger dl { display: grid; }
 .reset-ledger dl > div {
   display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4);
@@ -28,7 +28,6 @@
 .reset-step { display: grid; gap: var(--s-4); padding: var(--s-5) 0; border-top: 1px solid var(--line); }
 .reset-step:first-child { border-top: 0; }
 .reset-step-head { display: grid; grid-template-columns: var(--reset-step) minmax(0, 1fr); align-items: start; gap: var(--s-3); }
-.reset-step-head h2 { font-size: var(--text-lg); }
 .reset-step-head p { margin-top: var(--s-05); color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal); max-width: 52ch; }
 .reset-step-head .step-n { margin-top: 1px; }
 .reset-step-danger .step-n { background: var(--bad-soft); color: var(--bad); }
@@ -56,13 +55,13 @@
   padding-inline-start: calc(var(--reset-step) + var(--s-3));
 }
 .reset-label { color: var(--ink-2); font-size: var(--text-sm); }
-.reset-label b { font-family: var(--font-mono); font-weight: 600; letter-spacing: .09em; color: var(--ink); }
+.reset-label b { font-family: var(--font-mono); font-weight: 600; letter-spacing: var(--track-caps); color: var(--ink); }
 .reset-word {
   width: min(220px, 100%); min-height: var(--tap); padding: 0 var(--s-3);
   border: 1px solid var(--line-strong); border-radius: var(--r-md);
   background: var(--surface); color: var(--ink);
   font-family: var(--font-mono); font-weight: 600;
-  font-size: var(--text-md); letter-spacing: .09em; line-height: var(--lh-compact); text-transform: uppercase;
+  font-size: var(--text-md); letter-spacing: var(--track-caps); line-height: var(--lh-compact); text-transform: uppercase;
 }
 .reset-word:focus { outline: none; border-color: var(--bad); box-shadow: var(--ring-bad); }
 .reset-confirm.is-matched .reset-word { border-color: var(--bad); }

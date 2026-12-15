@@ -53,7 +53,7 @@
     return html`
       <figure class="chart card" aria-labelledby="${id}-t">
         <figcaption>
-          <h2 id="${id}-t">${title}</h2>
+          <h3 id="${id}-t">${title}</h3>
           <span class="hint">${sub}</span>
         </figcaption>
         <div class="bars" style="--n:${items.length}" role="img" aria-label="${title}: ${items.map((d) => d.tip).join("; ")}">

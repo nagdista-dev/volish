@@ -354,12 +354,12 @@
     return html`
       <aside class="articles-rail" aria-label="Saved articles and topics">
         <section class="articles-rail-sec">
-          <h2 class="articles-rail-title">${icon("bookmark", "icon-sm")} Saved by you</h2>
+          <p class="articles-rail-title">${icon("bookmark", "icon-sm")} Saved by you</p>
           ${saved.length ? html`<div class="articles-rail-list">${saved.map((a) => html`<a class="articles-rail-link" href="${articleHref(a)}">${a.title}</a>`)}</div>`
             : html`<p class="articles-rail-empty">Nothing saved yet. The bookmark on any article keeps it here.</p>`}
         </section>
         <section class="articles-rail-sec">
-          <h2 class="articles-rail-title">Topics</h2>
+          <p class="articles-rail-title">Topics</p>
           <div class="articles-rail-list">
             <button class="articles-topic-row" type="button" data-action="article-topic" data-value="all" aria-pressed="${topic === "all"}"><span>All articles</span><span class="articles-topic-count">${all().length}</span></button>
             ${easierList().length ? html`<button class="articles-topic-row" type="button" data-action="article-topic" data-value="easy" aria-pressed="${topic === "easy"}"><span>Easier reads</span><span class="articles-topic-count">${easierList().length}</span></button>` : ""}
@@ -681,9 +681,16 @@
      was met in, so a kept word arrives in the wallet with its context.
      Word buttons are not in the tab order here: a novel-length article
      should not be a thousand tab stops. They still open on tap and click. */
-  function paragraph(b, a, first) {
+  function paragraph(b, a, first, seenH2) {
+    /* F3: a body that opens at h3 data renders as h2 until an h2 has been seen,
+       so the outline under the reading-title h1 never skips a level. */
     if (b.t === "h2") return html`<h2 class="reading-h2"><span class="tap-line" data-sentence="${b.text}" data-source="${a.title}" data-kind="article">${VS.ui.tapWords(b.text, { all: true, tab: false, punctuation: true })}</span></h2>`;
-    if (b.t === "h3") return html`<h3 class="reading-h3"><span class="tap-line" data-sentence="${b.text}" data-source="${a.title}" data-kind="article">${VS.ui.tapWords(b.text, { all: true, tab: false, punctuation: true })}</span></h3>`;
+    if (b.t === "h3") {
+      const level = seenH2 ? 3 : 2;
+      return level === 3
+        ? html`<h3 class="reading-h3"><span class="tap-line" data-sentence="${b.text}" data-source="${a.title}" data-kind="article">${VS.ui.tapWords(b.text, { all: true, tab: false, punctuation: true })}</span></h3>`
+        : html`<h2 class="reading-h2"><span class="tap-line" data-sentence="${b.text}" data-source="${a.title}" data-kind="article">${VS.ui.tapWords(b.text, { all: true, tab: false, punctuation: true })}</span></h2>`;
+    }
     if (b.t === "blockquote") {
       return html`<blockquote class="reading-quote" data-sentence="${b.text}" data-source="${a.title}" data-kind="article">${VS.ui.tapWords(b.text, { all: true, tab: false, punctuation: true })}</blockquote>`;
     }
@@ -795,7 +802,7 @@
           : html`<p class="reading-margin-empty">Nothing kept yet. Tap a word to hear it, then keep it from its lookup page.</p>`}
         ${heads.length > 1 ? html`
           <nav class="reading-contents" aria-label="In this article">
-            <h3 class="reading-contents-title">In this article</h3>
+            <p class="reading-contents-title">In this article</p>
             <ul class="reading-contents-list">
               ${heads.map((x) => html`<li><button class="reading-contents-item" type="button" data-action="reading-jump" data-block="${x.i}">${x.b.text}</button></li>`)}
             </ul>
@@ -884,7 +891,7 @@
               </div>
             </header>
             <div class="reading-layout">
-              <div class="reading-body">${a.body.map((b, i) => paragraph(b, a, i === 0))}</div>
+              <div class="reading-body">${a.body.map((b, i) => paragraph(b, a, i === 0, a.body.slice(0, i).some((x) => x.t === "h2")))}</div>
               ${margin(a)}
             </div>
           </article>

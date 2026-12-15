@@ -542,7 +542,7 @@
   function block(title, hint, body) {
     return html`
       <section class="studio-block">
-        <div class="studio-block-head"><h2>${title}</h2>${hint ? html`<p>${hint}</p>` : ""}</div>
+        <div class="studio-block-head"><p class="studio-block-name">${title}</p>${hint ? html`<p>${hint}</p>` : ""}</div>
         ${body}
       </section>`;
   }
@@ -571,11 +571,11 @@
         </header>
 
         <div class="studio-grid">
-          <section class="studio-stage" aria-labelledby="studioPreviewTitle"
+          <section class="studio-stage" aria-label="Preview"
             aria-busy="${!s.ready && !s.error}">
             <div class="studio-stage-head">
               <div class="studio-stage-copy">
-                <h2 id="studioPreviewTitle">Preview</h2>
+                <p class="studio-stage-name">Preview</p>
                 <p>Scaled for the screen. The file leaves at 2×.</p>
               </div>
               <span class="studio-chip" data-studio-size>${F.w} × ${F.h}</span>

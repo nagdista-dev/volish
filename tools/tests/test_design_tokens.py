@@ -182,8 +182,8 @@ errors, _ = design({"app/css/components.css": ".bad { line-height: 1.5; }\n"})
 expect("(ix) line-height equal to --lh-normal fails",
        any("design-token line-height" in e for e in errors), "; ".join(errors))
 errors, _ = design({"app/css/components.css": ".ok { line-height: 1.45; }\n"})
-expect("(ix2) off-token line-height 1.45 passes",
-       not any("design-token line-height" in e for e in errors), "; ".join(errors))
+expect("(ix2) off-token line-height literal now fails the role fold (D-017)",
+       any("design-token line-height" in e and "fold into roles" in e for e in errors), "; ".join(errors))
 errors, _ = design({"app/css/components.css": ".bad { gap: 8px; }\n"})
 expect("(ix3) gap equal to --s-2 fails",
        any("design-token spacing" in e for e in errors), "; ".join(errors))
@@ -408,6 +408,65 @@ errors, _ = cascade({
     "app/css/system.css": ".x { padding: 4px; }\n",
 })
 expect("(xxviii2) equal-value media-before-base passes", not errors, "; ".join(errors))
+
+# (xxix) Typography role gates (D-013..D-019): heading sizes, lh literals,
+# numeric features, floors, Arabic tracking — both directions each.
+TOK_XL = TOKENS.replace("--text-sm: .9375rem;",
+                        "--text-xs: .8125rem; --text-sm: .9375rem; --text-md: 1.0625rem;\n  --text-lg: 1.25rem; --text-xl: 1.5rem; --lh-tight: 1.3; --arabic-scale: 1.12;")
+def design_t(overrides):
+    base = {"app/css/tokens.css": TOK_XL}
+    base.update(overrides)
+    return design(base)
+errors, _ = design_t({"app/css/components.css": "h2 { font-size: var(--text-xl); }\n"})
+expect("(xxix) h2 at section size passes", not any("type-role" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({"app/css/components.css": "h2 { font-size: var(--text-xs); }\n"})
+expect("(xxix2) h2 at caption size fails type-role",
+       any("design-token type-role" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({"app/css/components.css": ".card-title { font-size: var(--text-lg); }\n"})
+expect("(xxix3) title class at card size passes", not any("type-role" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({"app/css/components.css": ".card-title { font-size: var(--text-sm); }\n"})
+expect("(xxix4) title class at secondary size fails type-role",
+       any("design-token type-role" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({
+    "tools/build.py": 'STYLES = ["app/css/tokens.css", "app/css/components.css", "app/css/system.css", "app/css/views/more.css"]\n',
+    "app/css/views/more.css": ".you-group-title { font-size: var(--text-xs); font-weight: 600; }\n",
+})
+expect("(xxix5) exempt label title passes", not any("type-role" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({"app/css/components.css": "h1 { font-size: calc(var(--text-xl) * var(--arabic-scale)); }\n"})
+expect("(xxix6) Arabic-scaled heading size passes", not any("type-role" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({"app/css/components.css": ".ok { line-height: 1.35; }\n"})
+expect("(xxx) raw line-height literal fails the role fold",
+       any("fold into roles" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({"app/css/components.css": ".ok { font: 600 var(--text-sm)/1.35 var(--font-body); }\n"})
+expect("(xxx2) shorthand /literal fails the role fold",
+       any("fold into roles" in e or "split into longhands" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({"app/css/components.css": '.ok { font-feature-settings: "zero" 1; }\n'})
+expect("(xxxi) raw font-feature-settings fails",
+       any("font-feature-settings" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({"app/css/components.css": ".ok { font-variant-numeric: tabular-nums; }\n"})
+expect("(xxxi2) tabular-nums on prose fails",
+       any("design-token numeric" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({"app/css/components.css": ".step-n { font-variant-numeric: tabular-nums; }\n"})
+expect("(xxxi3) tabular-nums on an enumerated counter passes",
+       not any("design-token numeric" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({"app/css/components.css": ".ok { font-variant-numeric: slashed-zero; }\n"})
+expect("(xxxi4) slashed-zero variant fails",
+       any("design-token numeric" in e for e in errors), "; ".join(errors))
+TOK_LOW = TOK_XL.replace("--text-xs: .8125rem;", "--text-xs: .5rem;")
+errors, _ = design({"app/css/tokens.css": TOK_LOW})
+expect("(xxxii) sub-12px text token fails the floor",
+       any("type-floor" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({"app/css/views/print.css": ".p-x { font-size: .85em; }\n"})
+expect("(xxxii2) print .85em fails the paper floor",
+       any("type-floor" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({"app/css/views/print.css": ".p-x { font-size: .9em; }\n"})
+expect("(xxxii3) print .9em passes the paper floor",
+       not any("type-floor" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({"app/css/components.css": '[lang="ar"] .x { letter-spacing: .02em; }\n'})
+expect("(xxxiii) tracked Arabic fails",
+       any("Arabic rule" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({"app/css/components.css": '[lang="ar"] .x { letter-spacing: 0; }\n'})
+expect("(xxxiii2) untracked Arabic passes", not any("Arabic rule" in e for e in errors), "; ".join(errors))
 
 print(f"design-tokens FAILED: {len(fails)} check(s)" if fails else "design-tokens OK")
 sys.exit(1 if fails else 0)

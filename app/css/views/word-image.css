@@ -65,10 +65,10 @@ html.studio-busy { overflow: hidden; }
   gap: var(--s-3); padding: var(--s-05) var(--s-05) 0;
 }
 .studio-stage-copy { min-width: 0; }
-.studio-stage-head h2 {
+.studio-stage-head .studio-stage-name {
   margin: 0; color: var(--studio-ink);
-  font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600;
-  letter-spacing: 0;
+  font-family: var(--font-body); font-size: var(--text-xs); font-weight: 600;
+  line-height: var(--lh-tight); letter-spacing: 0;
 }
 .studio-stage-head p {
   margin: var(--s-05) 0 0; color: var(--studio-muted);
@@ -79,7 +79,7 @@ html.studio-busy { overflow: hidden; }
   border: 1px solid rgb(255 255 255 / .13); border-radius: var(--r-sm);
   background: rgb(255 255 255 / .055);
   color: var(--studio-chip-ink); font-size: var(--text-xs); font-weight: 600;
-  font-variant-numeric: tabular-nums; line-height: 1.2;
+  font-variant-numeric: tabular-nums; line-height: var(--lh-tight);
   white-space: nowrap;
 }
 
@@ -217,7 +217,7 @@ html.studio-busy { overflow: hidden; }
   margin-bottom: var(--s-1); border-radius: var(--r-md);
   background: var(--surface-2); color: var(--ink-3);
 }
-.studio-error-card h3 { margin: 0; font-size: var(--text-lg); line-height: var(--lh-word); }
+.studio-error-card h3 { margin: 0; font-size: var(--text-lg); line-height: var(--lh-tight); }
 .studio-error-card p { margin: 0; max-width: 36ch; color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal); }
 .studio-error-card .btn { margin-top: var(--s-2); min-width: 140px; }
 
@@ -298,8 +298,8 @@ html.studio-busy { overflow: hidden; }
 }
 .studio-veil-title {
   margin: 3px 0 0; color: var(--studio-ink);
-  font-family: var(--font-body); font-size: var(--text-md); font-weight: 600;
-  line-height: var(--lh-tight);
+  font-family: var(--font-body); font-size: var(--text-lg); font-weight: 600;
+  line-height: var(--lh-tight); letter-spacing: var(--track-head);
 }
 .studio-veil-sub {
   margin: -7px 0 0; color: var(--studio-muted);
@@ -336,9 +336,9 @@ html.studio-busy { overflow: hidden; }
   border-top: 1px solid var(--line);
 }
 .studio-block-head { display: grid; gap: var(--s-05); }
-.studio-block-head h2 {
-  margin: 0; font-family: var(--font-body);
-  font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-tight);
+.studio-block-head .studio-block-name {
+  margin: 0; font-family: var(--font-body); color: var(--ink);
+  font-size: var(--text-xs); font-weight: 600; line-height: var(--lh-tight);
 }
 .studio-block-head p { margin: 0; color: var(--ink-3); font-size: var(--text-xs); line-height: var(--lh-compact); }
 

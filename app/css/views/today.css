@@ -49,8 +49,8 @@
 .paths-week-cell.is-rest .paths-week-dot { background: var(--note-soft); color: var(--note-ink); }
 .paths-week-cell.is-missed .paths-week-dot { color: var(--ink-3); }
 .paths-week-label {
-  color: var(--ink-3); font-size: var(--text-2xs); font-weight: 500;
-  line-height: 1.2; text-align: center;
+  color: var(--ink-3); font-size: var(--text-xs); font-weight: 500;
+  line-height: var(--lh-tight); text-align: center;
 }
 .paths-week-cell.is-today .paths-week-label { color: var(--ink); font-weight: 600; }
 
@@ -86,7 +86,7 @@
 .paths-task-ico .icon { width: 21px; height: 21px; }
 .paths-task.is-done .paths-task-ico { background: var(--good-soft); color: var(--good); }
 .paths-task-body { display: grid; gap: var(--s-05); flex: 1 1 auto; min-width: 0; }
-.paths-task-title { margin: 0; color: var(--ink); font-size: var(--text-sm); line-height: var(--lh-tight); }
+.paths-task-title { margin: 0; color: var(--ink); font-size: var(--text-md); line-height: var(--lh-tight); }
 .paths-task-title b { font-weight: 600; }
 .paths-task-desc { margin: 0; font-size: var(--text-xs); line-height: var(--lh-normal); overflow-wrap: anywhere; }
 .paths-task-actions {
@@ -109,7 +109,7 @@
 .paths-finish-area { display: grid; gap: var(--s-2); margin-top: var(--s-4); }
 .paths-finish-btn { width: 100%; }
 .paths-finish-hint { margin: 0; font-size: var(--text-xs); line-height: var(--lh-145); }
-.paths-finish-title { margin: 0; color: var(--ink); font-size: var(--text-sm); line-height: var(--lh-tight); }
+.paths-finish-title { margin: 0; color: var(--ink); font-size: var(--text-md); line-height: var(--lh-tight); }
 
 .paths-done-panel { display: grid; gap: var(--s-2); justify-items: start; margin-top: var(--s-4); }
 .paths-rest-area { display: grid; gap: var(--s-2); }

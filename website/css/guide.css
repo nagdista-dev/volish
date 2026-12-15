@@ -42,14 +42,15 @@ html[lang="en"] [lang="ar"] {
 /* Arabic guide headings: the same ×--arabic-scale the app gives Arabic
    text, applied once to the token size (rem tokens do not inherit the
    body's scale, so this cannot double). */
-html[lang="ar"] .article-head h1 { font-size: calc(var(--text-3xl) * var(--arabic-scale)); }
-html[lang="ar"] .prose h2 { font-size: calc(var(--text-xl) * var(--arabic-scale)); }
-html[lang="ar"] .prose h3 { font-size: calc(var(--text-lg) * var(--arabic-scale)); }
-html[lang="ar"] .toc h2 { font-size: calc(var(--text-md) * var(--arabic-scale)); }
-html[lang="ar"] .verdict h2,
-html[lang="ar"] .verdict h3 { font-size: calc(var(--text-lg) * var(--arabic-scale)); }
-html[lang="ar"] .app-card h3 { font-size: calc(var(--text-lg) * var(--arabic-scale)); }
-html[lang="ar"] .related h3 { font-size: calc(var(--text-md) * var(--arabic-scale)); }
+html[lang="ar"] .article-head h1 { font-size: calc(var(--text-3xl) * var(--arabic-scale)); line-height: var(--lh-145); }
+html[lang="ar"] .section-head h2 { font-size: calc(var(--text-xl) * var(--arabic-scale)); line-height: var(--lh-145); }
+html[lang="ar"] .prose h2 { font-size: calc(var(--text-xl) * var(--arabic-scale)); line-height: var(--lh-145); }
+html[lang="ar"] .prose h3 { font-size: calc(var(--text-lg) * var(--arabic-scale)); line-height: var(--lh-145); }
+html[lang="ar"] .toc-label { font-size: calc(var(--text-xs) * var(--arabic-scale)); line-height: var(--lh-145); }
+html[lang="ar"] .verdict h2 { font-size: calc(var(--text-xl) * var(--arabic-scale)); line-height: var(--lh-145); }
+html[lang="ar"] .verdict h3 { font-size: calc(var(--text-lg) * var(--arabic-scale)); line-height: var(--lh-145); }
+html[lang="ar"] .app-card h3 { font-size: calc(var(--text-lg) * var(--arabic-scale)); line-height: var(--lh-145); }
+html[lang="ar"] .related h3 { font-size: calc(var(--text-lg) * var(--arabic-scale)); line-height: var(--lh-145); }
 
 /* ── The headline block ───────────────────────────────────────────────── */
 .article-head {
@@ -70,20 +71,16 @@ html[lang="en"] .kicker {
 html[lang="ar"] .kicker {
   letter-spacing: 0;
 }
+/* Display role: size and leading here, weight 700 from site.css h1,
+   tracking 0 from the shared heading rule; Arabic leading above. */
 .article-head h1 {
   font-family: var(--font-arabic);
   font-size: var(--text-3xl);
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: var(--lh-compact);
+  line-height: var(--lh-display);
   overflow-wrap: break-word;
   max-width: 20em;
 }
 html[lang="en"] .article-head h1 {
-  font-family: var(--font-body);
-  font-weight: 700;
-  letter-spacing: 0;
-  line-height: var(--lh-word);
   max-width: 22em;
 }
 .dek {
@@ -152,20 +149,17 @@ html[lang="en"] .answer p {
   border-radius: var(--r-lg);
   background: var(--surface);
 }
-.toc h2 {
+.toc-label {
   margin-bottom: var(--s-2);
   font-family: var(--font-arabic);
-  font-size: var(--text-md);
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: var(--lh-compact);
-  overflow-wrap: break-word;
-}
-html[lang="en"] .toc h2 {
-  font-family: var(--font-body);
+  font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0;
   line-height: var(--lh-tight);
+  overflow-wrap: break-word;
+}
+html[lang="en"] .toc-label {
+  font-family: var(--font-body);
 }
 .toc ol {
   display: grid;
@@ -219,30 +213,31 @@ html[lang="en"] .toc h2 {
   font-size: var(--text-xl);
   font-weight: 600;
   letter-spacing: 0;
-  line-height: var(--lh-145);
+  line-height: var(--lh-tight);
   overflow-wrap: break-word;
   max-width: 30ch;
 }
 html[lang="en"] .prose h2 {
-  font-family: var(--font-body);
-  font-weight: 600;
   letter-spacing: var(--track-head);
-  line-height: var(--lh-tight);
 }
 .prose h3 {
   margin-top: var(--s-25);
   font-size: var(--text-lg);
   font-weight: 600;
   letter-spacing: 0;
-  line-height: var(--lh-normal);
+  line-height: var(--lh-tight);
   overflow-wrap: break-word;
   max-width: 36ch;
 }
 html[lang="en"] .prose h3 {
-  font-family: var(--font-body);
-  font-weight: 600;
   letter-spacing: var(--track-head);
-  line-height: var(--lh-tight);
+}
+/* Section/card tracking on the shared site.css blocks (English only;
+   Arabic tracking stays 0). */
+html[lang="en"] .section-head h2,
+html[lang="en"] .final h2,
+html[lang="en"] .steps h3 {
+  letter-spacing: var(--track-head);
 }
 .prose p,
 .prose li {
@@ -380,7 +375,7 @@ html[lang="en"] .callout b {
 }
 html[lang="en"] .callout p,
 html[lang="en"] .callout li {
-  line-height: 1.65;
+  line-height: var(--lh-relaxed);
 }
 .callout-note {
   border-color: var(--note-line);
@@ -411,18 +406,16 @@ html[lang="en"] .callout li {
 .verdict h3 {
   margin: 0;
   font-family: var(--font-arabic);
-  font-size: var(--text-lg);
   font-weight: 600;
   letter-spacing: 0;
-  line-height: var(--lh-compact);
+  line-height: var(--lh-tight);
   overflow-wrap: break-word;
 }
+.verdict h2 { font-size: var(--text-xl); }
+.verdict h3 { font-size: var(--text-lg); }
 html[lang="en"] .verdict h2,
 html[lang="en"] .verdict h3 {
-  font-family: var(--font-body);
-  font-weight: 600;
   letter-spacing: var(--track-head);
-  line-height: var(--lh-tight);
 }
 .verdict p {
   max-width: 70ch;
@@ -451,14 +444,11 @@ html[lang="en"] .verdict h3 {
   font-size: var(--text-lg);
   font-weight: 600;
   letter-spacing: 0;
-  line-height: var(--lh-compact);
+  line-height: var(--lh-tight);
   overflow-wrap: break-word;
 }
 html[lang="en"] .app-card h3 {
-  font-family: var(--font-body);
-  font-weight: 600;
   letter-spacing: var(--track-head);
-  line-height: var(--lh-tight);
 }
 .app-card p,
 .app-card li {
@@ -467,7 +457,7 @@ html[lang="en"] .app-card h3 {
 }
 html[lang="en"] .app-card p,
 html[lang="en"] .app-card li {
-  line-height: 1.65;
+  line-height: var(--lh-relaxed);
 }
 .app-card ul {
   display: grid;
@@ -511,17 +501,14 @@ html[lang="en"] .app-card li {
 .related h3 {
   margin: 0;
   font-family: var(--font-arabic);
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   font-weight: 600;
   letter-spacing: 0;
-  line-height: var(--lh-compact);
+  line-height: var(--lh-tight);
   overflow-wrap: break-word;
 }
 html[lang="en"] .related h3 {
-  font-family: var(--font-body);
-  font-weight: 600;
   letter-spacing: var(--track-head);
-  line-height: var(--lh-tight);
 }
 .related p {
   color: var(--ink-2);
@@ -529,7 +516,7 @@ html[lang="en"] .related h3 {
   line-height: var(--lh-guide);
 }
 html[lang="en"] .related p {
-  line-height: 1.65;
+  line-height: var(--lh-relaxed);
 }
 .related .more {
   margin-top: var(--s-05);
@@ -559,7 +546,7 @@ html[lang="en"] .related p {
   background: var(--brand-soft);
   color: var(--brand);
   font-family: var(--font-word);
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
   font-weight: 700;
   line-height: var(--lh-arabic);
   white-space: nowrap;

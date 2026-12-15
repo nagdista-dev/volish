@@ -99,14 +99,14 @@
   margin: 0;
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0;
   line-height: var(--lh-tight);
 }
 html[lang="ar"] .foot-head {
   font-family: var(--font-arabic);
-  font-size: calc(var(--text-sm) * var(--arabic-scale));
+  font-size: calc(var(--text-xs) * var(--arabic-scale));
   line-height: var(--lh-arabic);
   letter-spacing: 0;
 }

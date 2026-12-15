@@ -43,7 +43,7 @@
   margin: 0; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-word);
   /* The word being looked up wears the one word size (--text-word), as on
      every study face; the popup's old --text-lg read small on a full page. */
-  font-size: var(--text-word); font-weight: 700; line-height: var(--lh-word); letter-spacing: 0;
+  font-size: var(--text-word); font-weight: 700; line-height: var(--lh-word); letter-spacing: var(--track-word);
 }
 .word-pop-head-actions .icon-btn, .word-pop-head-actions .speak-btn { min-width: var(--tap); min-height: var(--tap); }
 .word-pop-head .speak-btn { flex: none; }
@@ -58,7 +58,7 @@
 .word-pop-sec { display: grid; gap: var(--s-2); min-width: 0; align-content: start; }
 .word-pop-sec + .word-pop-sec { border-top: 1px solid var(--line); padding-top: var(--s-3); }
 .word-pop-sec-label {
-  margin: 0; font-size: var(--text-xs); font-weight: 600; color: var(--ink-3); letter-spacing: var(--track-word);
+  margin: 0; font-size: var(--text-xs); font-weight: 600; line-height: var(--lh-tight); color: var(--ink-3); letter-spacing: 0;
 }
 /* One authored entrance per entry: sections/foot settle in a 30/60/90ms
    stagger — transform + opacity only (composite), under the router's

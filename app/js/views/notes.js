@@ -831,6 +831,7 @@
       }
       return html`
         <div class="page view-enter">
+          <h1 class="sr-only">Note</h1>
           <header class="note-sheet-head">
             <a class="btn btn-quiet" href="#/notes">${icon("arrow-left", "icon-sm")}<span>Notes</span></a>
             <p class="note-saved" id="noteSaved">Saved on this device</p>
@@ -927,7 +928,7 @@
               <div class="ai2-step">
                 <span class="ai2-n" aria-hidden="true">1</span>
                 <div class="ai2-step-body">
-                  <h3>Ask the AI</h3>
+                  <h2>Ask the AI</h2>
                   <p class="ai2-step-note">Tap a chat and the prompt is already typed — send it there. It writes at your level, with help in your own Arabic where it counts.</p>
                   ${VS.aiAsk({ openAction: "note-ai-open", copyAction: "note-ai-copy", title: "Ask an AI to write or tidy this note" })}
                   <details class="ai2-prompt" id="noteAiPromptBox">
@@ -939,7 +940,7 @@
               <div class="ai2-step">
                 <span class="ai2-n" aria-hidden="true">2</span>
                 <div class="ai2-step-body">
-                  <h3>Paste its answer</h3>
+                  <h2>Paste its answer</h2>
                   <label class="sr-only" for="noteAiPaste">The AI's answer for this note</label>
                   <textarea class="ai2-input" id="noteAiPaste" rows="5" dir="auto"
                     placeholder="Paste the AI's note here…"></textarea>

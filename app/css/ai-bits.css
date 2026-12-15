@@ -32,7 +32,7 @@
 .ai-ask { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
 .ai-provider {
   display: flex; align-items: center; gap: var(--s-2); height: auto; min-height: 64px;
-  padding: var(--s-2) var(--s-3); text-align: start; white-space: normal; line-height: 1.2;
+  padding: var(--s-2) var(--s-3); text-align: start; white-space: normal; line-height: var(--lh-tight);
 }
 @media (hover: hover) {
   .ai-provider:hover:not(:disabled) { border-color: color-mix(in srgb, var(--provider, var(--brand)) 42%, var(--line)); background: color-mix(in srgb, var(--provider-soft, var(--brand-soft)) 55%, var(--surface)); }
@@ -48,7 +48,7 @@
 .ai-provider.is-claude { --provider: var(--provider-claude); --provider-soft: var(--provider-claude-soft); }
 .ai-provider-copy { display: grid; gap: var(--s-05); min-width: 0; flex: 1; }
 .ai-provider-copy b { font-size: var(--text-sm); font-weight: 600; color: var(--ink); line-height: var(--lh-tight); }
-.ai-provider-copy small { font-size: var(--text-2xs); font-weight: 500; color: var(--ink-3); line-height: var(--lh-tight); }
+.ai-provider-copy small { font-size: var(--text-xs); font-weight: 500; color: var(--ink-3); line-height: var(--lh-tight); }
 .ai-provider-go { flex: none; color: var(--ink-3); }
 .ai-provider.is-copy .ai-provider-ico { background: var(--surface-2); color: var(--ink-2); }
 .ai-provider.is-done { border-color: var(--good); background: var(--good-soft); }

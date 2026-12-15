@@ -635,8 +635,8 @@
      title element. Short single sentences stay compact. */
   function toastSplitLegacy(message) {
     const s = VS.t(String(message || "").trim());
-    const first = s.match(/^[^.!?؟]+[.!?؟]+/);
-    const sentences = (s.match(/[.!?؟]+/g) || []).length;
+    const first = s.match(/^[^.!?\u061F]+[.!?\u061F]+/);
+    const sentences = (s.match(/[.!?\u061F]+/g) || []).length;
     if (first && sentences >= 2) {
       const firstText = first[0].trim();
       const rest = s.slice(first[0].length).trim();

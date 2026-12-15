@@ -630,6 +630,14 @@ def check_storage(errors: list[str]) -> None:
             # and accent. Writes stay in db.js.
             if ("volish-theme" in line or "volish-accent" in line) and "localStorage.getItem" in line:
                 continue
+            # The language mirror read in the page.html <head> script:
+            # the pre-paint hint for <html lang/dir> (2026-12-16 opt-in
+            # Arabic interface). Its own sanction, standing alone — it
+            # does not ride on the theme line above: remove the theme
+            # read and this line must still pass, and only here. The
+            # write (mirrorLang in core/db.js) is counted below.
+            if f == ROOT / "app" / "page.html" and "volish-lang" in line and "localStorage.getItem" in line:
+                continue
             # The first-run draft (views/start.js): the two unfinished
             # choices ride in sessionStorage so restoring/duplicating
             # the tab mid-flow keeps them (a fresh tab does not),
@@ -642,15 +650,18 @@ def check_storage(errors: list[str]) -> None:
             for token in ("localStorage.", "localStorage[", "sessionStorage.", "sessionStorage[", "indexedDB"):
                 if token in line:
                     errors.append(f"{f.relative_to(ROOT)}:{n}: '{token}' — persistence lives in core/db.js (VS.db / VS.store)")
-    # db.js touches storage exactly four times: the legacy bridge
-    # (readLegacy + purgeLegacy = 2) and the theme mirror (mirrorTheme
-    # x2, the pre-paint hint the <head> script reads; its presence also
-    # tells the splash that this browser has opened VOLISH before). If
-    # that ever changes, change this count on purpose, in the same commit.
+    # db.js touches storage exactly five times: the legacy bridge
+    # (readLegacy + purgeLegacy = 2), the theme mirror (mirrorTheme x2,
+    # the pre-paint hint the <head> script reads; its presence also
+    # tells the splash that this browser has opened VOLISH before), and
+    # the language mirror (mirrorLang x1, 2026-12-16: the volish-lang
+    # pre-paint hint for <html lang/dir>, read by the sanctioned line
+    # above). If that ever changes, change this count on purpose, in
+    # the same commit.
     if db_js.exists():
         bridge = db_js.read_text(encoding="utf-8").count("localStorage.")
-        if bridge != 4:
-            errors.append(f"app/js/core/db.js: has {bridge} localStorage touch(es), expected 4 (legacy bridge read+purge, theme mirror x2)")
+        if bridge != 5:
+            errors.append(f"app/js/core/db.js: has {bridge} localStorage touch(es), expected 5 (legacy bridge read+purge, theme mirror x2, lang mirror x1)")
 
 
 def check_store(errors: list[str]) -> None:
@@ -784,6 +795,28 @@ def check_notify(errors: list[str]) -> None:
         errors.extend(fails or ["test_notify.js crashed: " + ((run.stderr or run.stdout).strip().splitlines() or ["?"])[-1]])
 
 
+def check_i18n(errors: list[str]) -> None:
+    """Opt-in Arabic UI (catalogue + runtime gate) behaves as pinned."""
+    test = ROOT / "tools" / "tests" / "test_ui_ar.js"
+    if not test.exists():
+        errors.append("tools/tests/test_ui_ar.js is missing")
+        return
+    node = shutil.which("node")
+    if not node:
+        return
+    run = subprocess.run([node, str(test)], capture_output=True, text=True)
+    if run.returncode:
+        fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line or "CRASHED" in line]
+        if fails:
+            errors.extend(fails)
+        else:
+            # node:assert throws (its message is the first stderr line,
+            # not the stack tail) — report that, never pass silently.
+            detail = [line.strip() for line in (run.stderr or run.stdout).splitlines() if line.strip()]
+            hit = next((line for line in detail if "AssertionError" in line), detail[0] if detail else f"exit {run.returncode}")
+            errors.append("test_ui_ar.js crashed: " + hit)
+
+
 def check_js_syntax(errors: list[str]) -> None:
     """Every shipped script parses. Node is required: a missing Node is an
     error here (once), not a silent skip of every Node-gated check below."""
@@ -826,10 +859,15 @@ def check_custom_properties(errors: list[str]) -> None:
         errors.append(f"CSS variable {name} is used in {used[name]} but never defined")
 
 
-# ── Arabic-display gate (Arabic shown in three sanctioned homes only:
-# the Library word card's "In Arabic" field in views/shared.js, the
-# word/selection lookup popup in views/word-pop.js, and the exported card
-# image's canvas line in views/word-image-draw.js, D-019) ──────────────
+# ── Arabic-display gate. A word's Arabic meaning is shown in exactly
+# three sanctioned homes only: the Library word card's "In Arabic" field
+# in views/shared.js, the word/selection lookup popup in
+# views/word-pop.js, and the exported card image's canvas line in
+# views/word-image-draw.js (D-019, unchanged). Since 2026-12-16 the
+# learner may also opt into an Arabic interface: UI chrome text then
+# comes from the catalogue in app/data/ui-ar.json (a data file, excluded
+# from R2 by name below) plus the six pinned bilingual splash lines in
+# app/page.html. Learning content stays English in both languages. ────
 # R1: a word's `.arabic` field interpolated (${…}) or assigned via
 #     textContent outside the sanctioned display helpers (arabicLine() in
 #     views/shared.js; popArabicLine() in views/word-pop.js), scanned
@@ -845,9 +883,11 @@ def check_custom_properties(errors: list[str]) -> None:
 #     render the learner's own text and never interpolate `.arabic`, so
 #     R1 leaves them alone. Known limit: aliasing or concatenation
 #     (`const a = w.arabic`) evades a line-based scan — review catches it.
-# R2: no Arabic-script literal (or \u06XX escape) in the learning
-#     surfaces, except the allowlist below and comment text (// lines
-#     and /* … */ spans are stripped before scanning).
+# R2: no Arabic-script literal (or \u06XX escape) in the scanned code
+#     surfaces, except the allowlist below, comment text (// lines and
+#     /* … */ spans are stripped before scanning), and the named data
+#     exclusion (ARABIC_R2_DATA_EXCLUDED). No whole-file exemptions for
+#     code: every .js home in the scan stays scanned line by line.
 # R3: no `cardFront` token anywhere under assets/js/ — Arabic-first
 #     study cards are abolished.
 # R4: banned docs claims in the app docs (never ../management).
@@ -902,6 +942,18 @@ ARABIC_R2_ALLOWLIST = [
     # (app/page.html): machine-readable site identity, not a
     # word meaning shown in the learning environment.
     {"file": "app/page.html", "needle": "ڤوليش"},
+    # Bilingual splash copy in app/page.html (VS_BOOT, 2026-12-16): the
+    # six status lines in Arabic, chosen by the pre-paint volish-lang
+    # mirror before IndexedDB answers. Each needle pins the exact
+    # key + string of one line, so any other Arabic in page.html —
+    # a seventh splash line, a sticker, a comment-free literal —
+    # fails closed.
+    {"file": "app/page.html", "needle": 'opening: "جارٍ فتح مكتبتك"'},
+    {"file": "app/page.html", "needle": 'words: "جارٍ تحميل كلماتك"'},
+    {"file": "app/page.html", "needle": 'plan: "جارٍ تجهيز خطة اليوم"'},
+    {"file": "app/page.html", "needle": 'ready: "جاهز"'},
+    {"file": "app/page.html", "needle": 'timeout: "ما زلنا نفتح مكتبتك"'},
+    {"file": "app/page.html", "needle": 'failed: "تعذّر فتح مكتبتك"'},
     # views/import-ai.js parses the learner's own typed text: splitting on
     # the Arabic comma and joining an Arabic receipt back with it. Parsing
     # and echoing the learner's text, not displaying a translation.
@@ -916,6 +968,16 @@ ARABIC_R2_ALLOWLIST = [
     # \u06XX escape forms of the same detection ranges in shared.js.
     {"file": "app/js/views/shared.js", "pattern": r"\\u06[0-9A-Fa-f]{2}"},
 ]
+# The Arabic UI catalogue is a DATA file, not code: R2 scans code homes
+# for display literals, and pinning ~1,200 catalogue entries one by one
+# would be noise that hides real drift. So app/data/ui-ar.json is
+# excluded by name here — explicitly, never by an extension-wide rule.
+# The exclusion is correct only because the file is data consumed by
+# core/ui-ar.js behind VS.t/msg/uiCount (gated when lang=ar): no view
+# renders catalogue Arabic outside the opt-in interface language. Every
+# .js home in the R2 scan stays scanned; any future data file joins
+# this set only with its own written reason.
+ARABIC_R2_DATA_EXCLUDED = {"app/data/ui-ar.json"}
 _ARABIC_SCRIPT = re.compile("[\u0600-\u06FF]")
 _ARABIC_ESCAPE = re.compile(r"\\u06[0-9A-Fa-f]{2}")
 _ARABIC_FIELD = re.compile(r"\.arabic\b|\[\"arabic\"\]")
@@ -948,8 +1010,11 @@ def _arabic_allowlisted(allowlist: list[dict], rel: str, line: str) -> bool:
 
 
 def check_arabic_display(errors: list[str]) -> None:
-    """Arabic translation is displayed only in its three sanctioned homes (D-019):
-    the Library card, the lookup page and the exported card image."""
+    """A word's Arabic meaning is displayed only in its three sanctioned
+    homes (D-019): the Library card, the lookup page and the exported
+    card image. Arabic UI chrome (2026-12-16, opt-in) lives only in the
+    catalogue data file and the six pinned splash lines; R1 stays
+    fail-closed on `.arabic` interpolation outside the helpers."""
     # R1 — `.arabic` interpolated into template/HTML output.
     r1_files = (
         sorted((ROOT / "app" / "js" / "views").glob("*.js"))
@@ -1000,6 +1065,11 @@ def check_arabic_display(errors: list[str]) -> None:
         if not f.exists():
             continue
         rel = str(f.relative_to(ROOT))
+        # Named data-file exclusion (see ARABIC_R2_DATA_EXCLUDED): the
+        # catalogue is data, not a code home. The guard keeps the
+        # exclusion explicit even if the scan list ever grows.
+        if rel in ARABIC_R2_DATA_EXCLUDED:
+            continue
         in_block_comment = False
         for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
             # Comment text is not display text: skip // lines and strip
@@ -1029,7 +1099,8 @@ def check_arabic_display(errors: list[str]) -> None:
             if (_ARABIC_SCRIPT.search(work) or _ARABIC_ESCAPE.search(work)) and not _arabic_allowlisted(ARABIC_R2_ALLOWLIST, rel, work):
                 errors.append(
                     f"{rel}:{n}: arabic-display R2 — Arabic-script literal "
-                    "(allowed only in the three sanctioned homes; the share-app texts are allowlisted)")
+                    "(allowed only in the three word-meaning homes, the pinned splash lines, "
+                    "and the other allowlisted lines; UI Arabic otherwise comes from app/data/ui-ar.json)")
     # R3 — cardFront anywhere under assets/js/.
     for f in sorted((ROOT / "app" / "js").rglob("*.js")):
         rel = str(f.relative_to(ROOT))
@@ -2170,6 +2241,7 @@ def main(argv: list[str]) -> int:
     check_celebrate(errors)
     check_paths(errors)
     check_notify(errors)
+    check_i18n(errors)
     check_styles(errors)
     check_custom_properties(errors)
     check_traps(errors)

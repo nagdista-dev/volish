@@ -1,0 +1,203 @@
+# Typography Unification — coordination, measurement, decisions
+
+Branch `typography-pass` from `main` @ `e26090f` (tag `design-system-v1`).
+Scope: hierarchy, scale, font rendering. No color/layout/copy/behavior change
+beyond what text fitting requires (logged). Baseline build: 0 errors,
+39 warnings, contrast text 4.72:1 / focus 3.26:1 (tools/build.py exit 0).
+
+## Skills loaded (orchestrator)
+
+impeccable (typeset + craft-floor references), design-system, frontend-design,
+accessibility, browser, performance, modern-web-guidance. Sub-agents are
+named per phase below; author ≠ verifier in Phase 5.
+
+## Baseline facts (static, before measurement)
+
+- Scale tokens (`app/css/tokens.css`): 12 badge / 13 (2xs,xs — duplicate
+  value) / 15 sm / 17 md / 20 lg / 24 xl / 30 2xl / clamp 3xl / display /
+  title / word. Leading: tight 1.3 / compact 1.4 / 145 / normal 1.5 / 155 /
+  relaxed 1.6 / word 1.25 / none 1 / display 1.12 / arabic 1.7 / guide 1.75.
+- Base (`base.css`): h1 30/700/1.25, h2 24/600/1.3, h3 20/600/1.3, body 17/1.6.
+- `.page-head h1` = 30px too; `.section-title h2` is cut to 20px (= h3) —
+  a documented collision candidate for symptom 3.
+- `<12px` literals exist only in `website/css/about.css` mini-mocks
+  (9 / 9.5 / 10px), already allowlisted in the font-size gate.
+- No `font-feature-settings` anywhere in app/website CSS (vendor excluded):
+  the slashed zero cannot come from a feature flag in our CSS. Hypothesis:
+  Atkinson Hyperlegible Next's default `zero` glyph is slashed (font's
+  purpose: distinguish O/0). To be proven by canvas rendering test.
+- `font-variant-numeric: tabular-nums` is used in ~50 places, many on
+  non-aligned text (dates, hints) — Phase 2 must decide/narrow.
+
+## Phase 1 — MEASURE (in progress)
+
+Harness: `tools/type_measure.py` (CDP, seeded learner, controlled widths
+390/768/1280/1600 + 360 for clipping; light/Night via `VS.app.applySettings()`
++ dataset poll — no reload races; LTR app + RTL Arabic guide statics).
+Raw dumps: `/tmp/opencode/type/*.json` (not committed).
+
+### Findings for symptoms 1–6
+
+Pilot run (home/wallet/statics, 390+1280 light) — full run pending:
+
+1. **CONFIRMED.** `.home-hello` "Good evening." = 17px/600 @390, 20px @≥600;
+   section h2s = 20px @390, 24px @≥600. The perceived title is smaller than
+   every section title. (Real h1 = stage hero "8 words are due." 32.8px.)
+2. **CONFIRMED (static).** Wallet page h1 = 30px/700 (`.page-head h1`);
+   `.wallet-word` = `--text-xl` 24px/700, 30px in the ≥600px media
+   (wallet.css:194,275) — equal to the page title from 600px up. Runtime
+   list-state numbers pending full run (wallet now seeded in harness).
+3. **CONFIRMED + REFUTED in part.** Card titles exceed sections: home
+   word-card word = 24px/700 @390 vs section h2 20px. "Word of the day" h2
+   measures IDENTICAL to "Keep going"/"Your week" (20px @390, 24px @≥600) —
+   the perceived difference is not size.
+4. **CONFIRMED (by token design).** Meta/caption role = `--text-2xs`/`--text-xs`
+   13px and `--text-badge` 12px across home/shell/pairs/practice — the
+   "11–12px look" is 12–13px tokens (plus Arabic ×1.12 derivations at
+   14.56px). Whether 13px meta is right is a Phase 2 role decision; floor
+   question is 12px badge usage sites.
+5. **REFUTED as a CSS feature; root cause proven in the font.** No
+   `font-feature-settings` in app/website CSS. fontTools inspection of the
+   shipped Atkinson variable file: GSUB features are only
+   ccmp/frac/locl/pnum/tnum — **there is no `zero` feature and no alternate
+   zero glyph**; canvas widths identical with `"zero" 0/1/default (25.92).
+   The slashed zero is the font's sole zero glyph — the legibility feature
+   the face was chosen for (docs/design/tokens-and-type.md: "O 0 can't be
+   confused"). CSS cannot unslash it. Phase 2 decision required:
+   keep documented, or numerals in another face (breaks one-voice rule).
+6. **Pending full run** (wallet list unseeded in pilot; harness now seeds
+   6 wallet words + canvas text-width clip detection for selects/inputs).
+   Static suspects: `.wallet-pick select` 15px shorthand `600 var(--text-sm)/1.2`
+   (wallet.css:91-area), mobile rule flex:1 1 0 (:426-427); add-word input
+   placeholder "An English or Arabic word" at 17px in a ~198px box (pilot
+   measured cw=198).
+
+### Inventory (size, weight, line-height, family) tuples
+
+Runtime tuples: pilot (10 dumps) had 134 distinct (size,weight,lh,family)
+tuples; sizes seen: 8.5–11 (about mini-mock only), 12, 13, 14, 14.56 (ar
+13×1.12), 15, 16, 16.8 (ar 15×1.12), 17, 18, 19.04 (ar 17×1.12), 20, 24,
+26.88 (ar 24×1.12), 30, 32.54, 32.83, 36.44, 48, 49.6, 53.76 (clamps +
+Arabic-scaled clamps). Full-run table replaces this.
+
+Static declaration counts (sub-agent A): longhand font-size 1016 (920 pure
+`var(--text-*)`, 96 non-pure: 64 no-token incl. print sheet pt/em system,
+boot clamps, home-stage clamps, mini-mock literals; 32 calc/clamp/max
+wrapping tokens incl. 21 Arabic-scale sites); line-height 604 (524 pure,
+80 non-pure: 1.35×23, 1.2×20, 1.1×8, 1.15×7, 1.65×7, singletons);
+font-weight 690 (600×374 — the default emphasis; only outliers are the two
+unused Bricolage 800 descriptors in generated fonts.css).
+
+### Static role inconsistencies (sub-agent A, source-level)
+
+Page title (h1) has FOUR competing sizes: 30px canonical (`.page-head h1`),
+20px on activities/learn (`.activity-head h1` lg/600 components.css:285,
+`.learn-head h1` learn.css:24), 24px print/edit heads, and clamp display
+sizes (home stage to 52px, summary 3xl, reading-title to 40px).
+
+Section title (h2) ranges 13–24px: lg/20px is the mode, but md/17px
+(`.chart h2` stats.css:18, `.practice-empty h2`, `.pairs-use h2`), sm/15px
+(`.home-strip-copy h2`), and xs/13px (`pairs.css:46` ×4 h2s,
+`.home-today-title` 13px h2 home.css:189) all exist — real headings at
+caption size. Card titles: lg vs md (`votube-card-title` md/600/1.35) vs a
+16px literal (`.mini-head` about.css:77). Website headings are 600-weight
+with tracking 0 (ar) vs track-head (en) — same role, two treatments.
+
+Mobile controls <16px WITHOUT effective override (specificity/order losses
+vs forms.css:82 floor): `.ai-row-fields input/textarea` (import.css:511,
+intended coarse fix ties specificity but loads earlier), `.lib-sort-field
+select` (library.css:97), `.share-tag select` (share.css:44),
+`.wallet-dest/.wallet-pick select` (wallet.css:84). Buttons at 15px are
+not zoom-relevant (invariants cover input/select/textarea only).
+
+Numeric: 84 `tabular-nums` sites, 0 raw features. Many sit on prose
+(dates/hints), not aligning columns — Phase 2 narrows by role.
+
+### Role map
+
+TBD.
+
+### Heading semantics (sub-agent B, source audit — runtime counts from dumps)
+
+Mechanism: shell sr-only h1 (`app/page.html:161`); `app/js/app.js:397-408`
+removes it whenever the view contains any h1. No h4–h6 anywhere; base styles
+h1–h3 only (`base.css:35-41`).
+
+- **F1 Notes editor: 0 exposed h1 (defect).** Editor title is a textarea
+  (`notes.js:845-847`); its only h1 is the print-only article title
+  (`notes.js:969-970`, display:none on screen) — `querySelector("h1")` still
+  finds it, shell h1 removed. First exposed headings can be user h3
+  (`note-format.js:206-207`) or AI-panel h3 (`notes.js:930,942`) → skip risk.
+- **F2 Print preview skip:** controls h1 (`print.js:401`) → answer-key h3
+  (`print.js:236` in preview article) with no h2 between.
+- **F3 Articles content risk:** body h3 emitted from content data
+  (`articles.js:686`) after reading-title h1 (`:876`) — skip if a body starts
+  at h3. Class = user-content headings generally.
+- Heading-as-label: `practice.js:256` h2.practice-kicker "Today" (also
+  aria-labelledby target); per-item h3s are legitimate list structure
+  (wallet words `wallet.js:292`, votube cards, paths cards) but their SIZES
+  are a Phase 2 role question.
+- Activity headwords are `<p>`/`<span>` (never headings) under the
+  `activityHead` h1 — semantically defensible; visual role still audited.
+- Micro-title `<p>`s (pd-side-title ×6, learn-label, word-pop-sec-label,
+  home-wotd-label, nav-group-title, reading-pref-title, filter-group-title)
+  are label role, not headings — correct as-is if sized as labels.
+- Statics: guides 1 h1 each, no skips (12 files, en/ar mirrors); about page
+  clean. 404/offline single h1.
+
+### Font loading (sub-agent B)
+
+- `app/css/fonts.css` is generated by `tools/vendor.py` (do not hand-edit;
+  change the vendor request list). 38 @font-face blocks, all
+  `font-display: swap`, woff2, unicode-range subsets (latin/latin-ext/
+  arabic/greek).
+- Atkinson 400/500/600/700 and Bricolage 600/700/800 and Caveat 400/500/600
+  all alias to ONE file each (the variable payload, re-pointed by hash
+  dedup in vendor.py:133-159). IBM Plex Sans Arabic ships 4 real files.
+  Bricolage 800 descriptor: unused (CSS uses 700 only; canvas 600).
+  Newsreader normal: unused (canvas italic only). Instrument Serif:
+  effectively unused (second fallback on canvas only).
+- **Faux oblique:** Atkinson has no italic face — 4 sites synthesize it
+  (articles.css:444-448, articles.css:531, notes editor italic, print.css:109
+  example `<i>`). Noto Serif heavy weights would synthesize too (latent).
+  Mono stack has no @font-face (system only) — by design.
+- Exactly ONE preload in the tree: Bricolage 600 latin for the boot wordmark
+  (`app/page.html:147`, no fetchpriority). Atkinson 400 latin (the body face)
+  is NOT preloaded. No size-adjust/ascent overrides anywhere (0 matches) —
+  fallback swap will reflow; CLS risk concentrated on first paint + Arabic.
+- Arabic: `--arabic-scale` 21 app sites; `--lh-arabic` central rule
+  `base.css:50-58` + 15 restatements; exceptions keep `--lh-normal`
+  (word-card.css:110) / `--lh-155` (:703); notes Arabic blocks set no lh.
+- Font payload: 24 files, 910,264 B total, ALL precached by the SW
+  (build.py:271) regardless of use.
+
+### Minimum sizes (static; runtime in dumps)
+
+- App CSS min token `--text-badge` 12px; computed <12 only via .85em-class
+  relatives (studio/canvas contexts) — full-run dumps adjudicate.
+- Website about mini-mock 8.5–11px measured (9/9.5/10 literals + derived):
+  decorative miniature of the phone UI — documented-exception candidate.
+- Mobile controls: `forms.css:82` already floors input/select/textarea at
+  `max(16px, 1em)` under coarse pointer / ≤599px; dense fields get 17px
+  (`forms.css:93-98`). Runtime values at 390 adjudicate the rest (selects
+  inside `.wallet-pick` use 15px shorthand — covered by the same floor?).
+
+## Phase 2 — Type system design
+
+TBD (DECISIONS.md D-013…).
+
+## Phase 3 — Migration
+
+TBD.
+
+## Phase 4 — Enforcement
+
+TBD.
+
+## Phase 5 — Verification
+
+TBD.
+
+## Ship record
+
+TBD.

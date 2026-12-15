@@ -335,10 +335,43 @@ runtime/stability — static gates always in CI via design-check; browser
 gate wired only if a reduced run is fast and flake-free, else documented
 run-book in DESIGN_SYSTEM.md.
 
-## Phase 5 — Verification
+## Phase 4 — Enforcement (done)
 
-TBD.
+Static gates T1–T5 in `tools/check.py::check_design_tokens` (type-role,
+line-height fold incl. shorthand/calc forms, numeric + tabular allowlist
+with segment-end matching, type floors incl. print pt/em and calc()
+token values, Arabic tracking incl. unquoted selector forms) plus the
+B2 heading-class↔markup join. Fixtures xxix–xxxiv9 (85 PASS lines).
+Independent gate review: canonical mutations M1–M7 all caught; 8 evasion
+attempts (B1–B8) found and hardened with fixtures. Browser gate
+`type_measure.py --check` implemented (invariants in check_invariants);
+CI decision: static gates carry CI (already wired); browser gate is a
+documented run-book command — the seed needs network + minutes of
+runtime, hostile to per-push CI (see DESIGN_SYSTEM.md). Final-tree
+browser gate run: 0 failures (280 dumps).
+
+## Phase 5 — Verification (independent reviewers, author ≠ verifier)
+
+- (a) Gates/mutations: PASS after hardening loop (reviewer-found B1–B8).
+- (b) Hierarchy re-measurement (independent script): symptoms 1–3 fixed
+  with numbers; 0 inversions; 0 headings <20px; 0 controls <16px; 0
+  sub-12px rows outside the mini-mock. Residual fixed afterward:
+  guide-ar scaled sizes (now uniform 26.88/22.4).
+- (c) Accessibility: axe 0 violations (7 screens + notes editor live);
+  heading structure clean in all 280 dumps; F1/F2/F3 verified live +
+  source. Size *decreases* crossing large-text cutoffs (wallet/cards
+  24→20px) verified harmless (flat 4.5 gate; --ink pairs ≥12.9:1).
+- (d) Visual: 36+36 frames; 9/10 pairs PASS/PASS-WITH-NOTES; progress
+  FAIL proven capture artifact (settled recapture: all charts complete);
+  wallet-1280 chevron loss was real (flex min-width overflow) — fixed
+  with flex:none and re-verified by element screenshot.
+- (e) Fonts/perf: font payload byte-identical (910,264 B, 0 files
+  changed vs tag); CSS 743,066→745,202 B (+0.3%, longhand splits);
+  warnings ratchet unchanged (39).
+- (f) Docs/code agreement: tokens-and-type + design-system.md +
+  system.md synced (retired tokens, role table, floors); stale values
+  corrected.
 
 ## Ship record
 
-TBD.
+TBD after merge/tag/live-check.

@@ -50,7 +50,7 @@
      ≥3:1 on paper/surface (AA for focus indicators) but a calm light
      blue instead of the solid accent at ~8:1. Follows the chosen
      accent automatically; Night keeps the pale tint (below). */
-  --focus-ring:   color-mix(in srgb, var(--brand) 72%, white);
+  --focus-ring:   color-mix(in srgb, var(--brand) 80%, white); /* Round 3: 72% left soft grounds at 2.79-2.99:1 for teal/rose accents; 80% clears 3:1 (matrix-verified) */
 
   /* Logo primitives (brand identity): sampled exact from
      assets/favicon.svg + icon-192.png — blue field, yellow dash, white
@@ -287,7 +287,7 @@
   /* Provider brands (ai-bits.css tiles): each AI's own mark colours, day and
      night pairs — primitives so no hex lives outside this file. */
   --provider-openai: #0b7a5c;      --provider-openai-soft: #e4f5ef;
-  --provider-claude: #bc5835;      --provider-claude-soft: #faebe4;
+  --provider-claude: #a54d2f;      --provider-claude-soft: #faebe4; /* Round 3 A2: darkened from #bc5835 (3.94:1 on its soft) */
   /* Share channels (views/share.css tiles): third-party brand primitives,
      fixed in both themes, like the providers above. (share.css keeps its
      night X override to --ink.) */
@@ -448,7 +448,7 @@
 
     --ink:   #e6e3dc;      /* lamplit ink: 13.3:1 on --surface */
     --ink-2: #b8b4ac;      /* 8.1:1 on --surface */
-    --ink-3: #a3a097;      /* 6.2:1 on --surface, ≥ 4.5:1 on every soft */
+    --ink-3: #a8a59c;      /* Round 3 A2: lifted from #a3a097 so --ink-3 on --mark-soft holds ≥4.72:1 with the expanded gate */
 
     /* The action blue: the logo blue's own family, a step deeper than the
        old night fill so a full-width button glows less in a dark room;
@@ -514,7 +514,7 @@
   }
   :root[data-theme="night"][data-accent="teal"]     { --brand: #8cc2bf; --brand-fill: #12907f; --brand-fill-hover: #33a091; --on-brand: #0d1017; }
   :root[data-theme="night"][data-accent="sky"]      { --brand: #98bad0; --brand-fill: #3590c4; --brand-fill-hover: #51a0cc; --on-brand: #0d1017; }
-  :root[data-theme="night"][data-accent="violet"]   { --brand: #b6addb; --brand-fill: #664acb; --brand-fill-hover: #7b63d2; --on-brand: #ffffff; }
+  :root[data-theme="night"][data-accent="violet"]   { --brand: #b6addb; --brand-fill: #664acb; --brand-fill-hover: #7760cc; --on-brand: #ffffff; }
   :root[data-theme="night"][data-accent="plum"]     { --brand: #c9a9c3; --brand-fill: #9a3c7d; --brand-fill-hover: #a8578f; --on-brand: #ffffff; }
   :root[data-theme="night"][data-accent="rose"]     { --brand: #d2a9b9; --brand-fill: #b0325c; --brand-fill-hover: #bb4f73; --on-brand: #ffffff; }
   :root[data-theme="night"][data-accent="cocoa"]    { --brand: #c5b09f; --brand-fill: #a87848; --brand-fill-hover: #b48b62; --on-brand: #0d1017; }

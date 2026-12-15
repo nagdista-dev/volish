@@ -1705,6 +1705,21 @@ def check_a11y_floors(errors: list[str], warnings: list[str] | None = None) -> N
     text_pairs += [("--on-brand", "--brand-fill"), ("--good", "--good-soft"),
                    ("--bad", "--bad-soft"), ("--on-mark", "--mark"),
                    ("--note-ink", "--note-soft"), ("--on-bad", "--bad")]
+    # Round 3 A2 (full 9x2 matrix, /tmp matrix script): every pair below
+    # computes >= 4.5:1 in light+night (worst: --ink-3/--mark-soft night 4.53).
+    text_pairs += [
+        ("--ink-3", "--surface-2"), ("--ink-3", "--surface-3"), ("--ink-3", "--good-soft"),
+        ("--ink-3", "--bad-soft"), ("--ink-3", "--note-soft"), ("--ink-3", "--mark-soft"),
+        ("--ink-3", "--paper-card"), ("--ink", "--surface-2"), ("--ink", "--surface-3"),
+        ("--ink", "--paper-card"), ("--ink-2", "--surface-2"), ("--ink-2", "--surface-3"),
+        ("--ink-2", "--paper-card"), ("--good", "--surface"), ("--good", "--paper"),
+        ("--good", "--surface-2"), ("--bad", "--surface"), ("--bad", "--paper"),
+        ("--bad", "--surface-2"), ("--logo-white", "--logo-blue"), ("--hero-ink", "--hero-bg"),
+        ("--hero-btn-ink", "--hero-btn-bg"), ("--on-mark-soft", "--mark-soft"),
+        ("--lvl-a", "--surface"), ("--lvl-b", "--surface"), ("--lvl-c", "--surface"),
+        ("--lvl-a", "--surface-2"), ("--lvl-b", "--surface-2"), ("--lvl-c", "--surface-2"),
+        ("--provider-openai", "--surface"), ("--provider-openai", "--provider-openai-soft"),
+        ("--provider-claude", "--surface"), ("--provider-claude", "--provider-claude-soft")]
     worst_text, worst_focus = None, None
 
     def check_pairs(theme_name: str, theme: dict[str, str], pairs: list) -> None:
@@ -1730,20 +1745,46 @@ def check_a11y_floors(errors: list[str], warnings: list[str] | None = None) -> N
     for theme_name, theme in (("light", light), ("night", night)):
         pairs = [(fg, bg, 4.5) for fg, bg in text_pairs]
         pairs += [("--focus-ring", "--paper", 3.0), ("--focus-ring", "--surface", 3.0),
-                  ("--focus-ring", "--surface-2", 3.0), ("--focus-ring", "--brand-soft", 3.0)]
+                  ("--focus-ring", "--surface-2", 3.0), ("--focus-ring", "--brand-soft", 3.0),
+                  ("--focus-ring", "--surface-3", 3.0), ("--focus-ring", "--good-soft", 3.0),
+                  ("--focus-ring", "--bad-soft", 3.0), ("--focus-ring", "--note-soft", 3.0),
+                  ("--focus-ring", "--mark-soft", 3.0), ("--focus-ring", "--paper-card", 3.0),
+                  ("--chart-brand", "--surface", 3.0), ("--chart-brand", "--paper", 3.0),
+                  ("--chart-brand", "--surface-2", 3.0), ("--switch-off", "--surface", 3.0)]
+        # Deliberately NOT gated (Round 3 A2 matrix, documented in DECISIONS.md):
+        # --mark on --surface (1.30) and --line-strong on --surface (1.79) are
+        # decorative highlight/border grounds whose text/labels carry meaning
+        # (--on-mark on --mark is gated); night --brand-fill fills on surfaces
+        # (2.36-2.95) always carry adjacent %/count text and the data-viz token
+        # --chart-brand above is the gated fill. --focus-ring on --brand-fill:
+        # the ring is drawn outside the filled button, its adjacent ground is
+        # the page surface (gated), not the fill.
         check_pairs(theme_name, theme, pairs)
     # Every accent (Settings → Look), light and night (2026-12-15): the
     # brand pairs must hold AA in all nine colours, not just the default.
     accent_pairs = [("--on-brand", "--brand-fill", 4.5), ("--brand", "--surface", 4.5),
-                    ("--brand", "--brand-soft", 4.5)]
+                    ("--brand", "--brand-soft", 4.5),
+                    # Round 3 A2: hover fills, brand text on every ground, ink on
+                    # the accent-tinted soft (worst 4.61 violet/night hover label).
+                    ("--on-brand", "--brand-fill-hover", 4.5), ("--brand-hover", "--surface", 4.5),
+                    ("--brand-hover", "--brand-soft", 4.5), ("--brand-hover", "--paper", 4.5),
+                    ("--brand", "--paper", 4.5), ("--brand", "--surface-2", 4.5),
+                    ("--brand", "--surface-3", 4.5), ("--ink", "--brand-soft", 4.5),
+                    ("--ink-2", "--brand-soft", 4.5), ("--ink-3", "--brand-soft", 4.5),
+                    ("--chart-brand", "--surface", 3.0), ("--chart-brand", "--surface-2", 3.0)]
+    # Per-accent focus grounds (light ring is accent-derived; matrix worst
+    # 3.26 teal/--bad-soft at the Round 3 80% mix).
+    accent_focus = [("--focus-ring", g, 3.0) for g in
+                    ("--paper", "--surface", "--surface-2", "--surface-3", "--brand-soft",
+                     "--good-soft", "--bad-soft", "--note-soft", "--mark-soft", "--paper-card")]
     for accent_name, overrides in sorted(light_accents.items()):
         theme = dict(light)
         theme.update(overrides)
-        check_pairs(f"light accent {accent_name}", theme, accent_pairs)
+        check_pairs(f"light accent {accent_name}", theme, accent_pairs + accent_focus)
     for accent_name, overrides in sorted(night_accents.items()):
         theme = dict(night)
         theme.update(overrides)
-        check_pairs(f"night accent {accent_name}", theme, accent_pairs)
+        check_pairs(f"night accent {accent_name}", theme, accent_pairs + accent_focus)
     if worst_text is not None and worst_focus is not None:
         print(f"  INFO     a11y floors: contrast holds — worst text pair "
               f"{worst_text:.2f}:1 (floor 4.5:1), worst focus-ring pair "

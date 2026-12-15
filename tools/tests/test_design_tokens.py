@@ -40,7 +40,7 @@ TOKENS = """:root {
   --paper: #f3f5f9; --surface: #ffffff;
   --ink: #141b2d; --ink-2: #465066; --ink-3: #56617a;
   --brand: #2b48d6; --brand-fill: var(--brand); --on-brand: #ffffff;
-  --focus-ring: #7386e4;
+  --focus-ring: #556ede; /* ~80% brand mix, as in tokens.css Round 3 */
   --good: #0f744f; --good-soft: #dcf4e9;
   --bad: #b3302f; --bad-soft: #fce3e3; --on-bad: #ffffff;
   --mark: #ffe066; --on-mark: #4a3900;
@@ -55,6 +55,9 @@ TOKENS = """:root {
   :root[data-theme="night"] {
     --paper: #15171c; --surface: #1c1f25;
     --ink: #e6e3dc; --ink-2: #b8b4ac; --ink-3: #a3a097;
+    --good: #7cc59d; --good-soft: #19302a; --bad: #eaa293; --bad-soft: #38231f;
+    --on-bad: #2e1512; --note-soft: #20262f; --note-ink: #d5dce8;
+    --focus-ring: #aab6dd;
   }
 }
 """
@@ -216,7 +219,11 @@ SYS_VALUES = {
     "--font-arabic": "sans-serif", "--font-ipa": "serif", "--font-mono": "monospace",
 }
 NIGHT_VALUES = {"--paper": "#15171c", "--surface": "#1c1f25", "--ink": "#e6e3dc",
-                "--ink-2": "#b8b4ac", "--ink-3": "#a3a097"}
+                "--ink-2": "#b8b4ac", "--ink-3": "#a3a097",
+                "--good": "#7cc59d", "--good-soft": "#19302a",
+                "--bad": "#eaa293", "--bad-soft": "#38231f", "--on-bad": "#2e1512",
+                "--note-soft": "#20262f", "--note-ink": "#d5dce8",
+                "--focus-ring": "#aab6dd"}
 
 
 def _block(selector, values):

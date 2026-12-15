@@ -468,6 +468,41 @@ expect("(xxxiii) tracked Arabic fails",
        any("Arabic rule" in e for e in errors), "; ".join(errors))
 errors, _ = design_t({"app/css/components.css": '[lang="ar"] .x { letter-spacing: 0; }\n'})
 expect("(xxxiii2) untracked Arabic passes", not any("Arabic rule" in e for e in errors), "; ".join(errors))
+# (xxxiv) Hardening round (Phase 5 gate review B1–B8): equivalent evasions fail too.
+errors, _ = design_t({"app/css/components.css": "h2 { font: 600 var(--text-xs)/var(--lh-tight) var(--font-body); }\n"})
+expect("(xxxiv) h2 sized via font shorthand fails type-role",
+       any("design-token type-role" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({"app/css/components.css": ".ok { line-height: calc(1.35); }\n"})
+expect("(xxxiv2) calc() literal line-height fails the fold",
+       any("fold into roles" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({"app/css/components.css": ".step-n .mutb4 { font-variant-numeric: tabular-nums; }\n"})
+expect("(xxxiv3) tabular under an exempt ancestor fails numeric",
+       any("design-token numeric" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({"app/css/components.css": ".ok { font-variant: tabular-nums; }\n"})
+expect("(xxxiv4) tabular via font-variant shorthand fails numeric",
+       any("design-token numeric" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({"app/css/components.css": "[lang=ar] .x { letter-spacing: .03em; }\n"})
+expect("(xxxiv5) unquoted [lang=ar] tracking fails",
+       any("Arabic rule" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({"app/css/views/print.css": ".p-x { font-size: 8.5pt; }\n"})
+expect("(xxxiv6) print 8.5pt fails the paper floor",
+       any("type-floor" in e for e in errors), "; ".join(errors))
+TOK_CALC = TOK_XL.replace("--text-xs: .8125rem;", "--text-xs: calc(.5rem);")
+errors, _ = design({"app/css/tokens.css": TOK_CALC})
+expect("(xxxiv7) calc() sub-12px token fails the floor",
+       any("type-floor" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({
+    "app/css/components.css": ".mut-small { font-size: var(--text-xs); }\n",
+    "app/js/views/home.js": 'const x = `<h2 class="mut-small">Title</h2>`;\n',
+})
+expect("(xxxiv8) heading dressed in a small class fails the join",
+       any("heading class .mut-small" in e for e in errors), "; ".join(errors))
+errors, _ = design_t({
+    "app/css/components.css": ".mut-small { font-size: var(--text-xs); }\n",
+    "app/js/views/home.js": 'const x = `<p class="mut-small">Label</p>`;\n',
+})
+expect("(xxxiv9) same class on a <p> label passes the join",
+       not any("heading class" in e for e in errors), "; ".join(errors))
 
 print(f"design-tokens FAILED: {len(fails)} check(s)" if fails else "design-tokens OK")
 sys.exit(1 if fails else 0)

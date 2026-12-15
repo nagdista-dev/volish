@@ -286,7 +286,7 @@
 }
 .text-picks-title {
   display: flex; align-items: center; gap: var(--s-2);
-  margin: 0; font-size: var(--text-md); font-weight: 600;
+  margin: 0;
 }
 .text-picks-clear {
   min-height: var(--tap);

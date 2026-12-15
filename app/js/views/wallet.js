@@ -467,7 +467,7 @@
           <button class="btn btn-primary" type="submit">${icon("plus", "icon-sm")}<span>Create folder</span></button>
         </form>
         <div class="wallet-folder-list-wrap">
-          <h3 class="sheet-group">Your folders</h3>
+          <p class="sheet-group">Your folders</p>
           <ul class="wallet-folder-list">${folders().map((f) => folderRow(f, counts.by[f.id] || 0))}</ul>
         </div>
         <p class="hint">General is where quick saves land. Shared is for words a friend sends. Both can be renamed.</p>

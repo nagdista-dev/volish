@@ -85,7 +85,7 @@
      arrow needs ~128px — never clipped by the pick's own box, any width.
      The ≤599px picks-row rule below still overrides min-width to 0 where
      each pick owns a full row and the select flexes to fill it. */
-  min-width: 8.5rem; max-width: 12rem; border: 0; background: transparent;
+  flex: none; min-width: 8.5rem; max-width: 12rem; border: 0; background: transparent;
   color: var(--ink); font-size: var(--text-md); font-weight: 600; line-height: var(--lh-normal);
   cursor: pointer;
 }
@@ -174,8 +174,7 @@
      icon + clear button + field padding must fit before picks get a column. */
   .wallet-tools { grid-template-columns: minmax(13rem, 1fr) auto; align-items: center; }
   .wallet-tools-row { flex-wrap: nowrap; min-width: 0; }
-  .wallet-tools-row .wallet-pick { flex: 0 1 auto; }
-  .wallet-tools-row .wallet-pick select { max-width: 9rem; }
+  .wallet-tools-row .wallet-pick { flex: none; }
   .wallet-tools-line { grid-column: 1 / -1; }
 }
 

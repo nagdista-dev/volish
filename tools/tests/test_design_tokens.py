@@ -177,7 +177,8 @@ expect("(viii) lazy print hex warns, does not error",
        f"errors={errors} warnings={warnings}")
 
 # (ix) Exact-match gate (2026-12-15): a raw leading/tracking/spacing value
-# equal to a token must use the token; off-token values stay literal.
+# equal to a token must use the token. (Off-token line-height literals now
+# fail the typography role fold instead — see (ix2)/(xxx), D-017.)
 errors, _ = design({"app/css/components.css": ".bad { line-height: 1.5; }\n"})
 expect("(ix) line-height equal to --lh-normal fails",
        any("design-token line-height" in e for e in errors), "; ".join(errors))

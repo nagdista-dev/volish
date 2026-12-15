@@ -80,11 +80,15 @@ Pilot run (home/wallet/statics, 390+1280 light) — full run pending:
 
 ### Inventory (size, weight, line-height, family) tuples
 
-Runtime tuples: pilot (10 dumps) had 134 distinct (size,weight,lh,family)
-tuples; sizes seen: 8.5–11 (about mini-mock only), 12, 13, 14, 14.56 (ar
-13×1.12), 15, 16, 16.8 (ar 15×1.12), 17, 18, 19.04 (ar 17×1.12), 20, 24,
-26.88 (ar 24×1.12), 30, 32.54, 32.83, 36.44, 48, 49.6, 53.76 (clamps +
-Arabic-scaled clamps). Full-run table replaces this.
+Runtime tuples (full before-run, 280 dumps): 242 distinct
+(size,weight,lh,family) tuples. Sizes seen: 8.5–11 (about mini-mock
+only), 11.33 (print 8.5pt relatives), 12, 12.67, 13, 13.33, 14, 14.56 (ar
+13×1.12), 14.67, 15, 16, 16.8 (ar 15×1.12), 17, 18, 19.04 (ar 17×1.12), 20,
+21, 22, 24, 26.88 (ar 24×1.12), 30, and clamp continua 31.7–72 (display/
+title/word/hero + Arabic-scaled). The stray sizes (14, 18, 21, 22,
+clamp midpoints) are the one-off sizes Phase 2's role table absorbs;
+after-dumps are in /tmp/opencode/type2 (browser gate: 0 failures after
+the wallet select fix, type3 wallet re-check clean).
 
 Static declaration counts (sub-agent A): longhand font-size 1016 (920 pure
 `var(--text-*)`, 96 non-pure: 64 no-token incl. print sheet pt/em system,
@@ -275,7 +279,20 @@ below the home stage h1 display clamp (≥32.5px) and above sections.
 
 ## Phase 3 — Migration
 
-TBD.
+DONE (commits ecf375f + wallet select fix; 4 builder slices, disjoint
+files, orchestrator consolidation). All declared visual changes are the
+role remaps above; per-site before→after lists are in the slice reports
+summarized by the git diff. Notable: section titles 20→24px flat on
+mobile (settings/data/word chapters); wallet words 24/30→20px; home
+word-card + WOTD words 24→20px; empty-state h1s 20→30px; progress chart
+titles 17→20px as h3; print controls h1 24→30px; website section h2s
+30→24px; footer/toc heads 15–19px headings → 13px <p> labels; wallet
+Show/Sort/dest selects 15→17px control role with measured min-widths
+(8.5rem) and full-row picks on phones; placeholders shortened for fit
+("English or Arabic", "e.g. tool — two meanings" — exact fontTools
+widths 127px/186.8px vs 147px/240px usable); print .85em→.9em floors +
+size-small 9pt list completed; boot-node floor 12px. Copy changes are
+only those two placeholders (fit-required, logged here + CHANGELOG).
 
 ## Phase 4 — Enforcement (spec, implemented after migration)
 

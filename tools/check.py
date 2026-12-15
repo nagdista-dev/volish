@@ -1352,6 +1352,11 @@ def check_design_tokens(errors: list[str], warnings: list[str] | None = None) ->
             continue
         _px = None
         _m = re.fullmatch(r"([\d.]+)rem", _tv) or re.fullmatch(r"clamp\(([\d.]+)rem,.*\)", _tv)
+        if not _m and _tv.startswith("calc("):
+            _rems = [float(x) for x in re.findall(r"([\d.]+)rem", _tv)]
+            if _rems:
+                _m = None
+                _px = min(_rems) * 16
         if _m:
             _px = float(_m.group(1)) * 16
         elif _tv.endswith("px"):
@@ -1389,6 +1394,7 @@ def check_design_tokens(errors: list[str], warnings: list[str] | None = None) ->
             findings.append(
                 f"tools/check.py: design-token scope — the {label} surface "
                 "resolved empty; the gate would be a no-op")
+    _heading_class_sizes: list[tuple[str, str, str, int]] = []  # (class, css file, size value, line)
     for _label, files, strict, widths in surfaces:
         for rel in files:
             path = ROOT / rel
@@ -1555,60 +1561,93 @@ def check_design_tokens(errors: list[str], warnings: list[str] | None = None) ->
                 for dm in re.finditer(r"([a-z-]+)\s*:\s*([^;{}]+);", rm.group(2)):
                     decls[dm.group(1)] = " ".join(dm.group(2).split()).removesuffix("!important").strip()
                 rpos = rm.start()
+                _lasts = [re.split(r"[\s>+~]+", _s.strip())[-1] for _s in sel.split(",")]
+                _last_join = " ".join(_lasts)
+                def _needle(_n, _hay):
+                    # Exemption needles match at a segment's END (the styled
+                    # element), never as an ancestor or class-name prefix.
+                    return any(re.search(re.escape(_n) + r"(?![\w-])\s*$", _s.strip())
+                               for _s in _hay.split(","))
+                _fshort = decls.get("font", "")
+                _short_toks = re.findall(r"var\((--text-[a-z0-9-]+)\)", _fshort)
+                _fsizes = []
+                if decls.get("font-size"):
+                    _fsizes.append(decls["font-size"])
+                elif _short_toks:
+                    _fsizes.append(" ".join(_short_toks))
+                for _last in _lasts:
+                    for _cls in re.findall(r"\.([a-zA-Z][a-zA-Z0-9_-]*)", _last):
+                        for _sv in _fsizes:
+                            _heading_class_sizes.append((_cls, rel, _sv, text.count("\n", 0, rpos) + 1))
                 if "font-feature-settings" in decls:
                     fail(rel, text, rpos, "font-features",
                          "font-feature-settings — raw font features are banned; "
                          "use font-variant-* properties (the zero glyph is the font's, D-013)")
-                _fvn = decls.get("font-variant-numeric")
+                _fvn = decls.get("font-variant-numeric") or decls.get("font-variant", "")
                 if _fvn:
                     if "tabular-nums" in _fvn:
-                        if not any(rel == _f and _n in sel for _f, _n in TYPE_TABULAR_OK):
+                        if not any(rel == _f and _needle(_n, sel) for _f, _n in TYPE_TABULAR_OK):
                             fail(rel, text, rpos, "numeric",
                                  f"tabular-nums on {sel[:50]!r} — only counters/stats/timers/aligning columns "
                                  "may use it (D-017); classify the site in TYPE_TABULAR_OK with a reason")
                     elif _fvn != "normal":
                         fail(rel, text, rpos, "numeric",
                              f"font-variant-numeric {_fvn!r} — only tabular-nums (aligned) or normal")
-                _lh_ex = any(rel == _f and _n in sel for _f, _n in TYPE_LH_EXEMPTIONS)
+                _lh_ex = any(rel == _f and _needle(_n, sel) for _f, _n in TYPE_LH_EXEMPTIONS)
                 _lh = decls.get("line-height", "")
-                if re.fullmatch(r"\d+(?:\.\d+)?(?:px)?", _lh) and not _lh_ex:
+                _lh_lit = re.fullmatch(r"\d+(?:\.\d+)?(?:px)?", _lh)
+                if not _lh_lit:
+                    _cm = re.fullmatch(r"calc\((\d+(?:\.\d+)?)(?:\s*([*\/])\s*(\d+(?:\.\d+)?))?\)", _lh)
+                    if _cm:
+                        _lh_val = float(_cm.group(1))
+                        if _cm.group(2) == "*":
+                            _lh_val *= float(_cm.group(3))
+                        elif _cm.group(2) == "/":
+                            _lh_val /= float(_cm.group(3))
+                        _lh_lit = True
+                if _lh_lit and not _lh_ex:
                     fail(rel, text, rpos, "line-height",
                          f"line-height {_lh!r} on {sel[:50]!r} — line-heights fold into roles via var(--lh-*) (D-017)")
-                _sm = re.search(r"/(\d+(?:\.\d+)?(?:px)?)\s+(?:var\(--font|['\"])", decls.get("font", ""))
+                _sm = re.search(r"/(\d+(?:\.\d+)?(?:px)?)\s+(?:var\(--font|['\"])", _fshort)
                 if _sm and not _lh_ex:
                     fail(rel, text, rpos, "line-height",
                          f"font shorthand /{_sm.group(1)} on {sel[:50]!r} — split into longhands with var(--lh-*) (D-017)")
-                if ('[lang="ar"]' in sel or ":dir(rtl)" in sel) and "letter-spacing" in decls:
+                if (re.search(r"\[lang\s*[\^$*~|]?=\s*\"?ar\b", sel) or ":dir(rtl)" in sel) and "letter-spacing" in decls:
                     if decls["letter-spacing"] not in ("0", "normal"):
                         fail(rel, text, rpos, "letter-spacing",
                              f"Arabic rule {sel[:50]!r} tracks text — Arabic letter-spacing is always 0 (joining)")
-                _fs = decls.get("font-size")
-                if _fs and rel.endswith("app/css/views/print.css"):
-                    _em = re.fullmatch(r"([\d.]+)em", _fs)
-                    if _em and float(_em.group(1)) < 0.9:
-                        fail(rel, text, rpos, "type-floor",
-                             f"print font-size {_fs!r} on {sel[:50]!r} — below the 9pt (12px) paper floor (D-018)")
-                if _fs and not rel.endswith("app/css/views/print.css"):
-                    _toks = re.findall(r"var\((--text-[a-z0-9-]+)\)", _fs)
-                    for _seg in sel.split(","):
-                        _last = re.split(r"[\s>+~]+", _seg.strip())[-1]
+                if _fsizes and rel.endswith("app/css/views/print.css"):
+                    for _fs in _fsizes:
+                        _em = re.fullmatch(r"([\d.]+)em", _fs)
+                        _pt = re.fullmatch(r"([\d.]+)pt", _fs)
+                        if (_em and float(_em.group(1)) < 0.9) or (_pt and float(_pt.group(1)) < 9):
+                            fail(rel, text, rpos, "type-floor",
+                                 f"print font-size {_fs!r} on {sel[:50]!r} — below the 9pt (12px) paper floor (D-018)")
+                if _fsizes and not rel.endswith("app/css/views/print.css"):
+                    for _seg, _last in zip(sel.split(","), _lasts):
                         _is_elem = re.search(r"(?<![\w-])h[1-6](?=[^\w-]|$|:)", _last)
                         _is_class = re.search(r"\.(?:[a-z0-9_-]*?(?:title|head)[a-z0-9_-]*)", _last, re.I)
                         if not (_is_elem or _is_class):
                             continue
                         _okset = TYPE_ELEM_OK if _is_elem else TYPE_CLASS_OK
-                        _calc_ok = ("arabic-scale" in _fs or _fs.startswith("calc(var(--text-word)"))
-                        if _toks and all(_t.removeprefix("--text-") in _okset for _t in _toks) and ("calc(" not in _fs or _calc_ok):
-                            continue
-                        if _design_allowlisted(rel, "font-size", _fs):
-                            continue
-                        if not _is_elem and any(rel == _f and _n in sel for _f, _n in TYPE_LABEL_EXEMPTIONS):
-                            continue
-                        fail(rel, text, rpos, "type-role",
-                             f"{_seg.strip()[:60]!r} font-size {_fs!r} is not its role's size — "
-                             "heading elements take >= --text-lg, title classes >= --text-md; "
-                             "label-size text belongs on non-heading label elements (D-014/D-016)")
-                        break
+                        _failed = False
+                        for _fs in _fsizes:
+                            _toks = re.findall(r"var\((--text-[a-z0-9-]+)\)", _fs)
+                            _calc_ok = ("arabic-scale" in _fs or _fs.startswith("calc(var(--text-word)"))
+                            if _toks and all(_t.removeprefix("--text-") in _okset for _t in _toks) and ("calc(" not in _fs or _calc_ok):
+                                continue
+                            if _design_allowlisted(rel, "font-size", _fs):
+                                continue
+                            if not _is_elem and any(rel == _f and _needle(_n, sel) for _f, _n in TYPE_LABEL_EXEMPTIONS):
+                                continue
+                            fail(rel, text, rpos, "type-role",
+                                 f"{_seg.strip()[:60]!r} font-size {_fs!r} is not its role's size — "
+                                 "heading elements take >= --text-lg, title classes >= --text-md; "
+                                 "label-size text belongs on non-heading label elements (D-014/D-016)")
+                            _failed = True
+                            break
+                        if _failed:
+                            break
             for m in re.finditer(r"box-shadow\s*:\s*([^;{}]+);", text):
                 value = " ".join(m.group(1).split()).removesuffix("!important").strip()
                 if value == "none" or _design_allowlisted(rel, "box-shadow", value):
@@ -1693,6 +1732,38 @@ def check_design_tokens(errors: list[str], warnings: list[str] | None = None) ->
                          f"raw easing in {seg.strip()[:60]!r} — use the --ease* tokens")
                 elif raw_durs:
                     warn(rel, raw_text, decl_pos, "duration")
+    # B2 join: a heading element carrying a class sized below its role
+    # evades the selector scan (the class, not the element, sets the size).
+    # Join template heading classes to their CSS font-sizes.
+    _size_by_class: dict[str, list[tuple[str, str, int]]] = {}
+    for _cls, _crel, _cval, _cline in _heading_class_sizes:
+        _size_by_class.setdefault(_cls, []).append((_crel, _cval, _cline))
+    _tmpl_roots = [ROOT / "app" / "js", ROOT / "app" / "page.html", ROOT / "app" / "404.html",
+                   ROOT / "app" / "offline.html", ROOT / "website", ROOT / "tools" / "build_guides.py"]
+    for _root in _tmpl_roots:
+        _paths = [_root] if _root.is_file() else sorted([p for p in _root.rglob("*") if p.is_file() and p.suffix in (".js", ".html")]) if _root.exists() else []
+        for _tp in _paths:
+            if "vendor" in _tp.parts:
+                continue
+            _tt = _tp.read_text(encoding="utf-8", errors="ignore")
+            for _hm in re.finditer(r"<h([1-6])\b[^>]*?\bclass=(?:\"([^\"]+)\"|'([^']+)')", _tt):
+                _cls_attr = _hm.group(2) or _hm.group(3) or ""
+                _tline = _tt.count("\n", 0, _hm.start()) + 1
+                _trel = str(_tp.relative_to(ROOT)) if _tp.is_relative_to(ROOT) else str(_tp)
+                for _cls in _cls_attr.split():
+                    if _cls in ("reading-h2", "reading-h3"):
+                        continue  # reader sizes are user settings (em of --read-size); F3 clamps their levels
+                    for _crel, _cval, _cline in _size_by_class.get(_cls, []):
+                        if _design_allowlisted(_crel, "font-size", _cval):
+                            continue
+                        _toks = re.findall(r"var\((--text-[a-z0-9-]+)\)", _cval)
+                        _calc_ok = ("arabic-scale" in _cval or _cval.startswith("calc(var(--text-word)"))
+                        if _toks and all(_t.removeprefix("--text-") in TYPE_ELEM_OK for _t in _toks) and ("calc(" not in _cval or _calc_ok):
+                            continue
+                        findings.append(
+                            f"{_trel}:{_tline}: design-token type-role — heading class .{_cls} sets "
+                            f"font-size {_cval!r} in {_crel}:{_cline}, below heading-role sizes "
+                            "(a class must not shrink the heading it dresses; D-014)")
     for (rel, kind), (count, first_line) in sorted(warn_counts.items()):
         warnings.append(
             f"{rel}:{first_line}: design-token {kind} (warn-only ratchet) — "

@@ -219,7 +219,7 @@
   .paths-resource-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4) var(--s-5); }
 }
 .paths-resource-group { min-width: 0; }
-.paths-resource-title { margin: 0 0 var(--s-2); font-size: var(--text-md); font-weight: 700; line-height: var(--lh-tight); }
+.paths-resource-title { margin: 0 0 var(--s-2); }
 .paths-resource-list { display: grid; gap: var(--s-1); margin: 0; padding: 0; list-style: none; }
 .paths-resource-item { display: grid; gap: 0; padding-bottom: var(--s-2); }
 .paths-resource-item + .paths-resource-item { padding-top: var(--s-2); border-top: 1px solid var(--line); }

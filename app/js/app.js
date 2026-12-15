@@ -769,6 +769,21 @@
     setting(el) {
       const raw = el.dataset.value;
       const value = raw === "true" ? true : raw === "false" ? false : isNaN(raw) ? raw : Number(raw);
+      /* UI language: save, flip <html> lang/dir + mirror (applySettings →
+         applyLang), close anything open over the page, then re-render the
+         whole current view in the new language — nav included, which is
+         why its signatures reset (they do not key on language).
+         redrawSettings() keeps scroll and restores focus to the pressed
+         segmented twin (data-name/value key). */
+      if (el.dataset.name === "lang") {
+        VS.store.setSetting("lang", value === "ar" ? "ar" : "en");
+        applySettings();
+        document.querySelectorAll("dialog[open]").forEach((d) => { try { d.close(); } catch (e) { /* already closed */ } });
+        lastDockSig = lastRailSig = null;
+        if (current && current.name === "settings") redrawSettings();
+        else render();
+        return;
+      }
       VS.store.setSetting(el.dataset.name, value);
       if (el.dataset.name === "theme") VS.store.setSetting("themeChosen", true);    // their choice: never reset to light
       if (el.dataset.name === "recorded") VS.store.setSetting("recordedChosen", true);   // keep an explicit On or Off

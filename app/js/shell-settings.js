@@ -43,7 +43,7 @@
     const accent = (ACCENTS.find(([v]) => v === st.accent) || ACCENTS[0])[1];
     const theme = (THEMES.find(([v]) => v === st.theme) || THEMES[0])[1];
     return {
-      "settings-lang": VS.profileSet() ? `${VS.myLevel()} · ${VS.dialectDisplayName(VS.myDialect()[0])}` : "Not chosen yet",
+      "settings-lang": VS.profileSet() ? `${VS.myLevel()} · ${VS.dialectDisplayName(VS.myDialect()[0])}` : VS.t("Not chosen yet"),
       "settings-learning": `${st.newPerDay} new a day · goal ${st.dailyGoal || "Off"}`,
       "settings-sound": `${st.voice === "uk" ? "British" : "American"} · effects ${st.effects ? "on" : "off"}`,
       "settings-look": `${theme} · ${accent}`,
@@ -109,6 +109,9 @@
       <section class="settings-sec" aria-labelledby="settings-lang">
         ${secHead("settings-lang", "Language & level", "Who the app writes for.")}
         <div class="card settings-card">
+          ${row(VS.t("Interface language"), VS.t("The language of buttons, headings and help. Your words and lessons stay in English."),
+            seg(choice("lang", "en", html`<span lang="en" dir="ltr">${VS.native("native-language:en")}</span>`),
+                choice("lang", "ar", html`<span lang="ar" dir="rtl">${VS.native("native-language:ar")}</span>`)))}
           <div class="settings-row settings-row-lang"><div class="settings-row-text"><b>Level &amp; Arabic</b><small>The AI writes meanings and examples for your level, with the Arabic in your own dialect.</small></div><div class="settings-row-ctl">${VS.levelPick()}</div></div>
         </div>
       </section>

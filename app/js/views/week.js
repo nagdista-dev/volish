@@ -34,7 +34,7 @@
           const done = d.row && (d.row.answered || d.row.seconds >= 60 || d.row.newWords);
           return html`
             <li class="${[done ? "is-done" : "", d.today ? "is-today" : "", d.future ? "is-future" : ""].join(" ")}"
-                title="${day}: ${done ? VS.plural(d.row.answered, "answer") : d.future ? "still to come" : "no study"}">
+                title="${day}: ${done ? VS.uiCount(d.row.answered, "answer") : d.future ? "still to come" : "no study"}">
               <span class="wk-dot">${done ? icon("check", "icon-sm") : ""}</span>
               <small>${d.today ? html`<span class="today-long">Today</span><span class="today-short">Now</span>` : day}</small>
             </li>`;
@@ -82,8 +82,8 @@
     const next = VS.dateKey(new Date(new Date(startKey + "T12:00:00").getTime() + 7 * 864e5));
     const acc = w.answers ? Math.round((w.right / w.answers) * 100) : 0;
     const head = w.mastered
-      ? html`You made <mark class="mark">${VS.plural(w.mastered, "word")}</mark> stick.`
-      : w.studied ? html`You studied on <mark class="mark">${VS.plural(w.studied, "day")}</mark>.`
+      ? html`You made <mark class="mark">${VS.uiCount(w.mastered, "word")}</mark> stick.`
+      : w.studied ? html`You studied on <mark class="mark">${VS.uiCount(w.studied, "day")}</mark>.`
       : html`A quiet week.`;
     return html`
           <p class="hint wk-range">${VS.week.label(startKey)} — weeks run Saturday to Friday.</p>
@@ -96,7 +96,7 @@
               <div><dt>Answers</dt><dd>${w.answers.toLocaleString("en-GB")}${w.answers >= 30 ? html`<small> · ${acc}% right</small>` : ""}${delta(w.answers, w.last.answers)}</dd></div>
               <div><dt>Study time</dt><dd>${VS.formatDuration(w.seconds)}${delta(Math.round(w.seconds / 60), Math.round(w.last.seconds / 60), " min")}</dd></div>
             </dl>
-            ${w.best ? html`<p class="hint wk-best">Best day: <b>${new Date(w.best.date + "T12:00:00").toLocaleDateString("en-GB", { weekday: "long" })}</b> — ${VS.plural(w.best.answered, "answer")}.</p>` : ""}
+            ${w.best ? html`<p class="hint wk-best">Best day: <b>${new Date(w.best.date + "T12:00:00").toLocaleDateString("en-GB", { weekday: "long" })}</b> — ${VS.uiCount(w.best.answered, "answer")}.</p>` : ""}
             <p class="wk-note">${icon("bulb", "icon-sm")}<span>${note(w)}</span></p>
           </section>
 

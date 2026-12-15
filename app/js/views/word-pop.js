@@ -221,11 +221,11 @@
           btn.innerHTML = String(icon("copy", "icon-sm"));
         }, 2200);
       }
-      if (statusEl) statusEl.textContent = "Copied";
-      announcePop(announceLabel || `Copied “${labelPhrase || value}”.`);
+      if (statusEl) statusEl.textContent = VS.t("Copied");
+      announcePop(announceLabel || VS.msg("Copied “{phrase}”.", { phrase: labelPhrase || value }));
     } else {
-      if (statusEl) statusEl.textContent = "Copy failed";
-      announcePop("Copy failed.");
+      if (statusEl) statusEl.textContent = VS.t("Copy failed");
+      announcePop(VS.t("Copy failed."));
       VS.copySheet(value, "Copy the text");
     }
   }

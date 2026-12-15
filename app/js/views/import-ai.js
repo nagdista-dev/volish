@@ -73,7 +73,7 @@
   /** What to announce on the way into step 4: ready words, or words to fix. */
   function aiStepNote() {
     const n = aiAddable();
-    return n ? VS.plural(n, "word") + " ready" : VS.plural(st.ai.rows.length, "word") + " to check";
+    return n ? VS.uiCount(n, "word") + " ready" : VS.uiCount(st.ai.rows.length, "word") + " to check";
   }
   const AI_STATUS_ICON = { ok: "check", another: "plus", needar: "translate", dup: "book", repeat: "copy", bad: "x", probable: "alert", "repeat-probable": "alert" };
   /** Type · level · IPA, with the pronunciation kept as one unit so a long
@@ -287,7 +287,7 @@
     VS.$$('[data-action="ai-add"]', review).forEach((btn) => {
       btn.disabled = !n;
       const label = btn.querySelector("[data-add-label]");
-      if (label) label.textContent = n ? "Add " + n : "Add words";
+      if (label) label.textContent = n ? VS.msg("Add {n}", { n }) : VS.t("Add words");
     });
   }
 
@@ -426,14 +426,14 @@
       seg.classList.toggle("is-current", i + 1 === n);
     });
     const caption = VS.$(".ai-caption", root);
-    if (caption) caption.textContent = "Step " + n + " of 4";
+    if (caption) caption.textContent = VS.msg("Step {n} of {total}", { n, total: 4 });
     VS.$$(".ai-panel", root).forEach((panel) => {
       panel.hidden = Number(panel.id.replace("aiStepPanel", "")) !== n;
     });
     const live = VS.$("[data-ai-live]", root);
     if (live && n !== prev) {
-      live.textContent = (opts.note ? opts.note + ". " : "") +
-        "Step " + n + " of 4 — " + aiStepTitle(n);
+      live.textContent = (opts.note ? VS.t(opts.note) + ". " : "") +
+        VS.msg("Step {n} of {total}", { n, total: 4 }) + " — " + VS.t(aiStepTitle(n));
     }
     if (n !== prev) {
       const target = opts.focus === "paste" ? VS.$("[data-ai-add]", root)

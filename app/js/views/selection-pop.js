@@ -258,7 +258,7 @@
     }
     if (act === "copy") {
       if (VS.popCopy) await VS.popCopy(barCtx.rawText, b, barStatus, barCtx.phrase,
-        barCtx.tier === "full" ? `Copied “${barCtx.phrase}”.` : "Copied.");
+        barCtx.tier === "full" ? VS.msg("Copied “{phrase}”.", { phrase: barCtx.phrase }) : VS.t("Copied"));
       return;
     }
     if (act === "keep") {
@@ -267,10 +267,10 @@
       else if (res.status === "kept" || res.status === "wallet") barKeepState = { mode: "wallet", folder: res.entry && res.entry.folder };
       updateKeepSlot();
       if (VS.app && VS.app.bar) VS.app.bar();
-      if (barStatus) barStatus.textContent = res.status === "known" ? "Already one of your words"
-        : res.status === "failed" ? "Could not keep it" : "Kept in your wallet";
-      if (VS.announcePop && res.status === "kept") VS.announcePop("Kept in your wallet.");
-      else if (VS.announcePop && res.status === "wallet") VS.announcePop("Already in your wallet.");
+      if (barStatus) barStatus.textContent = res.status === "known" ? VS.t("Already one of your words")
+        : res.status === "failed" ? VS.t("Could not keep it") : VS.t("Kept in your wallet");
+      if (VS.announcePop && res.status === "kept") VS.announcePop(VS.t("Kept in your wallet."));
+      else if (VS.announcePop && res.status === "wallet") VS.announcePop(VS.t("Already in your wallet."));
       return;
     }
     if (act === "open") {

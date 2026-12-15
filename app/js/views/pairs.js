@@ -368,7 +368,7 @@
             <span lang="en">${VS.cap(o.a)}</span> <span class="pairs-vs">vs</span> <span lang="en">${VS.cap(o.b)}</span>
             ${icon("chevron-right", "icon-sm")}</a></li>`)}
         </ul>
-        ${others.length > few.length ? html`<a class="link-btn" href="#/pairs">See all ${VS.plural(others.length + 1, "pair")}</a>` : ""}
+        ${others.length > few.length ? html`<a class="link-btn" href="#/pairs">See all ${VS.uiCount(others.length + 1, "pair")}</a>` : ""}
         <a class="btn btn-tonal pairs-others-new" href="#/pairs/new">${icon("plus", "icon-sm")} Compare two words</a>
       </aside>`;
   }
@@ -641,7 +641,7 @@
     const pre = rootEl && rootEl.querySelector("[data-pair-prompt]");
     /* The preview is a copyable prompt like any other: until the level and
        dialect are chosen it shows the invitation, never a generic prompt. */
-    if (pre) pre.textContent = VS.profileSet() ? promptNow() : "Choose your level and Arabic first — the prompt is written for them.";
+    if (pre) pre.textContent = VS.profileSet() ? promptNow() : VS.t("Choose your level and Arabic first — the prompt is written for them.");
   }
 
   function updateAsk() {

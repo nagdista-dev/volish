@@ -157,7 +157,7 @@
         <section class="card text-passage" aria-label="The passage">
           <div class="text-passage-head">
             <p class="text-passage-label">Tap the words you don't know</p>
-            <span class="text-passage-count">${VS.plural(total, "word")}</span>
+            <span class="text-passage-count">${VS.uiCount(total, "word")}</span>
           </div>
           <p class="collect-text" lang="en">${list.map((t, i) => {
             if (!t.word) return i > 0 && list[i - 1].word ? t.text.replace(/^[^\s]+/, "") : t.text;   // its leading punctuation went with the word before
@@ -181,7 +181,7 @@
               <input dir="auto" id="collectSource" value="${c.source}" placeholder="A series, an article, an email…" autocomplete="off"></label>
             <div class="collect-actions">
               <button class="btn btn-primary" type="button" data-action="collect-save" ${fresh ? "" : VS.raw("disabled")}>
-                ${fresh ? `Add ${VS.plural(fresh, "word")}` : "Already in your library"}</button>
+                ${fresh ? `Add ${VS.uiCount(fresh, "word")}` : "Already in your library"}</button>
             </div>`
           : html`<p class="text-picks-hint">Tap a word in the passage. It keeps the sentence around it, so the card remembers where you met it.</p>`}
         </aside>

@@ -95,7 +95,7 @@
     const show = () => {
       draw(canvas, s.frames[s.index]);
       const count = VS.$("#qrPart");
-      if (count) count.textContent = `Part ${s.index + 1} of ${s.frames.length}`;
+      if (count) count.textContent = VS.msg("Part {current} of {total}", { current: s.index + 1, total: s.frames.length });
     };
     show();
     if (s.frames.length > 1 && !s.paused) timer = setInterval(() => { s.index = (s.index + 1) % s.frames.length; show(); }, SPEEDS[s.speed]);
@@ -203,7 +203,7 @@
         <button class="transfer-pick" type="button" data-action="qr-send">
           ${icon("qr", "icon-lg")}
           <b>Send from this device</b>
-          <span class="hint">Shows a moving QR code with your ${VS.plural(VS.allWords().length, "word")} and all your progress.</span>
+          <span class="hint">Shows a moving QR code with your ${VS.uiCount(VS.allWords().length, "word")} and all your progress.</span>
         </button>
         <button class="transfer-pick" type="button" data-action="qr-receive">
           ${icon("camera", "icon-lg")}
@@ -224,7 +224,7 @@
       <div class="transfer-send">
         <div class="qr-frame"><canvas id="qrCanvas" role="img" aria-label="Moving QR code with your data"></canvas></div>
         <p class="qr-count" id="qrPart" aria-live="off">Part 1 of ${s.frames.length}</p>
-        <p class="hint">${VS.plural(s.words, "word")} and your progress · ${s.kb} KB in ${VS.plural(s.frames.length, "part")}.
+        <p class="hint">${VS.uiCount(s.words, "word")} and your progress · ${s.kb} KB in ${VS.uiCount(s.frames.length, "part")}.
           Keep this screen open until the other device says it has them all.</p>
         <div class="row transfer-controls">
           <button class="btn" type="button" data-action="qr-speed">${s.speed === "normal" ? "Slower" : "Faster"}</button>
@@ -238,7 +238,7 @@
       return html`
         <div class="transfer-ready">
           <p class="transfer-done">${icon("check", "icon-lg")}<span><b>Everything came through.</b>
-            <span class="hint">${VS.plural(s.ready.words, "word")}${s.ready.notes ? ", " + VS.plural(s.ready.notes, "note") : ""} and their progress.</span></span></p>
+            <span class="hint">${VS.uiCount(s.ready.words, "word")}${s.ready.notes ? ", " + VS.uiCount(s.ready.notes, "note") : ""} and their progress.</span></span></p>
           <button class="btn btn-primary btn-lg btn-block" type="button" data-action="qr-merge">Merge into this device</button>
           <p class="hint">Keeps the words on both devices. For every word, the stronger memory wins.</p>
           <button class="danger-link" type="button" data-action="qr-replace">Replace this device's data instead</button>

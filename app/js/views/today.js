@@ -108,7 +108,7 @@
   function taskDesc(task, due) {
     if (task.kind === "vocabulary") {
       return due > 0
-        ? "Review " + VS.plural(due, "due word") + " in VOLISH"
+        ? VS.msg("Review {words} in VOLISH", { words: VS.uiCount(due, "due word") })
         : "No words due — open recall to look.";
     }
     if (task.resourceName && task.resourceNote) return task.resourceName + " — " + task.resourceNote;
@@ -185,7 +185,7 @@
       const stats = html`
         <div class="paths-stats">
           <div class="card paths-panel paths-stat">
-            <p class="paths-stat-value">${icon("flame", "icon-sm")} ${VS.plural(s.streak, "day")} streak</p>
+            <p class="paths-stat-value">${icon("flame", "icon-sm")} ${VS.msg("{words} streak", { words: VS.uiCount(s.streak, "day") })}</p>
             <p class="paths-muted paths-stat-sub">${todayDone || entry.finished ? "Done today" : "Keep it going today"}</p>
           </div>
           <div class="card paths-panel paths-stat">
@@ -212,7 +212,7 @@
             <span class="paths-task-ico" aria-hidden="true">${icon("target")}</span>
             <h2 class="paths-section-title" id="todayCheckinTitle" tabindex="-1">Weekly check-in</h2>
             <p>You finished ${doneWeek} of 6 study days this week.</p>
-            <p class="paths-muted">${s.streak ? VS.plural(s.streak, "day") + " streak — finish the check-in to close the week." : "Finish the check-in to close the week."}</p>
+            <p class="paths-muted">${s.streak ? VS.msg("{words} streak — finish the check-in to close the week.", { words: VS.uiCount(s.streak, "day") }) : VS.t("Finish the check-in to close the week.")}</p>
             <button class="btn btn-primary paths-checkin-btn" type="button" data-action="today-checkin">Finish check-in</button>
           </section>`;
       } else if (entry.rest === true) {
@@ -240,7 +240,7 @@
             <div class="paths-done-panel" role="status">
               <span class="paths-task-ico" aria-hidden="true">${icon("check")}</span>
               <p class="paths-finish-title"><b>Today complete</b></p>
-              <p class="paths-muted">Day ${s.dayNumber} done — ${VS.plural(s.streak, "day")} streak.</p>
+              <p class="paths-muted">Day ${s.dayNumber} done — ${VS.msg("{words} streak", { words: VS.uiCount(s.streak, "day") })}.</p>
               <a class="link-btn" href="#/progress">See your week</a>
             </div>`;
         } else {
@@ -258,7 +258,7 @@
           : restLeft <= 0 ? "No rest days left this week." : "";
         const restArea = entry.finished === true ? "" : html`
           <div class="paths-rest-area">
-            <button class="btn btn-tonal paths-rest-btn" type="button" data-action="today-rest" aria-describedby="todayRestHint"${canRest ? "" : VS.raw(" disabled")}>${restLeft > 0 ? "Take a rest day · " + VS.plural(restLeft, "rest day") + " left this week" : "No rest days left this week"}</button>
+            <button class="btn btn-tonal paths-rest-btn" type="button" data-action="today-rest" aria-describedby="todayRestHint"${canRest ? "" : VS.raw(" disabled")}>${restLeft > 0 ? VS.msg("Take a rest day · {days} left this week", { days: VS.uiCount(restLeft, "rest day") }) : VS.t("No rest days left this week")}</button>
             ${restHint ? html`<p class="paths-muted paths-rest-hint" id="todayRestHint">${restHint}</p>` : ""}
           </div>`;
 

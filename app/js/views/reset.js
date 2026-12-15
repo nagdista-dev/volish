@@ -137,7 +137,7 @@
         saving = true;
         el.disabled = true;
         const label = el.textContent;
-        el.textContent = "Saving…";
+        el.textContent = VS.t("Saving…");
         const status = VS.$("#resetBackupStatus");
         status.innerHTML = String(html`<span class="reset-state">Opening the save dialog…</span>`);
         VS.backup.save().then((how) => {
@@ -145,7 +145,7 @@
           backupSaved = true;
           backupHow = how;
           el.disabled = false;
-          el.textContent = "Save another copy";
+          el.textContent = VS.t("Save another copy");
           status.innerHTML = String(savedMarkup());
           VS.toast(how === "saved" ? "Backup saved." : "Backup saved to your downloads.");
           const input = VS.$("#resetWord");
@@ -153,7 +153,7 @@
         }).catch((err) => {
           saving = false;
           el.disabled = false;
-          el.textContent = backupSaved ? "Save another copy" : label;
+          el.textContent = backupSaved ? VS.t("Save another copy") : label;
           if (backupSaved) {
             status.innerHTML = String(savedMarkup());
             if (!(err && err.name === "AbortError")) VS.toast(VS.backup.errorText(err));
@@ -171,7 +171,7 @@
         if (!input || input.value.trim().toUpperCase() !== "RESET") return;
         deleting = true;
         el.disabled = true;
-        el.textContent = "Deleting…";
+        el.textContent = VS.t("Deleting…");
         VS.speech.stop();
         VS.store.startOver();
         await VS.store.flush();   // the deletion must land before we say it did

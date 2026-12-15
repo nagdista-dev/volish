@@ -408,7 +408,7 @@
                 <p class="match-status">${statusLine()}</p>
                 <div class="match-score">
                   <span class="match-count">${s.matched.size} / ${total} pairs</span>
-                  ${s.misses ? html`<span class="match-misses">${VS.plural(s.misses, "miss", "misses")}</span>` : ""}
+                  ${s.misses ? html`<span class="match-misses">${VS.uiCount(s.misses, "miss")}</span>` : ""}
                 </div>
               </div>
               <div class="match-cols-head" aria-hidden="true">

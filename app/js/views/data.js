@@ -146,10 +146,10 @@
       const i = picked.info;
       const facts = [
         i.exported ? "Saved " + longDate(i.exported) : "",
-        VS.plural(i.words, "word"),
+        VS.uiCount(i.words, "word"),
         i.studied + " studied",
-        VS.plural(i.notes, "note"),
-        i.docs ? VS.plural(i.docs, "paper note") : "",
+        VS.uiCount(i.notes, "note"),
+        i.docs ? VS.uiCount(i.docs, "paper note") : "",
       ].filter(Boolean).join(" · ");
       return html`
         <div class="data-picked" role="group" aria-labelledby="data-picked-name">
@@ -183,7 +183,7 @@
         <div class="data-row">
           <div class="data-row-head">
             <p class="data-row-title">Export words</p>
-            <p>Status, place on the ruler, next recall, right and wrong answers, and your notes. ${VS.plural(wordsFor(exportOpts.which).length, "word")}.</p>
+            <p>Status, place on the ruler, next recall, right and wrong answers, and your notes. ${VS.uiCount(wordsFor(exportOpts.which).length, "word")}.</p>
           </div>
           <div class="row data-actions">
             <div class="seg" role="group" aria-label="Which words">
@@ -381,7 +381,7 @@
           bad ? `${bad} skipped` : "",
         ].filter(Boolean);
         VS.sfx.play("done");
-        VS.toast(`Added ${VS.plural(added, "word")}${tail.length ? " — " + tail.join(", ") : ""}.`);
+        VS.toast(`Added ${VS.uiCount(added, "word")}${tail.length ? " — " + tail.join(", ") : ""}.`);
         VS.app.render();
         const pick = VS.$("#importWordsBtn");      // keep the keyboard where the import began
         if (pick) pick.focus({ preventScroll: true });
@@ -408,7 +408,7 @@
       "data-backup"(el) {
         const label = el.textContent;
         el.disabled = true;
-        el.textContent = "Saving…";
+        el.textContent = VS.t("Saving…");
         VS.backup.save().then((how) => {
           VS.toast(how === "saved" ? "Backup saved." : "Backup saved to your downloads.");
           VS.app.render();

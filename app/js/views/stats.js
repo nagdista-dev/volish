@@ -79,7 +79,7 @@
     return html`
       <section class="forecast" aria-labelledby="fc-title">
         <div class="section-title"><h2 id="fc-title">Coming up</h2>
-          <span class="hint">${VS.plural(days.reduce((n, d) => n + d.count, 0), "word")} in 7 days</span></div>
+          <span class="hint">${VS.uiCount(days.reduce((n, d) => n + d.count, 0), "word")} in 7 days</span></div>
         <ol class="fc-bars card">
           ${days.map((d, i) => {
             const day = new Date(d.date + "T12:00:00");
@@ -113,7 +113,7 @@
     return html`
           <dl class="stat-tiles card">
             <div><dt>${icon("clock", "icon-sm")} Study time</dt><dd>${VS.formatDuration(totalSec)}</dd></div>
-            <div><dt>${icon("flame", "icon-sm")} Days studied</dt><dd>${history.length} <small>${t.streak}-day streak</small></dd></div>
+            <div><dt>${icon("flame", "icon-sm")} Days studied</dt><dd>${history.length} <small>${VS.msg("{words} streak", { words: VS.uiCount(t.streak, "day") })}</small></dd></div>
             <div><dt>${icon("target", "icon-sm")} Accuracy</dt><dd>${VS.accuracyText(right, answered)}${answered >= 30 ? html` <small>${answered.toLocaleString("en-GB")} answers</small>` : ""}</dd></div>
             <div><dt>${icon("star", "icon-sm")} Mastered</dt><dd>${t.mastered} <small>of ${t.words}</small></dd></div>
           </dl>
@@ -137,7 +137,7 @@
               id: "boxes", title: "Your words on the ruler",
               // Unstudied words aren't memory yet: they'd dwarf every other bar, so they go in the subtitle.
               sub: "How many days each word waits before it comes back · " + boxes[0] + " not studied yet",
-              items: boxes.slice(1).map((n, i) => ({ label: String([1, 3, 7, 14, 30, 60][i]), value: n, tone: "seq-" + (i + 1), tip: BOX_LABELS[i + 1] + ": " + VS.plural(n, "word") })),
+              items: boxes.slice(1).map((n, i) => ({ label: String([1, 3, 7, 14, 30, 60][i]), value: n, tone: "seq-" + (i + 1), tip: BOX_LABELS[i + 1] + ": " + VS.uiCount(n, "word") })),
             })}
           </div>
           <p class="hint stats-note">Remember a word on its day and it moves one step along the ruler. Mastered means it came back after a week or more, and now waits two weeks.</p>

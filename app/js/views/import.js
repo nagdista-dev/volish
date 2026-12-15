@@ -725,7 +725,7 @@
           <header class="page-head">
             <div class="page-head-copy">
             <h1>Add words</h1>
-            ${total ? html`<p class="page-desc">${VS.plural(total, "word")} in your library.</p>` : ""}
+            ${total ? html`<p class="page-desc">${VS.uiCount(total, "word")} in your library.</p>` : ""}
             </div>
           </header>
 
@@ -868,7 +868,7 @@
           const missingAr = kinds.some((k) => k === "needar" || k === "bad");
           const allThere = kinds.every((k) => k === "dup" || k === "repeat");
           status.innerHTML = fine.length
-            ? String(html`${icon("check", "icon-sm")}<span><b>${VS.plural(fine.length, "word")} ready</b>${skipped ? " — " + skipped + " skipped" : ""} — check ${fine.length === 1 ? "it" : "them"} in the next step.</span>`)
+            ? String(html`${icon("check", "icon-sm")}<span><b>${VS.uiCount(fine.length, "word")} ready</b>${skipped ? " — " + skipped + " skipped" : ""} — check ${fine.length === 1 ? "it" : "them"} in the next step.</span>`)
             : allThere
               ? String(html`${icon("book", "icon-sm")}<span>Nothing new here — ${st.ai.rows.length === 1 ? "this word is" : "these words are"} already in your library.</span>`)
               : missingAr
@@ -1043,7 +1043,7 @@
         // A batch from a wallet folder can be studied at once. The tag is
         // whatever is in the field (the folder's name, unless edited).
         if (!r.needsArabic.length && r.added.length && fromFolder && batchTag) {
-          VS.toast(`Added ${VS.plural(r.added.length, "word")} with the tag #${batchTag}.`, {
+          VS.toast(`Added ${VS.uiCount(r.added.length, "word")} with the tag #${batchTag}.`, {
             label: "Study",
             run: () => { location.hash = "#/pick/cards?tag=" + encodeURIComponent(batchTag); },
           });
@@ -1089,7 +1089,7 @@
         const r = save(fresh.map((p) => ({ word: p.word, arabic: VS.importText.pickedArabic(p.word), context: p.context, source: c.source, tags: [] })));
         c.picked = new Set(); c.text = ""; c.source = "";
         clearTextDraft();
-        c.done = `Added ${VS.plural(r.added.length, "word")}, each with its sentence.`;
+        c.done = VS.msg("Added {words}, each with its sentence.", { words: VS.uiCount(r.added.length, "word") });
         VS.sfx.play("done");
         VS.app.render();
       },

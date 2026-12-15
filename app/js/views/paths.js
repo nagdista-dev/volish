@@ -127,7 +127,7 @@
       <section class="paths-featured" aria-labelledby="pathsFeaturedTitle">
         <p class="paths-featured-top"><span class="badge paths-featured-badge">Your roadmap · day ${s.dayNumber} of ${s.totalDays}</span></p>
         <h2 class="paths-featured-title" id="pathsFeaturedTitle"><span class="badge ${lvlClass(rm)}">${rm.badge}</span><span>${rm.kind === "level" ? rm.title + " roadmap" : rm.title}</span></h2>
-        <p class="paths-featured-line">Phase ${Math.min(s.phaseIndex, 3) + 1} of 4: ${phase.name}${s.streak ? " · " + VS.plural(s.streak, "day") + " streak" : ""}${finish ? " · finish around " + finish : ""}</p>
+        <p class="paths-featured-line">Phase ${Math.min(s.phaseIndex, 3) + 1} of 4: ${phase.name}${s.streak ? " · " + VS.msg("{words} streak", { words: VS.uiCount(s.streak, "day") }) : ""}${finish ? " · finish around " + finish : ""}</p>
         <div class="paths-featured-actions">
           <a class="btn paths-featured-btn" href="#/today">Go to today</a>
           <a class="paths-featured-link" href="#/paths/${rm.id}">See your plan</a>
@@ -286,7 +286,7 @@
       const s = VS.paths.summary(progress, today);
       const finishText = s.finishKey ? VS.paths.formatKey(s.finishKey) : "";
       mutedLine = "Day " + s.dayNumber + " of " + s.totalDays +
-        (s.streak ? " · " + VS.plural(s.streak, "day") + " streak" : "") +
+        (s.streak ? " · " + VS.msg("{words} streak", { words: VS.uiCount(s.streak, "day") }) : "") +
         (finishText ? " · finish around " + finishText : "") + ".";
       action = html`<a class="btn btn-primary paths-plan-btn" href="#/today">Go to today's roadmap</a>`;
     } else if (previousThis) {

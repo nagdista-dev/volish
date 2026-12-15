@@ -298,7 +298,7 @@
         <ol class="p-gaps">
           ${items.map((x) => html`<li>${x.hit.before.trimEnd()}<span class="p-blank${tight(x.hit.after) ? " is-tight" : ""}"></span>${x.hit.after.trimStart()}${has("definition") && (x.w.sense || x.w.definition) ? html` <span class="p-hint">(${x.w.sense || x.w.definition})</span>` : ""}</li>`)}
         </ol>
-        ${skipped ? html`<p class="p-meta no-print">${VS.plural(skipped, "word")} left out: the example doesn't contain the word.</p>` : ""}
+        ${skipped ? html`<p class="p-meta no-print">${VS.uiCount(skipped, "word")} left out: the example doesn't contain the word.</p>` : ""}
         ${answerKey("Answers", items.map((x) => x.hit.answer))}`;
     },
 
@@ -438,7 +438,7 @@
         <div class="print-go">
           <button class="btn btn-primary btn-lg btn-block" type="button" data-action="pdf-download" ${words.length ? "" : VS.raw("disabled")}>${icon("arrow-right", "icon-sm")} Download PDF</button>
           <button class="btn btn-block" type="button" data-action="print-now" aria-label="Print" ${words.length ? "" : VS.raw("disabled")}>${icon("print", "icon-sm")} <span class="print-now-label">Print</span></button>
-          <p class="hint">${VS.plural(words.length, "word")} · A4${layout === "cards" ? " · print double-sided, flip on long edge" : ""}.</p>
+          <p class="hint">${VS.uiCount(words.length, "word")} · A4${layout === "cards" ? " · print double-sided, flip on long edge" : ""}.</p>
         </div>
       </aside>`;
   }
@@ -543,7 +543,7 @@
 
     button.disabled = true;
     button.setAttribute("aria-busy", "true");
-    button.textContent = "Preparing PDF…";
+    button.textContent = VS.t("Preparing PDF…");
     let wrap = null;
     try {
       const html2pdf = await loadPdfLib();
@@ -658,10 +658,10 @@
         <div class="print-page">
           ${controls(words)}
           <div class="print-preview">
-            <article class="print-doc${opts.size === "small" || opts.size === "large" ? " size-" + opts.size : ""}${opts.layout === "cards" ? " layout-cards" : ""}">
+            <article class="print-doc${opts.size === "small" || opts.size === "large" ? " size-" + opts.size : ""}${opts.layout === "cards" ? " layout-cards" : ""}" lang="en" dir="ltr">
               <header class="p-head">
                 <span class="p-brand">${VS.brandMark} VOLISH</span>
-                <span><b>${name}</b> · ${sourceLabel()} · ${VS.plural(words.length, "word")}</span>
+                <span><b>${name}</b> · ${sourceLabel()} · ${VS.uiCount(words.length, "word")}</span>
               </header>
               ${opts.nameLine ? html`<div class="p-name"><span>Name</span><span>Date</span><span>Score</span></div>` : ""}
               ${words.length

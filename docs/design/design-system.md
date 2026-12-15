@@ -175,32 +175,6 @@ values and hairlines stay literal by documented decision). `check_system_pages` 
 first-paint theme colours in page/about/404/offline.
 
 **Named variants (re-challenged Round 3, kept with reasons):** `.lib-tabs`
-is the white-selected variant of the seg family (04 `views/library.css`:
-embedded counts, fit-content width, wraps ≤599px where `.seg` scrolls —
-a `.seg` modifier would need ~80% of its rules); the choice-card forks
-`.layout-opt`/`.ai2-choice`/`.studio-choice` keep pale pressed fills as
-in-code documented exceptions (composing `.choice` nets ~0 declarations);
-floating cards are exactly `.update-bar`, `.install-nudge`, `.break-card`
-(the `--z-float` trio in `overlays.css` — three attentional levels, no
-shared base); feedback variants are `.feedback` (boxed verdict),
-`.feedback-quiz` (margin-note variant composing the base), `.form-error`
-(one line) and the `--note-*` advice boxes `.kb-warn`/`.spell-check`/
-`.word-check`/`.dup-note` — different jobs, composed where they share one.
-
-**Named variants (re-challenged Round 3, kept with reasons):** `.lib-tabs`
-is the white-selected variant of the seg family (selected = surface +
-shadow-1, embedded counts, fit-content width, wraps at ≤599px where
-`.seg` scrolls — white reserves blue for "a pick in a row");
-choice-card forks `.layout-opt`/`.ai2-choice`/`.studio-choice` keep
-their pale pressed fills (documented in-code exceptions; composing the
-`.choice` base would net ~0 declarations); floating cards are exactly
-`.update-bar`, `.install-nudge`, `.break-card` (the `--z-float` trio in
-overlays.css — three attentional levels, no shared base); feedback
-variants are `.feedback` (boxed verdict), `.feedback-quiz` (margin-note
-variant composing the base), `.form-error` (one line) and the `--note-*`
-advice boxes `.kb-warn`/`.spell-check`/`.word-check`/`.dup-note`.
-
-**Named variants (re-challenged Round 3, kept with reasons):** `.lib-tabs`
 is the white-selected variant of the seg family (`views/library.css`:
 embedded counts, fit-content width, wraps ≤599px where `.seg` scrolls — a
 `.seg` modifier would need ~80% of its rules); the choice-card forks

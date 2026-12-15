@@ -37,7 +37,7 @@
 .layout-opt {
   min-height: var(--tap); /* Round 3 C3: every other choice-card fork carries the floor; this one was content-sized */
   display: grid; gap: var(--s-05); text-align: start; padding: var(--s-2) var(--s-3); border-radius: var(--r-md);
-  min-height: var(--tap); border: 1.5px solid var(--line); background: var(--surface); transition: border-color var(--fast);
+  border: 1.5px solid var(--line); background: var(--surface); transition: border-color var(--fast);
 }
 .layout-opt b { font-size: var(--text-sm); font-weight: 600; }
 .layout-opt span { font-size: var(--text-xs); color: var(--ink-3); line-height: var(--lh-tight); }

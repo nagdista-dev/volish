@@ -40,9 +40,9 @@ successful boot). No new storage key is added: the storage touch count in
   `VS_BOOT`, critical CSS, `#appLoading`, no-JS fallback.
 - `app/css/tokens.css` — `--boot-*` timing and geometry.
 - `app/css/shell.css` — `.boot` layout, `.app-loading`.
-- `app/css/motion.css` — every `boot-*` keyframe, warm/reduced branches,
-  `.logo-anim`.
+- `app/css/motion.css` — every `boot-*` keyframe, warm/reduced branches.
 - `app/js/app.js` — `bootStage()` / `bootRelease()` / `boot.fail()`, the
   first `go()` under the overlay.
-- `app/js/core/icons.js` — `VS.brandMark`, the animatable stroke classes.
+- `app/js/core/icons.js` — `VS.brandMark`, the still brand mark (the splash
+  draws its own `.boot-mark` copy in page.html).
 - `tools/check.py` — storage touch count (4) and the token/class gates.

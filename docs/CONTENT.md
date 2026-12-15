@@ -92,6 +92,25 @@ definition or example is never translated by the chrome switch.
 | Interface language | لغة الواجهة |
 | Choose your language | اختر لغتك |
 
+Known residual (2026-12-16 review, Fix 7): dynamic `aria-label`
+attributes built with `${…}` cannot be quasi-translated, so the fixed
+sites now compose whole through `VS.msg` instead (`views/shared.js`
+Delete/Hear-slowly/Previous/Next word, `views/recall.js` and
+`views/spell.js` Correct spelling, `views/votube.js` Rename/Delete/
+Retry/Remove/Latest video). Still published as untranslated in Arabic
+mode (English label, learner word interpolated): the AI-import form
+labels in `views/import-ai.js:216-246` (Arabic meaning of…, Sense
+label for…, Definition/Example/Type/Level/Pronunciation of…, Similar
+words to…, Opposites of…, Word partners of…, A mistake with…);
+`views/recall.js:234` ("Starts with…, N letters" — plural grammar
+still to settle); the composed `Hear “word”` speak-button labels
+(`views/shared.js:2006,2039,2220,2287`, `views/word-pop.js:324`,
+`views/wallet.js:293`, `views/share.js:554`, `views/pairs.js:332`,
+`views/home.js:483,611` — a central `speakButton` change, not
+per-callsite churn); and the slow-store splash hint/retry lines
+(`app/page.html` `#appLoadingHint`/`#appLoadingRetry`, whose status
+line does follow the boot copy).
+
 ## Claims (marketing and in-app)
 
 - Every claim is checkable: review days 1, 3, 7, 14, 30, 60; 112 usage

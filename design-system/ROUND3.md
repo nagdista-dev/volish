@@ -33,4 +33,4 @@ User edit `.agents/product-marketing.md` (uncommitted) — untouched throughout.
 - Audits: `design-system/AUDIT.md` Round 3 section; `LEGACY.md` R3 rows.
 
 ## Next exact step
-Phase 0 harness (headless Chrome widths 390/768/1280/1600 × light/dark × LTR/RTL for main screens at 59a6e11 vs HEAD) + Phase 1 audits A–E in parallel → merge findings → Phase 2 fixes.
+Captures finishing (head night/toast/style-guide; r2start night recapture via UI clicks — reload-based theme switch raced at 59a6e11). Then: hash-verify night/violet frames, pixel-diff BEFORE/AFTER pairs, write VISUAL_REPORT Round 3 section, run axe sweep (/tmp/opencode/r3/axe.py), copy key frames to design-system/visual-r3/, verification reviewers (4 axes), fix loop, CI on push (done: run 49635972576 success), merge to main + tag design-system-v1 + live check + branch hygiene.

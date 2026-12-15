@@ -80,14 +80,14 @@
 }
 .wallet-dest:focus-within, .wallet-pick:focus-within { border-color: var(--brand); }
 .wallet-dest select, .wallet-pick select {
-  min-width: 0; max-width: 12rem; border: 0; background: transparent;
+  /* Floor sized from measurement (typography pass): the longest option
+     ("Newest first", 99.2px at the 17px control size) plus the native
+     arrow needs ~128px — never clipped by the pick's own box, any width.
+     The ≤599px picks-row rule below still overrides min-width to 0 where
+     each pick owns a full row and the select flexes to fill it. */
+  min-width: 8.5rem; max-width: 12rem; border: 0; background: transparent;
   color: var(--ink); font-size: var(--text-md); font-weight: 600; line-height: var(--lh-normal);
   cursor: pointer;
-}
-/* Desktop: the longest Show/Sort words ("Newest first" class, counts included)
-   plus the native arrow need ~104px — never clipped by the pick's own box. */
-@media (min-width: 600px) {
-  .wallet-dest select, .wallet-pick select { min-width: 6.5rem; }
 }
 
 .wallet-keep-sentence { align-items: stretch; padding: 0; }

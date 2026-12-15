@@ -82,19 +82,30 @@
           : "Nothing is waiting. Add a word, or get ahead below.",
       };
     }
+    /* Whole-sentence VS.msg compositions: a translated count noun plus a
+       separately translated English verb tail cannot reorder (Arabic
+       puts the predicate after the noun phrase), and the period stays
+       with its sentence. The Arabic predicates are agreement-free for
+       every count form (singular, dual, few, many). */
     if (n.key === "recall") {
       const noun = VS.uiCount(n.count, "word");
+      const due = n.count === 1
+        ? VS.msg("{count} is due.", { count: noun })
+        : VS.msg("{count} are due.", { count: noun });
       return {
         kicker: "Up next",
-        markup: html`<span class="home-phrase"><mark class="mark">${noun}</mark></span> <span class="home-phrase">${n.count === 1 ? "is" : "are"} due.</span>`,
+        markup: html`<span class="home-phrase"><mark class="mark">${due}</mark></span>`,
         line: "Pull them from memory, one at a time. Then check.",
       };
     }
     if (n.key === "learn") {
       const noun = VS.uiCount(n.count, "new word");
+      const waiting = n.count === 1
+        ? VS.msg("{count} is waiting.", { count: noun })
+        : VS.msg("{count} are waiting.", { count: noun });
       return {
         kicker: "Up next",
-        markup: html`<span class="home-phrase"><mark class="mark">${noun}</mark></span> <span class="home-phrase">${n.count === 1 ? "is" : "are"} waiting.</span>`,
+        markup: html`<span class="home-phrase"><mark class="mark">${waiting}</mark></span>`,
         line: "Meet each one once: meaning, example, sound.",
       };
     }
@@ -232,7 +243,7 @@
       <div class="home-goal ${cls}">
         <p class="home-goal-head">
           <span class="home-goal-label">Daily goal</span>
-          <span class="home-goal-value"><b>${shown}</b> / ${target}</span>
+          <span class="home-goal-value"><span dir="ltr"><b>${shown}</b> / ${target}</span></span>
         </p>
         <span class="home-goal-bar" role="progressbar"
               aria-label="${VS.msg("Daily goal: {done} of {target} answers and new words met today", { done: shown, target })}"

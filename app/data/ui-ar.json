@@ -1280,5 +1280,18 @@
   "Add {words}": "إضافة {words}",
   "count:field": "حقل",
   "count:field:few": "حقول",
-  "count:field:two": "حقلان"
+  "count:field:two": "حقلان",
+  "Your first five words.": "كلماتك الخمس الأولى.",
+  "Everything is set.": "كل شيء جاهز.",
+  "Five complete cards, ready offline: meaning, example, pronunciation — and the mistake to avoid.": "خمس بطاقات كاملة جاهزة دون إنترنت: المعنى والمثال والنطق — والخطأ الذي ينبغي تجنّبه.",
+  "Save these answers and open Home. Your words stay as they are.": "احفظ هذه الإجابات وافتح الرئيسية. ستبقى كلماتك كما هي.",
+  "A word at your level": "كلمة تناسب مستواك",
+  "{count} is waiting.": "{count} بانتظارك.",
+  "{count} are waiting.": "{count} بانتظارك.",
+  "{count} is due.": "{count} للمراجعة.",
+  "{count} are due.": "{count} للمراجعة.",
+  "Added {words}": "أُضيفت {words}",
+  "Its meaning is filling in — then it's ready in Learn.": "معناها قيد الاستكمال الآن — ثم تصبح جاهزة في قسم «تعلّم».",
+  "Their meanings are filling in — then they're ready in Learn.": "معانيها قيد الاستكمال الآن — ثم تصبح جاهزة في قسم «تعلّم».",
+  "It's waiting for you in Learn.": "تنتظرك في قسم «تعلّم»."
 }

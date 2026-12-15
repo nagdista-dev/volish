@@ -263,14 +263,16 @@ window.VS_BOOT = (function () {
       plan: "جارٍ تجهيز خطة اليوم",
       ready: "جاهز",
       timeout: "ما زلنا نفتح مكتبتك",
-      failed: "تعذّر فتح مكتبتك"
+      failed: "تعذّر فتح مكتبتك",
+      skip: "انتقل إلى المحتوى"
     } : {
       opening: "Opening your library",
       words: "Loading your words",
       plan: "Getting today ready",
       ready: "Ready",
       timeout: "Still opening your library",
-      failed: "Couldn't open your library"
+      failed: "Couldn't open your library",
+      skip: "Skip to content"
     }
   };
 
@@ -289,6 +291,8 @@ window.VS_BOOT = (function () {
   var timeline = document.getElementById("bootTimeline");
   var status = document.getElementById("bootStatusText");
   if (status && uiLangAr) status.textContent = cfg.copy.opening;
+  var skipLink = document.querySelector(".skip-link");
+  if (uiLangAr && skipLink) skipLink.textContent = cfg.copy.skip;
   var loading = document.getElementById("appLoading");
   if (uiLangAr && loading) {
     var loadingStatus = loading.querySelector(".app-loading-status");

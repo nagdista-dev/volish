@@ -87,6 +87,23 @@ assert.equal(VS.msg("Level {level}", { level: "B1" }), "Level B1");
 assert.equal(VS.msg("Hear {word}", { word: "borrow" }), "Hear borrow");
 assert.equal(pageTitle({ title: () => "Shared with you" }), "Shared with you · VOLISH");
 assert.equal(pageTitle({ title: () => "Word", contentTitle: () => "Home" }), "Home · VOLISH");
+// Batch 2 (2026-12-16 walk): English identity for the ready-step chrome,
+// the home stage sentences and the seed-added toast.
+assert.equal(VS.t("Your first five words."), "Your first five words.");
+assert.equal(VS.t("Everything is set."), "Everything is set.");
+assert.equal(VS.t("Five complete cards, ready offline: meaning, example, pronunciation — and the mistake to avoid."), "Five complete cards, ready offline: meaning, example, pronunciation — and the mistake to avoid.");
+assert.equal(VS.t("Save these answers and open Home. Your words stay as they are."), "Save these answers and open Home. Your words stay as they are.");
+assert.equal(VS.t("A word at your level"), "A word at your level");
+assert.equal(VS.t("Skip to content"), "Skip to content");
+assert.equal(VS.msg("{count} is waiting.", { count: VS.uiCount(1, "new word") }), "1 new word is waiting.");
+assert.equal(VS.msg("{count} are waiting.", { count: VS.uiCount(5, "new word") }), "5 new words are waiting.");
+assert.equal(VS.msg("{count} is due.", { count: VS.uiCount(1, "word") }), "1 word is due.");
+assert.equal(VS.msg("{count} are due.", { count: VS.uiCount(5, "word") }), "5 words are due.");
+assert.equal(VS.msg("Added {words}", { words: VS.uiCount(5, "word") }), "Added 5 words");
+assert.equal(VS.t("Its meaning is filling in — then it's ready in Learn."), "Its meaning is filling in — then it's ready in Learn.");
+assert.equal(VS.t("Their meanings are filling in — then they're ready in Learn."), "Their meanings are filling in — then they're ready in Learn.");
+assert.equal(VS.t("It's waiting for you in Learn."), "It's waiting for you in Learn.");
+assert.equal(VS.t("They're waiting for you in Learn."), "They're waiting for you in Learn.");
 // Dynamic aria-labels converted to VS.msg (quasi attributes with ${} cannot
 // translate): English identity for every converted key.
 for (const [k, p, v] of [
@@ -186,6 +203,26 @@ for (const [k, p, v] of [
   ["Retry checking {title}", "title", "Some channel"], ["Remove {title}", "title", "Some channel"],
   ["Latest video: {title}", "title", "Some video"],
 ]) assert.equal(VS.msg(k, { [p]: v }), messages[k].replace("{" + p + "}", v), k);
+// Batch 2 (2026-12-16 walk): ready-step chrome, home stage sentences
+// (singular / dual / few — the Arabic predicates agree with every form)
+// and the seed-added toast in Arabic.
+assert.equal(VS.t("Your first five words."), "كلماتك الخمس الأولى.");
+assert.equal(VS.t("Everything is set."), "كل شيء جاهز.");
+assert.equal(VS.t("Five complete cards, ready offline: meaning, example, pronunciation — and the mistake to avoid."), "خمس بطاقات كاملة جاهزة دون إنترنت: المعنى والمثال والنطق — والخطأ الذي ينبغي تجنّبه.");
+assert.equal(VS.t("Save these answers and open Home. Your words stay as they are."), "احفظ هذه الإجابات وافتح الرئيسية. ستبقى كلماتك كما هي.");
+assert.equal(VS.t("A word at your level"), "كلمة تناسب مستواك");
+assert.equal(VS.t("Skip to content"), "انتقل إلى المحتوى");
+assert.equal(VS.msg("{count} is waiting.", { count: VS.uiCount(1, "new word") }), "1 كلمة جديدة بانتظارك.");
+assert.equal(VS.msg("{count} are waiting.", { count: VS.uiCount(2, "new word") }), "كلمتان جديدتان بانتظارك.");
+assert.equal(VS.msg("{count} are waiting.", { count: VS.uiCount(5, "new word") }), "5 كلمات جديدة بانتظارك.");
+assert.equal(VS.msg("{count} is due.", { count: VS.uiCount(1, "word") }), "1 كلمة للمراجعة.");
+assert.equal(VS.msg("{count} are due.", { count: VS.uiCount(5, "word") }), "5 كلمات للمراجعة.");
+assert.equal(VS.msg("Added {words}", { words: VS.uiCount(2, "word") }), "أُضيفت كلمتان");
+assert.equal(VS.msg("Added {words}", { words: VS.uiCount(5, "word") }), "أُضيفت 5 كلمات");
+assert.equal(VS.t("Its meaning is filling in — then it's ready in Learn."), "معناها قيد الاستكمال الآن — ثم تصبح جاهزة في قسم «تعلّم».");
+assert.equal(VS.t("Their meanings are filling in — then they're ready in Learn."), "معانيها قيد الاستكمال الآن — ثم تصبح جاهزة في قسم «تعلّم».");
+assert.equal(VS.t("It's waiting for you in Learn."), "تنتظرك في قسم «تعلّم».");
+assert.equal(VS.t("They're waiting for you in Learn."), "تنتظرك في قسم «تعلّم».");
 // Calques flagged by the PR audit are gone from the touched entries.
 assert.equal(messages["All done"], "تم كل شيء");
 assert.ok(!messages["Nothing due"].includes("مستحقة"));

@@ -616,9 +616,9 @@
         <circle cx="18" cy="18" r="16"/><path d="M11 18.5l5 5 9-10"/>
       </svg>
       <span class="added-copy">
-        <b>${one ? html`Added <span class="added-word" lang="en">${VS.cap(words[0].word)}</span>` : "Added " + words.length + " words"}</b>
-        <small>${filling ? (one ? "Its meaning is filling in — then it's ready in Learn." : "Their meanings are filling in — then they're ready in Learn.")
-          : one ? "It's waiting for you in Learn." : "They're waiting for you in Learn."}</small>
+        <b>${one ? html`${VS.t("Added")} <span class="added-word" lang="en" dir="ltr">${VS.cap(words[0].word)}</span>` : VS.msg("Added {words}", { words: VS.uiCount(words.length, "word") })}</b>
+        <small>${VS.t(filling ? (one ? "Its meaning is filling in — then it's ready in Learn." : "Their meanings are filling in — then they're ready in Learn.")
+          : one ? "It's waiting for you in Learn." : "They're waiting for you in Learn.")}</small>
       </span>`);
     pop.classList.remove("is-on");
     void pop.offsetWidth;                        // restart the animation for a second add in a row

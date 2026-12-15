@@ -63,6 +63,10 @@
     document.documentElement.dataset.lang = v;
     if (VS.setLang) VS.setLang(v);
     if (VS.db && VS.db.mirrorLang) VS.db.mirrorLang(v);
+    /* The shell skip link is static markup the app render never
+       revisits: swap it with the flip, as the boot pair does on load. */
+    const skip = document.querySelector(".skip-link");
+    if (skip && VS.t) skip.textContent = VS.t("Skip to content");
   }
 
   /** A fresh copy of a level's starter cards: the data is never mutated. */
@@ -241,19 +245,23 @@
 
   function readyMarkup() {
     const w = previewWord();
+    /* The preview body is English learning content: an LTR island keeps
+       its punctuation in order under an Arabic UI. The level badge above
+       it stays in the UI language; the speak button's label is UI copy,
+       so it re-declares the UI language for assistive tech. */
     return html`
       <div class="start-wordcard study-surface">
         <div class="start-wordcard-top">
-          <span class="start-wordcard-kind">${known ? "A word at your level" : "Your first word"}</span>
+          <span class="start-wordcard-kind">${VS.t(known ? "A word at your level" : "Your first word")}</span>
           <span class="badge ${VS.levelGroup(level)} start-wordcard-badge" data-ready-badge>${VS.msg("Level {level}", { level })}</span>
         </div>
-        <div class="start-wordcard-body" data-ready-body>
+        <div class="start-wordcard-body" data-ready-body dir="ltr" lang="en">
           <div class="start-wordcard-wordrow">
             <p class="start-wordcard-word">
               <span class="mark" data-ready-word>${w ? w.word : ""}</span>
               <span class="start-wordcard-ipa" data-ready-ipa>${w ? w.ipa : ""}</span>
             </p>
-            ${w ? html`<button class="speak-btn start-wordcard-speak" type="button" data-action="speak" data-say="${w.word}" aria-label="${VS.msg("Hear {word}", { word: w.word })}">${icon("volume", "icon-sm")}</button>` : ""}
+            ${w ? html`<button class="speak-btn start-wordcard-speak" type="button" data-action="speak" data-say="${w.word}" lang="${VS.isAr() ? "ar" : "en"}" aria-label="${VS.msg("Hear {word}", { word: w.word })}">${icon("volume", "icon-sm")}</button>` : ""}
           </div>
           <p class="start-wordcard-def" data-ready-def>${w ? w.definition : ""}</p>
           ${w ? html`<p class="start-wordcard-ex" data-ready-ex>“${w.example}”</p>` : ""}
@@ -426,7 +434,7 @@
         result = null;
       }
       if (!result || !result.added || !result.added.length) {
-        VS.toast("We could not save your five words. Please try again.");
+        VS.toast(VS.t("We could not save your five words. Please try again."));
         return;
       }
       // seedStarters → saveUserWords → VS.addWords returns normalized
@@ -564,10 +572,10 @@
                   </section>
                   <section class="start-step" data-step="ready" aria-labelledby="startTitleReady" hidden>
                     <p class="start-kicker">Ready</p>
-                    <h1 class="start-title" id="startTitleReady" tabindex="-1" data-step-title>${known ? "Everything is set." : "Your first five words."}</h1>
-                    <p class="start-lede">${known
+                    <h1 class="start-title" id="startTitleReady" tabindex="-1" data-step-title>${VS.t(known ? "Everything is set." : "Your first five words.")}</h1>
+                    <p class="start-lede">${VS.t(known
                       ? "Save these answers and open Home. Your words stay as they are."
-                      : "Five complete cards, ready offline: meaning, example, pronunciation — and the mistake to avoid."}</p>
+                      : "Five complete cards, ready offline: meaning, example, pronunciation — and the mistake to avoid.")}</p>
                     ${readyMarkup()}
                   </section>
                 </div>

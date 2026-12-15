@@ -948,9 +948,10 @@ ARABIC_R2_ALLOWLIST = [
     {"file": "app/page.html", "needle": "ڤوليش"},
     # Bilingual splash copy in app/page.html (VS_BOOT, 2026-12-16): the
     # six status lines in Arabic, chosen by the pre-paint volish-lang
-    # mirror before IndexedDB answers. Each needle pins the exact
+    # mirror before IndexedDB answers, plus the skip-link text swapped
+    # by the same pair. Each needle pins the exact
     # key + string of one line, so any other Arabic in page.html —
-    # a seventh splash line, a sticker, a comment-free literal —
+    # another splash line, a sticker, a comment-free literal —
     # fails closed.
     {"file": "app/page.html", "needle": 'opening: "جارٍ فتح مكتبتك"'},
     {"file": "app/page.html", "needle": 'words: "جارٍ تحميل كلماتك"'},
@@ -958,6 +959,7 @@ ARABIC_R2_ALLOWLIST = [
     {"file": "app/page.html", "needle": 'ready: "جاهز"'},
     {"file": "app/page.html", "needle": 'timeout: "ما زلنا نفتح مكتبتك"'},
     {"file": "app/page.html", "needle": 'failed: "تعذّر فتح مكتبتك"'},
+    {"file": "app/page.html", "needle": 'skip: "انتقل إلى المحتوى"'},
     # views/import-ai.js parses the learner's own typed text: splitting on
     # the Arabic comma and joining an Arabic receipt back with it. Parsing
     # and echoing the learner's text, not displaying a translation.

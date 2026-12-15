@@ -71,8 +71,8 @@ docs/               internal docs (not published)
   card's field, the lookup page, and the card image exported from a word
   (D-019, see [PRODUCT.md](PRODUCT.md)). App chrome in Arabic comes only
   from the sanctioned i18n homes — the catalogue `app/data/ui-ar.json`
-  (data, excluded from the R2 code scan by name) and the six pinned
-  splash lines in `app/page.html` (2026-12-16). The build fails on a new
+  (data, excluded from the R2 code scan by name) and the pinned
+  splash/skip-link lines in `app/page.html` (2026-12-16). The build fails on a new
   Arabic display outside them; R1 (`.arabic` interpolation) stays
   fail-closed.
 - Comments explain why; names explain what.

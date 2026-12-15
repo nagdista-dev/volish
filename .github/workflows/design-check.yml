@@ -1,0 +1,35 @@
+name: design-check
+
+# Round 3 lock-in: the design-system gate runs on every push and PR so the
+# token/component rules cannot drift silently. The deploy workflow
+# (pages.yml) still publishes _site on main; this workflow only verifies.
+
+on:
+  push:
+    branches: ["main", "design-system-*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Build + design gate (tools/build.py runs tools/check.py + SEO)
+        run: python3 tools/build.py
+      - name: Design-token fixtures (bidirectional)
+        run: python3 tools/tests/test_design_tokens.py
+      - name: JS behaviour suites touched by the design system
+        run: |
+          node tools/tests/test_notify.js
+          node tools/tests/test_tapwords.js
+          node tools/tests/test_notes.js

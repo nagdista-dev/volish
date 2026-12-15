@@ -380,5 +380,30 @@ expect("(xxii) nested-calc stagger step does not warn",
        not any("duration" in e for e in errors)
        and not any("duration" in w for w in warnings), f"errors={errors} warnings={warnings}")
 
+# (xxiii) Round 3 D2: negative letter-spacing fails (was GAP, Audit D-E).
+errors, _ = design({"app/css/components.css": ".bad { letter-spacing: -.01em; }\n"})
+expect("(xxiii) negative letter-spacing fails",
+       any("letter-spacing" in e for e in errors), "; ".join(errors))
+# (xxiv) Round 3 D2: removing the focus ring / reduced-motion / forced-colors
+# blocks from system.css fails the a11y floors presence checks (was GAP).
+errors, _ = a11y({"app/css/system.css": ".x { color: var(--ink); }\n"})
+joined = "; ".join(errors)
+expect("(xxiv) missing focus-visible ring block fails",
+       ":focus-visible" in joined and "focus-ring" in joined, joined)
+expect("(xxiv2) missing reduced-motion block fails",
+       "prefers-reduced-motion block" in joined, joined)
+expect("(xxiv3) missing forced-colors block fails",
+       "forced-colors block" in joined, joined)
+# (xxv-xxvii) Round 3 D2: system-page structure mutations fail (were GAPs).
+errors, _ = syspages({"app/404.html": syspage().replace('content="noindex"', 'content="index"')})
+expect("(xxv) missing noindex fails",
+       any("missing noindex" in e for e in errors), "; ".join(errors))
+errors, _ = syspages({"app/404.html": syspage().replace("<h1>Lost</h1>", "<h1>Lost</h1><h1>Again</h1>")})
+expect("(xxvi) two h1 elements fail",
+       any("exactly one <h1>" in e for e in errors), "; ".join(errors))
+errors, _ = syspages({"app/404.html": syspage().replace("</body>", '<script src="/x.js"></script></body>')})
+expect("(xxvii) external script on system page fails",
+       any("external script" in e for e in errors), "; ".join(errors))
+
 print(f"design-tokens FAILED: {len(fails)} check(s)" if fails else "design-tokens OK")
 sys.exit(1 if fails else 0)

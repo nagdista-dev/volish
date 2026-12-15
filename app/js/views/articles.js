@@ -466,7 +466,7 @@
         <p class="article-slip-deck">${a.summary}</p>
         <div class="article-slip-foot">
           ${meta(a)}
-          ${keptCount ? html`<span class="article-kept-chip">${icon("bookmark", "icon-sm")} ${VS.plural(keptCount, "word")} kept</span>` : ""}
+          ${keptCount ? html`<span class="article-kept-chip">${icon("bookmark", "icon-sm")} ${VS.uiCount(keptCount, "word")} kept</span>` : ""}
         </div>
       </article>`;
   }
@@ -820,7 +820,8 @@
   }
 
   VS.views.article = {
-    title: (p) => (find(p.id) || {}).title || "Article",
+    title: () => "Article",
+    contentTitle: (p) => (find(p.id) || {}).title,
 
     /* The shelf travels with the link (decision 11): ?cat= from the list,
        the next-article door or a bookmark, validated exactly as the list
@@ -886,12 +887,12 @@
               <p class="reading-hint">${icon("volume", "icon-sm")} Tap any word to hear it first, then see its meaning and keep it.</p>
               <div class="reading-head-actions">
                 ${saveButton(a, "reader")}
-                ${kept ? html`<span class="reading-kept-chip">${icon("wallet", "icon-sm")} ${VS.plural(kept, "word")} kept</span>` : ""}
+                ${kept ? html`<span class="reading-kept-chip">${icon("wallet", "icon-sm")} ${VS.uiCount(kept, "word")} kept</span>` : ""}
                 <span class="reading-head-meta">${dated(a)} · ${a.minutes} min read</span>
               </div>
             </header>
             <div class="reading-layout">
-              <div class="reading-body">${a.body.map((b, i) => paragraph(b, a, i === 0, a.body.slice(0, i).some((x) => x.t === "h2")))}</div>
+              <div class="reading-body" lang="en" dir="ltr">${a.body.map((b, i) => paragraph(b, a, i === 0, a.body.slice(0, i).some((x) => x.t === "h2")))}</div>
               ${margin(a)}
             </div>
           </article>
@@ -904,7 +905,7 @@
                   ${entries.map((e) => html`<button class="reading-kept-chip-btn" type="button" data-action="reading-kept-jump" data-word="${String(e.word || "").toLowerCase()}">${e.word}</button>`)}
                 </div>` : ""}
               <p class="hint">${kept
-                ? `${VS.plural(kept, "word")} from this article ${kept === 1 ? "is" : "are"} waiting in your wallet. Add one when you are ready to study it.`
+                ? `${VS.uiCount(kept, "word")} from this article ${kept === 1 ? "is" : "are"} waiting in your wallet. Add one when you are ready to study it.`
                 : "Tap a word while you read, hear it, then keep it — it waits in your wallet with the sentence you met it in."}</p>
               <div class="reading-actions">
                 ${kept

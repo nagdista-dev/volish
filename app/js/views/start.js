@@ -220,7 +220,7 @@
         <div class="start-dialect" aria-live="polite">
           <span class="start-dialect-flag" data-dialect-flag aria-hidden="true">${VS.raw(VS.flagChip(c.value))}</span>
           <span class="start-dialect-text">
-            <strong class="start-dialect-name" data-dialect-name>${c.dialect}</strong>
+            <strong class="start-dialect-name" data-dialect-name>${VS.t(c.dialect)}</strong>
             <span class="start-dialect-line" data-dialect-line>${VS.dialectSummaryLine(c)}</span>
           </span>
         </div>
@@ -245,7 +245,7 @@
       <div class="start-wordcard study-surface">
         <div class="start-wordcard-top">
           <span class="start-wordcard-kind">${known ? "A word at your level" : "Your first word"}</span>
-          <span class="badge ${VS.levelGroup(level)} start-wordcard-badge" data-ready-badge>Level ${level}</span>
+          <span class="badge ${VS.levelGroup(level)} start-wordcard-badge" data-ready-badge>${VS.msg("Level {level}", { level })}</span>
         </div>
         <div class="start-wordcard-body" data-ready-body>
           <div class="start-wordcard-wordrow">
@@ -253,7 +253,7 @@
               <span class="mark" data-ready-word>${w ? w.word : ""}</span>
               <span class="start-wordcard-ipa" data-ready-ipa>${w ? w.ipa : ""}</span>
             </p>
-            ${w ? html`<button class="speak-btn start-wordcard-speak" type="button" data-action="speak" data-say="${w.word}" aria-label="Hear ${w.word}">${icon("volume", "icon-sm")}</button>` : ""}
+            ${w ? html`<button class="speak-btn start-wordcard-speak" type="button" data-action="speak" data-say="${w.word}" aria-label="${VS.msg("Hear {word}", { word: w.word })}">${icon("volume", "icon-sm")}</button>` : ""}
           </div>
           <p class="start-wordcard-def" data-ready-def>${w ? w.definition : ""}</p>
           ${w ? html`<p class="start-wordcard-ex" data-ready-ex>“${w.example}”</p>` : ""}
@@ -309,9 +309,9 @@
     const dflag = rootEl.querySelector("[data-dialect-flag]");
     if (dflag) dflag.innerHTML = VS.flagChip(c.value);
     const name = rootEl.querySelector("[data-dialect-name]");
-    if (name) name.textContent = c.dialect;
+    if (name) name.textContent = VS.t(c.dialect);
     const line = rootEl.querySelector("[data-dialect-line]");
-    if (line) line.textContent = VS.dialectSummaryLine(c);
+    if (line) line.textContent = VS.t(VS.dialectSummaryLine(c));
     restart(rootEl.querySelector(".start-dialect"), "is-swapping");
   }
 
@@ -323,7 +323,7 @@
     if (!card) return;
     const badge = rootEl.querySelector("[data-ready-badge]");
     if (badge) {
-      badge.textContent = `Level ${level}`;
+      badge.textContent = VS.msg("Level {level}", { level });
       badge.className = "badge start-wordcard-badge " + VS.levelGroup(level);
     }
     const put = (sel, text) => { const el = rootEl.querySelector(sel); if (el) el.textContent = text; };
@@ -332,7 +332,7 @@
     put("[data-ready-def]", w ? w.definition : "");
     put("[data-ready-ex]", w ? "“" + w.example + "”" : "");
     const speak = rootEl.querySelector(".start-wordcard-speak");
-    if (speak && w) { speak.dataset.say = w.word; speak.setAttribute("aria-label", "Hear " + w.word); }
+    if (speak && w) { speak.dataset.say = w.word; speak.setAttribute("aria-label", VS.msg("Hear {word}", { word: w.word })); }
     const list = rootEl.querySelector("[data-five-list]");
     if (list) list.innerHTML = String(fiveMarkup());
     restart(rootEl.querySelector("[data-ready-body]"), "is-swapping");

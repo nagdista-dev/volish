@@ -593,7 +593,7 @@
 
   function moveMarkup(items, counts) {
     const list = Array.isArray(items) ? items : [items];
-    const title = list.length === 1 ? `Move “${VS.cap(list[0].word)}”` : `Move ${VS.plural(list.length, "word")}`;
+    const title = list.length === 1 ? `Move “${VS.cap(list[0].word)}”` : `Move ${VS.uiCount(list.length, "word")}`;
     const checkedId = list.length && list.every((e) => e.folder === list[0].folder) ? list[0].folder : "";
     return html`
       <div class="sheet-head"><h2 id="walletMoveTitle">${title}</h2>
@@ -666,7 +666,7 @@
     if (multi) { st.selIds.clear(); st.selecting = false; }
     VS.app.render();
     VS.toast(multi
-      ? `${VS.plural(froms.length, "word")} moved to “${folderName(picked.value)}”.`
+      ? `${VS.uiCount(froms.length, "word")} moved to “${folderName(picked.value)}”.`
       : `Moved to “${folderName(picked.value)}”.`, {
         label: "Undo",
         run: () => { froms.forEach((f) => VS.store.walletSetFolder(f.id, f.from)); VS.app.render(); if (single) focusMoveTag(single); },
@@ -721,7 +721,8 @@
   });
 
   VS.views.wallet = {
-    title: () => (st.folder === "all" ? "Wallet" : folderName(st.folder) + " · Wallet"),
+    title: () => "Wallet",
+    contentTitle: () => st.folder === "all" ? "" : folderName(st.folder) + " · " + VS.t("Wallet"),
 
     start(p) {
       const parsed = parseWalletQ(p.query);
@@ -780,10 +781,10 @@
               <h1>Wallet</h1>
               ${inAll
                 ? total
-                  ? html`<p class="page-desc"><b>${VS.plural(total, "word")}</b> waiting · not studied until you add ${total === 1 ? "it" : "them"}.</p>`
+                  ? html`<p class="page-desc"><b>${VS.uiCount(total, "word")}</b> waiting · not studied until you add ${total === 1 ? "it" : "them"}.</p>`
                   : ""
                 : n
-                  ? html`<p class="page-desc"><b>${VS.plural(n, "word")}</b> in <b ${arNameAttrs(name)}>${name}</b> · not studied until you add ${n === 1 ? "it" : "them"}.</p>`
+                  ? html`<p class="page-desc"><b>${VS.uiCount(n, "word")}</b> in <b ${arNameAttrs(name)}>${name}</b> · not studied until you add ${n === 1 ? "it" : "them"}.</p>`
                   : ""}
             </div>
             ${n > 1 ? html`
@@ -1050,7 +1051,7 @@
         const yes = await VS.confirm({
           title: `Delete “${f.name}”?`,
           body: n
-            ? `${VS.plural(n, "word")} in it move to ${general}. Nothing is lost, and your other folders are not touched.`
+            ? `${VS.uiCount(n, "word")} in it move to ${general}. Nothing is lost, and your other folders are not touched.`
             : "The folder is empty. Nothing is lost, and your other folders are not touched.",
           confirmLabel: "Delete folder",
         });
@@ -1067,7 +1068,7 @@
         VS.app.render();
         drawFolders("[data-new-folder]");
         VS.toast(r.moved
-          ? `“${f.name}” deleted. ${VS.plural(r.moved, "word")} moved to ${general}.`
+          ? `“${f.name}” deleted. ${VS.uiCount(r.moved, "word")} moved to ${general}.`
           : `“${f.name}” deleted.`);
       },
 
@@ -1195,7 +1196,7 @@
           if (hadArabic) VS.toast("The Arabic ones wait here for From Arabic.");
           return;
         }
-        VS.toast(`${VS.plural(addedIds.length, "word")} added to your words.${hadArabic ? " The Arabic ones wait here for From Arabic." : ""}`, {
+        VS.toast(`${VS.uiCount(addedIds.length, "word")} added to your words.${hadArabic ? " The Arabic ones wait here for From Arabic." : ""}`, {
           label: "Undo",
           run: () => { VS.store.deleteUserWords(addedIds); VS.store.walletRestore(restored); VS.app.render(); },
         });
@@ -1212,7 +1213,7 @@
         if (!entries.length) return;
         const nSel = entries.length;
         const yes = await VS.confirm({
-          title: `Remove ${VS.plural(nSel, "word")} from your wallet?`,
+          title: `Remove ${VS.uiCount(nSel, "word")} from your wallet?`,
           body: entries.some((e) => e.sentence)
             ? "The sentences you kept with them go too. You can undo it right after."
             : "You can undo it right after.",
@@ -1227,7 +1228,7 @@
         st.selIds.clear(); st.selecting = false;
         VS.app.render();
         if (!gone.length) return;
-        VS.toast(`${VS.plural(gone.length, "word")} removed from your wallet.`, {
+        VS.toast(`${VS.uiCount(gone.length, "word")} removed from your wallet.`, {
           label: "Undo",
           run: () => { VS.store.walletRestore(gone); VS.app.render(); },
         });
@@ -1325,7 +1326,7 @@
         const n = snapshot().list.length;
         if (!n) return;
         const yes = await VS.confirm({
-          title: inAll ? `Clear ${VS.plural(n, "word")} from your wallet?` : `Clear ${VS.plural(n, "word")} from “${name}”?`,
+          title: inAll ? `Clear ${VS.uiCount(n, "word")} from your wallet?` : `Clear ${VS.uiCount(n, "word")} from “${name}”?`,
           body: inAll
             ? "The words and the sentences you kept go too. Your library and your progress are not touched."
             : `Only the words in “${name}” go. Words in your other folders, your library and your progress are not touched.`,

@@ -85,18 +85,18 @@
     let next;
     if (t.due > 0) {
       const after = [];
-      if (learnToday > 0) after.push(`learn ${VS.plural(learnToday, "new word")}`);
-      if (todayCount > 0) after.push(`practise today's ${VS.plural(todayCount, "word")}`);
+      if (learnToday > 0) after.push(VS.msg("learn {words}", { words: VS.uiCount(learnToday, "new word") }));
+      if (todayCount > 0) after.push(VS.msg("practise today's {words}", { words: VS.uiCount(todayCount, "word") }));
       next = {
         kind: "recall", count: t.due, href: "#/recall", label: "Start recall",
-        ariaLabel: `Start recall, ${VS.plural(t.due, "word")} due`,
-        quiet: after.length ? `Then ${after.join(" and ")}.` : "",
+        ariaLabel: VS.msg("Start recall, {words} due", { words: VS.uiCount(t.due, "word") }),
+        quiet: after.length ? VS.msg("Then {steps}.", { steps: after.join(" " + VS.t("and") + " ") }) : "",
       };
     } else if (learnToday > 0) {
       next = {
         kind: "learn", count: learnToday, href: "#/new/cards", label: "Learn new words",
-        ariaLabel: `Learn new words, ${VS.plural(learnToday, "new word")} to learn`,
-        quiet: todayCount ? `Then practise today's ${VS.plural(todayCount, "word")}.` : "",
+        ariaLabel: VS.msg("Learn new words, {words} to learn", { words: VS.uiCount(learnToday, "new word") }),
+        quiet: todayCount ? VS.msg("Then practise today's {words}.", { words: VS.uiCount(todayCount, "word") }) : "",
       };
     } else if (todayCount > 0 && todayModes.some((m) => !m.done)) {
       // A step still stands open today; the primary opens the first
@@ -104,8 +104,8 @@
       // which, so a first-time learner knows what the button starts.
       const open = todayModes.find((m) => m.now) || todayModes.find((m) => !m.done) || todayModes[0];
       next = {
-        kind: "today", count: todayCount, href: open.href, label: `Practise with ${open.label}`,
-        ariaLabel: `Practise today's words with ${open.label}, ${VS.plural(todayCount, "word")} studied today`,
+        kind: "today", count: todayCount, href: open.href, label: VS.msg("Practise with {mode}", { mode: VS.t(open.label) }),
+        ariaLabel: VS.msg("Practise today's words with {mode}, {words} studied today", { mode: VS.t(open.label), words: VS.uiCount(todayCount, "word") }),
         quiet: "",
       };
     } else {
@@ -113,7 +113,7 @@
       next = {
         kind: "done", count: 0, href: null, label: null, ariaLabel: null,
         quiet: soon && VS.ui && VS.ui.whenText
-          ? `Next recall: ${VS.plural(soon.count, "word")} ${VS.ui.whenText(soon.date)}.`
+          ? VS.msg("Next recall: {words} {when}.", { words: VS.uiCount(soon.count, "word"), when: VS.ui.whenText(soon.date) })
           : "",
       };
     }
@@ -127,20 +127,20 @@
       {
         key: "recall", label: "Recall",
         state: next.kind === "recall" ? "now" : "done",
-        meta: next.kind === "recall" ? `${t.due} due` : "Nothing due",
+        meta: next.kind === "recall" ? VS.msg("{words} due", { words: VS.uiCount(t.due, "word") }) : "Nothing due",
       },
       {
         key: "learn", label: "Learn",
         state: next.kind === "learn" ? "now" : learnToday > 0 ? "later" : "done",
-        meta: learnToday > 0 ? `${learnToday} new`
-          : t.newToday > 0 ? `${t.newToday} learned` : "Nothing new",
+        meta: learnToday > 0 ? VS.uiCount(learnToday, "new word")
+          : t.newToday > 0 ? VS.msg("{words} learned", { words: VS.uiCount(t.newToday, "word") }) : "Nothing new",
       },
       {
         key: "practise", label: "Practise",
         state: next.kind === "today" ? "now"
           : next.kind === "done" ? "done" : "later",
         meta: allPractised ? "All done"
-          : todayCount > 0 ? VS.plural(todayCount, "word")
+          : todayCount > 0 ? VS.uiCount(todayCount, "word")
           : learnToday > 0 ? "After learning" : "Nothing yet",
       },
     ];
@@ -163,9 +163,9 @@
   }
 
   const sentence = (next) => {
-    if (next.kind === "recall") return html`You have <mark class="mark">${VS.plural(next.count, "word")}</mark> to recall.`;
-    if (next.kind === "learn") return html`You have ${VS.plural(next.count, "new word")} to learn.`;
-    if (next.kind === "today") return html`Now practise today's ${VS.plural(next.count, "word")}.`;
+    if (next.kind === "recall") return html`You have <mark class="mark">${VS.uiCount(next.count, "word")}</mark> to recall.`;
+    if (next.kind === "learn") return html`You have ${VS.uiCount(next.count, "new word")} to learn.`;
+    if (next.kind === "today") return html`Now practise today's ${VS.uiCount(next.count, "word")}.`;
     return html`You're done for today.`;
   };
 
@@ -179,29 +179,29 @@
         <li class="practice-stage is-${s.state}" ${s.state === "now" ? VS.raw('aria-current="step"') : ""}>
           <span class="practice-stage-node" aria-hidden="true">${s.state === "done" ? icon("check", "icon-sm") : i + 1}</span>
           <span class="practice-stage-copy">
-            <span class="practice-stage-label">${s.label}<span class="sr-only">, ${STAGE_STATE[s.state]}</span></span>
-            <span class="practice-stage-meta">${s.meta}</span>
+            <span class="practice-stage-label">${VS.t(s.label)}<span class="sr-only">, ${VS.t(STAGE_STATE[s.state])}</span></span>
+            <span class="practice-stage-meta">${VS.t(s.meta)}</span>
           </span>
         </li>`)}
     </ol>`;
 
   const modeTile = (m) => html`
-    <a class="practice-tile${m.now ? " is-next" : ""}" href="${m.href}" aria-label="${m.label}, ${m.status}">
+    <a class="practice-tile${m.now ? " is-next" : ""}" href="${m.href}" aria-label="${VS.t(m.label)}, ${VS.t(m.status)}">
       <span class="practice-ico" aria-hidden="true">${icon(m.icon)}</span>
       <span class="practice-copy">
-        <span class="practice-title">${m.label}</span>
-        <span class="practice-detail">${m.done ? html`${icon("check", "icon-sm")}<span>${m.status}</span>` : m.status}</span>
+        <span class="practice-title">${VS.t(m.label)}</span>
+        <span class="practice-detail">${m.done ? html`${icon("check", "icon-sm")}<span>${VS.t(m.status)}</span>` : VS.t(m.status)}</span>
       </span>
     </a>`;
 
   // Mode links recur by name across scopes (today's grid, the Tricky
   // pane, the Library pane), so each one names its scope aloud.
   const modeLink = (m, scopeLabel) => html`
-    <a class="practice-mode" href="${m.href}" aria-label="${m.label}, ${scopeLabel}">${icon(m.icon, "icon-sm")}<span>${m.label}</span></a>`;
+    <a class="practice-mode" href="${m.href}" aria-label="${VS.t(m.label)}, ${VS.t(scopeLabel)}">${icon(m.icon, "icon-sm")}<span>${VS.t(m.label)}</span></a>`;
 
   const rowInner = (ico, title, detail, count, go) => html`
     <span class="practice-ico" aria-hidden="true">${icon(ico)}</span>
-    <span class="practice-copy"><span class="practice-title">${title}</span><span class="practice-detail">${detail}</span></span>
+    <span class="practice-copy"><span class="practice-title">${VS.t(title)}</span><span class="practice-detail">${VS.t(detail)}</span></span>
     ${count === null ? "" : html`<span class="practice-count" aria-hidden="true">${count}</span>`}
     ${go ? html`<span class="practice-go" aria-hidden="true">${icon("chevron-right")}</span>` : ""}`;
 
@@ -221,7 +221,7 @@
     return html`
       <button class="practice-row" type="button" data-action="practice-toggle"
         aria-expanded="false" aria-controls="${id}"
-        aria-label="${title}, ${detail}, ${VS.plural(count, "word")}">
+        aria-label="${VS.msg("{title}, {detail}, {words}", { title: VS.t(title), detail: VS.t(detail), words: VS.uiCount(count, "word") })}">
         ${rowInner(ico, title, detail, count, true)}
       </button>
       <div class="practice-modes" id="${id}" hidden>${modes.map((m) => modeLink(m, scopeLabel))}</div>`;
@@ -231,7 +231,7 @@
     <header class="page-head practice-head">
       <div class="page-head-copy">
         <h1 id="practiceTitle" tabindex="-1">Practice</h1>
-        ${d.words ? html`<p class="page-desc"><b>${d.due}</b> due · <b>${d.learnToday}</b> new ${d.learnToday === 1 ? "word" : "words"} left today</p>` : ""}
+        ${d.words ? html`<p class="page-desc"><b>${VS.msg("{due} due · {new} left today", { due: VS.uiCount(d.due, "word"), new: VS.uiCount(d.learnToday, "new word") })}</b></p>` : ""}
       </div>
     </header>`;
 
@@ -258,9 +258,9 @@
         <div class="practice-next-body">
           <div class="practice-next-copy">
             <p class="practice-sentence">${sentence(next)}</p>
-            ${next.quiet ? html`<p class="practice-quiet">${next.quiet}</p>` : ""}
+            ${next.quiet ? html`<p class="practice-quiet">${VS.t(next.quiet)}</p>` : ""}
           </div>
-          ${next.href ? html`<a class="btn btn-primary practice-next-btn" href="${next.href}" aria-label="${next.ariaLabel || next.label}"><span>${next.label}</span>${icon("chevron-right", "icon-sm")}</a>` : ""}
+          ${next.href ? html`<a class="btn btn-primary practice-next-btn" href="${next.href}" aria-label="${VS.t(next.ariaLabel || next.label)}"><span>${VS.t(next.label)}</span>${icon("chevron-right", "icon-sm")}</a>` : ""}
         </div>
       </section>`;
   };
@@ -270,12 +270,12 @@
     return html`
       <section class="practice-ways" aria-labelledby="practiceWaysLabel">
         <div class="section-title practice-sec-title">
-          <h2 id="practiceWaysLabel">${isToday ? "Practise today's words" : "Practise your library"}</h2>
-          <span class="practice-sec-count">${VS.plural(isToday ? d.todayCount : d.words, "word")}</span>
+          <h2 id="practiceWaysLabel">${VS.t(isToday ? "Practise today's words" : "Practise your library")}</h2>
+          <span class="practice-sec-count">${VS.uiCount(isToday ? d.todayCount : d.words, "word")}</span>
         </div>
-        <p class="hint practice-sec-hint">${isToday
+        <p class="hint practice-sec-hint">${VS.t(isToday
           ? "The words you recalled or learned today. Pick any activity."
-          : "Every word you have. Pick any activity."}</p>
+          : "Every word you have. Pick any activity.")}</p>
         <div class="practice-grid">${d.modes.map(modeTile)}</div>
       </section>`;
   };
@@ -292,11 +292,11 @@
         ${/* Learn new words shows only while there is something to
              learn and the next step is not already that same door. */
           d.next.kind === "learn" || !d.learnToday ? "" : html`
-        <a class="practice-row" href="#/new/cards" aria-label="Learn new words, ${d.learnToday} left today">
-          ${rowInner("cards-new", "Learn new words", `${d.learnToday} left today`, null, true)}
+        <a class="practice-row" href="#/new/cards" aria-label="${VS.msg("Learn new words, {n} left today", { n: d.learnToday })}">
+          ${rowInner("cards-new", "Learn new words", VS.msg("{n} left today", { n: d.learnToday }), null, true)}
         </a>`}
         ${scopeRow("Tricky words", "Words you keep missing", "None yet. Words you miss land here.", d.trickyCount, "tricky", d.trickyModes)}
-        <a class="practice-row" href="#/pairs" aria-label="Words you mix up, Pairs, ${VS.plural(d.pairsCount, "pair")}">
+        <a class="practice-row" href="#/pairs" aria-label="${VS.msg("Words you mix up, Pairs, {words}", { words: VS.uiCount(d.pairsCount, "pair") })}">
           ${rowInner("swap", "Words you mix up", "Pairs", d.pairsCount, true)}
         </a>
         ${d.modeScope === "today"

@@ -1972,9 +1972,10 @@
   }
 
   VS.views.votubeChannel = {
-    title: (p) => {
+    title: () => "Channel",
+    contentTitle: (p) => {
       const ch = channelById(channelIdForView((p && p.id) || currentChannelId));
-      return ch ? displayTitle(ch) : "Channel";
+      return ch && displayTitle(ch);
     },
 
     start(p) {
@@ -2354,9 +2355,10 @@
 
 
   VS.views.votubeWatch = {
-    title: (p) => {
+    title: () => "Watch",
+    contentTitle: (p) => {
       const found = findVideo((p && p.id) || currentVideoId);
-      return found ? found.video.title : "Watch";
+      return found && found.video.title;
     },
 
     start(p) {

@@ -561,7 +561,7 @@
           <div class="studio-head-copy">
             <h1 class="studio-title" lang="en">${VS.cap(w.word)}</h1>
             ${bits.length ? html`
-              <p class="studio-facts">
+              <p class="studio-facts" lang="en" dir="ltr">
                 ${bits.map((b, i) => html`${i ? html`<span aria-hidden="true">·</span>` : ""}<span>${b}</span>`)}
               </p>` : ""}
           </div>
@@ -696,7 +696,8 @@
   /* ── The screen ────────────────────────────────────────────────── */
 
   VS.views.image = {
-    title: () => (s && s.w ? `Card studio: ${VS.cap(s.w.word)}` : "Card studio"),
+    title: () => "Card studio",
+    contentTitle: () => s && s.w ? VS.t("Card studio") + ": " + VS.cap(s.w.word) : "",
     start(params) {
       const id = new URLSearchParams(params.query || "").get("id") || "";
       if (s) s.token++;

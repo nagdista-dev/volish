@@ -203,12 +203,12 @@
       case "gap": {
         const hit = VS.findInExample(w);
         // Belt-and-braces (restore validates viability): a live edit must never crash the render.
-        if (!hit) return html`<p class="q-label">Which word matches this meaning?</p><p class="q-def">${w.definition}</p>`;
+        if (!hit) return html`<p class="q-label">Which word matches this meaning?</p><p class="q-def" dir="ltr" lang="en">${w.definition}</p>`;
         return html`<p class="q-label">Which word completes the sentence?</p>
-          <p class="q-sentence">${hit.before}${s.picked ? html`<mark class="mark">${hit.answer}</mark>` : html`<span class="gap"><span class="sr-only">blank</span></span>`}${hit.after}</p>`;
+          <p class="q-sentence" lang="en" dir="ltr">${hit.before}${s.picked ? html`<mark class="mark">${hit.answer}</mark>` : html`<span class="gap"><span class="sr-only">blank</span></span>`}${hit.after}</p>`;
       }
       default:
-        return html`<p class="q-label">Which word matches this meaning?</p><p class="q-def">${w.definition}</p>`;
+        return html`<p class="q-label">Which word matches this meaning?</p><p class="q-def" dir="ltr" lang="en">${w.definition}</p>`;
     }
   }
 
@@ -248,8 +248,8 @@
           <p class="feedback-title">${icon(ok ? "check" : "x", "icon-sm")}<span>${ok ? "Correct" : "Not quite"}</span></p>
           <div class="row"><b class="feedback-word" lang="en">${VS.cap(w.word)}</b>${VS.ui.speakButton(w.word)}${VS.ui.ipa(w)}</div>
         </div>
-        ${w.definition ? html`<p class="feedback-def">${w.definition}</p>` : ""}
-        ${w.example ? html`<p class="feedback-example">${VS.ui.quote(w)}</p>` : ""}
+        ${w.definition ? html`<p class="feedback-def" dir="ltr" lang="en">${w.definition}</p>` : ""}
+        ${w.example ? html`<p class="feedback-example" dir="ltr" lang="en">${VS.ui.quote(w)}</p>` : ""}
         ${ok ? "" : picked(VS.byId[s.picked])}
         ${VS.ui.usage(w, 1, "feedback-usage")}
       </div>`;
@@ -264,7 +264,7 @@
       <div class="feedback-picked">
         <p class="feedback-picked-label">${icon("x", "icon-sm")}<span>You chose</span></p>
         <p class="feedback-picked-word"><bdi class="feedback-picked-name" lang="en" dir="ltr">${VS.cap(o.word)}</bdi></p>
-        ${o.definition ? html`<p class="feedback-picked-def">${VS.ui.shortDef(o.definition)}</p>` : ""}
+        ${o.definition ? html`<p class="feedback-picked-def" dir="ltr" lang="en">${VS.ui.shortDef(o.definition)}</p>` : ""}
       </div>`;
   }
   /* One-line definitions come from VS.ui.shortDef (views/shared.js). */

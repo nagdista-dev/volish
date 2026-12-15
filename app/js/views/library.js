@@ -106,11 +106,11 @@
   }
 
   function select(name, label, options) {
-    return html`<label class="form-field"><span>${label}</span>
-      <select data-filter="${name}">${options.map(([v, l]) => html`<option value="${v}" ${f[name] === v ? VS.raw("selected") : ""}>${l}</option>`)}</select></label>`;
+    return html`<label class="form-field"><span>${VS.t(label)}</span>
+      <select data-filter="${name}">${options.map(([v, l]) => html`<option value="${v}" ${f[name] === v ? VS.raw("selected") : ""}>${VS.t(l)}</option>`)}</select></label>`;
   }
   function toggle(name, label) {
-    return html`<label class="check"><input type="checkbox" data-filter="${name}" ${f[name] ? VS.raw("checked") : ""}><span>${label}</span></label>`;
+    return html`<label class="check"><input type="checkbox" data-filter="${name}" ${f[name] ? VS.raw("checked") : ""}><span>${VS.t(label)}</span></label>`;
   }
 
   /* The sort control's display names: the comp's "Recently added" first,
@@ -183,23 +183,23 @@
         <details class="lib-more lib-practise-more">
           <summary class="btn lib-practise" aria-expanded="false">${icon("play", "icon-sm")}Practise ${icon("chevron-right", "icon-sm lib-chev")}</summary>
           <div class="lib-more-menu lib-modes-menu">
-            <p class="lib-menu-head">Practise ${n === 1 ? "this word" : "these " + n + " words"}</p>
+            <p class="lib-menu-head">${n === 1 ? VS.t("Practise this word") : VS.msg("Practise these {words}", { words: VS.uiCount(n, "word") })}</p>
             <div class="lib-modes">
               ${modes.map(([m, l, hint, ico]) => html`<a class="lib-mode" href="${pickHref(m)}">
-                <span class="lib-mode-ico">${icon(ico, "icon-sm")}</span><b>${l}</b><small>${hint}</small></a>`)}
+                <span class="lib-mode-ico">${icon(ico, "icon-sm")}</span><b>${VS.t(l)}</b><small>${VS.t(hint)}</small></a>`)}
             </div>
           </div>
         </details>
         <details class="lib-more lib-more-actions">
           <summary class="icon-btn lib-more-btn" aria-expanded="false" aria-label="More actions for this list" title="More actions">${icon("more", "icon-sm")}</summary>
           <div class="lib-more-menu">
-            <p class="lib-menu-head">${VS.plural(n, "word")}</p>
+            <p class="lib-menu-head">${VS.uiCount(n, "word")}</p>
             <a class="btn btn-quiet" href="#/share${query() ? "?" + query() : ""}">${icon("share", "icon-sm")} Share these words</a>
             <a class="btn btn-quiet" href="#/print/pick${query() ? "?" + query() : ""}">${icon("print", "icon-sm")} Print or PDF</a>
             <button class="btn btn-quiet" type="button" data-action="lib-export">${icon("book", "icon-sm")} Export CSV</button>
             <hr class="lib-menu-sep">
             ${started ? html`<button class="btn btn-quiet" type="button" data-action="lib-reset">${icon("review", "icon-sm")} Reset progress</button>` : ""}
-            <button class="btn btn-danger-quiet" type="button" data-action="lib-delete">${icon("x", "icon-sm")} Delete ${VS.plural(n, "word")}</button>
+            <button class="btn btn-danger-quiet" type="button" data-action="lib-delete">${icon("x", "icon-sm")} ${VS.msg("Delete {words}", { words: VS.uiCount(n, "word") })}</button>
           </div>
         </details>
       </div>`;
@@ -322,7 +322,7 @@
      ride a node that is never replaced. */
   const countLine = () => {
     const d = F.describe(f);
-    return VS.plural(words().length, "word") + (d ? " — " + d : "");
+    return VS.uiCount(words().length, "word") + (d ? " — " + d : "");
   };
 
   function refreshResults() {
@@ -413,7 +413,7 @@
                        aria-label="Search English, Arabic, definitions, examples, tags and your notes"/>
               </label>
               <button class="btn lib-filter-btn" type="button" data-action="lib-panel" aria-expanded="${panelOpen}" aria-controls="libPanel"
-                      aria-label="${on ? "Filters, " + on + " on" : "Filters"}">
+                      aria-label="${on ? VS.msg("Filters, {n} on", { n: on }) : VS.t("Filters")}">
                 ${icon("settings", "icon-sm")}<span class="lib-filter-label">Filters</span><span class="pill" data-filter-pill ${on ? "" : VS.raw("hidden")}>${on}</span>
               </button>
               ${statusTabs(s)}
@@ -425,7 +425,7 @@
               <p class="lib-count" id="libCount">${countText(words())}</p>
               <label class="lib-sort-field"><span>Sort</span>
                 <select data-filter="sort" aria-label="Sort the list">
-                  ${Object.entries(SORT_LABELS).map(([v, l]) => html`<option value="${v}" ${f.sort === v ? VS.raw("selected") : ""}>${l}</option>`)}
+                  ${Object.entries(SORT_LABELS).map(([v, l]) => html`<option value="${v}" ${f.sort === v ? VS.raw("selected") : ""}>${VS.t(l)}</option>`)}
                 </select>
               </label>
             </div>
@@ -550,7 +550,7 @@
         const ids = words().filter((w) => VS.store.status(w.id) !== "new").map((w) => w.id);
         if (!ids.length) return;
         const yes = await VS.confirm({
-          title: `Reset progress for ${VS.plural(ids.length, "word")}?`,
+          title: VS.msg("Reset progress for {words}?", { words: VS.uiCount(ids.length, "word") }),
           body: "These words will start again as new. Your notes and sentences stay.",
           confirmLabel: "Reset progress",
         });
@@ -558,7 +558,7 @@
         const snap = VS.store.snapshot(ids);
         VS.store.resetWords(ids);
         VS.app.render();
-        VS.toast("Progress reset for " + VS.plural(ids.length, "word") + ".", { label: "Undo", run: () => { VS.store.restore(snap); VS.app.render(); } });
+        VS.toast(VS.msg("Progress reset for {words}.", { words: VS.uiCount(ids.length, "word") }), { label: "Undo", run: () => { VS.store.restore(snap); VS.app.render(); } });
       },
       "lib-delete": async () => {
         const ids = words().map((w) => w.id);
@@ -568,7 +568,7 @@
         const total = VS.allWords().length;
         const big = ids.length > 20 || (ids.length === total && total >= 10);
         const yes = await VS.confirm({
-          title: `Delete ${VS.plural(ids.length, "word")}?`,
+          title: VS.msg("Delete {words}?", { words: VS.uiCount(ids.length, "word") }),
           body: big
             ? "This deletes their progress, notes and sentences. We save a backup first, so you can bring them back."
             : "This deletes their progress, notes and sentences.",
@@ -582,7 +582,7 @@
         const snap = VS.store.snapshot(ids);
         VS.store.deleteUserWords(ids);
         VS.app.render();
-        VS.toast(VS.plural(ids.length, "word") + " deleted.", { label: "Undo", run: () => { VS.store.restore(snap); VS.app.render(); } });
+        VS.toast(VS.msg("{words} deleted.", { words: VS.uiCount(ids.length, "word") }), { label: "Undo", run: () => { VS.store.restore(snap); VS.app.render(); } });
       },
     },
 

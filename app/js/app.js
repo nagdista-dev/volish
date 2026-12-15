@@ -412,11 +412,14 @@
     if (!entering && page) page.classList.remove("view-enter");
     entering = false;
     renderNav();
-    const title = view.title ? view.title(params) : "";
     // "(12) …" in the tab title: due words stay visible even in a background tab.
+    // VOLISH_UI.pageTitle translates chrome titles only: a learner word or
+    // list title (view.contentTitle) is content and is never translated.
     const due = VS.store.totals().due;
+    const title = view.title ? view.title(params) : "";
     document.title = (due ? "(" + due + ") " : "") +
-      (title && title !== "VOLISH" ? title + " · VOLISH" : "VOLISH — vocabulary with spaced recall");
+      (window.VOLISH_UI ? window.VOLISH_UI.pageTitle(view, params)
+        : (title && title !== "VOLISH" ? title + " · VOLISH" : "VOLISH — vocabulary with spaced recall"));
     if (view.mount) view.mount(viewRoot, params);
     restoreFocus(focused, viewRoot);
     if (pendingSearchFocus && current.name === "library") {
@@ -510,13 +513,13 @@
 
   function navLinkMarkup(item, ownCurrent) {
     const on = ownCurrent && VS.navOn(item);
-    const inner = html`<span class="nav-ico" aria-hidden="true">${icon(item.icon)}</span><span class="nav-label">${item.label}</span>${navCount(item, VS.navCount(item))}`;
+    const inner = html`<span class="nav-ico" aria-hidden="true">${icon(item.icon)}</span><span class="nav-label">${VS.t(item.label)}</span>${navCount(item, VS.navCount(item))}`;
     return html`<a class="nav-link" data-nav-id="${item.id}" href="${VS.navHref(item)}" ${on ? VS.raw('aria-current="page"') : ""} aria-label="${VS.navAriaLabel(item)}">${inner}</a>`;
   }
 
   function navGroupMarkup(title, items, ownCurrent) {
     const gid = "nav-g-" + title.toLowerCase().replace(/\s+/g, "-");
-    return html`<div class="nav-group" role="group" aria-labelledby="${gid}"><p class="nav-group-title" id="${gid}">${title}</p>${items.map((i) => navLinkMarkup(i, ownCurrent))}</div>`;
+    return html`<div class="nav-group" role="group" aria-labelledby="${gid}"><p class="nav-group-title" id="${gid}">${VS.t(title)}</p>${items.map((i) => navLinkMarkup(i, ownCurrent))}</div>`;
   }
 
   /* The You place in the rail: its profile card stands down where a rail
@@ -528,18 +531,19 @@
     const level = (VS.myLevel && VS.myLevel()) || "";
     const d = VS.myDialect ? VS.myDialect() : null;
     const info = d && VS.countryInfo ? VS.countryInfo(d[0]) : null;
-    const country = info ? info.name : (d ? d[0].toUpperCase() : "");
+    const country = info ? VS.t(info.name) : (d ? d[0].toUpperCase() : "");
     const streak = VS.store.totals().streak || 0;
+    const streakText = streak ? VS.msg("{count} in a row", { count: VS.uiCount(streak, "day") }) : "";
     // Two short lines that fit the card: the place, then the day's one
     // fact. The level rides in the avatar, so it is never said twice.
-    const title = country || (level ? "Level " + level : "Set up profile");
-    const meta = streak ? streak + "-day streak"
-      : (country && level ? "Level " + level : (level ? "Your profile" : "Level and Arabic"));
-    const label = "You" + (level ? " — level " + level : "") + (country ? ", " + country : "") +
-      (streak ? ", " + streak + "-day streak" : "") + (level || country ? "" : " — set up your profile");
+    const title = country || (level ? VS.t("Level") + " " + level : "Set up profile");
+    const meta = streak ? streakText
+      : (country && level ? VS.t("Level") + " " + level : (level ? "Your profile" : "Level and Arabic"));
+    const label = VS.t("You") + (level ? " — " + VS.t("level") + " " + level : "") + (country ? ", " + country : "") +
+      (streak ? ", " + streakText : "") + (level || country ? "" : " — " + VS.t("set up your profile"));
     return html`<a class="nav-profile" id="navProfile" data-nav-id="you" href="${VS.navHref("you")}" ${railYouOn(ownCurrent) ? VS.raw('aria-current="page"') : ""} aria-label="${label}">
-      <span class="nav-profile-avatar" aria-hidden="true">${level || "You"}</span>
-      <span class="nav-profile-copy" aria-hidden="true"><span class="nav-profile-level">${title}</span><span class="nav-profile-meta">${meta}</span></span>
+      <span class="nav-profile-avatar" aria-hidden="true">${VS.t(level || "You")}</span>
+      <span class="nav-profile-copy" aria-hidden="true"><span class="nav-profile-level">${VS.t(title)}</span><span class="nav-profile-meta">${VS.t(meta)}</span></span>
       ${icon("chevron-right", "icon-sm")}
     </a>`;
   }
@@ -551,7 +555,7 @@
     const q = current.name === "library" ? (new URLSearchParams(current.params.query || "").get("q") || "") : "";
     return html`
       <div class="nav-rail-scroll">
-        <a class="nav-add" data-nav-id="add" href="${VS.navHref(add)}" ${addOn ? VS.raw('aria-current="page"') : ""} aria-label="${VS.navAriaLabel(add)}"><span class="nav-ico" aria-hidden="true">${icon(add.icon)}</span><span class="nav-label">${add.label}</span></a>
+        <a class="nav-add" data-nav-id="add" href="${VS.navHref(add)}" ${addOn ? VS.raw('aria-current="page"') : ""} aria-label="${VS.navAriaLabel(add)}"><span class="nav-ico" aria-hidden="true">${icon(add.icon)}</span><span class="nav-label">${VS.t(add.label)}</span></a>
         <form class="nav-search" id="navSearchForm" role="search" aria-label="Search your words">
           <label class="nav-search-field" for="navSearch">
             <span class="nav-search-ico" aria-hidden="true">${icon("search", "icon-sm")}</span>
@@ -584,15 +588,15 @@
       // The dock carries one badge only: the due count on Practice, in
       // yellow. Word totals would turn the shelf into a dashboard.
       const count = id === "practice" ? due : 0;
-      const label = id === "practice" && due ? item.label + " — " + due + " due" : VS.navAriaLabel(item);
-      const inner = html`<span class="dock-ico" aria-hidden="true">${icon(item.icon)}${navCount(item, count, true)}</span><span class="dock-label">${item.label}</span>`;
+      const label = id === "practice" && due ? VS.t(item.label) + " — " + due + " " + VS.t("due today") : VS.navAriaLabel(item);
+      const inner = html`<span class="dock-ico" aria-hidden="true">${icon(item.icon)}${navCount(item, count, true)}</span><span class="dock-label">${VS.t(item.label)}</span>`;
       return html`<a class="dock-link" data-nav-id="${item.id}" href="${VS.navHref(item)}" ${on ? VS.raw('aria-current="page"') : ""} aria-label="${label}">${inner}</a>`;
     });
     const you = VS.navItem("you");
     /* The dock has no Articles or Votube stop: like Settings and Progress,
        those pages live inside You, so You is their parent tab. */
     const youOn = ownCurrent && (VS.navOn(you) || VS.navOn("articles") || VS.navOn("votube"));
-    items.push(html`<a class="dock-link" data-nav-id="${you.id}" href="${VS.navHref(you)}" ${youOn ? VS.raw('aria-current="page"') : ""} aria-label="${VS.navAriaLabel(you)}"><span class="dock-ico" aria-hidden="true">${icon(you.icon)}</span><span class="dock-label">${you.label}</span></a>`);
+    items.push(html`<a class="dock-link" data-nav-id="${you.id}" href="${VS.navHref(you)}" ${youOn ? VS.raw('aria-current="page"') : ""} aria-label="${VS.navAriaLabel(you)}"><span class="dock-ico" aria-hidden="true">${icon(you.icon)}</span><span class="dock-label">${VS.t(you.label)}</span></a>`);
     return html`${items}`;
   }
 

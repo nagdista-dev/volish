@@ -234,7 +234,7 @@
     if (n > lim.words) return { tone: "warn", text: `Only the first ${lim.words} words fit in one link. Share the rest in a second one.` };
     if (s.busy || !s.link) return { tone: "idle", text: "Making the link…" };
     if (L > lim.longLink) return { tone: "warn", text: `A long link (${num(L)} characters): some chat apps cut links this long. Try “Words only”, fewer words, or send a file.` };
-    return { tone: "ok", text: `${VS.plural(n, "word")} · a link of ${num(L)} characters${L <= lim.qr ? " · fits a QR code" : ""}` };
+    return { tone: "ok", text: `${VS.uiCount(n, "word")} · a link of ${num(L)} characters${L <= lim.qr ? " · fits a QR code" : ""}` };
   }
 
   /** Update the counts, the link line and the buttons without redrawing the page (keeps focus and scroll). */
@@ -245,8 +245,8 @@
     const st = linkState();
     const line = VS.$(".share-status", root);
     if (line) { line.className = "share-status is-" + st.tone; line.querySelector("span").textContent = st.text; }
-    VS.$$("[data-share-count]", root).forEach((el) => { el.textContent = VS.plural(n, "word"); });
-    VS.$$("[data-share-go]", root).forEach((el) => { el.textContent = "Share " + VS.plural(n, "word"); });
+    VS.$$("[data-share-count]", root).forEach((el) => { el.textContent = VS.uiCount(n, "word"); });
+    VS.$$("[data-share-go]", root).forEach((el) => { el.textContent = VS.msg("Share {words}", { words: VS.uiCount(n, "word") }); });
     const count = VS.$(".share-picked", root);
     if (count) count.textContent = `${num(n)} of ${num(pool().length)} chosen`;
     const ready = !!s.link && n > 0 && n <= VS.share.LIMITS.words;
@@ -392,7 +392,7 @@
             </section>
 
             <section class="card share-card share-send" aria-labelledby="shareSendTitle">
-              <h2 id="shareSendTitle"><span class="act-n" aria-hidden="true">4</span> Send <span data-share-count>${VS.plural(s.picked.size, "word")}</span></h2>
+              <h2 id="shareSendTitle"><span class="act-n" aria-hidden="true">4</span> Send <span data-share-count>${VS.uiCount(s.picked.size, "word")}</span></h2>
               <p class="share-status is-idle" aria-live="polite">${icon("info", "icon-sm")}<span>Making the link…</span></p>
               <div class="share-actions">
                 ${native ? html`<button class="btn btn-primary btn-lg" type="button" data-action="share-native" data-needs-link disabled>${icon("share", "icon-sm")} Share…</button>` : ""}
@@ -418,7 +418,7 @@
         </section>
 
         <div class="share-dock" aria-hidden="true">
-          <button class="btn btn-primary btn-block" type="button" data-action="share-go" tabindex="-1">${icon("share", "icon-sm")}<span data-share-go>Share ${VS.plural(s.picked.size, "word")}</span></button>
+          <button class="btn btn-primary btn-block" type="button" data-action="share-go" tabindex="-1">${icon("share", "icon-sm")}<span data-share-go>Share ${VS.uiCount(s.picked.size, "word")}</span></button>
         </div>
       </div>`;
   }
@@ -579,8 +579,8 @@
         <div class="share-done">
           <span class="share-done-ico" aria-hidden="true">${icon(r.done.kind === "wallet" ? "wallet" : "check")}</span>
           <h1 tabindex="-1">${r.done.kind === "wallet"
-            ? html`${VS.plural(r.done.n, "word")} in ${walletName}`
-            : html`${VS.plural(r.done.n, "word")} added${r.done.tag ? html` with the tag <b>#${r.done.tag}</b>` : ""}`}</h1>
+            ? html`${VS.uiCount(r.done.n, "word")} in ${walletName}`
+            : html`${VS.uiCount(r.done.n, "word")} added${r.done.tag ? html` with the tag <b>#${r.done.tag}</b>` : ""}`}</h1>
           <p>${r.done.kind === "wallet"
             ? r.done.n === 1
               ? `It waits in ${walletName}, with no schedule, until you choose to learn it.`
@@ -605,7 +605,7 @@
         <header class="page-head">
           <div class="page-head-copy">
             <h1>${L.title || "Words shared with you"}</h1>
-            <p class="hint">${L.from ? html`From <b>${L.from}</b> · ` : ""}${VS.plural(L.words.length, "word")}${have ? html` · ${have} already yours` : ""}</p>
+            <p class="hint">${L.from ? html`From <b>${L.from}</b> · ` : ""}${VS.uiCount(L.words.length, "word")}${have ? html` · ${have} already yours` : ""}</p>
           </div>
         </header>
         ${L.note ? html`<blockquote class="share-note"><p dir="auto">${L.note}</p></blockquote>` : ""}
@@ -639,7 +639,7 @@
 
         <div class="share-recv-actions">
           <button class="btn btn-primary btn-lg btn-block" type="button" data-action="shared-add" ${n ? "" : VS.raw("disabled")}>
-            ${icon("plus", "icon-sm")}<span data-shared-label>Add ${VS.plural(n, "word")}</span></button>
+            ${icon("plus", "icon-sm")}<span data-shared-label>Add ${VS.uiCount(n, "word")}</span></button>
           <button class="btn btn-block" type="button" data-action="shared-later" ${n ? "" : VS.raw("disabled")}
             title="Keep them in the Shared folder of your wallet">
             ${icon("wallet", "icon-sm")} Save for later</button>
@@ -648,7 +648,7 @@
 
         <div class="share-bar" role="group" aria-label="Add these words">
           <button class="btn btn-primary btn-lg" type="button" data-action="shared-add" ${n ? "" : VS.raw("disabled")}>
-            ${icon("plus", "icon-sm")}<span data-shared-label>Add ${VS.plural(n, "word")}</span></button>
+            ${icon("plus", "icon-sm")}<span data-shared-label>Add ${VS.uiCount(n, "word")}</span></button>
           <button class="btn share-bar-later" type="button" data-action="shared-later" ${n ? "" : VS.raw("disabled")}
             aria-label="Save for later" title="Save for later">${icon("wallet", "icon-sm")}<span>Later</span></button>
         </div>
@@ -661,7 +661,7 @@
     const n = r.picked.size;
     const have = r.list.words.filter(mine).length;
     VS.$$("[data-shared-label]").forEach((el) => {
-      el.textContent = "Add " + VS.plural(n, "word");
+      el.textContent = VS.msg("Add {words}", { words: VS.uiCount(n, "word") });
     });
     const count = VS.$(".share-picked", root);
     if (count) count.textContent = `${num(n)} of ${num(r.list.words.length - have)} chosen`;
@@ -786,7 +786,8 @@
   };
 
   VS.views.shared = {
-    title: () => (r && r.list && r.list.title) || "Shared with you",
+    title: () => "Shared with you",
+    contentTitle: () => r && r.list && r.list.title,
     start(params) { freshReceive(params); },
     render: () => receiveScreen(),
     mount(root) {
@@ -827,7 +828,7 @@
       },
       "shared-add"() {
         const tag = VS.parseTags(r.tag)[0] || "";
-        const source = r.list.from ? "Shared by " + r.list.from : r.list.title ? "Shared: " + r.list.title : "Shared with you";
+        const source = r.list.from ? VS.msg("Shared by {from}", { from: r.list.from }) : r.list.title ? VS.msg("Shared: {title}", { title: r.list.title }) : VS.t("Shared with you");
         const words = receivedWords().map((w) => {
           const out = Object.assign({}, w, { source, tags: tag ? [tag] : [] });
           if (!r.useAr) delete out.arabic;

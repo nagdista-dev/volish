@@ -139,26 +139,29 @@
     const again = o.again || 0;
     const done = o.index >= o.total && again > 0;
     const label = done ? "Once more"
-      : `${Math.min(pos + 1, o.total)} of ${o.total}`;
+      : VS.msg("{current} of {total}", { current: Math.min(pos + 1, o.total), total: o.total });
+    const countAria = again && !done
+      ? VS.msg("{label}, {count} to try again", { label: VS.t(label), count: VS.uiCount(again, "attempt") })
+      : VS.t(label);
     return html`
       <header class="learn-head">
         <div class="learn-head-row">
           <a class="icon-btn learn-exit" href="${o.back}" aria-label="Leave this activity">${icon("x")}</a>
           <div class="learn-head-titles">
-            <h1>${o.title}</h1>
+            <h1>${VS.t(o.title)}</h1>
             <div class="learn-head-under">
-              ${o.phase ? steps(o.phase) : html`<p class="learn-head-sub">${o.sub || ""}</p>`}
+              ${o.phase ? steps(o.phase) : html`<p class="learn-head-sub">${VS.t(o.sub || "")}</p>`}
             </div>
           </div>
           <div class="learn-head-side">
             ${o.undo ? html`<button class="btn btn-quiet learn-undo" type="button" data-action="undo" title="Take back the last answer (U)" aria-label="Undo the last answer">${icon("undo", "icon-sm")}<span>Undo</span></button>` : ""}
-            <span class="learn-count" aria-live="polite" aria-label="${label}${again && !done ? `, ${again} to try again` : ""}">
+            <span class="learn-count" aria-live="polite" aria-label="${countAria}">
               ${done ? html`<span>Once more</span>` : html`<b>${Math.min(pos + 1, o.total)}</b><span class="learn-count-sep">/ ${o.total}</span>`}
               ${again && !done ? html`<span class="learn-count-again" aria-hidden="true">+${again}</span>` : ""}
             </span>
           </div>
         </div>
-        <div class="learn-track" role="progressbar" aria-label="${o.title} progress" aria-valuemin="0" aria-valuemax="${o.total}" aria-valuenow="${pos}">
+        <div class="learn-track" role="progressbar" aria-label="${VS.msg("{activity} progress", { activity: VS.t(o.title) })}" aria-valuemin="0" aria-valuemax="${o.total}" aria-valuenow="${pos}">
           <i style="--value:${pct}"></i>
         </div>
       </header>`;
@@ -166,10 +169,10 @@
 
   /* ── The sheet ───────────────────────────────────────────────── */
   function meta(w) {
-    return html`<div class="learn-meta">${VS.ui.levelBadge(w)}${w.type ? html`<span class="learn-type">${w.type}</span>` : ""}${VS.ui.freq(w)}</div>`;
+    return html`<div class="learn-meta">${VS.ui.levelBadge(w)}${w.type ? html`<span class="learn-type">${VS.t(w.type)}</span>` : ""}${VS.ui.freq(w)}</div>`;
   }
   function sheetTop(kicker, w) {
-    return html`<div class="learn-sheet-top"><p class="learn-kicker">${kicker}</p>${meta(w)}</div>`;
+    return html`<div class="learn-sheet-top"><p class="learn-kicker">${VS.t(kicker)}</p>${meta(w)}</div>`;
   }
   /** The speaker and the IPA as one reading line under the headword. */
   function sound(w) {
@@ -193,7 +196,7 @@
     if (!w.definition && !w.sense) return "";
     return html`<section class="learn-block">
       <p class="learn-label">Meaning</p>
-      <p class="learn-def">${w.definition ? VS.ui.defTap(w, { tab: false }) : w.sense}</p>
+      <p class="learn-def" dir="ltr" lang="en">${w.definition ? VS.ui.defTap(w, { tab: false }) : w.sense}</p>
     </section>`;
   }
 
@@ -258,7 +261,7 @@
         <div class="learn-prompt">
           ${meaningFirst
             ? html`<p class="learn-prompt-label">Which word means</p>
-                <p class="learn-prompt-def">${w.definition || w.sense}</p>`
+                <p class="learn-prompt-def" dir="ltr" lang="en">${w.definition || w.sense}</p>`
             : hero(w)}
         </div>
         <button class="learn-fold" type="button" data-action="flip"
@@ -440,7 +443,7 @@
             <div class="action-bar learn-dock">
               <button class="btn btn-lg btn-quiet" type="button" data-action="meet-knew">I already know it</button>
               <button class="btn btn-lg btn-primary" type="button" data-action="meet-next" id="meetNext">
-                ${s.metIndex + 1 < s.met.length ? "Next word" : "Now check yourself"} ${icon("arrow-right", "icon-sm")} <kbd>Enter</kbd></button>
+                ${VS.t(s.metIndex + 1 < s.met.length ? "Next word" : "Now check yourself")} ${icon("arrow-right", "icon-sm")} <kbd>Enter</kbd></button>
             </div>
           </div>`;
       }

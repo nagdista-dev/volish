@@ -11,9 +11,9 @@
   /** "2026-11-18" → "in 3 days" / "today" / "tomorrow" */
   function whenText(date) {
     const days = Math.round((new Date(date + "T12:00:00") - new Date(VS.todayKey() + "T12:00:00")) / 864e5);
-    if (days <= 0) return "today";
-    if (days === 1) return "tomorrow";
-    return "in " + days + " days";
+    if (days <= 0) return VS.t("today");
+    if (days === 1) return VS.t("tomorrow");
+    return VS.msg("in {count}", { count: VS.uiCount(days, "day") });
   }
 
   /* Edit / delete your own words (global actions, so they work in every list). */
@@ -506,7 +506,7 @@
     status.hidden = !hasText;
     status.classList.toggle("is-ok", filled.length > 0);
     status.innerHTML = filled.length
-      ? String(html`${icon("check", "icon-sm")}<span><b>${VS.plural(filled.length, "field")} filled in</b> — ${filled.join(", ")}. Check them below.</span>`)
+      ? String(html`${icon("check", "icon-sm")}<span><b>${VS.uiCount(filled.length, "field")} filled in</b> — ${filled.join(", ")}. Check them below.</span>`)
       : "Nothing usable yet — paste the whole answer.";
   };
   VS.aiCopied = (btn) => {
@@ -556,7 +556,7 @@
       status.hidden = !hasText;
       status.classList.toggle("is-ok", labels.length > 0);
       status.innerHTML = labels.length
-        ? String(html`${icon("check", "icon-sm")}<span><b>${VS.plural(labels.length, "field")} ready</b> — ${labels.join(", ")}. Press Update word to apply.</span>`)
+        ? String(html`${icon("check", "icon-sm")}<span><b>${VS.uiCount(labels.length, "field")} ready</b> — ${labels.join(", ")}. Press Update word to apply.</span>`)
         : "Nothing usable yet — paste the whole answer.";
     }
     if (btn) btn.disabled = !labels.length;
@@ -700,7 +700,7 @@
     // filled fields and Save in one look, instead of a closed drawer over them.
     if (form && filled.length && panel && panel.tagName === "DETAILS") {
       panel.open = false;
-      VS.toast(`${VS.plural(filled.length, "field")} filled in — check them, then Save.`);
+      VS.toast(`${VS.uiCount(filled.length, "field")} filled in — check them, then Save.`);
       const first = form.querySelector(".is-filled");
       if (first) requestAnimationFrame(() => first.focus({ preventScroll: true }));
     }
@@ -1006,8 +1006,8 @@
               <div class="meaning-head">
                 ${m.type ? html`<span class="meaning-type">${m.type}</span>` : ""}
               </div>
-              <p class="meaning-def">${m.definition}</p>
-              ${m.example ? html`<p class="meaning-ex">“${m.example}”</p>` : ""}
+              <p class="meaning-def" dir="ltr" lang="en">${m.definition}</p>
+              ${m.example ? html`<p class="meaning-ex" dir="ltr" lang="en">“${m.example}”</p>` : ""}
               <div class="meaning-foot">${current
                 ? html`<span class="meaning-this">${icon("check", "icon-sm")} In use</span>`
                 : html`<button class="btn btn-tonal meaning-use" type="button" data-action="meaning-use" data-id="${w.id}" data-index="${i}"
@@ -1764,7 +1764,7 @@
     /** The English meaning, every word tappable, kept with the meaning as its sentence. */
     defTap(w, o) {
       if (!w.definition) return "";
-      return html`<span class="tap-line" data-sentence="${w.definition}" data-source="${w.word}" data-kind="meaning">${VS.ui.tapWords(w.definition, o)}</span>`;
+      return html`<span class="tap-line" dir="ltr" lang="en" data-sentence="${w.definition}" data-source="${w.word}" data-kind="meaning">${VS.ui.tapWords(w.definition, o)}</span>`;
     },
 
     /** The example with its headword highlighted and every other word tappable. */
@@ -1776,7 +1776,7 @@
       const prep = VS.ui.prepOf(w);
       const m = prep && new RegExp("^(\\s+" + prep + ")\\b", "i").exec(hit.after);
       const tail = m ? m[1] : "";
-      return html`<span class="tap-line" data-sentence="${w.example}" data-source="${w.word}">${VS.ui.tapWords(hit.before, o)}<mark class="mark">${hit.answer}${tail}</mark>${VS.ui.tapWords(hit.after.slice(tail.length), o)}</span>`;
+      return html`<span class="tap-line" dir="ltr" lang="en" data-sentence="${w.example}" data-source="${w.word}">${VS.ui.tapWords(hit.before, o)}<mark class="mark">${hit.answer}${tail}</mark>${VS.ui.tapWords(hit.after.slice(tail.length), o)}</span>`;
     },
 
     /** English text that may quote Arabic («يعتمد على»): each Arabic run is isolated,
@@ -2162,7 +2162,7 @@
         </div>`;
       const meaningBody = html`
         ${w.definition
-          ? html`<p class="word-definition" dir="auto">${VS.ui.defTap(w)}</p>`
+          ? html`<p class="word-definition" dir="ltr" lang="en">${VS.ui.defTap(w)}</p>`
           : html`<p class="word-band-note">No definition yet.
               <button class="link-btn" type="button" data-action="word-edit" data-id="${w.id}">Add a definition</button></p>`}
         ${VS.autofill.enabled() ? html`<button class="link-btn word-other" type="button" data-action="meaning-list" data-id="${w.id}" aria-expanded="false">${w.definition ? "Other meanings" : "Find a meaning"}</button>` : ""}
@@ -2599,10 +2599,11 @@
      same screen leave focus to the router's twin-restore. A deleted or
      mistyped id gets the shared system-state anatomy, never a dead end. */
   VS.views.word = {
-    title(params) {
+    title: () => "Word",
+    contentTitle(params) {
       const id = wordIdFrom(params);
       const w = id ? VS.byId[id] : null;
-      return w ? VS.cap(w.word) : "Word";
+      return w ? VS.cap(w.word) : "";
     },
 
     start(params) {

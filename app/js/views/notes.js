@@ -133,7 +133,7 @@
           <header class="page-head notes-head">
             <div class="page-head-copy">
               <h1>Notes</h1>
-              ${total ? html`<p class="page-desc"><b>${VS.plural(total, "paper note")}</b> · saved on this device.</p>` : ""}
+              ${total ? html`<p class="page-desc"><b>${VS.uiCount(total, "paper note")}</b> · saved on this device.</p>` : ""}
             </div>
             ${total ? html`<div class="page-head-actions">
               <button class="btn btn-primary" type="button" data-action="note-new">${icon("plus", "icon-sm")}<span>New note</span></button>
@@ -254,7 +254,7 @@
     if (!body) return;
     const words = wordCount(body.innerText || "");
     const wc = ed.root.querySelector("#noteWords");
-    if (wc) wc.textContent = VS.plural(words, "word");
+    if (wc) wc.textContent = VS.uiCount(words, "word");
     body.classList.toggle("is-empty", !body.textContent.trim());
     applyDirs(body);
     const len = (body.innerText || "").length;
@@ -793,9 +793,10 @@
   const tbSep = html`<span class="note-tb-sep" role="separator" aria-orientation="vertical" aria-hidden="true"></span>`;
 
   VS.views.note = {
-    title: (p) => {
+    title: () => "Note",
+    contentTitle: (p) => {
       const doc = p && p.id ? VS.store.noteDoc(p.id) : null;
-      return doc && doc.title ? doc.title : "Note";
+      return doc && doc.title ? doc.title : "";
     },
 
     start(p) {
@@ -894,7 +895,7 @@
             <p class="sr-only" id="noteBodyHint">Write anything on this sheet. The formatting buttons above the writing style it.</p>
 
             <p class="note-sheet-foot">
-              <span id="noteWords">${VS.plural(wordCount(VS.notePlainText(doc.body)), "word")}</span>
+              <span id="noteWords">${VS.uiCount(wordCount(VS.notePlainText(doc.body)), "word")}</span>
               <span aria-hidden="true">·</span>
               <span>${editedText(doc)}</span>
               <span class="note-chars" id="noteChars" hidden></span>

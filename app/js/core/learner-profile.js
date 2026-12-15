@@ -138,10 +138,10 @@
       const idx = Math.max(0, VS.LEVELS.findIndex((l) => l.code === value));
       return html`<div class="level-scale" style="--k:${idx}">
         <div class="level-tile" aria-hidden="true"></div>
-        ${VS.LEVELS.map((l) => html`<label class="level-stop"><input class="sr-only level-stop-input" type="radio" name="${name}" value="${l.code}" aria-label="${l.code} ${l.name}"${value === l.code ? VS.raw(" checked") : ""}><span class="level-stop-code">${l.code}</span></label>`)}
+        ${VS.LEVELS.map((l) => html`<label class="level-stop"><input class="sr-only level-stop-input" type="radio" name="${name}" value="${l.code}" aria-label="${l.code} ${VS.t(l.name)}"${value === l.code ? VS.raw(" checked") : ""}><span class="level-stop-code">${l.code}</span></label>`)}
       </div>`;
     }
-    return html`<div class="level-cards">${VS.LEVELS.map((l) => html`<label class="level-card-opt"><input class="sr-only level-card-input" type="radio" name="${name}" value="${l.code}"${value === l.code ? VS.raw(" checked") : ""}><span class="level-card"><span class="level-code">${l.code}</span><span class="level-text"><span class="level-name">${l.name}</span><span class="level-note">${l.tip}</span></span><span class="level-check" aria-hidden="true">${icon("check", "icon-sm")}</span></span></label>`)}</div>`;
+    return html`<div class="level-cards">${VS.LEVELS.map((l) => html`<label class="level-card-opt"><input class="sr-only level-card-input" type="radio" name="${name}" value="${l.code}"${value === l.code ? VS.raw(" checked") : ""}><span class="level-card"><span class="level-code">${l.code}</span><span class="level-text"><span class="level-name">${VS.t(l.name)}</span><span class="level-note">${VS.t(l.tip)}</span></span><span class="level-check" aria-hidden="true">${icon("check", "icon-sm")}</span></span></label>`)}</div>`;
   };
 
   /* The country list for the dialect select, built from VS.DIALECTS (the
@@ -187,12 +187,12 @@
   VS.dialectSummaryLine = (c) => {
     const note = ((VS.DIALECT_META || {})[c.value] || {}).note || "";
     if (c.value === "msa" || note.includes("Modern Standard")) {
-      return "Meanings will be in clear Modern Standard Arabic.";
+      return VS.t("Meanings will be in clear Modern Standard Arabic.");
     }
     if (note.includes("clear everyday")) {
-      return "Meanings will be in clear everyday Arabic.";
+      return VS.t("Meanings will be in clear everyday Arabic.");
     }
-    return `Meanings will be in ${c.dialect}.`;
+    return VS.msg("Meanings will be in {dialect}.", { dialect: VS.t(c.dialect) });
   };
   VS.dialectSelect = ({ id, value }) => {
     const list = VS.countries();
@@ -212,7 +212,7 @@
       <span class="field-select-flag" data-select-flag aria-hidden="true">${VS.raw(VS.flagChip(c.value))}</span>
       <select id="${id}" name="dialect">
         ${clear ? html`<option value="msa" ${value === "msa" ? VS.raw("selected") : ""}>Clear Arabic — understood everywhere</option>` : ""}
-        ${groups.map((g) => html`<optgroup label="${g.region}">${g.list.map((o) => html`<option value="${o.value}" ${value === o.value ? VS.raw("selected") : ""}>${o.name}</option>`)}</optgroup>`)}
+        ${groups.map((g) => html`<optgroup label="${VS.t(g.region)}">${g.list.map((o) => html`<option value="${o.value}" ${value === o.value ? VS.raw("selected") : ""}>${VS.t(o.name)}</option>`)}</optgroup>`)}
       </select>
       <span class="field-select-chev" aria-hidden="true">${icon("chevron-down")}</span>
     </div>`;
@@ -345,7 +345,7 @@
             <legend>Your English level</legend>
             ${VS.levelPicker({ name: "profile-level", value: draftProfile.level, variant: "rail" })}
             <div class="level-bands" aria-hidden="true">${VS.raw(["Beginner", "Intermediate", "Advanced"].map((b, i) => "<span" + (i === bandIndex ? VS.raw(' class="is-on"') : "") + ">" + b + "</span>").join(""))}</div>
-            <p class="level-desc" id="levelDesc" aria-live="polite">${info.code} · ${info.name} — ${info.desc}</p>
+            <p class="level-desc" id="levelDesc" aria-live="polite">${info.code} · ${VS.t(info.name)} — ${VS.t(info.desc)}</p>
             <p class="profile-note">Applies to new words. Your saved words and review dates stay as they are.</p>
           </fieldset>
         </section>
@@ -353,7 +353,7 @@
         <div class="profile-radio-wrap" role="radiogroup" aria-label="Arabic dialect">
           <div class="dialect-tools">
             <label class="profile-search"><span>Search dialects</span><input id="dialectSearch" type="search" placeholder="Search a country" autocomplete="off"></label>
-            <div class="profile-regions" role="group" aria-label="Region">${VS.REGIONS.map((r) => html`<button type="button" class="chip region-chip" data-action="region-pick" data-region="${r}" aria-pressed="${r === "All"}">${r}</button>`)}</div>
+            <div class="profile-regions" role="group" aria-label="Region">${VS.REGIONS.map((r) => html`<button type="button" class="chip region-chip" data-action="region-pick" data-region="${r}" aria-pressed="${r === "All"}">${VS.t(r)}</button>`)}</div>
             ${dialectOption(msa, true)}
           </div>
           <div class="dialect-list" id="dialectList">${VS.DIALECTS.filter((d) => d[0] !== "msa").map((d) => dialectOption(d, false))}</div>

@@ -624,7 +624,7 @@
   function toastTitleOk(sentence) {
     const t = String(sentence || "").trim();
     if (t.length < 15 || t.length > 44) return false;
-    if (/[?!]$/.test(t)) return false;
+    if (/[?!؟]$/.test(t)) return false;
     const words = t.split(/\s+/).filter(Boolean);
     if (words.length < 3) return false;
     const first = words[0].replace(/[^A-Za-z]/g, "").toLowerCase();
@@ -634,9 +634,9 @@
      else multi-sentence (or one long sentence) is a body-only card with no
      title element. Short single sentences stay compact. */
   function toastSplitLegacy(message) {
-    const s = String(message || "").trim();
-    const first = s.match(/^[^.!?]+[.!?]+/);
-    const sentences = (s.match(/[.!?]+/g) || []).length;
+    const s = VS.t(String(message || "").trim());
+    const first = s.match(/^[^.!?؟]+[.!?؟]+/);
+    const sentences = (s.match(/[.!?؟]+/g) || []).length;
     if (first && sentences >= 2) {
       const firstText = first[0].trim();
       const rest = s.slice(first[0].length).trim();
@@ -671,11 +671,11 @@
     let el = null;
     try { el = VS.$(spec.kind === "error" ? "#notifyAlert" : "#notifyLive"); } catch (e) { el = null; }
     if (!el) return;   // stale shell without announcers: degrade silent
-    const prefix = spec.kind === "error" ? "Error: " : (spec.kind === "warning" && !spec.guessed) ? "Warning: " : "";
+    const prefix = spec.kind === "error" ? VS.t("Error:") + " " : (spec.kind === "warning" && !spec.guessed) ? VS.t("Warning:") + " " : "";
     const parts = [];
-    if (spec.title) parts.push(prefix + spec.title);
+    if (spec.title) parts.push(prefix + VS.t(spec.title));
     else if (prefix && spec.body) parts.push(prefix.trim());
-    if (spec.body) parts.push(spec.body);
+    if (spec.body) parts.push(VS.t(spec.body));
     const text = parts.join(" ");
     if (!text.trim()) return;
     try { el.textContent = ""; } catch (e) { /* announcer gone */ }
@@ -808,14 +808,14 @@
       const a = document.createElement("a");
       a.href = String(actionSpec.href);
       a.className = cls;
-      a.textContent = label;
+      a.textContent = VS.t(label);
       a.addEventListener("click", () => hideToast("action"));
       return a;
     }
     const b = document.createElement("button");
     b.type = "button";
     b.className = cls;
-    b.textContent = label;
+    b.textContent = VS.t(label);
     b.addEventListener("click", () => {
       if (spec && spec.isUndo) { undoAll(); return; }
       const tk = toastCurrent ? toastCurrent.token : null;
@@ -834,7 +834,7 @@
     if (spec.compact && effectiveWords <= 2) return null;
     const s = document.createElement("span");
     s.className = "toast-stamp";   // readable by SR browse (no focusables inside); kept out of the announcer string
-    s.textContent = word;
+    s.textContent = VS.t(word);
     return s;
   }
   function renderToast(spec) {
@@ -873,7 +873,7 @@
       titleEl.className = "toast-title";
       titleTextEl = document.createElement("span");
       titleTextEl.className = "toast-title-text";
-      titleTextEl.textContent = spec.title;
+      titleTextEl.textContent = VS.t(spec.title);
       titleEl.appendChild(titleTextEl);
       head.appendChild(titleEl);
     }
@@ -881,7 +881,7 @@
       dismissEl = document.createElement("button");
       dismissEl.type = "button";
       dismissEl.className = "toast-dismiss";
-      dismissEl.setAttribute("aria-label", "Dismiss notification");
+      dismissEl.setAttribute("aria-label", VS.t("Dismiss notification"));
       dismissEl.innerHTML = iconSvg("x");
       dismissEl.addEventListener("click", () => hideToast("dismissed"));
       head.appendChild(dismissEl);
@@ -890,7 +890,7 @@
     if (spec.body) {
       bodyEl = document.createElement("p");
       bodyEl.className = "toast-body";
-      bodyEl.textContent = spec.body;
+      bodyEl.textContent = VS.t(spec.body);
       copy.appendChild(bodyEl);
     }
     el.appendChild(copy);
@@ -916,10 +916,10 @@
         closeEl = document.createElement("button");
         closeEl.type = "button";
         closeEl.className = "toast-close";
-        closeEl.setAttribute("aria-label", "Close notification");
+        closeEl.setAttribute("aria-label", VS.t("Close notification"));
         closeEl.innerHTML = iconSvg("x");
         const closeLabel = document.createElement("span");
-        closeLabel.textContent = "Close";
+        closeLabel.textContent = VS.t("Close");
         closeEl.appendChild(closeLabel);
         closeEl.addEventListener("click", () => hideToast("dismissed"));
         foot.appendChild(closeEl);
@@ -969,28 +969,28 @@
     cur.deadline = null;
     cur.fingerprint = spec.fingerprint;
     if (el) el.setAttribute("data-kind", spec.kind);
-    if (dom.titleTextEl) dom.titleTextEl.textContent = spec.title || "";
+    if (dom.titleTextEl) dom.titleTextEl.textContent = VS.t(spec.title || "");
     if (!dom.titleTextEl && spec.title && dom.headEl) {
       const t = document.createElement("p");
       t.className = "toast-title";
       const s = document.createElement("span");
       s.className = "toast-title-text";
-      s.textContent = spec.title;
+      s.textContent = VS.t(spec.title);
       t.appendChild(s);
       if (dom.headEl.insertBefore) dom.headEl.insertBefore(t, dom.dismissEl || null);
       else dom.headEl.appendChild(t);
       cur.dom.titleEl = t;
       cur.dom.titleTextEl = s;
     }
-    if (dom.bodyEl) dom.bodyEl.textContent = spec.body || "";
+    if (dom.bodyEl) dom.bodyEl.textContent = VS.t(spec.body || "");
     if (!dom.bodyEl && spec.body && dom.copyEl) {
       const b = document.createElement("p");
       b.className = "toast-body";
-      b.textContent = spec.body;
+      b.textContent = VS.t(spec.body);
       dom.copyEl.appendChild(b);
       cur.dom.bodyEl = b;
     }
-    if (dom.stampEl) dom.stampEl.textContent = STAMP_WORDS[spec.kind] || "";
+    if (dom.stampEl) dom.stampEl.textContent = VS.t(STAMP_WORDS[spec.kind] || "");
     syncBodyClasses();
     clearTimeout(toastTimer);
     if (!spec.sticky && spec.duration != null) armSlice();
@@ -1145,6 +1145,13 @@
    * notice — it never coalesces and is never Ctrl+Z-eligible, because it is
    * not an undoable change.
    */
+  function groupedUndoTitle(base, count) {
+    if (count < 2) return base;
+    const dualKey = "count:change:two";
+    const dual = VS.t(dualKey);
+    const changes = count === 2 && dual !== dualKey ? dual : VS.uiCount(count, "change");
+    return VS.t(base) + " · " + changes;
+  }
   VS.toast = function (message, action) {
     const el = toastEl();
     if (!el) return;
@@ -1166,7 +1173,7 @@
       if (toastCurrent && toastCurrent.isUndo) {
         undos.push(action.run);
         const base = toastCurrent.spec.baseTitle || toastCurrent.spec.title || msg;
-        const title = undos.length > 1 ? base + " · " + undos.length + " changes" : base;
+        const title = groupedUndoTitle(base, undos.length);
         const spec = Object.assign({}, toastCurrent.spec, {
           title,
           duration: flatDurationMs(toastWordCount([title, label]), true, false),
@@ -1177,8 +1184,7 @@
       const queuedUndo = toastQueue.find((e) => e.isUndo);
       if (queuedUndo) {
         queuedUndo.runs.push(action.run);
-        queuedUndo.title = queuedUndo.runs.length > 1
-          ? queuedUndo.baseTitle + " · " + queuedUndo.runs.length + " changes" : queuedUndo.baseTitle;
+        queuedUndo.title = groupedUndoTitle(queuedUndo.baseTitle, queuedUndo.runs.length);
         queuedUndo.duration = flatDurationMs(toastWordCount([queuedUndo.title, label]), true, false);
         queuedUndo.fingerprint = toastFingerprint(queuedUndo);
         return;
@@ -1267,10 +1273,10 @@
           <button class="btn" type="button" data-confirm="no"></button>
           <button class="btn btn-danger" type="button" data-confirm="yes"></button>
         </div>`;
-      dlg.querySelector("#confirmTitle").textContent = title;
-      dlg.querySelector("#confirmBody").textContent = body;
-      dlg.querySelector('[data-confirm="no"]').textContent = cancelLabel;
-      dlg.querySelector('[data-confirm="yes"]').textContent = confirmLabel;
+      dlg.querySelector("#confirmTitle").textContent = VS.t(title);
+      dlg.querySelector("#confirmBody").textContent = VS.t(body);
+      dlg.querySelector('[data-confirm="no"]').textContent = VS.t(cancelLabel);
+      dlg.querySelector('[data-confirm="yes"]').textContent = VS.t(confirmLabel);
 
       let answered = false;
       const answer = (yes) => {

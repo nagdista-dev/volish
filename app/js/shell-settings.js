@@ -40,12 +40,12 @@
   /* One live line per section, drawn from the settings themselves: the
      rail is where a learner sees where they stand before scrolling. */
   function summaries(st) {
-    const accent = (ACCENTS.find(([v]) => v === st.accent) || ACCENTS[0])[1];
-    const theme = (THEMES.find(([v]) => v === st.theme) || THEMES[0])[1];
+    const accent = VS.t((ACCENTS.find(([v]) => v === st.accent) || ACCENTS[0])[1]);
+    const theme = VS.t((THEMES.find(([v]) => v === st.theme) || THEMES[0])[1]);
     return {
-      "settings-lang": VS.profileSet() ? `${VS.myLevel()} · ${VS.dialectDisplayName(VS.myDialect()[0])}` : VS.t("Not chosen yet"),
-      "settings-learning": `${st.newPerDay} new a day · goal ${st.dailyGoal || "Off"}`,
-      "settings-sound": `${st.voice === "uk" ? "British" : "American"} · effects ${st.effects ? "on" : "off"}`,
+      "settings-lang": VS.profileSet() ? `${VS.myLevel()} · ${VS.t(VS.dialectDisplayName(VS.myDialect()[0]))}` : VS.t("Not chosen yet"),
+      "settings-learning": VS.msg("{count} a day · goal {goal}", { count: VS.uiCount(st.newPerDay, "new word"), goal: st.dailyGoal || VS.t("Off") }),
+      "settings-sound": VS.msg("{voice} · effects {state}", { voice: VS.t(st.voice === "uk" ? "British" : "American"), state: VS.t(st.effects ? "on" : "off") }),
       "settings-look": `${theme} · ${accent}`,
       "settings-online": "Auto-fill, grammar, Votube, today's word",
       "settings-data": "Backup, move, install",
@@ -60,14 +60,14 @@
   function settingsMarkup() {
     const st = VS.store.settings();
     const choice = (name, value, label) =>
-      html`<button type="button" data-action="setting" data-name="${name}" data-value="${value}" aria-pressed="${String(st[name]) === String(value)}">${label}</button>`;
+      html`<button type="button" data-action="setting" data-name="${name}" data-value="${value}" aria-pressed="${String(st[name]) === String(value)}">${VS.t(label)}</button>`;
 
     /* Label-left / control-right row; the hint is the small text under
        the label. app.js's setting action stores data-value as-is. Wide
        controls (quiz checks, swatches) take "settings-row-wide" so they
        stack under the label below 1200px instead of spilling the card. */
     const row = (label, hint, ctl, cls = "") =>
-      html`<div class="settings-row${cls ? " " + cls : ""}"><div class="settings-row-text"><b>${label}</b>${hint ? html`<small>${hint}</small>` : ""}</div><div class="settings-row-ctl">${ctl}</div></div>`;
+      html`<div class="settings-row${cls ? " " + cls : ""}"><div class="settings-row-text"><b>${VS.t(label)}</b>${hint ? html`<small>${VS.t(hint)}</small>` : ""}</div><div class="settings-row-ctl">${ctl}</div></div>`;
 
     /* Binary prefs are switches (role=switch, patterned on views/write.js);
        multi-way and tri-state prefs stay segmented. data-value is the
@@ -80,7 +80,7 @@
       const on = st[name] === true;
       const labelId = `settings-${name}-label`;
       const hintId = `settings-${name}-hint`;
-      return html`<div class="settings-row"><div class="settings-row-text"><b id="${labelId}">${label}</b>${hint ? html`<small id="${hintId}">${hint}</small>` : ""}</div><div class="settings-row-ctl"><button type="button" class="switch" id="settings-${name}-switch" role="switch" aria-checked="${on}" aria-labelledby="${labelId}"${hint ? html` aria-describedby="${hintId}"` : ""} data-action="setting" data-name="${name}" data-value="${!on}"><span class="switch-track"><span class="switch-thumb"></span></span></button></div></div>`;
+      return html`<div class="settings-row"><div class="settings-row-text"><b id="${labelId}">${VS.t(label)}</b>${hint ? html`<small id="${hintId}">${VS.t(hint)}</small>` : ""}</div><div class="settings-row-ctl"><button type="button" class="switch" id="settings-${name}-switch" role="switch" aria-checked="${on}" aria-labelledby="${labelId}"${hint ? html` aria-describedby="${hintId}"` : ""} data-action="setting" data-name="${name}" data-value="${!on}"><span class="switch-track"><span class="switch-thumb"></span></span></button></div></div>`;
     }
 
     const seg = (...btns) => html`<div class="seg">${btns}</div>`;
@@ -88,7 +88,7 @@
     /* Section heads are the shared .section-title (as on Practice) with
        one line under them; the h2 is what a jump scrolls to and focuses. */
     const secHead = (id, title, sub) =>
-      html`<div class="section-title settings-sec-title"><h2 id="${id}" tabindex="-1">${title}</h2></div><p class="hint settings-sec-hint">${sub}</p>`;
+      html`<div class="section-title settings-sec-title"><h2 id="${id}" tabindex="-1">${VS.t(title)}</h2></div><p class="hint settings-sec-hint">${VS.t(sub)}</p>`;
 
     const reminder = VS.store.reminder();
     /* The daily rhythm in one line, under the Learning heading: the
@@ -103,7 +103,7 @@
       </header>
       ${/* Chips use aria-pressed (the .chip pattern in components.css); the rail uses aria-current="location". syncActive() keeps both in step. */ ""}
       <div class="settings-chips chip-row" role="group" aria-label="Settings sections">
-        ${SECTIONS.map(([target, , chip]) => html`<button type="button" class="chip" data-action="settings-jump" data-target="${target}" aria-pressed="${activeSection === target}">${chip}</button>`)}
+        ${SECTIONS.map(([target, , chip]) => html`<button type="button" class="chip" data-action="settings-jump" data-target="${target}" aria-pressed="${activeSection === target}">${VS.t(chip)}</button>`)}
       </div>
 
       <section class="settings-sec" aria-labelledby="settings-lang">
@@ -126,9 +126,9 @@
           ${row("Round size", "",
             seg(choice("roundSize", 10, "10"), choice("roundSize", 20, "20"), choice("roundSize", 30, "30")))}
           ${row("Quiz questions", "",
-            html`<div class="checks">${QUIZ_TYPES.map(([v, l]) => html`<label class="check"><input type="checkbox" data-quiz-type value="${v}" ${(st.quizTypes || []).map((t) => t === "english" ? "wordmean" : t === "arabic" ? "meaning" : t).includes(v) ? VS.raw("checked") : ""}><span>${l}</span></label>`)}</div>`, "settings-row-wide")}
+            html`<div class="checks">${QUIZ_TYPES.map(([v, l]) => html`<label class="check"><input type="checkbox" data-quiz-type value="${v}" ${(st.quizTypes || []).map((t) => t === "english" ? "wordmean" : t === "arabic" ? "meaning" : t).includes(v) ? VS.raw("checked") : ""}><span>${VS.t(l)}</span></label>`)}</div>`, "settings-row-wide")}
           ${row("Study reminder", reminder ? "In your calendar: " + reminder + ". A new choice adds a new event — delete the old one in your calendar." : "A calendar event on the days and at the time you choose — a small file you open once.",
-            html`<button class="btn" type="button" data-action="daily-reminder">${icon("clock", "icon-sm")} ${reminder ? "Change the time or days" : "Choose a time and days"}</button>`)}
+            html`<button class="btn" type="button" data-action="daily-reminder">${icon("clock", "icon-sm")} ${VS.t(reminder ? "Change the time or days" : "Choose a time and days")}</button>`)}
           ${row("Break reminder", "",
             seg(choice("breakEvery", 25, "25 min"), choice("breakEvery", 50, "50 min"), choice("breakEvery", 0, "Off")))}
         </div>
@@ -154,16 +154,16 @@
         ${secHead("settings-look", "Look", "Your desk, as you like it.")}
         <div class="card settings-card">
           <div class="settings-preview study-surface" aria-hidden="true">
-            <div class="settings-preview-word"><span class="mark">borrow</span></div>
-            ${st.sound !== false ? html`<p class="settings-preview-ipa">/ˈbɒrəʊ/ · <i>May I borrow your pen?</i></p>` : ""}
+            <div class="settings-preview-word" dir="ltr" lang="en"><span class="mark">borrow</span></div>
+            ${st.sound !== false ? html`<p class="settings-preview-ipa" dir="ltr" lang="en">/ˈbɒrəʊ/ · <i>May I borrow your pen?</i></p>` : ""}
           </div>
           <div class="settings-row"><div class="settings-row-text"><b>Theme</b><small>Night is easier in a dark room. Auto follows your device. Printing and PDFs are always light.</small></div></div>
           <div class="settings-thumbs">
-            ${THEMES.map(([v, l, c]) => html`<button type="button" class="settings-thumb" data-action="setting" data-name="theme" data-value="${v}" aria-pressed="${String(st.theme) === v}"><span class="settings-thumb-prev ${c}"></span><span class="settings-thumb-label">${l}</span></button>`)}
+            ${THEMES.map(([v, l, c]) => html`<button type="button" class="settings-thumb" data-action="setting" data-name="theme" data-value="${v}" aria-pressed="${String(st.theme) === v}"><span class="settings-thumb-prev ${c}"></span><span class="settings-thumb-label">${VS.t(l)}</span></button>`)}
           </div>
           ${row("Text size", "", seg(choice("textScale", 1, "Normal"), choice("textScale", 1.12, "Large"), choice("textScale", 1.25, "Larger")))}
           ${row("Accent colour", "",
-            html`<span class="settings-swatches">${ACCENTS.map(([v, l]) => html`<button type="button" class="settings-swatch" data-action="setting" data-name="accent" data-value="${v}" aria-pressed="${st.accent === v}" aria-label="${l}"><i class="settings-swatch-disc sw-${v}"></i></button>`)}</span>`, "settings-row-wide")}
+            html`<span class="settings-swatches">${ACCENTS.map(([v, l]) => html`<button type="button" class="settings-swatch" data-action="setting" data-name="accent" data-value="${v}" aria-pressed="${st.accent === v}" aria-label="${VS.t(l)}"><i class="settings-swatch-disc sw-${v}"></i></button>`)}</span>`, "settings-row-wide")}
         </div>
       </section>
 
@@ -283,7 +283,7 @@
       const sum = summaries(VS.store.settings());
       return html`<div class="page settings-page view-enter">
         <nav class="settings-rail" aria-label="Settings sections">
-          ${SECTIONS.map(([target, label]) => html`<button class="settings-nav-item${target === "settings-reset" ? " is-reset" : ""}" type="button" data-action="settings-jump" data-target="${target}"${activeSection === target ? VS.raw(' aria-current="location"') : ""}><b>${label}</b><small>${sum[target]}</small></button>`)}
+          ${SECTIONS.map(([target, label]) => html`<button class="settings-nav-item${target === "settings-reset" ? " is-reset" : ""}" type="button" data-action="settings-jump" data-target="${target}"${activeSection === target ? VS.raw(' aria-current="location"') : ""}><b>${VS.t(label)}</b><small>${VS.t(sum[target])}</small></button>`)}
         </nav>
         <div class="settings-main">${settingsMarkup()}</div>
       </div>`;

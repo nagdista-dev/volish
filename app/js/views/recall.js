@@ -260,7 +260,7 @@
                  <p class="recall-gap">${gapText(w)}</p>
                  ${w.definition ? html`<p class="recall-clue"><span>Meaning</span>${w.definition}</p>` : ""}`
           : html`<p class="q-label">Which English word means…</p>
-                 <p class="recall-def recall-def-q">${cue.text || w.definition || w.sense}</p>`}
+                 <p class="recall-def recall-def-q" dir="ltr" lang="en">${cue.text || w.definition || w.sense}</p>`}
         ${w.sense ? html`<p class="hint">Sense: ${w.sense}</p>` : ""}
         ${hintMarkup(w)}
 
@@ -276,7 +276,7 @@
                 ${VS.ui.speakButton(w.word)}
               </div>
               ${VS.ui.ipa(w)}
-              ${!gap && w.example ? html`<p class="recall-example">${VS.ui.quote(w)}</p>` : ""}
+              ${!gap && w.example ? html`<p class="recall-example" dir="ltr" lang="en">${VS.ui.quote(w)}</p>` : ""}
               ${VS.ui.similar(w)}
               ${VS.ui.usage(w, 1)}
             </div>`
@@ -369,7 +369,7 @@
       : "";
     if (s.scope.kind === "quick") return VS.ui.summary({
       title: "Five minutes, well spent",
-      message: due ? html`${VS.plural(due, "word")} still due today — finish them when you have more time.` : "Nothing else is due today.",
+      message: due ? html`${VS.uiCount(due, "word")} still due today — finish them when you have more time.` : "Nothing else is due today.",
       stats: [
         { value: s.results.size, label: "words" },
         { value: counts.good + counts.easy, label: "remembered", tone: "good" },
@@ -386,7 +386,7 @@
     return VS.ui.summary({
       title: counts.again ? "Recall done" : "Every word came back",
       message: next
-        ? html`Next recall: ${VS.plural(next.count, "word")} ${VS.ui.whenText(next.date)}.`
+        ? html`Next recall: ${VS.uiCount(next.count, "word")} ${VS.ui.whenText(next.date)}.`
         : "Nothing else is scheduled yet.",
       stats: [
         { value: s.results.size, label: "recalled" },
@@ -483,7 +483,7 @@
         return restPage({
           title: "Nothing to recall right now",
           lead: next
-            ? html`Your next recall is <b>${VS.ui.whenText(next.date)}</b>: ${VS.plural(next.count, "word")}.`
+            ? html`Your next recall is <b>${VS.ui.whenText(next.date)}</b>: ${VS.uiCount(next.count, "word")}.`
             : "Add words to your library — they come back here on their recall days.",
           tally: next ? [
             { value: VS.cap(VS.ui.whenText(next.date)), label: "Next recall" },

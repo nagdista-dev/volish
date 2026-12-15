@@ -884,10 +884,14 @@ def check_custom_properties(errors: list[str]) -> None:
 #     R1 leaves them alone. Known limit: aliasing or concatenation
 #     (`const a = w.arabic`) evades a line-based scan — review catches it.
 # R2: no Arabic-script literal (or \u06XX escape) in the scanned code
-#     surfaces, except the allowlist below, comment text (// lines and
+#     surfaces (views/, core/, shell-*.js, app.js, page/404/offline
+#     HTML — extended to core/ + shell-*.js by the 2026-12-16 review
+#     fix), except the allowlist below, comment text (// lines and
 #     /* … */ spans are stripped before scanning), and the named data
-#     exclusion (ARABIC_R2_DATA_EXCLUDED). No whole-file exemptions for
-#     code: every .js home in the scan stays scanned line by line.
+#     exclusion (ARABIC_R2_DATA_EXCLUDED: app/data/ui-ar.json IS in the
+#     candidate list and is skipped only by that named set, so removing
+#     the set entry makes fixture (m) fail). No whole-file exemptions
+#     for code: every .js home in the scan stays scanned line by line.
 # R3: no `cardFront` token anywhere under assets/js/ — Arabic-first
 #     study cards are abolished.
 # R4: banned docs claims in the app docs (never ../management).
@@ -967,6 +971,94 @@ ARABIC_R2_ALLOWLIST = [
     {"file": "app/js/views/shared.js", "pattern": r"^const JOIN = "},
     # \u06XX escape forms of the same detection ranges in shared.js.
     {"file": "app/js/views/shared.js", "pattern": r"\\u06[0-9A-Fa-f]{2}"},
+    # ── core/ + shell-*.js, scan extended by the 2026-12-16 review fix.
+    # Every pre-existing Arabic-script / \u06XX line in core/ is a
+    # detection, normalization, parsing or dialect-data line, pinned
+    # here by its exact full line (file + needle, never whole-file).
+    # shell-*.js had no Arabic-script lines at extension time, so
+    # there is nothing of theirs to pin. Per-file reasons:
+    # app/js/core/ai-prompt.js — Arabic field-name aliases parsed from AI answers, Arabic 'no value' phrases, Arabic script-range test (detection/parsing, never rendered).
+    # app/js/core/autofill.js — Arabic script-range test, letter folds, Arabic-comma split and article stripping on learner/AI Arabic text (normalization, never rendered).
+    # app/js/core/importer.js — Arabic CSV header aliases and header key folding (parsing learner files, never rendered).
+    # app/js/core/learner-profile.js — Dialect catalogue rows and per-dialect sample phrases — the pre-existing dialect-data home (AI-prompt dialect anchors).
+    # app/js/core/pair-parse.js — Word-character range including the Arabic block (parsing learner text).
+    # app/js/core/share.js — Keep-only-real-Arabic guard regex on shared word data.
+    # app/js/core/vs.js — arKey diacritic/letter folds, meaningTier Arabic particles/stems, 'no value' phrases, Arabic-comma tag split, Arabic question-mark sentence tests (normalization/detection, never rendered).
+    {"file": 'app/js/core/ai-prompt.js', "needle": 'word: "word", headword: "word", arabic: "arabic", "arabic meaning": "arabic", meaning: "arabic", "المعنى": "arabic", "عربي": "arabic",'},  # :242
+    {"file": 'app/js/core/ai-prompt.js', "needle": 'const AI_NONE = /^(?:—|–|-|n\\/?a|none|null|nil|nothing|لا يوجد|لا|غير متاح|<.*>)$/i;'},  # :255
+    {"file": 'app/js/core/ai-prompt.js', "needle": 'const hasArabic = (s) => /[\\u0600-\\u06FF]/.test(s || "");'},  # :256
+    {"file": 'app/js/core/ai-prompt.js', "needle": 'const m = /^\\s*(?:[-*•]|\\u274C|\\u2705)?\\s*\\**\\s*([A-Za-z\\u0600-\\u06FF ]{2,24}?)\\s*\\**\\s*[:：]\\s*(.+)$/.exec(line);'},  # :300
+    {"file": 'app/js/core/autofill.js', "needle": 'const hasArabic = (s) => /[\u0600-ۿ]/.test(s || "");'},  # :42
+    {"file": 'app/js/core/autofill.js', "needle": 'let w = String(a || "").replace(/[ً-ْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")'},  # :185
+    {"file": 'app/js/core/autofill.js', "needle": '.trim().replace(/^ال/, "");'},  # :186
+    {"file": 'app/js/core/autofill.js', "needle": 'if (w.length > 3 && /[يا]$/.test(w)) w = w.slice(0, -1);           // تحدي → تحد'},  # :187
+    {"file": 'app/js/core/autofill.js', "needle": 'if (w.length > 3 && /^[يتان]/.test(w)) w = w.slice(1);              // يتلقى → تلق'},  # :188
+    {"file": 'app/js/core/autofill.js', "needle": 'String(t || "").replace(/[.。]+$/, "").split(/[,،;؛]/).forEach((part) => {'},  # :273
+    {"file": 'app/js/core/autofill.js', "needle": 'const p = part.trim().replace(/^(أن|ان)\\s+/, "");'},  # :274
+    {"file": 'app/js/core/autofill.js', "needle": 'if (/^to\\s/i.test(term(m))) ar = ar.trim().replace(/^ل(?=[ء-ي]{3})/, "");'},  # :375
+    {"file": 'app/js/core/importer.js', "needle": 'arabic: ["arabic", "ar", "translation", "arabicmeaning", "meaningar", "عربي", "المعنى", "الترجمة"],'},  # :33
+    {"file": 'app/js/core/importer.js', "needle": 'antonyms: ["antonyms", "antonym", "opposites", "opposite", "oppositewords", "عكس"],'},  # :36
+    {"file": 'app/js/core/importer.js', "needle": 'mistakeWrong: ["wrong", "wrongsentence", "commonmistake", "mistake", "خطأ"],'},  # :39
+    {"file": 'app/js/core/importer.js', "needle": 'mistakeRight: ["right", "rightsentence", "correct", "correctsentence", "الصواب"],'},  # :40
+    {"file": 'app/js/core/importer.js', "needle": 'mistakeWhy: ["why", "reason", "rule", "explanation", "السبب"],'},  # :41
+    {"file": 'app/js/core/importer.js', "needle": 'const key = (s) => String(s).toLowerCase().replace(/[^a-z\u0600-ۿ]/g, "");'},  # :49
+    {"file": 'app/js/core/learner-profile.js', "needle": '["msa", "clear Modern Standard Arabic (الفصحى)", "الفصحى"],'},  # :22
+    {"file": 'app/js/core/learner-profile.js', "needle": '["eg", "Egyptian Arabic (العامية المصرية)", "مصر"],'},  # :23
+    {"file": 'app/js/core/learner-profile.js', "needle": '["sa", "Saudi Arabic (اللهجة السعودية / النجدية والحجازية)", "السعودية"],'},  # :24
+    {"file": 'app/js/core/learner-profile.js', "needle": '["ae", "Emirati Arabic (اللهجة الإماراتية)", "الإمارات"],'},  # :25
+    {"file": 'app/js/core/learner-profile.js', "needle": '["kw", "Kuwaiti Arabic (اللهجة الكويتية)", "الكويت"],'},  # :26
+    {"file": 'app/js/core/learner-profile.js', "needle": '["qa", "Qatari Arabic (اللهجة القطرية)", "قطر"],'},  # :27
+    {"file": 'app/js/core/learner-profile.js', "needle": '["bh", "Bahraini Arabic (اللهجة البحرينية)", "البحرين"],'},  # :28
+    {"file": 'app/js/core/learner-profile.js', "needle": '["om", "Omani Arabic (اللهجة العمانية)", "عُمان"],'},  # :29
+    {"file": 'app/js/core/learner-profile.js', "needle": '["ye", "Yemeni Arabic (اللهجة اليمنية)", "اليمن"],'},  # :30
+    {"file": 'app/js/core/learner-profile.js', "needle": '["iq", "Iraqi Arabic (اللهجة العراقية)", "العراق"],'},  # :31
+    {"file": 'app/js/core/learner-profile.js', "needle": '["sy", "Syrian Arabic (اللهجة الشامية السورية)", "سوريا"],'},  # :32
+    {"file": 'app/js/core/learner-profile.js', "needle": '["lb", "Lebanese Arabic (اللهجة اللبنانية)", "لبنان"],'},  # :33
+    {"file": 'app/js/core/learner-profile.js', "needle": '["jo", "Jordanian Arabic (اللهجة الأردنية)", "الأردن"],'},  # :34
+    {"file": 'app/js/core/learner-profile.js', "needle": '["ps", "Palestinian Arabic (اللهجة الفلسطينية)", "فلسطين"],'},  # :35
+    {"file": 'app/js/core/learner-profile.js', "needle": '["sd", "Sudanese Arabic (اللهجة السودانية)", "السودان"],'},  # :36
+    {"file": 'app/js/core/learner-profile.js', "needle": '["ly", "Libyan Arabic (اللهجة الليبية)", "ليبيا"],'},  # :37
+    {"file": 'app/js/core/learner-profile.js', "needle": '["tn", "Tunisian Arabic (الدارجة التونسية)", "تونس"],'},  # :38
+    {"file": 'app/js/core/learner-profile.js', "needle": '["dz", "Algerian Arabic (الدارجة الجزائرية)", "الجزائر"],'},  # :39
+    {"file": 'app/js/core/learner-profile.js', "needle": '["ma", "Moroccan Arabic (الدارجة المغربية)", "المغرب"],'},  # :40
+    {"file": 'app/js/core/learner-profile.js', "needle": '["mr", "Hassaniya Arabic of Mauritania (الحسانية)", "موريتانيا"],'},  # :41
+    {"file": 'app/js/core/learner-profile.js', "needle": '["so", "the Arabic used in Somalia (simple Modern Standard Arabic)", "الصومال"],'},  # :42
+    {"file": 'app/js/core/learner-profile.js', "needle": '["dj", "the Arabic used in Djibouti (simple Modern Standard Arabic)", "جيبوتي"],'},  # :43
+    {"file": 'app/js/core/learner-profile.js', "needle": '["km", "the Arabic used in Comoros (simple Modern Standard Arabic)", "جزر القمر"],'},  # :44
+    {"file": 'app/js/core/learner-profile.js', "needle": 'eg: { want: "عايز", now: "دلوقتي", very: "أوي", yes: "عايز أروح", no: "أريد الذهاب" },'},  # :254
+    {"file": 'app/js/core/learner-profile.js', "needle": 'sa: { want: "أبغى", now: "الحين", very: "مرة", yes: "أبغى أروح", no: "أريد الذهاب" },'},  # :255
+    {"file": 'app/js/core/learner-profile.js', "needle": 'ae: { want: "أبغي", now: "الحين", very: "وايد", yes: "أبغي أروح", no: "أريد الذهاب" },'},  # :256
+    {"file": 'app/js/core/learner-profile.js', "needle": 'kw: { want: "أبي", now: "الحين", very: "وايد", yes: "أبي أروح", no: "أريد الذهاب" },'},  # :257
+    {"file": 'app/js/core/learner-profile.js', "needle": 'qa: { want: "أبي", now: "الحين", very: "وايد", yes: "أبي أروح", no: "أريد الذهاب" },'},  # :258
+    {"file": 'app/js/core/learner-profile.js', "needle": 'bh: { want: "أبي", now: "الحين", very: "وايد", yes: "أبي أروح", no: "أريد الذهاب" },'},  # :259
+    {"file": 'app/js/core/learner-profile.js', "needle": 'om: { want: "أبغي", now: "الحين", very: "واجد", yes: "أبغي أروح", no: "أريد الذهاب" },'},  # :260
+    {"file": 'app/js/core/learner-profile.js', "needle": 'iq: { want: "أريد", now: "هسّه", very: "كلش", yes: "أريد أروح", no: "أرغب في الذهاب" },'},  # :261
+    {"file": 'app/js/core/learner-profile.js', "needle": 'sy: { want: "بدي", now: "هلّق", very: "كتير", yes: "بدي روح", no: "أريد أن أذهب" },'},  # :262
+    {"file": 'app/js/core/learner-profile.js', "needle": 'lb: { want: "بدي", now: "هلأ", very: "كتير", yes: "بدي روح", no: "أريد أن أذهب" },'},  # :263
+    {"file": 'app/js/core/learner-profile.js', "needle": 'jo: { want: "بدي", now: "هلأ", very: "كتير", yes: "بدي روح", no: "أريد أن أذهب" },'},  # :264
+    {"file": 'app/js/core/learner-profile.js', "needle": 'ps: { want: "بدي", now: "هلأ", very: "كتير", yes: "بدي روح", no: "أريد أن أذهب" },'},  # :265
+    {"file": 'app/js/core/learner-profile.js', "needle": 'sd: { want: "داير", now: "هسّي", very: "شديد", yes: "داير أمشي", no: "أريد الذهاب" },'},  # :266
+    {"file": 'app/js/core/learner-profile.js', "needle": 'ma: { want: "بغيت", now: "دابا", very: "بزاف", yes: "بغيت نمشي", no: "أريد الذهاب" },'},  # :267
+    {"file": 'app/js/core/learner-profile.js', "needle": 'dz: { want: "نحب", now: "دروك", very: "بزاف", yes: "نحب نروح", no: "أريد الذهاب" },'},  # :268
+    {"file": 'app/js/core/learner-profile.js', "needle": 'tn: { want: "نحب", now: "توّا", very: "برشا", yes: "نحب نمشي", no: "أريد الذهاب" },'},  # :269
+    {"file": 'app/js/core/learner-profile.js', "needle": 'ly: { want: "نبي", now: "توا", very: "هلبا", yes: "نبي نمشي", no: "أريد الذهاب" },'},  # :270
+    {"file": 'app/js/core/pair-parse.js', "needle": '.replace(/[^\\w\\u00C0-\\u024F\\u0600-\\u06FF ]+/g, " ")'},  # :28
+    {"file": 'app/js/core/share.js', "needle": 'if (w.arabic && !/[\u0600-ۿ]/.test(w.arabic)) delete w.arabic;    // only real Arabic is kept as Arabic'},  # :78
+    {"file": 'app/js/core/vs.js', "needle": '.replace(/[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]/g, "")'},  # :47
+    {"file": 'app/js/core/vs.js', "needle": '.replace(/[أإآٱ]/g, "ا")'},  # :48
+    {"file": 'app/js/core/vs.js', "needle": '.replace(/ى/g, "ي")'},  # :49
+    {"file": 'app/js/core/vs.js', "needle": '.replace(/ة/g, "ه")'},  # :50
+    {"file": 'app/js/core/vs.js', "needle": '.replace(/[.,،؛;:!?؟\'"“”‘’()\\[\\]{}<>\\/\\\\|+\\-_=*&^%$#@~`]/g, " ")'},  # :51
+    {"file": 'app/js/core/vs.js', "needle": '.replace(/^ال(?=\\S{3,})/, "");'},  # :55
+    {"file": 'app/js/core/vs.js', "needle": 'const MT_AR_PARTICLES = new Set(("في من إلى الي على علي عن ما لا هو هي أن إن ان").split(" "));'},  # :92
+    {"file": 'app/js/core/vs.js', "needle": 'if (w.startsWith("ال")) w = w.slice(2);'},  # :95
+    {"file": 'app/js/core/vs.js', "needle": 'if (w.length > 3 && /^[يتان]/.test(w)) w = w.slice(1);'},  # :96
+    {"file": 'app/js/core/vs.js', "needle": 'if (w.length > 3 && /[يا]$/.test(w)) w = w.slice(0, -1);'},  # :97
+    {"file": 'app/js/core/vs.js', "needle": 'const NO_VALUE = /^(?:—|–|-|n\\/?a|none|null|nil|nothing|لا يوجد|لا|غير متاح|<.*>)$/i;'},  # :217
+    {"file": 'app/js/core/vs.js', "needle": 'VS.parseTags = (text) => [...new Set(String(text || "").split(/[,;،#]+/).map((t) => t.trim()).filter(Boolean))].slice(0, 12);'},  # :323
+    {"file": 'app/js/core/vs.js', "needle": 'if (/[?!؟]$/.test(t)) return false;'},  # :629
+    {"file": 'app/js/core/vs.js', "needle": 'const first = s.match(/^[^.!?\\u061F]+[.!?\\u061F]+/);'},  # :640
+    {"file": 'app/js/core/vs.js', "needle": 'const sentences = (s.match(/[.!?\\u061F]+/g) || []).length;'},  # :641
 ]
 # The Arabic UI catalogue is a DATA file, not code: R2 scans code homes
 # for display literals, and pinning ~1,200 catalogue entries one by one
@@ -1055,11 +1147,16 @@ def check_arabic_display(errors: list[str]) -> None:
     # R2 — Arabic-script literals.
     r2_files = (
         sorted((ROOT / "app" / "js" / "views").glob("*.js"))
-        + [ROOT / "app" / "js" / "shell-settings.js",
-           ROOT / "app" / "js" / "app.js",
+        + sorted((ROOT / "app" / "js" / "core").glob("*.js"))
+        + sorted((ROOT / "app" / "js").glob("shell-*.js"))
+        + [ROOT / "app" / "js" / "app.js",
            ROOT / "app" / "offline.html",
            ROOT / "app" / "404.html",
-           ROOT / "app" / "page.html"]
+           ROOT / "app" / "page.html",
+           # In the candidate list on purpose: skipped only by the
+           # named ARABIC_R2_DATA_EXCLUDED set below, so the exclusion
+           # does real, test-covered work (fixture (m) fails without it).
+           ROOT / "app" / "data" / "ui-ar.json"]
     )
     for f in r2_files:
         if not f.exists():

@@ -9,7 +9,10 @@ fixture (mock content only; tools/ is not shipped or scanned):
   (d) Arabic-script text in a // comment passes R2,
   (k) the six pinned bilingual splash lines pass R2 in page.html,
   (l) a new Arabic literal in page.html still fails R2,
-  (m) Arabic in the ui-ar.json catalogue passes by data exclusion.
+  (m) Arabic in the ui-ar.json catalogue passes by data exclusion
+      (the file IS an R2 candidate, skipped only by the named set),
+  (n) an Arabic literal in app/js/core/nav.js fails R2 (core scanned),
+  (o) an allowlisted core detection line passes R2 (exact needle pin).
 
     python3 tools/tests/test_arabic_gate.py   (tools/check.py runs it too)
 """
@@ -139,9 +142,10 @@ expect("(j) popHelpLine passes R1, stray .arabic in word-pop fails R1",
 # (l) any NEW Arabic literal in page.html (a seventh line, a sticker)
 #     still fails R2 — the pins are exact, never a file exemption;
 # (m) Arabic inside the ui-ar.json catalogue passes BY EXCLUSION:
-#     ARABIC_R2_DATA_EXCLUDED names it as data, not a code home. The
-#     pass is documented behaviour, not a hole: every .js home above
-#     stays scanned.
+#     the file is in the R2 candidate list and skipped only because
+#     ARABIC_R2_DATA_EXCLUDED names it as data (removing the set entry
+#     makes this fixture fail — the exclusion does real work). Every
+#     .js home above stays scanned.
 SPLASH_KEYS = ("opening", "words", "plan", "ready", "timeout", "failed")
 splash_lines = []
 for _line in (ROOT / "app" / "page.html").read_text(encoding="utf-8").splitlines():
@@ -158,6 +162,17 @@ expect("(l) new Arabic literal in page.html fails R2", any("page.html:7" in e fo
 errors = run_fixture({"app/data/ui-ar.json": '{"Home": "' + AR_WORD + '"}\n'})
 r2 = [e for e in errors if "R2" in e]
 expect("(m) Arabic in ui-ar.json catalogue passes by data exclusion", not r2, "; ".join(r2))
+
+# (n) the R2 scan now covers app/js/core/*.js: an Arabic literal in
+#     core/nav.js fails; (o) the exact allowlisted autofill detection
+#     line (script-range regex, full-line needle pin) passes.
+errors = run_fixture({"app/js/core/nav.js": f'const z = "{AR_WORD}";\n'})
+r2 = [e for e in errors if "R2" in e]
+expect("(n) Arabic literal in core/nav.js fails R2", any("nav.js:1" in e for e in r2), "; ".join(r2))
+errors = run_fixture({"app/js/core/autofill.js":
+    'const hasArabic = (s) => /[' + "\u0600-\u06ff" + ']/.test(s || "");\n'})
+r2 = [e for e in errors if "R2" in e]
+expect("(o) allowlisted core detection line passes R2", not r2, "; ".join(r2))
 
 print(f"arabic-gate FAILED: {len(fails)} check(s)" if fails else "arabic-gate OK")
 sys.exit(1 if fails else 0)

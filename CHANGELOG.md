@@ -51,6 +51,11 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   is now visible in light themes, and printing from any screen uses one
   shared paper layout. Intentional visual changes are listed in
   `design-system/VISUAL_REPORT.md`.
+- Round 3 (closeout): the same pass, locked in — a slightly deeper focus
+  ring in light themes, the Claude provider tile a touch deeper, night
+  hint text a touch brighter (all contrast-verified), dead styles removed,
+  and the design gate now runs automatically on every push (CI) so the
+  system cannot drift again. Nothing you learned moves.
 
 - Votube's channel strip is now a row of channel pictures: All channels
   comes first, then your channels, with a blue dot for unwatched videos

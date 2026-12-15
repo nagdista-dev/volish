@@ -30,3 +30,12 @@ The new gate fails a raw value only when it equals a token exactly (line-height/
 
 ## D-009 Website reset subset kept
 site.css's reset subset diverges from base.css deliberately (Arabic body voice, lh-guide, 68ch, header scroll-padding, smooth scroll). Loading base.css would require overriding most of it. Kept + documented in site.css header. design-system/ itself is kept as the unification record (D-003 TBD resolved: keep, it is process history, not a second system doc).
+
+## D-010 (Round 3) Level picker: keep native radios, no wrap restoration
+Audit C1 evidence: both variants are label-wrapped native `input[type=radio]` (core `VS.levelPicker`, started native at start, profile rail converted Round 2); no keydown handler touches them. APG prefers native semantics where they exist; wrap/Home/End are pattern guidance for custom widgets, not WCAG requirements. Parity: wallet radios also native-no-wrap; wrap stays only on genuinely custom widgets (profile tabs, filtered dialect list). Screen-reader checked state cannot drift with native inputs. Rejected: restoring the old radiogroup wrap (would create a third bespoke keyboard model for one widget; cost is bounded at 6 stops with Tab re-entry).
+
+## D-011 (Round 3) Contrast: expanded gate + three minimal retunes + documented exclusions
+Full 9-accent × light/night matrix (script, Audit A2 pairs): every text pair ≥4.5 already except provider-claude on its soft (3.94). Light `--focus-ring` mix 72%→80% (worst soft ground 2.79→3.26). Retunes: night `--ink-3` #a3a097→#a8a59c (ink-3/mark-soft 4.53→4.81), light `--provider-claude` #bc5835→#a54d2f (3.94→4.88 on soft), violet-night `--brand-fill-hover` #7b63d2→#7760cc (4.61→4.85). All expanded pairs now gated in `check_a11y_floors`. Deliberately ungated: `--mark`/`--line-soft` decorative grounds (1.30/1.79; text on them gated), night `--brand-fill` fills (2.36–2.95; labelled, `--chart-brand` gated instead), `--focus-ring` on `--brand-fill` (ring sits outside the fill; adjacent ground is the surface). Worst over expanded set: text 4.69:1, focus 3.26:1.
+
+## D-012 (Round 3) tap-word-common deleted, not documented
+Audit C4: producer in `VS.ui.tapWords` with zero CSS rules and zero JS consumers since the articles rebuild (5467801) removed its quieter-underline rule; Round 2 retained it only because the test asserted the producer string (circular). Deleted with its stale comment; test repointed to behaviour (tappable + is-single, dead class absent). The named hook already exists (`data-action="word-pop"` + `data-word`).

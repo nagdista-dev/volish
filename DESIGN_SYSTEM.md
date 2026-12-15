@@ -10,7 +10,7 @@ system can be found from the repo root).
 | Where every token/component lives; the gate | [docs/design/design-system.md](docs/design/design-system.md) |
 | Token values and type tiers | [docs/design/tokens-and-type.md](docs/design/tokens-and-type.md) |
 | Agent rules (reuse, never invent a look) | [docs/AGENT-DESIGN.md](docs/AGENT-DESIGN.md) |
-| See it: every token, variant and state rendered live | [design-system/style-guide.html](design-system/style-guide.html) |
+| See it: representative specimens consuming the real tokens live | [design-system/style-guide.html](design-system/style-guide.html) |
 | How the unification was audited and executed | [design-system/AUDIT.md](design-system/AUDIT.md) · [design-system/LEGACY.md](design-system/LEGACY.md) · [design-system/DECISIONS.md](design-system/DECISIONS.md) |
 
 ## The short version
@@ -21,8 +21,9 @@ system can be found from the repo root).
   z-index/breakpoints, exact-match literals (leading/tracking/spacing),
   font-size/font-family mapping, pure-literal shadows, motion-token
   durations/easings, `!important` media sanction, ID-selector ban and
-  unused tokens — plus WCAG AA contrast for the core pairs, all sixteen
-  accent blocks and the focus ring on every common surface.
+  unused tokens — plus WCAG AA contrast for the core pairs, every accent
+  in both modes (9 colours × light/Night) and the focus ring on every
+  common surface (Round 3 expanded the pair set; see the gate table).
 - **One component set:** buttons/chips/cards/badges/level-picker/
   summary/word-rows in `components.css`, overlays (sheets, toasts,
   confirm, settings, reminder) in `overlays.css`, fields + field-select

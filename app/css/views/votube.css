@@ -84,9 +84,7 @@
   display: grid; justify-items: start; gap: var(--s-2);
   max-width: 54ch; margin-top: var(--s-5);
 }
-.votube-permission-note h2 {
-  margin: 0; font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-tight); letter-spacing: var(--track-head);
-}
+.votube-permission-note h2 { margin: 0; }
 .votube-permission-note p { margin: 0; color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-relaxed); text-wrap: pretty; }
 .votube-permission-note .btn { margin-top: var(--s-2); }
 

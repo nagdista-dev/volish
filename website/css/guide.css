@@ -51,6 +51,8 @@ html[lang="ar"] .verdict h2 { font-size: calc(var(--text-xl) * var(--arabic-scal
 html[lang="ar"] .verdict h3 { font-size: calc(var(--text-lg) * var(--arabic-scale)); line-height: var(--lh-145); }
 html[lang="ar"] .app-card h3 { font-size: calc(var(--text-lg) * var(--arabic-scale)); line-height: var(--lh-145); }
 html[lang="ar"] .related h3 { font-size: calc(var(--text-lg) * var(--arabic-scale)); line-height: var(--lh-145); }
+html[lang="ar"] .final h2 { font-size: calc(var(--text-xl) * var(--arabic-scale)); line-height: var(--lh-145); }
+html[lang="ar"] .steps h3 { font-size: calc(var(--text-lg) * var(--arabic-scale)); line-height: var(--lh-145); }
 
 /* ── The headline block ───────────────────────────────────────────────── */
 .article-head {

@@ -125,7 +125,7 @@
 .wk-numbers dt { font-size: var(--text-sm); color: var(--ink-2); }
 .wk-numbers dd { margin: 0; font-family: var(--font-body); font-size: var(--text-2xl); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; }
 .wk-numbers dd small { font-family: var(--font-body); font-size: var(--text-sm); color: var(--ink-2); }
-.wk-delta { font-size: var(--text-xs); color: var(--ink-3); }
+.wk-delta { display: block; font-size: var(--text-xs); color: var(--ink-3); } /* block: keeps its own line inside <dd> (Round 3 axe fix) */
 @media (min-width: 600px) { .wk-numbers { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); } .wk-numbers > div:last-child:nth-child(odd) { grid-column: auto; } }
 .wk-note { display: flex; gap: var(--s-2); align-items: baseline; padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--note-soft); color: var(--note-ink); line-height: var(--lh-normal); }
 .wk-note .icon { flex: none; transform: translateY(2px); }

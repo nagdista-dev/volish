@@ -1661,9 +1661,9 @@
       const days = [1, 3, 7, 14, 30, 60];
       const at = Math.max(0, Math.min(6, box || 0));
       const label = at ? "On the ruler: day " + days[at - 1] + " of 1, 3, 7, 14, 30, 60" : "Not on the ruler yet";
-      return html`<ol class="ruler-mini ${compact ? "is-compact" : ""}" role="img" aria-label="${label}">${days.map((d, i) => {
+      return html`<ol class="ruler-mini ${compact ? "is-compact" : ""}" aria-label="${label}">${days.map((d, i) => {
         const cls = i + 1 === at ? "is-now" : i + 1 < at ? "is-past" : "";
-        return html`<li class="${cls}">${compact ? "" : html`<b>${d}</b>`}</li>`;
+        return html`<li class="${cls}" aria-hidden="true">${compact ? "" : html`<b>${d}</b>`}</li>`;
       })}</ol>`;
     },
     levelBadge: (w) => (w.level ? html`<span class="badge ${VS.levelGroup(w.level)}" title="CEFR level">${w.level}</span>` : ""),

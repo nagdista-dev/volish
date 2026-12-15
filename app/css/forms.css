@@ -76,7 +76,6 @@
    ~13px; and form fields use 16px+, or iPhone zooms the page on focus. */
 @media (pointer: coarse), (max-width: 599px) {
   .btn, .seg button, .icon-btn { min-height: var(--tap); }
-  .more-ex-items .speak-btn { width: 44px; height: var(--tap); }
   .brand { min-height: var(--tap); }
   .check { min-height: var(--tap); }
   .check input { width: 22px; height: 22px; }

@@ -494,23 +494,6 @@
 
 /* ── Phones ────────────────────────────────────────────────────── */
 @media (max-width: 599px) {
-  .options { grid-template-columns: 1fr; gap: var(--s-2); }
-  .option { min-height: var(--row-lg); padding: var(--s-25) var(--s-3); gap: var(--s-25); border-width: 1px; grid-template-columns: 30px minmax(0, 1fr) 18px; }
-  .option kbd.opt-key { width: 30px; height: 30px; border-radius: var(--r-md); background: var(--paper); }
-  .opt-num { display: none; }
-  .opt-letter { display: inline; }
-  /* Once answered, the two rows that carry meaning (your pick, the right
-     answer) are enough; the explanation follows right below them. */
-  .options.is-resolved .option:not(.is-right):not(.is-wrong) { display: none; }
-  .q-def, .q-sentence { font-size: var(--text-lg); }
-  .match-board { padding: var(--s-3); gap: var(--s-3); }
-  .match-status { flex-basis: 200px; min-height: calc(var(--text-md) * 1.45 * 3); }   /* a long definition wraps further here; the count keeps the first line */
-  .match-grid { gap: var(--s-2); grid-template-rows: repeat(var(--match-rows, 6), minmax(58px, auto)); }
-  .match-cols-head { gap: var(--s-2); padding-inline: var(--s-3); }
-  .match-col { gap: var(--s-2); }
-  .tile { min-height: var(--field-lg); padding: var(--s-2) var(--s-3); grid-template-columns: minmax(0, 1fr) 18px; }
-  /* The learned word keeps its size; the definition steps down with it. */
-  .tile-deftext { font-size: var(--text-sm); line-height: var(--lh-compact); }
   .summary { padding-top: var(--s-4); gap: var(--s-4); }
   .summary-main { gap: var(--s-4); }
   .summary h1 { font-size: var(--text-2xl); }

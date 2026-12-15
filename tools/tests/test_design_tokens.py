@@ -112,6 +112,10 @@ def a11y(overrides):
     return run_fixture(overrides, lambda e, w: check.check_a11y_floors(e, w))
 
 
+def cascade(overrides):
+    return run_fixture(overrides, lambda e, w: check.check_cascade_order(e))
+
+
 # (i) Hex outside tokens.css in app-core is a violation; benign passes.
 errors, _ = design({"app/css/components.css": ".bad { color: #ff0000; }\n"})
 expect("(i) hex in app-core fails",
@@ -389,6 +393,21 @@ expect("(xxvi) two h1 elements fail",
 errors, _ = syspages({"app/404.html": syspage().replace("</body>", '<script src="/x.js"></script></body>')})
 expect("(xxvii) external script on system page fails",
        any("external script" in e for e in errors), "; ".join(errors))
+
+# (xxviii) Round 3 cascade gate: a @media rule in an earlier-loaded file with
+# a different value than a later base rule for the same selector fails (the
+# quiz-options phone bug class); equal values pass.
+errors, _ = cascade({
+    "app/css/components.css": "@media (max-width: 599px) { .x { padding: 0; } }\n",
+    "app/css/system.css": ".x { padding: 4px; }\n",
+})
+expect("(xxviii) media-before-base cascade fails",
+       any("cascade" in e for e in errors), "; ".join(errors))
+errors, _ = cascade({
+    "app/css/components.css": "@media (max-width: 599px) { .x { padding: 4px; } }\n",
+    "app/css/system.css": ".x { padding: 4px; }\n",
+})
+expect("(xxviii2) equal-value media-before-base passes", not errors, "; ".join(errors))
 
 print(f"design-tokens FAILED: {len(fails)} check(s)" if fails else "design-tokens OK")
 sys.exit(1 if fails else 0)

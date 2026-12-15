@@ -1583,6 +1583,133 @@ def check_unused_tokens(errors: list[str]) -> None:
                 f"app/css/tokens.css: token {name} is defined but never used outside tokens.css — delete it or use it")
 
 
+def check_cascade_order(errors: list[str]) -> None:
+    """Round 3 cascade gate: a responsive @media/@container rule must not
+    load before a base rule for the same selector with a different value
+    for the same property — the later base would silently win at every
+    width (the quiz-options phone bug: components.css ≤599px rules lost to
+    activities.css's later 2-column base). Print/forced-colors/reduced-motion
+    blocks are exempt (system.css floors load last by design). Documented
+    proven-safe overlaps live in CASCADE_ALLOWLIST with reasons."""
+    cascade_allowlist = {
+        # system.css tap floor (44px) intentionally caps these shell rows;
+        # dock bar is height-fixed and links stretch, rail profile content
+        # is ≥52px tall at desktop — captures identical (Round 3 sweep).
+        (".dock-link", "min-height"): "system tap floor wins; dock bar is height-fixed",
+        (".nav-profile", "min-height"): "system tap floor wins; content height governs at desktop",
+        (".nav-rail", "z-index"): "system base z-bar wins; rail/dock never co-exist ≥1024px",
+        # motion.css transition list is a superset for background-color;
+        # its transform transition is inert on phone dock icons.
+        (".dock-ico", "transition"): "motion base transition superset wins; harmless",
+        # word-card.css:337 text-variant base intentionally supersedes the
+        # 311/316 square sizing; word captures identical to pre-Round-2.
+        (".word-hear", "width"): "text-variant base intentionally supersedes square sizing",
+        (".word-hear", "height"): "text-variant base intentionally supersedes square sizing",
+    }
+    tokens_path = ROOT / "app" / "css" / "tokens.css"
+    root_props: dict[str, str] = {}
+    if tokens_path.exists():
+        toks = _strip_css_comments(tokens_path.read_text(encoding="utf-8"))
+        root_props, _ = _css_custom_properties(_first_css_block(toks, r":root\s*\{"))
+
+    def resolve_value(v: str, depth: int = 0) -> str:
+        v = re.sub(r"\s+", " ", v.strip()).lower()
+        if depth > 5:
+            return v
+        m = re.fullmatch(r"var\((--[a-z0-9-]+)\)", v)
+        if m and m.group(1) in root_props:
+            return resolve_value(root_props[m.group(1)], depth + 1)
+        return v
+
+    def split_selectors(prelude: str) -> list[str]:
+        parts, depth, cur = [], 0, ""
+        for ch in prelude:
+            if ch in "([":
+                depth += 1
+            elif ch in ")]":
+                depth -= 1
+            if ch == "," and depth == 0:
+                parts.append(cur.strip()); cur = ""
+            else:
+                cur += ch
+        if cur.strip():
+            parts.append(cur.strip())
+        return [re.sub(r"\s+", " ", p).strip() for p in parts if p.strip()]
+
+    exempt_media = ("print", "forced-colors", "prefers-reduced-motion")
+    occ: dict[str, list] = {}
+    order = 0
+    files = _design_styles_scope() + list(_DESIGN_LAZY_SURFACE)
+    for rel in files:
+        path = ROOT / rel
+        if not path.exists():
+            continue
+        text = _blank_print_blocks(_strip_css_comments(path.read_text(encoding="utf-8")))
+        stack: list[str] = []
+        seg_start = 0
+        for pos, ch in enumerate(text):
+            if ch == "{":
+                prelude = text[seg_start:pos].strip()
+                stack.append(prelude)
+                seg_start = pos + 1
+                if not prelude or prelude.startswith("@"):
+                    continue
+                ancestors = stack[:-1]
+                if any(a.startswith("@keyframes") or a.startswith("@-webkit-keyframes") for a in ancestors):
+                    continue
+                medias = [a for a in ancestors if a.startswith(("@media", "@supports", "@container"))]
+                if medias and all(any(x in a for x in exempt_media) for a in medias):
+                    continue
+                depth_b, j = 1, pos + 1
+                while j < len(text) and depth_b:
+                    if text[j] == "{":
+                        depth_b += 1
+                    elif text[j] == "}":
+                        depth_b -= 1
+                    j += 1
+                decls: dict[str, str] = {}
+                for d in text[pos + 1:j - 1].split(";"):
+                    if ":" in d:
+                        k, v = d.split(":", 1)
+                        decls[k.strip().lower()] = resolve_value(v)
+                for sel in split_selectors(prelude):
+                    if sel in ("from", "to") or re.fullmatch(r"[\d.]+%", sel):
+                        continue
+                    occ.setdefault(sel, []).append((order, rel, bool(medias), decls))
+                order += 1
+            elif ch == "}":
+                if stack:
+                    stack.pop()
+                seg_start = pos + 1
+            elif ch == ";":
+                seg_start = pos + 1
+    flagged: set[tuple[str, str, str]] = set()
+    for sel, lst in occ.items():
+        bases = [x for x in lst if not x[2]]
+        if not bases:
+            continue
+        for mord, mrel, mmedia, mdecls in lst:
+            if not mmedia:
+                continue
+            for bord, brel, _bmedia, bdecls in bases:
+                if bord <= mord:
+                    continue
+                for prop in sorted(set(mdecls) & set(bdecls)):
+                    if mdecls[prop] == bdecls[prop]:
+                        continue
+                    if (sel, prop) in cascade_allowlist:
+                        continue
+                    key = (sel, prop, mrel)
+                    if key in flagged:
+                        continue
+                    flagged.add(key)
+                    errors.append(
+                        f"{mrel}: design-token cascade — @media rule for {sel} "
+                        f"({prop}: {mdecls[prop]}) loads before base rule in {brel} "
+                        f"({prop}: {bdecls[prop]}); responsive rules must follow "
+                        "their base rules (Round 3 cascade gate)")
+
+
 def check_a11y_floors(errors: list[str], warnings: list[str] | None = None) -> None:
     """The static accessibility floors (docs/design/design-system.md):
     --tap ≥ 44px in tokens.css; system.css carries a :focus-visible ring
@@ -1828,6 +1955,7 @@ def main(argv: list[str]) -> int:
     check_design_tokens(errors, design_warnings)
     check_a11y_floors(errors, design_warnings)
     check_unused_tokens(errors)
+    check_cascade_order(errors)
     for w in design_warnings:
         print(f"  WARN     design-tokens: {w}")
     if design_warnings:

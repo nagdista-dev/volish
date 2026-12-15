@@ -71,6 +71,9 @@
   flex: none; width: var(--box-36); height: var(--box-36); min-width: var(--box-36); border-radius: var(--r-sm);
   background: transparent; color: var(--ink-3);
 }
+@media (pointer: coarse), (max-width: 599px) {
+  .more-ex-items .speak-btn { width: 44px; height: var(--tap); } /* Round 3 cascade fix: was in forms.css, before this base rule */
+}
 @media (hover: hover) {
   .more-ex-items .speak-btn:hover { background: var(--surface-2); color: var(--brand); }
 }

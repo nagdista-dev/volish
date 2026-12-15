@@ -242,7 +242,7 @@
   .lib-actions > .lib-more { flex: none; }
   .lib-actions > .lib-practise-more { flex: 1 1 auto; }
   .lib-actions .lib-practise { width: 100%; }
-  .lib-actions .lib-more-btn { width: var(--tap); min-width: var(--tap); padding: 0; justify-content: center; }
+  .lib-actions .lib-more-btn { width: var(--tap); min-width: var(--tap); justify-content: center; } /* padding:0 lives in the later ≤599 block (line ~450), which wins over the base */
   .lib-add { flex: 1 1 auto; justify-content: center; }
   /* Status tabs wrap two to a row instead of scrolling offscreen: every
      status stays visible on a phone, Due included. (Before: five tabs

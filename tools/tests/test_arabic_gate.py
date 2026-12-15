@@ -6,7 +6,10 @@ fixture (mock content only; tools/ is not shipped or scanned):
   (a) the allowlisted popArabicLine helper line passes R1,
   (b) the same .arabic interpolation elsewhere fails R1,
   (c) an Arabic-script literal in code fails R2,
-  (d) Arabic-script text in a // comment passes R2.
+  (d) Arabic-script text in a // comment passes R2,
+  (k) the six pinned bilingual splash lines pass R2 in page.html,
+  (l) a new Arabic literal in page.html still fails R2,
+  (m) Arabic in the ui-ar.json catalogue passes by data exclusion.
 
     python3 tools/tests/test_arabic_gate.py   (tools/check.py runs it too)
 """
@@ -129,6 +132,32 @@ errors = run_fixture({
 r1 = [e for e in errors if "R1" in e]
 expect("(j) popHelpLine passes R1, stray .arabic in word-pop fails R1",
        any("word-pop.js:2" in e for e in r1) and not any("word-pop.js:1" in e for e in r1), "; ".join(r1))
+
+# (k) the six pinned bilingual splash lines in app/page.html pass R2 —
+#     the exact shipped lines (2026-12-16 opt-in interface), extracted
+#     from the real page so the fixture cannot drift from the needles;
+# (l) any NEW Arabic literal in page.html (a seventh line, a sticker)
+#     still fails R2 — the pins are exact, never a file exemption;
+# (m) Arabic inside the ui-ar.json catalogue passes BY EXCLUSION:
+#     ARABIC_R2_DATA_EXCLUDED names it as data, not a code home. The
+#     pass is documented behaviour, not a hole: every .js home above
+#     stays scanned.
+SPLASH_KEYS = ("opening", "words", "plan", "ready", "timeout", "failed")
+splash_lines = []
+for _line in (ROOT / "app" / "page.html").read_text(encoding="utf-8").splitlines():
+    _s = _line.strip()
+    if any(_s.startswith(k + ': "') for k in SPLASH_KEYS) and any("\u0600" <= c <= "\u06ff" for c in _s):
+        splash_lines.append(_line)
+assert len(splash_lines) == 6, f"expected 6 Arabic splash lines in page.html, got {len(splash_lines)}"
+errors = run_fixture({"app/page.html": "\n".join(splash_lines) + "\n"})
+r2 = [e for e in errors if "R2" in e]
+expect("(k) six pinned splash lines in page.html pass R2", not r2, "; ".join(r2))
+errors = run_fixture({"app/page.html": "\n".join(splash_lines) + f'\nconst extra = "{AR_WORD}";\n'})
+r2 = [e for e in errors if "R2" in e]
+expect("(l) new Arabic literal in page.html fails R2", any("page.html:7" in e for e in r2), "; ".join(r2))
+errors = run_fixture({"app/data/ui-ar.json": '{"Home": "' + AR_WORD + '"}\n'})
+r2 = [e for e in errors if "R2" in e]
+expect("(m) Arabic in ui-ar.json catalogue passes by data exclusion", not r2, "; ".join(r2))
 
 print(f"arabic-gate FAILED: {len(fails)} check(s)" if fails else "arabic-gate OK")
 sys.exit(1 if fails else 0)

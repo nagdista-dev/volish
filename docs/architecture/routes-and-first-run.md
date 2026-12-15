@@ -40,7 +40,7 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `views/today.js` | `VS.views.today` — one generated day of the active roadmap (`#/today`): stats, week strip, four tasks (vocabulary launches `#/recall`), explicit finish, one rest day a week, Sunday check-in |
 | `views/more.js` | `VS.views.more` — the You page (`#/more`) at every width, rendered from `VS.NAV` |
 | `views/library.js` | `VS.views.library` — the word list (`#/library`): counts, actions, status tabs, filters and the table; old `#/words` links land here |
-| `views/start.js` | `VS.views.start`, `VS.seedStarters(level)` — choose country + level beside a live first-word preview, save five starter cards |
+| `views/start.js` | `VS.views.start`, `VS.seedStarters(level)` — four steps (interface language, country, level, ready) beside a live first-word preview, save five starter cards |
 | `views/votube.js` | `VS.views.votube` (feed), `VS.views.votubeChannels` (every channel), `VS.views.votubeChannel` (one channel), `VS.views.votubeWatch` (full-page watch, read mode) — façade player, nothing plays until play is pressed |
 | `views/*.js` | one screen each: home, library, cards, recall, quiz, spell, match, speak, write (Use it), stats, week, print, import, data, transfer, wallet, more |
 | `app.js` | router, the navigation margin (rail and dock), settings, click + keyboard handling, focus keeping, boot |
@@ -48,7 +48,7 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 
 | Hash | Screen | Words |
 | --- | --- | --- |
-| `#/start` | first run: choose a country, then a CEFR level, then save five starter cards | five bundled starters |
+| `#/start` | first run: choose the interface language, then a country, then a CEFR level, then save five starter cards | five bundled starters |
 | `#/` | Home: the next step and today's plan, Keep going doors, recently added, progress | every word, newest first in Recently added |
 | `#/practice` | the Practice page: next step, today's modes, Focus scopes | live counts from the store (no words of its own) |
 | `#/paths` | Paths browse: level/exam/work filter chips, a featured roadmap for the learner's level, one card per roadmap | the static catalog in `core/paths.js` (read-only) |
@@ -93,16 +93,32 @@ so an empty Home is never a place to go back to. The gate is deliberately narrow
 their library even if they never chose a level, and explicit routes such as
 `#/add`, `#/shared`, `#/wallet` and share links still open.
 
-`views/start.js` asks two things — country first, then CEFR level — and shows a live preview beside them: the first starter word at the chosen level on the cream study surface, swapped in place when the level changes (see [design/first-run-and-about.md](../design/first-run-and-about.md) → First run). The country is chosen with one native `<select>` with English names; its ISO stamp, the dialect and the level code (`EG / A2`) appear in English only (D-019). The five starter cards come from
+`views/start.js` asks three things — interface language first (the step
+that carries the welcome), then country, then CEFR level — and shows a
+live preview beside them: the first starter word at the chosen level on
+the cream study surface, swapped in place when the level changes (see
+[design/first-run-and-about.md](../design/first-run-and-about.md) → First
+run). The language step is two native-radio cards (English / العربية,
+each label in its own script island); picking one flips `<html lang/dir>`
+and the first-paint mirror live — the current step re-renders in the new
+language without moving steps — while `settings.lang` itself is written
+only by `finish()`, like every other answer. Its default is the saved
+setting, then this session's draft, then a browser language starting
+with `ar`, then English. The country is chosen with one native
+`<select>` with English names; its ISO stamp, the dialect and the level
+code (`EG / A2`) appear in English only (D-019). The five starter cards come from
 `app/data/starters.js` (`VS_STARTERS`), five complete entries for each of
 A1–C2, with Arabic, definition, example, IPA, type, memory hook, mistake and
 collocations. Nothing is fetched: the first lesson works offline.
 `VS.seedStarters(level)` deep-copies the starters and passes them
-to `VS.store.saveUserWords`. The defaults are Egypt and A2, so the primary
-button is ready immediately. Country and level stay in the view until the
-final "Add 5 words and start", which writes both settings and seeds the
-library, then goes to `#/`. Closing the tab mid-setup therefore leaves the
-learner here, not in an empty library.
+to `VS.store.saveUserWords`. The defaults are Egypt and A2 (language as
+above), so the primary button is ready immediately. Language, country
+and level ride in the view and in the session draft
+(`volish-start-draft` carries `lang` beside country and level) until the
+final "Add 5 words and start", which writes all three settings and seeds
+the library, then goes to `#/`. Closing the tab mid-setup therefore
+leaves the learner here, not in an empty library. The progress rail
+counts 1–4 ("Step N of 4" through `VS.msg`).
 
 `body[data-mode="start"]` hides the rail, the dock and the site footer on
 this screen. The starter Arabic is clear Arabic for every learner. The chosen

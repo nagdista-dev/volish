@@ -23,8 +23,15 @@ can reach a screen that is still being prepared.
 
 "Warm" is detected **before paint** by the existing `volish-theme` /
 `volish-accent` localStorage mirrors (written by `app.js` after a
-successful boot). No new storage key is added: the storage touch count in
-`tools/check.py` stays 4.
+successful boot). One later key joined them: `volish-lang` (2026-12-16,
+the opt-in Arabic interface), the pre-paint hint that sets
+`<html lang/dir>` and picks the splash status copy before IndexedDB
+answers — its head-script read is sanctioned on its own line in
+`tools/check.py`, separate from the theme line. The six Arabic status
+strings in `VS_BOOT.copy` are pinned there by exact key + string needle;
+any other Arabic in `app/page.html` fails the build. Storage touches in
+`core/db.js` are now five (legacy read + purge, theme mirror ×2,
+language mirror ×1); `tools/check.py` pins the count.
 
 ## How this file is organized
 
@@ -45,4 +52,4 @@ successful boot). No new storage key is added: the storage touch count in
   first `go()` under the overlay.
 - `app/js/core/icons.js` — `VS.brandMark`, the still brand mark (the splash
   draws its own `.boot-mark` copy in page.html).
-- `tools/check.py` — storage touch count (4) and the token/class gates.
+- `tools/check.py` — storage touch count (5) and the token/class gates.

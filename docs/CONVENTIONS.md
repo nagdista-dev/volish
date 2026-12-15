@@ -66,10 +66,15 @@ docs/               internal docs (not published)
   contrast pairs). Sizes, spacing, font-family and shadows stay
   convention + review, not gate. Full table:
   [design/design-system.md](design/design-system.md) → The gate.
-- App-supplied Arabic is displayed in exactly three places: the Library
-  word card's field, the lookup page, and the card image exported from a
-  word (D-019, see [PRODUCT.md](PRODUCT.md)). The build fails on a new
-  Arabic display.
+- Learning content stays English in both interface languages. A word's
+  Arabic meaning is displayed in exactly three places: the Library word
+  card's field, the lookup page, and the card image exported from a word
+  (D-019, see [PRODUCT.md](PRODUCT.md)). App chrome in Arabic comes only
+  from the sanctioned i18n homes — the catalogue `app/data/ui-ar.json`
+  (data, excluded from the R2 code scan by name) and the six pinned
+  splash lines in `app/page.html` (2026-12-16). The build fails on a new
+  Arabic display outside them; R1 (`.arabic` interpolation) stays
+  fail-closed.
 - Comments explain why; names explain what.
 
 ## Core code rules (details in ARCHITECTURE.md)
@@ -82,8 +87,8 @@ docs/               internal docs (not published)
 - Storage is two layers: `store.js` keeps state in memory so screens read
   and mutate it synchronously; `db.js` is the only IndexedDB engine and
   writes only changed records. Learner data never goes to web storage —
-  `check.py` pins the few sanctioned touches by count (theme mirror,
-  first-run draft). See [architecture/database.md](architecture/database.md) → The database.
+  `check.py` pins the few sanctioned touches by count (theme and language
+  mirrors, first-run draft). See [architecture/database.md](architecture/database.md) → The database.
 - Word identity: one English word per Arabic meaning. Progress follows the
   meaning; further meanings get a hidden stable variant id.
 - Hash routes; filters live in the URL query, so any filtered list is
@@ -117,7 +122,7 @@ docs/               internal docs (not published)
 | `python3 tools/screenshots.py` | phone / tablet / desktop screenshots of every screen (required for visual changes, at the widths and themes in [AGENT-DESIGN.md](AGENT-DESIGN.md)) |
 
 Unit tests live in `tools/tests/` (store, db, traps, ai-prompt, paths, pairs,
-sessions, boot, celebrate, votube, worker, tapwords, arabic gate).
+sessions, boot, celebrate, votube, worker, tapwords, arabic gate, i18n).
 `build.py` and `check.py` run on every commit; `seo_check.py` only when
 guides or metadata changed, and `test_traps.js` only when usage traps
 changed. Visual and interaction changes also need the manual keyboard,

@@ -8,15 +8,20 @@ The gate is `firstRun()` in `app.js`: no profile, no words and no wallet.
 Opening `#/` or `#/library` then replaces the entry with `#/start` (an empty
 Home is never a place to go back to), and all chrome hides (`body[data-mode="start"]`).
 
-- **Three short steps, one English-only screen.** Country (which carries the
-  welcome on a new install), level, ready. A three-segment progress rail,
-  "Step N of 3" and a Back control are the persistent chrome; the primary
-  action is pinned at the panel's foot on every step and every width, above
-  the safe area. The browser Back button walks the steps (one `pushState`
-  per forward step, `popstate` re-renders without pushing); moving to a step
-  focuses its title and returns to the top. Step 1 is the welcome — a
-  promise, one lede naming the six review days, and the first real question
-  — so no tap is spent on a screen that only says hello.
+- **Four short steps, language first.** Language (which carries the
+  welcome on a new install), country, level, ready. A four-segment
+  progress rail, "Step N of 4" and a Back control are the persistent
+  chrome; the primary action is pinned at the panel's foot on every step
+  and every width, above the safe area. The browser Back button walks
+  the steps (one `pushState` per forward step, `popstate` re-renders
+  without pushing); moving to a step focuses its title and returns to
+  the top. Step 1 is the welcome — a promise, one lede naming the six
+  review days, and the first real question (the interface language) —
+  so no tap is spent on a screen that only says hello. Picking a
+  language flips `<html lang/dir>` live and re-renders the current step
+  in that language in place (the setting is written only at the final
+  action); the two cards are the level cards' native-radio pattern,
+  each label in its own script island (English / العربية).
 - **A split desk.** From 1024px the logo-blue stage is 44% (clamped
   420–640px), sticky and full height, carrying a custom flat SVG word card
   (`advice`, IPA, sense) over a log-spaced 1·3·7·14·30·60 review rail; the
@@ -33,10 +38,12 @@ Home is never a place to go back to), and all chrome hides (`body[data-mode="sta
 - **Country is a visible native select**, 23 English options grouped by
   `VS.REGIONS` with Clear Arabic first as a register, not a country. The
   live panel under it names the dialect and says, in one sentence, what
-  future meanings will be written in; no Arabic script is displayed. Defaults
-  are the saved setting, then this session's draft, then the browser
-  language's region, then Egypt (A2 for level), so the action works on the
-  first tap.
+  future meanings will be written in; no stored-meaning Arabic is
+  displayed there (in Arabic UI mode the panel text itself follows the
+  catalogue like all chrome). Defaults are the saved setting, then this
+  session's draft, then the browser language's region, then Egypt (A2
+  for level; the language step defaults saved → draft → browser `ar`
+  prefix → English), so the action works on the first tap.
 - **Level is six native radio cards** on one visible A1→C2 scale: code,
   name, note, and a check. Two-up from 600px (one per row inside the narrow
   1024–1199 split panel), one per row on phones. A live hint names the first
@@ -49,10 +56,12 @@ Home is never a place to go back to), and all chrome hides (`body[data-mode="sta
   go Home", with the five hidden. A returning learner also has a Home
   exit on the stage. The action never promises a lesson it does not open:
   the seeds land in the library and Home opens.
-- **Nothing is saved until the final action.** An unfinished choice rides in
-  the session draft (`volish-start-draft`, the sanctioned exception in
-  `tools/check.py`), which survives a tab restore/duplicate — not a fresh
-  tab. The last action seeds the five complete starters
+- **Nothing is saved until the final action.** An unfinished choice
+  (language included — the draft carries `lang` beside country and
+  level) rides in the session draft (`volish-start-draft`, the sanctioned
+  exception in `tools/check.py`), which survives a tab
+  restore/duplicate — not a fresh tab. The last action seeds the five
+  complete starters
   (`app/data/starters.js`, offline, no AI call; every starter carries a
   ≤4-word `sense` and a ≥4-word definition ending in terminal punctuation,
   verified by `tools/check.py`) only if the library is empty; on failure it
@@ -60,7 +69,7 @@ Home is never a place to go back to), and all chrome hides (`body[data-mode="sta
   library later shows one compact recovery card — Add a word, or "Get 5
   starter words" — not a marketing lesson.
 - **Accessibility and fit:** step changes move focus to the new title and
-  scroll to the top; the rail is a real progressbar (1–3); the level field is
+  scroll to the top; the rail is a real progressbar (1–4); the level field is
   a fieldset with one legend; the dialect panel announces changes politely,
   and the live first word is its own polite status. Every focused control
   clears the pinned foot via `scroll-margin-bottom`, and all controls clear

@@ -1,7 +1,8 @@
 # Content
 
 Voice, languages, labels and messages. [PRODUCT.md](PRODUCT.md) owns the
-English-immersion rule (D-019) and [DESIGN.md](DESIGN.md) owns the glossary
+language rule (English learning content; opt-in Arabic chrome since
+2026-12-16) and [DESIGN.md](DESIGN.md) owns the glossary
 and the teacher's marks; this file owns tone, surfaces and copy rules, and
 links to those owners instead of restating them.
 
@@ -9,15 +10,15 @@ links to those owners instead of restating them.
 
 | Surface | Language |
 | --- | --- |
-| The app (all screens, chrome, celebrations, onboarding) | English only |
-| App-supplied Arabic meaning | Exactly three places: the Library word card's "In Arabic" field, the lookup page when the learner opens it (Arabic primary, English definition secondary; short Arabic help line there only when a lookup fails or no gloss exists), and the card image exported from a word (the learner's Arabic meaning; the rest of the image is English) — D-019, enforced by `tools/check.py` |
+| The app chrome (buttons, headings, help, onboarding, splash, celebrations) | The learner's opt-in interface language: English by default, or Modern Standard Arabic (`settings.lang`, chosen at first run, changed in Settings; existing learners stay English until they switch). Chrome copy is authored in pinned English literals and presented through the catalogue when Arabic is on — learning content never follows this switch |
+| App-supplied Arabic meaning | Exactly three places: the Library word card's "In Arabic" field, the lookup page when the learner opens it (Arabic primary, English definition secondary; short Arabic help line there only when a lookup fails or no gloss exists), and the card image exported from a word (the learner's Arabic meaning; the rest of the image is English) — D-019, enforced by `tools/check.py`. Interface-language Arabic is chrome only, never a fourth meaning home |
 | The learner's own Arabic (typed words, notes, sentences) | Shown as they wrote it |
 | Reading the learner's chosen dialect | English names only in the UI; the dialect anchors AI prompts for the stored Arabic meaning ([architecture/routes-and-first-run.md](architecture/routes-and-first-run.md) → First run) |
 | Marketing pages (`about.html`, `/ar/` and `/en/` guides) | Arabic by design (clear, warm MSA for all Arab countries; English terms in Latin script); `about.html` is currently Egyptian — whether to unify it is still open ([DOCS-AUDIT.md](DOCS-AUDIT.md) decision 9) |
 | TikTok photo-post slides + captions (marketing) | Egyptian Arabic gloss on designed marketing slides is allowed as a marketing layer (never claimed as in-app display); every slide carries the footer disclaimer `الشرح بالعربي للبوست ده بس. جوه ڤوليش التعريف والمثال بالإنجليزي.`; captions are Egyptian Arabic + `volish.nagdista.com` as plain text until a clickable bio link is verified live (2026-12-14: personal account, no link field). D-019 app rule unchanged |
 
 Note: one line in [seo-strategy/job-audience-positioning.md](seo-strategy/job-audience-positioning.md) §3 still describes Arabic
-appearing in traps and explanations. [PRODUCT.md](PRODUCT.md) (D-019) wins;
+appearing in traps and explanations. [PRODUCT.md](PRODUCT.md) (2026-12-16 decision) wins;
 fix the SEO line when those files are reviewed.
 
 ## Tone
@@ -55,11 +56,41 @@ fix the SEO line when those files are reviewed.
 - Empty states keep the same order and wording the design contract fixes
   (e.g. "No definition yet. Add a definition", then "More examples" on the
   word page); do not invent a second empty-state voice per screen.
-- Celebration copy is English only (founder ruling, 2026-12-09).
+- Celebration copy follows the interface language: it is written in
+  English in code and presented through the catalogue in Arabic UI mode
+  (shipped example: "Goal met. Well done."), and counted strings are
+  composed whole through `VS.msg`/`VS.uiCount` so no sentence mixes
+  languages mid-way. Whether every celebration surface is covered —
+  TBD; only shipped strings are recorded here.
 - Warnings stay calm and action-first, never scolding: the Arabic-keyboard
   line asks the learner to switch keyboard layout, in `--note` ink — it is
   not marked wrong. A cut or damaged share link opens a calm page saying
   what to ask the sender for ([SHARE.md](SHARE.md)).
+
+## Arabic interface glossary
+
+Views keep rendering the pinned English literals; when the interface
+language is Arabic they present these Modern Standard Arabic catalogue
+values (quoted from `app/data/ui-ar.json`, 2026-12-16; Latin digits,
+brand `ڤوليش`). The English literal stays the key — a stored word,
+definition or example is never translated by the chrome switch.
+
+| Pinned English | Arabic UI |
+| --- | --- |
+| Learn | تعلّم |
+| Recall | استرجاع الكلمات |
+| Wallet | المحفظة |
+| Due | حان موعده |
+| Home | الرئيسية |
+| Library | المكتبة |
+| Settings | الإعدادات |
+| Your words | كلماتك |
+| Articles | المقالات |
+| Practice | التدريب |
+| Back | رجوع |
+| Continue | تابع |
+| Interface language | لغة الواجهة |
+| Choose your language | اختر لغتك |
 
 ## Claims (marketing and in-app)
 

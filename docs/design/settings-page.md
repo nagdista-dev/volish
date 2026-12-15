@@ -45,3 +45,8 @@ styles: the Settings block in `app/css/overlays.css`.
   phone, its own width from 600px. Look opens with the study-surface
   preview (`.mark` word; the IPA line only while Pronunciation is on),
   theme thumbnail cards, and the accent circle swatches.
+- Language & level opens with the Interface language row: a segmented
+  English / العربية control (each label in its own script island) that
+  saves immediately, flips `<html lang/dir>` and the first-paint mirror,
+  and re-renders the page in the new language. Words, definitions and
+  lessons stay English in both languages; the row's hint says so.

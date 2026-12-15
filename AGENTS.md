@@ -10,15 +10,20 @@ and JavaScript — no framework, no bundler, no npm.
 
 ## Non-negotiable rules
 
-- Render English everywhere in the app; the Arabic meaning of a word is
-  displayed in exactly three places: the Library word card's 'In Arabic'
-  field, the word/selection lookup page when the learner opens it
-  (Arabic primary there, English definition secondary below), and the
-  card image exported from a word (the learner's Arabic meaning on the
-  card; the rest of the image stays English)
-  (docs/PRODUCT.md Principle 4; management decisions D-018, D-019).
-  `python3 tools/build.py` (which runs tools/check.py) enforces this — a new
-  Arabic display fails the build on purpose.
+- Learning content is English everywhere in the app, in both interface
+  languages; the chrome follows the learner's opt-in choice (English
+  default, Arabic MSA available — chosen at first run or in Settings).
+  The Arabic meaning of a word is displayed in exactly three places: the
+  Library word card's 'In Arabic' field, the word/selection lookup page
+  when the learner opens it (Arabic primary there, English definition
+  secondary below), and the card image exported from a word (the
+  learner's Arabic meaning on the card; the rest of the image stays
+  English) (docs/PRODUCT.md Principle 4; management decisions D-018,
+  D-019 as amended 2026-12-16).
+  `python3 tools/build.py` (which runs tools/check.py) enforces this — a
+  new Arabic display outside the sanctioned homes (the catalogue
+  `app/data/ui-ar.json` and the pinned splash lines) fails the build on
+  purpose.
 - Edit sources under `app/` and `website/`, never generated files (`_site/`;
   generated guides come from `website/content/` fragments).
 - Design tokens only (`app/css/tokens.css`); reuse existing components —

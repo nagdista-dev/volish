@@ -43,18 +43,24 @@ progress — free, private and working offline.
 This line is the product's tagline. The search-facing positioning (Arabic and
 English) lives in [SEO-STRATEGY.md](SEO-STRATEGY.md).
 
-- **English immersion (D-019).** Every screen is practice. Definitions,
-  examples, recall cues and mistake explanations are in English. The app
-  displays Arabic meanings in exactly three places: the Library word card's
-  "In Arabic" field, the word/selection lookup page when the learner opens
-  it (Arabic primary there, English definition secondary), and the card
-  image exported from a word (the learner's Arabic meaning on the
-  card; the rest of the image is English). A short
-  Arabic help line may appear inside that lookup page only when a lookup
-  cannot be completed or no gloss exists — still the same lookup home. No
-  fourth home, no ambient Arabic, no toggle. The learner's own Arabic (typed
-  words, notes) is shown as they wrote it. The marketing pages (`about.html`,
-  the `/ar/` guides) are Arabic by design and are not the app.
+- **English learning content (D-019; interface language added 2026-12-16).**
+  Definitions, examples, recall cues and mistake explanations are English in
+  both interface languages. A word's Arabic meaning is displayed in exactly
+  three places: the Library word card's "In Arabic" field, the
+  word/selection lookup page when the learner opens it (Arabic primary
+  there, English definition secondary), and the card image exported from a
+  word (the learner's Arabic meaning on the card; the rest of the image is
+  English). A short Arabic help line may appear inside that lookup page
+  only when a lookup cannot be completed or no gloss exists — still the
+  same lookup home. No fourth home for a word's meaning. The app's own
+  chrome (buttons, headings, help, onboarding, splash) follows the
+  learner's opt-in interface language — English by default, Modern
+  Standard Arabic when chosen at first run or in Settings — because a
+  beginner should not have to pass a language exam to reach the lesson;
+  that choice never touches learning content, saved words or progress.
+  The learner's own Arabic (typed words, notes) is shown as they wrote
+  it. The marketing pages (`about.html`, the `/ar/` guides) are Arabic
+  by design and are not the app.
 - It knows the mistakes Arabs make: P/B, V/F, silent letters, false friends
   (actually ≠ currently), an Arabic keyboard left on.
 - It never feels like a machine: short human sentences, one clear next step.
@@ -112,8 +118,10 @@ installable PWA; connected features are optional and off until used.
 2. Remember, not just recognise: active recall first.
 3. The learner's library, progress and notes never leave the device unless
    the learner exports or shares them.
-4. English everywhere, with no exception for app chrome, celebrations or
-   onboarding: the immersion rule above is the whole rule.
+4. English learning content everywhere, in both interface languages; the
+   chrome follows the learner's opt-in choice (English default, Arabic
+   available) — a word's Arabic meaning still shows only in its three
+   D-019 homes: the immersion rule above is the whole rule.
 5. Open source and readable: plain HTML, CSS and JavaScript anyone can learn from.
 6. Free forever: a founding commitment (2026-12-13) — offered as charity
    from the founder's knowledge and as a benefit to Arabic-speaking
@@ -166,10 +174,15 @@ anywhere in this record.
   (a word, a sentence, a channel id). The core works offline;
   those optional features need a connection when used. Once the word of
   the day is added, it is stored on the device like any other word.
-- **Languages.** The app is English immersion with exactly the three Arabic
-  display homes in D-019 above. The learner's chosen country and dialect
-  (English names in the UI) shape the stored Arabic meanings written for
-  them. Marketing pages are Arabic by design and are not the app.
+- **Languages.** The app teaches in English in both interface languages:
+  the learner chooses English or Arabic (MSA) for the chrome at first run
+  or in Settings (default English; existing learners are never switched
+  without choosing), while words, definitions, examples and answers stay
+  English. A word's Arabic meaning shows only in the three D-019 homes
+  above. The learner's chosen country and dialect (English names in the
+  UI) shape the stored Arabic meanings written for them, independently of
+  the interface language. Marketing pages are Arabic by design and are
+  not the app.
 
 ## Out of scope (for now)
 Built-in word lists or course content (beyond the 30 starter cards and the

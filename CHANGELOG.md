@@ -10,6 +10,13 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Added
 
+- Arabic interface (opt-in): VOLISH can now speak Arabic for its own
+  words — buttons, headings, help and first-run screens — in Modern
+  Standard Arabic. New learners choose at the very first step, English
+  by default; anyone can switch later in Settings → Language & level,
+  and nothing changes until you choose. Your words, definitions,
+  examples and lessons stay in English either way. See
+  [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-16).
 - Paper notes: your own notebook page in Notes (the You page, the
   desktop rail and a Home door). Write anything — a grammar rule, a
   plan, words to keep — on a ruled sheet, format it (headings, lists,

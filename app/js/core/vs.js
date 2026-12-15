@@ -383,6 +383,12 @@
     return next;
   };
   VS.t = (source) => (window.VOLISH_UI ? window.VOLISH_UI.t(source) : source);
+  /* VS.native(source): a language's own name for itself (catalogue keys
+     "native-language:…"), returned in both UI languages — the language
+     pickers show English and العربية however the UI currently reads.
+     For those names only; all other copy goes through VS.t. */
+  VS.native = (source) =>
+    window.VOLISH_UI && window.VOLISH_UI.native ? window.VOLISH_UI.native(source) : source;
   /* VS.msg(key, params): the catalogue string for key with each {name}
      replaced by String(params[name]) ("" for a missing name). */
   VS.msg = (key, params) => {

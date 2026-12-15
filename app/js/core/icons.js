@@ -96,8 +96,12 @@
   };
 
   VS.icon = function (name, cls) {
+    /* The name rides along as a class (icon-arrow-left, …) so RTL CSS can
+       flip genuinely directional icons by name — undo, external, play and
+       the vertical chevron are never flipped (see shell.css). */
+    const named = String(name || "").replace(/[^a-z0-9-]/gi, "");
     return VS.raw(
-      '<svg class="icon ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+      '<svg class="icon' + (named ? " icon-" + named : "") + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
         (PATHS[name] || "") + "</svg>"
     );
   };

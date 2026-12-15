@@ -90,9 +90,20 @@ assert.equal(VS.uiCount(5, "day"), "5 أيام");
 assert.equal(VS.uiCount(3, "word"), "3 كلمات");
 assert.equal(VS.uiCount(11, "day"), "11 يوم");
 assert.equal(VS.uiCount(2, "widget"), "2 widgets"); // unknown unit: English plural
+// Native language names (the pickers): own-script in BOTH UI languages.
+assert.equal(VS.native("native-language:en"), "English");
+assert.equal(VS.native("native-language:ar"), "العربية");
+assert.equal(VS.native("native-language:ar-note"), "المتابعة بالعربية الفصحى");
+assert.equal(VS.native("no-such-key"), "no-such-key");
 assert.equal(
   VS.msg("Learn {words} today.", { words: VS.uiCount(2, "new word") }),
   messages["Learn {words} today."].replace("{words}", messages["count:new word:two"]));
+assert.equal(VS.t("Choose your language"), "اختر لغتك");
+assert.equal(VS.msg("Step {n} of {total}", { n: 2, total: 4 }), "الخطوة 2 من 4");
+assert.equal(VS.t("Interface language"), "لغة الواجهة");
+// Native names stay own-script even while the UI is Arabic.
+assert.equal(VS.native("native-language:en"), "English");
+assert.equal(VS.native("native-language:ar"), "العربية");
 
 /* ── Switching back to English restores the identity (cache safe). ───── */
 assert.equal(VS.setLang("en"), "en");

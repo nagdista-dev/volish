@@ -32,6 +32,15 @@
     const k = key(source);
     return own(k) ? messages[k] : source;
   };
+  /* Native language names (the onboarding/Settings language pickers):
+     a language's name in its own script, in BOTH UI languages — unlike
+     t(), this is never gated on the current language, and it is for
+     those names only (keys "native-language:…"), never for UI copy. */
+  const native = (source) => {
+    if (typeof source !== "string") return source;
+    const k = key(source);
+    return own(k) ? messages[k] : source;
+  };
   const escape = (s) => s.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
   const attributes = /(\s)(aria-label|placeholder|title)="([^"\uE000]*)"/g;
   const tags = /<!--[\s\S]*?-->|<(?=[!/a-zA-Z])(?:[^>"']|"[^"]*"|'[^']*')*>/g;
@@ -75,7 +84,7 @@
     return current;
   }
   window.VOLISH_UI = Object.freeze({
-    t, markup, pageTitle, setLang,
+    t, native, markup, pageTitle, setLang,
     lang: () => current,
     isAr: () => current === "ar",
   });

@@ -1,21 +1,25 @@
-/* views/start.js — first run: three short steps to a working library.
+/* views/start.js — first run: four short steps to a working library.
    ------------------------------------------------------------------
    The app opens on the setup desk, not an empty library. The screen
    does one job at a time:
 
-     1. Where your Arabic is from  → settings.dialect, from one country
+     1. The app's language         → settings.lang, two native-radio
+        cards (English / العربية in their own scripts). Picking one
+        flips the whole flow to that language at once — the one change
+        here that re-renders instead of patching (focus is restored by
+        the router's focus-key mechanism).
+     2. Where your Arabic is from  → settings.dialect, from one country
         select (English options only; the dialect name appears under it).
-     2. How much English you know  → settings.level, six radio cards on
+     3. How much English you know  → settings.level, six radio cards on
         one visible scale, with the real first word named live.
-     3. The first five            → the actual starter card, the five
+     4. The first five            → the actual starter card, the five
         words, and one honest action.
 
-   The first step carries the welcome: a value line, one lede, and the
-   first question, so there is no tap spent on a screen that only says
-   hello (the boot splash already did that). Both answers have defaults
-   (Egypt, A2), so the primary action works on the first tap. Nothing
-   reaches Settings until the last tap; an unfinished choice rides in a
-   session draft (the sanctioned sessionStorage exception in
+   The language step carries the welcome, so there is no tap spent on a
+   screen that only says hello (the boot splash already did that). The
+   answers have defaults, so the primary action works on the first tap.
+   Nothing reaches Settings until the last tap; an unfinished choice
+   rides in a session draft (the sanctioned sessionStorage exception in
    tools/check.py) so a restored or duplicated tab keeps it. Finishing
    seeds five complete starter cards for the chosen level — offline, no
    AI call — only when the library is empty.
@@ -36,15 +40,30 @@
 
   let country = VS.DEFAULT_DIALECT;
   let level = VS.DEFAULT_LEVEL;
-  let step = "country";
+  let lang = "en";
+  let step = "language";
   let known = false;
   let rootEl = null;
 
-  const STEPS = ["country", "level", "ready"];
+  const STEPS = ["language", "country", "level", "ready"];
   const hasWords = () => VS.allWords().length > 0;
   const countryOf = () => VS.countryInfo(country) || VS.countries()[0];
   const validCountry = (v) => VS.countries().some((c) => c.value === v);
   const validLevel = (v) => VS.LEVELS.some((l) => l.code === v);
+  const validLang = (v) => v === "en" || v === "ar";
+
+  /* Flip the runtime language now — <html> lang/dir, the VS current
+     language and its first-paint mirror — without writing the setting:
+     settings.lang is written only by finish(), like every other answer
+     here. The pick already flipped once, so repaint stays consistent. */
+  function applyRuntimeLang(next) {
+    const v = validLang(next) ? next : "en";
+    document.documentElement.lang = v;
+    document.documentElement.dir = v === "ar" ? "rtl" : "ltr";
+    document.documentElement.dataset.lang = v;
+    if (VS.setLang) VS.setLang(v);
+    if (VS.db && VS.db.mirrorLang) VS.db.mirrorLang(v);
+  }
 
   /** A fresh copy of a level's starter cards: the data is never mutated. */
   function startersFor(lv) {
@@ -66,7 +85,7 @@
   /* ── The unfinished-choice draft ────────────────────────────────
      Settings stay untouched until the last tap (writing them early
      would mark the profile set and strand a returning learner in an
-     empty library). The two answers themselves ride in session storage
+     empty library). The answers themselves ride in session storage
      instead — the one sanctioned exception in tools/check.py — so
      restoring or duplicating the tab mid-flow keeps the choices
      (sessionStorage does not survive a fresh tab), and finishing clears
@@ -78,7 +97,7 @@
     } catch (e) { return null; }
   }
   function saveDraft() {
-    try { sessionStorage.setItem("volish-start-draft", JSON.stringify({ country, level })); } catch (e) { /* private mode: the defaults still carry the learner */ }
+    try { sessionStorage.setItem("volish-start-draft", JSON.stringify({ country, level, lang })); } catch (e) { /* private mode: the defaults still carry the learner */ }
   }
   function clearDraft() {
     try { sessionStorage.removeItem("volish-start-draft"); } catch (e) { /* nothing to clear */ }
@@ -86,25 +105,28 @@
 
   /* ── Copy helpers ─────────────────────────────────────────────── */
 
+  /* renderChrome() patches these three lines in place with textContent,
+     which the VS.html rewrite never sees — so they go through VS.t/VS.msg
+     themselves and speak the current UI language after a flip. */
   function ctaLabel() {
-    if (step === "ready") return known ? "Save and go Home" : "Add 5 words";
-    return "Continue";
+    if (step === "ready") return VS.t(known ? "Save and go Home" : "Add 5 words");
+    return VS.t("Continue");
   }
 
   function reassureText() {
-    if (step === "country") {
-      return "No account. Nothing is saved until you finish.";
+    if (step === "language" || step === "country") {
+      return VS.t("No account. Nothing is saved until you finish.");
     }
     if (step === "level") {
-      return "Both answers stay on this device. No account.";
+      return VS.t("Both answers stay on this device. No account.");
     }
-    return known
+    return VS.t(known
       ? "Change both answers any time in Settings."
-      : "Saved to your library. Works offline.";
+      : "Saved to your library. Works offline.");
   }
 
   function stepLabel(index) {
-    return `Step ${index + 1} of 3`;
+    return VS.msg("Step {n} of {total}", { n: index + 1, total: STEPS.length });
   }
 
   /* ── The illustration ─────────────────────────────────────────────
@@ -158,6 +180,36 @@
   }
 
   /* ── Markup ───────────────────────────────────────────────────── */
+
+  /* The language pick reuses the level cards' native-radio pattern
+     (VS.levelPicker card variant: sr-only input + .level-card, check
+     disc, focus ring on the card) — one component language, two cards.
+     Each card's name, code and note are that language's own, from the
+     catalogue's native names (VS.native), so English reads "English"
+     and Arabic reads العربية in either UI language; the heading and
+     hint are UI copy and go through VS.t. */
+  function languageField() {
+    const card = (value, codeKey, nameKey, noteKey, islandLang, islandDir) => html`
+      <label class="level-card-opt">
+        <input class="sr-only level-card-input" type="radio" name="lang" value="${value}"${lang === value ? VS.raw(" checked") : ""}>
+        <span class="level-card">
+          <span class="level-code" lang="${islandLang}" dir="${islandDir}">${VS.native(codeKey)}</span>
+          <span class="level-text" lang="${islandLang}" dir="${islandDir}">
+            <span class="level-name">${VS.native(nameKey)}</span>
+            <span class="level-note">${VS.native(noteKey)}</span>
+          </span>
+          <span class="level-check" aria-hidden="true">${icon("check", "icon-sm")}</span>
+        </span>
+      </label>`;
+    return html`
+      <fieldset class="start-field">
+        <legend class="sr-only">${VS.t("Interface language")}</legend>
+        <div class="level-cards">
+          ${card("en", "native-language:en-code", "native-language:en", "native-language:en-note", "en", "ltr")}
+          ${card("ar", "native-language:ar-code", "native-language:ar", "native-language:ar-note", "ar", "rtl")}
+        </div>
+      </fieldset>`;
+  }
 
   function countryField() {
     const c = countryOf();
@@ -218,9 +270,18 @@
       <li class="start-five-item"><span class="start-five-num">${String(i + 1).padStart(2, "0")}</span><span class="start-five-word">${x.word}</span></li>`)}`;
   }
 
+  function languageStep() {
+    return html`
+      ${known
+        ? html`<p class="start-kicker">Setup</p>`
+        : html`<p class="start-kicker">Welcome <span class="start-kicker-soft">· about a minute</span></p>`}
+      <h1 class="start-title" id="startTitleLanguage" tabindex="-1" data-step-title>${VS.t("Choose your language")}</h1>
+      <p class="start-lede">${VS.t("You can change this any time in Settings.")}</p>`;
+  }
+
   function welcomeStep() {
     return html`
-      <p class="start-kicker">Welcome <span class="start-kicker-soft">· about a minute</span></p>
+      <p class="start-kicker">Your Arabic</p>
       <h1 class="start-title start-title-display" id="startTitleCountry" tabindex="-1" data-step-title>English that stays.</h1>
       <p class="start-lede">Keep the words you meet. Each one comes back on day 1, 3, 7, 14, 30 and 60 — until it stays.</p>`;
   }
@@ -349,7 +410,7 @@
     if (!String(location.hash || "").startsWith("#/start")) return;
     const state = e && e.state;
     const index = state && Number.isInteger(state.volishStart) ? state.volishStart : 0;
-    setStep(STEPS[index] || "country", { focus: true });
+    setStep(STEPS[index] || "language", { focus: true });
   }
 
   function finish() {
@@ -375,6 +436,12 @@
     }
     VS.store.setSetting("level", level);
     VS.store.setSetting("dialect", country);
+    /* The language reaches Settings only here, with the other answers —
+       after the seed guard above, so a failed seed never persists any
+       of the three. A returning learner (known) lands here too: the
+       seed block was skipped, and the picked language still saves. */
+    VS.store.setSetting("lang", validLang(lang) ? lang : "en");
+    if (VS.db && VS.db.mirrorLang) VS.db.mirrorLang(validLang(lang) ? lang : "en");
     clearDraft();
     location.hash = "#/";
   }
@@ -417,12 +484,35 @@
           }
         } catch (e) { /* no language to read: Egypt, the default, stands */ }
       }
-      step = "country";
+      /* Language precedence: the saved setting for a learner who has
+         finished (or is returning with words — existing users are never
+         moved), then this session's unfinished draft (flipped live, so
+         the first render is already in it), then an Arabic browser
+         language as a mere seed for the picker card, then English.
+         The seed never overrides a saved setting or a draft, and unlike
+         the draft it does not flip the UI: the first render stays in
+         the default language until the learner picks. */
+      const savedLang = VS.store.settings().lang;
+      const draftLang = draft && validLang(draft.lang) ? draft.lang : null;
+      if (known || VS.profileSet()) {
+        lang = validLang(savedLang) ? savedLang : "en";
+      } else if (draftLang) {
+        lang = draftLang;
+        applyRuntimeLang(lang);
+      } else {
+        lang = validLang(savedLang) ? savedLang : "en";
+        try {
+          const navs = (Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [])
+            .concat(navigator.language ? [navigator.language] : []);
+          if (navs.some((l) => /^ar(?:[-_]|$)/i.test(String(l)))) lang = "ar";
+        } catch (e) { /* no browser language to read: English stands */ }
+      }
+      step = "language";
     },
 
     render() {
       return html`
-        <div class="page start-page view-enter" data-start-app data-step="country" data-known="${known ? "true" : "false"}">
+        <div class="page start-page view-enter" data-start-app data-step="${step}" data-known="${known ? "true" : "false"}">
           <div class="start-stage">
             <header class="start-stage-top">
               <a class="start-brand" href="#/" aria-label="VOLISH — home">${VS.brandMark}</a>
@@ -441,17 +531,22 @@
             <div class="start-panel-in">
               <div class="start-progress">
                 <button class="start-back" type="button" data-back hidden>${icon("arrow-left", "icon-sm")} Back</button>
-                <div class="start-rail" role="progressbar" aria-label="Setup progress" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1">
+                <div class="start-rail" role="progressbar" aria-label="Setup progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1">
+                  <span class="start-rail-seg" data-rail-seg><span class="start-rail-fill"></span></span>
                   <span class="start-rail-seg" data-rail-seg><span class="start-rail-fill"></span></span>
                   <span class="start-rail-seg" data-rail-seg><span class="start-rail-fill"></span></span>
                   <span class="start-rail-seg" data-rail-seg><span class="start-rail-fill"></span></span>
                 </div>
-                <span class="start-step-label" data-step-label>Step 1 of 3</span>
+                <span class="start-step-label" data-step-label>${stepLabel(0)}</span>
               </div>
 
               <form class="start-form" id="startForm" novalidate>
                 <div class="start-steps">
-                  <section class="start-step" data-step="country" aria-labelledby="startTitleCountry">
+                  <section class="start-step" data-step="language" aria-labelledby="startTitleLanguage">
+                    ${languageStep()}
+                    ${languageField()}
+                  </section>
+                  <section class="start-step" data-step="country" aria-labelledby="startTitleCountry" hidden>
                     ${known ? setupStep() : welcomeStep()}
                     ${countryField()}
                   </section>
@@ -499,7 +594,18 @@
       if (form) {
         form.addEventListener("change", (e) => {
           const t = e.target;
-          if (t.name === "dialect") {
+          if (t.name === "lang") {
+            if (!validLang(t.value)) return;
+            lang = t.value;
+            saveDraft();
+            /* The sanctioned exception to this file's no-re-render rule:
+               a language pick must flip the whole step (and doc) at
+               once. VS.app.render() captures focus by its data
+               name/value key and restores the twin radio, so a keyboard
+               learner stays on the card they just picked. */
+            applyRuntimeLang(lang);
+            if (VS.app && VS.app.render) VS.app.render();
+          } else if (t.name === "dialect") {
             if (!validCountry(t.value)) return;
             country = t.value;
             patchCountry();
@@ -516,6 +622,8 @@
           if (sel && validCountry(sel.value)) country = sel.value;
           const radio = root.querySelector("input[name=level]:checked");
           if (radio && validLevel(radio.value)) level = radio.value;
+          const langRadio = root.querySelector("input[name=lang]:checked");
+          if (langRadio && validLang(langRadio.value)) lang = langRadio.value;
           if (step === "ready") finish();
           else goto(STEPS[stepIndex(step) + 1]);
         });

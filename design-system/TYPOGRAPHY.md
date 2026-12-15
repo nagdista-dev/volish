@@ -58,13 +58,19 @@ Pilot run (home/wallet/statics, 390+1280 light) — full run pending:
    question is 12px badge usage sites.
 5. **REFUTED as a CSS feature; root cause proven in the font.** No
    `font-feature-settings` in app/website CSS. fontTools inspection of the
-   shipped Atkinson variable file: GSUB features are only
-   ccmp/frac/locl/pnum/tnum — **there is no `zero` feature and no alternate
-   zero glyph**; canvas widths identical with `"zero" 0/1/default (25.92).
-   The slashed zero is the font's sole zero glyph — the legibility feature
-   the face was chosen for (docs/design/tokens-and-type.md: "O 0 can't be
-   confused"). CSS cannot unslash it. Phase 2 decision required:
-   keep documented, or numerals in another face (breaks one-voice rule).
+   shipped Atkinson variable files (latin + latin-ext): GSUB features are
+   only ccmp/frac/locl/pnum/tnum — **no `zero` feature exists**; glyphs
+   containing "zero" are exactly `zero` and `zero.tf` (the tabular-advance
+   variant, same slashed outline); canvas widths identical under
+   `"zero" 0/1/default` (25.92). The slashed zero is the font's only zero —
+   the legibility feature the face was chosen for
+   (docs/design/tokens-and-type.md: "O 0 can't be confused"). CSS cannot
+   unslash it. Digits-override option costed and rejected in Phase 2
+   (D-013): IBM Plex Arabic files contain no U+0030 glyph at all (arabic
+   subset), Bricolage's digits are a display grotesque with opsz — either
+   way a new vendored subset file, weight mismatch in bold contexts,
+   CLS/fallback churn, and the 0/O confusion the face exists to prevent.
+   Latin-ext file has no digits (latin subset carries them).
 6. **Pending full run** (wallet list unseeded in pilot; harness now seeds
    6 wallet words + canvas text-width clip detection for selects/inputs).
    Static suspects: `.wallet-pick select` 15px shorthand `600 var(--text-sm)/1.2`
@@ -182,9 +188,90 @@ h1–h3 only (`base.css:35-41`).
   (`forms.css:93-98`). Runtime values at 390 adjudicate the rest (selects
   inside `.wallet-pick` use 15px shorthand — covered by the same floor?).
 
-## Phase 2 — Type system design
+## Phase 1 verdicts (full run: 280 dumps, 5 widths × light/Night, 26 screens + statics)
 
-TBD (DECISIONS.md D-013…).
+- Light and Night heading sizes are IDENTICAL on every screen (0 diffs):
+  type does not retune per theme. `start` dumps show 3 h1 elements in DOM
+  (hidden steps) but exactly 1 visible — gates must count visible h1.
+- Symptom 1 CONFIRMED: `.home-hello` 17px@390 / 20px@≥600 vs section h2
+  20/24px. Symptom 2 CONFIRMED: wallet words (h3) 24px@390, **30px@1280 =
+  page h1 30px**, both 700. Symptom 3: card titles exceed/equal sections
+  (home word-card 24px > section 20px @390; wallet h3 ≥ sr-only h2);
+  "Word of the day" h2 EQUAL to other section h2s — refuted as size.
+  Symptom 4: meta is 13px tokens (12px badge discs) — perceived 11px look
+  is the 13px caption role + tight leading, addressed by role lh/caption
+  discipline, floor stays 12. Symptom 5: see D-013. Symptom 6 CONFIRMED
+  with numbers: wallet Show select option needs 87.6px, box is 46px@390
+  ("Al▾" reproduced exactly); Sort 50.6px in 54px (arrow eats it); dest
+  select clipped at all widths; keep-word placeholder 192.5px > ~174px
+  usable @390. Extra findings: Add-screen long placeholders clip at
+  every width; wallet search placeholder clips ≥1280; settings dialect
+  chip text clips @360/390; library `.lib-ex` scrollWidth flags are the
+  intended ellipsis truncation (verify visually Phase 5).
+- Runtime <12px outside the about mini-mock: ONLY the print sheet
+  (11.33px = 8.5pt relatives). Runtime mobile controls <16px: library
+  sort select, wallet dest+pick selects (15px) — static audit adds
+  ai-row fields + share-tag select (screens not dumped).
+- RTL/Arabic guide: dir=rtl lang=ar confirmed; h1 36.4@390/53.8@1280
+  (display×1.12), section h2 30px UNSCALED vs prose h2 26.88px (xl×1.12)
+  on the same page — two h2 sizes; toc h2 19px (label-sized heading);
+  footer h2s 16.8px. Website heading weights 600 (ar default) vs 700 (en).
+
+### Role map (before) — sizes by role as measured @390 / @1280
+
+display (web h1) 33–36 / 48–54 clamp · page title 30/30 (activities 20/20,
+print 24/24, edit 24) · section 20/20–24 (settings/data 20 flat; home/add
+20→24; word chapters 17→20; progress charts 17; pairs detail labels 13) ·
+card 20/20–24 (article slips 20→24, votube 17, related 19) · item/word-in-
+list 24/30 wallet, 24 home cards · body 17 · secondary 15 · caption 13/12 ·
+label 13 (via h2 elements on home/practice/more) · word 34/53 clamp ·
+word-hero 45/71.
+
+## Phase 2 — Type system design (DECISIONS.md D-013…D-019)
+
+One size per role at every width. Roles are (size, weight, line-height,
+tracking) tuples; size tokens stay the primitives. Flat roles do not step
+at breakpoints (hierarchy cannot invert); clamp tokens are fluid by
+design. Heading elements take their level's role; text styled as a label
+takes the label role on a non-heading element (section kept named via
+aria-label where the label was its accessible name).
+
+| Role | Size | Weight | LH | Tracking | Home of definition |
+|---|---|---|---|---|---|
+| display | `--text-3xl` clamp(32–48) | 700 | `--lh-display` | 0 | base.css h1 variants; website h1 |
+| display-hero | `--text-display` clamp(40–56) | 700 | `--lh-display` | 0 | first-run welcome only (named) |
+| title | `--text-title` clamp(30–40) | 700 | `--lh-word` | 0 | first-run step titles only (named) |
+| page-title | `--text-2xl` 30 | 700 | `--lh-word` | 0 | base.css h1 |
+| title-compact | `--text-lg` 20 | 600 | `--lh-tight` | `--track-head` | components.css `.activity-head h1` (+ learn-head) |
+| section-title | `--text-xl` 24 | 600 | `--lh-tight` | `--track-head` | base.css h2 |
+| card-title | `--text-lg` 20 | 600 | `--lh-tight` | `--track-head` | base.css h3 |
+| item-title | `--text-md` 17 | 700 | `--lh-tight` | 0 | components `.word-row-head b` pattern |
+| word | `--text-word` clamp | 700 | `--lh-word` | `--track-word` | study faces (existing) |
+| word-hero | `calc(var(--text-word)*1.35)` | 700 | `--lh-none` | `--track-word` | word page h1 (named variant) |
+| greeting | `--text-2xl` 30 (= page-title treatment) | 700 | `--lh-word` | 0 | `.home-hello` (salutation <p>, D-015) |
+| body | `--text-md` 17 | 400 | `--lh-relaxed` | 0 | base.css body |
+| secondary | `--text-sm` 15 | 400 | `--lh-145` | 0 | page-desc pattern |
+| caption | `--text-xs` 13 | 500 | `--lh-145` | 0 | meta role |
+| label | `--text-xs` 13 | 600 | `--lh-tight` | `--track-caps` if uppercase else 0 | eyebrows/group titles (non-heading) |
+| badge | `--text-badge` 12 | 600–700 | `--lh-none` | 0 | count discs/chips ONLY |
+| control | `--text-md` 17 (mobile floor 16 via forms.css) | 400 | `--lh-normal` | 0 | `.form-field` pattern |
+| control-button | `--text-sm` 15 | 600 | `--lh-compact` | 0 | `.btn` (not zoom-relevant) |
+| numeric | (inherits host role) + `tabular-nums` | — | — | — | counters/stats/timers/tables ONLY |
+
+Arabic: size = role × `--arabic-scale`, tracking 0 always; lh `--lh-arabic`
+(1.7) in app, 1.45 for guide headings (documented surface difference,
+both within docs/design/tokens-and-type.md ranges). Print: pt scale =
+body 10pt, small 9pt (=12px floor after bump, D-018). Reader (articles):
+`--read-size`/`--read-leading` are user settings — documented exception.
+Boot/brand: Bricolage wordmark clamps are brand type, documented
+exception; boot-node numerals floor raised to 12px.
+
+Hierarchy invariant (all widths): display ≥ display-hero > title >
+page-title(30) > section(24) > card(20) > item(17,700) ≥ body(17,400) >
+secondary(15) > caption/label(13) ≥ badge(12, discs only). Context
+exceptions (named roles, no section titles coexist): title-compact (20)
+on activity screens; word/word-hero on word screens; greeting (30) sits
+below the home stage h1 display clamp (≥32.5px) and above sections.
 
 ## Phase 3 — Migration
 

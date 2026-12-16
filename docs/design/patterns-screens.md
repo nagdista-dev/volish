@@ -46,7 +46,14 @@ their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
 
 - Loss asks in `.confirm`: the title names the exact scope, and destructive
   reads red only at the final button. Never the browser's `confirm()`/
-  `alert()` — they block the page and cannot be styled.
+  `alert()` — they block the page and cannot be styled. The tone names
+  how much is at stake (`VS.confirm` in core/vs.js, colours in
+  overlays.css): `danger` (gone for good — trash/swap/refresh mark,
+  solid red), `remove` (undoable removal — the object's icon, quiet
+  red), `reset` (progress restarts, content stays — refresh, primary)
+  and `go` (a safe switch, resume, apply or rest day — the action's
+  icon, primary). Primary is the action accent, never green: green
+  stays right/wrong only. A safe "yes" must not wear the danger red.
 - The profile chip (level + dialect) opens one sheet from the bar's
   country control (from 600px) and the avatar,
   Settings and first run alike — one place to change who the AI writes for.

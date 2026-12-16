@@ -1218,6 +1218,7 @@
           title: "Put the AI's version on this sheet?",
           body: "The writing now on the sheet is replaced. Your title stays, and nothing is saved until you look it over.",
           confirmLabel: "Put it on the page",
+          tone: "go", icon: "sparkles",
         });
         if (!yes) return;
         /* The replaced writing gets a persistent Undo strip, not a
@@ -1261,6 +1262,7 @@
           title: "Delete \u201C" + title + "\u201D?",
           body: "This note leaves this device for good. Your words are not touched.",
           confirmLabel: "Delete",
+          tone: "danger",
         });
         if (!yes) return;
         if (ed.timer) { clearTimeout(ed.timer); ed.timer = null; }

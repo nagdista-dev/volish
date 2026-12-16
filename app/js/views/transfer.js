@@ -296,6 +296,7 @@
         title: "Use the other device's data?",
         body: "Words and progress here that the other device doesn't have will be lost. This can't be undone.",
         confirmLabel: "Replace",
+        tone: "danger", icon: "swap",
       });
       if (!yes) return;
       if (!VS.store.importJSON(payload)) { VS.toast("Nothing changed — the words from the other device didn't arrive whole. Try the move again."); return; }

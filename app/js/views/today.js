@@ -348,6 +348,7 @@
           body: "Today counts for your streak and no tasks are set. You have 1 rest day a week.",
           confirmLabel: "Take rest day",
           cancelLabel: "Not today",
+          tone: "go", icon: "moon",
         });
         if (!yes) return;
         if (saveProgress(VS.paths.markRest(progress, today))) {

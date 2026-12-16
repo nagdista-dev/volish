@@ -574,6 +574,7 @@
           title: VS.msg("Reset progress for {words}?", { words: VS.uiCount(ids.length, "word") }),
           body: "These words will start again as new. Your notes and sentences stay.",
           confirmLabel: "Reset progress",
+          tone: "reset",
         });
         if (!yes) return;
         const snap = VS.store.snapshot(ids);
@@ -594,6 +595,7 @@
             ? "This deletes their progress, notes and sentences. We save a backup first, so you can bring them back."
             : "This deletes their progress, notes and sentences.",
           confirmLabel: big ? "Save a backup and delete" : "Delete",
+          tone: "danger",
         });
         if (!yes) return;
         if (big) {

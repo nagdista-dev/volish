@@ -89,7 +89,7 @@ WCAG inline-text exception).
 | Primary | `.btn.btn-primary` | the one main action on a screen |
 | Secondary | `.btn.btn-tonal` (or plain `.btn`) | every other real action |
 | Quiet | `.btn-quiet`, `.link-btn` (the word page's quiet actions are `.link-btn.word-reset-btn`) | small actions inside content |
-| Danger | `.btn-danger` (cannot undo) / `.btn-danger-quiet` (a door to it) | loss |
+| Danger | `.btn-danger` (cannot undo) / `.btn-danger-quiet` (a door to it, and the confirm's final button for undoable removals) | loss |
 | Icon | `.icon-btn` | one size, `--tap` square, always with `aria-label` |
 
 `.btn-good` / `.btn-bad` are answer buttons (Know / Again), not a fifth kind. `.lib-practise` and `.btn-undo` are documented variants (the library's neutral outlined Practise action, play icon in identity blue untiled; the summary undo). **Components live in the component files** (`shell.css`, `components.css`, `overlays.css`, `forms.css`, `word-bits.css`, `ai-bits.css`) — a component another screen uses (`.page-head`, `.chip`, `.switch`, `.pill`, `.card`, `.sheet`) is defined in one of those, never in a view stylesheet; view CSS only styles that view's own layout. The settings page, confirm and sheet styling formerly in `menu.css` now lives in `overlays.css`.

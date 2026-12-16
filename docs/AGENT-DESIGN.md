@@ -103,7 +103,9 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
   offer a way home — never a dead end. Bars return on empty/results states
   so no screen is a dead end.
 - Confirmations use the shared `.confirm` sheet (title names the exact
-  scope; red only at the final button). Never `confirm()`/`alert()`.
+  scope; red only at the final button, and only when the loss is real —
+  `danger`/`remove`/`reset`/`go` tones in core/vs.js say how much is at
+  stake, each with its own mark). Never `confirm()`/`alert()`.
 - Toasts and the update bar float above navigation, never over a primary
   button. The install bar is permanent while the app runs uninstalled in
   a browser on a phone or tablet (founder ruling 2026-12-16): no close

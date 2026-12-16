@@ -1324,9 +1324,32 @@
      wears the browser's voice, not ours. Every destructive action asks
      here instead: the app's own sheet, one sentence about what goes,
      the safe choice holding the focus, and the action named in red.
-     `VS.confirm({...})` resolves true only when the learner says yes. */
+     `VS.confirm({...})` resolves true only when the learner says yes.
+
+     The tone says how much is at stake, and the sheet wears it — the
+     mark's colour (overlays.css, by data-tone) and the yes button's
+     class come from the tone, never from the caller hard-coding either:
+       danger  gone for good, or no undo: trash, solid red.
+       remove  undoable removal: the object icon, quiet red outline.
+       reset   progress restarts, notes/content stay: refresh, primary.
+       go      a safe switch/continue/apply/rest, nothing lost: the
+               action's icon, primary.
+     Primary is the learner's action accent (brand blue by default) —
+     green stays reserved for right/wrong answers (tokens.css), so a
+     safe "yes" never wears the danger red it doesn't deserve. An
+     unknown tone falls back to danger: forgetting the tone can only
+     over-warn. `icon` overrides the tone's default mark with the
+     object or action being confirmed (core/icons.js names). */
+  const CONFIRM_TONES = {
+    danger: { icon: "trash", btn: "btn-danger" },
+    remove: { icon: "x", btn: "btn-danger-quiet" },
+    reset: { icon: "refresh", btn: "btn-primary" },
+    go: { icon: "play", btn: "btn-primary" },
+  };
   let confirmDialog;
-  VS.confirm = function ({ title, body, confirmLabel = "Continue", cancelLabel = "Cancel" }) {
+  VS.confirm = function ({ title, body, confirmLabel = "Continue", cancelLabel = "Cancel", tone, icon }) {
+    const toneKey = CONFIRM_TONES[tone] ? tone : "danger";
+    const preset = CONFIRM_TONES[toneKey];
     return new Promise((resolve) => {
       if (!confirmDialog) {
         confirmDialog = document.createElement("dialog");
@@ -1336,18 +1359,19 @@
       }
       const dlg = confirmDialog;
       if (dlg.open) dlg.close("cancel");
+      dlg.dataset.tone = toneKey;
       dlg.setAttribute("role", "alertdialog");
       dlg.setAttribute("aria-labelledby", "confirmTitle");
       dlg.setAttribute("aria-describedby", "confirmBody");
       dlg.innerHTML = `
         <div class="confirm-body">
-          <span class="confirm-mark" aria-hidden="true">${VS.icon("trash", "icon-lg")}</span>
+          <span class="confirm-mark" aria-hidden="true">${VS.icon(icon || preset.icon, "icon-lg")}</span>
           <h2 id="confirmTitle"></h2>
           <p id="confirmBody"></p>
         </div>
         <div class="confirm-foot">
           <button class="btn" type="button" data-confirm="no"></button>
-          <button class="btn btn-danger" type="button" data-confirm="yes"></button>
+          <button class="btn ${preset.btn}" type="button" data-confirm="yes"></button>
         </div>`;
       dlg.querySelector("#confirmTitle").textContent = VS.t(title);
       dlg.querySelector("#confirmBody").textContent = VS.t(body);

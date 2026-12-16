@@ -1506,6 +1506,7 @@
         title: VS.msg("Delete the list “{name}”?", { name: l.name }),
         body: "Its channels stay in Votube.",
         confirmLabel: "Delete list",
+        tone: "danger",
       });
       if (!yes) return;
       let r;
@@ -1985,6 +1986,7 @@
       title: "Remove “" + title + "” from Votube?",
       body: "Its videos and watched marks go with it. Nothing on YouTube changes.",
       confirmLabel: "Remove channel",
+      tone: "remove", icon: "screen",
     });
     if (!yes) return;
     const snap = storeCall("votubeRemoveChannel", ch.id);

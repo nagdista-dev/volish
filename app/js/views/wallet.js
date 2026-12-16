@@ -1148,6 +1148,7 @@
             ? `${VS.uiCount(n, "word")} in it move to ${general}. Nothing is lost, and your other folders are not touched.`
             : "The folder is empty. Nothing is lost, and your other folders are not touched.",
           confirmLabel: "Delete folder",
+          tone: "remove", icon: "folder",
         });
         if (!yes) return;
         const r = VS.store.walletFolderDelete(f.id);
@@ -1313,6 +1314,7 @@
             ? "The sentences you kept with them go too. You can undo it right after."
             : "You can undo it right after.",
           confirmLabel: "Remove",
+          tone: "remove", icon: "wallet",
         });
         if (!yes) return;
         const gone = [];
@@ -1407,6 +1409,7 @@
           title: VS.msg("Remove “{word}” from your wallet?", { word: VS.cap(e.word) }),
           body: e.sentence ? "The sentence you kept with it goes too. You can undo it right after." : "You can undo it right after.",
           confirmLabel: "Remove",
+          tone: "remove", icon: "wallet",
         });
         if (!yes) return;
         const idx = slipIndex(el.dataset.id);
@@ -1431,6 +1434,7 @@
             ? "The words and the sentences you kept go too. Your library and your progress are not touched."
             : VS.msg("Only the words in “{folder}” go. Words in your other folders, your library and your progress are not touched.", { folder: name }),
           confirmLabel: inAll ? "Clear wallet" : "Clear folder",
+          tone: "remove", icon: inAll ? "wallet" : "folder",
         });
         if (!yes) return;
         const gone = VS.store.walletClear(inAll ? undefined : st.folder);

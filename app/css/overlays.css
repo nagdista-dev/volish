@@ -222,13 +222,20 @@ body:has(.studio-canvas) .update-bar { display: none; }
 }
 
 /* Confirm — a question, not a form: one sentence, then two answers.
-   Quiet paper, the safe answer on the left, the loss named in red. */
+   Quiet paper, the safe answer on the left, the loss named in red.
+   VS.confirm stamps data-tone (core/vs.js): danger keeps the red mark,
+   remove (undoable) goes quiet slate, go/reset wear the action accent.
+   The tone never changes the words — it only stops a safe switch from
+   wearing a trash can and a red button. */
 .confirm { width: min(var(--sheet-narrow), calc(100vw - var(--sheet-gutter))); }
 .confirm-body { display: grid; gap: var(--s-2); padding: var(--s-6) var(--s-5) var(--s-5); }
 .confirm-mark {
   display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: var(--s-2);
   border-radius: var(--r-md); background: var(--bad-soft); color: var(--bad);
 }
+.confirm[data-tone="remove"] .confirm-mark { background: var(--note-soft); color: var(--note); }
+.confirm[data-tone="go"] .confirm-mark,
+.confirm[data-tone="reset"] .confirm-mark { background: var(--brand-soft); color: var(--brand); }
 .confirm-mark .icon { width: 22px; height: 22px; }
 .confirm-body h2 { text-wrap: balance; }
 .confirm-body p { max-width: 42ch; color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-relaxed); text-wrap: pretty; }

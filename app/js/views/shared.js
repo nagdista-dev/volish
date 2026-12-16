@@ -906,6 +906,7 @@
       title: "Remove this sentence?",
       body: "It's one of your own sentences with this word. You can undo it right after.",
       confirmLabel: "Remove",
+      tone: "remove", icon: "x",
     });
     if (!yes) return;
     const snap = VS.store.snapshot([id]);
@@ -1491,6 +1492,7 @@
       title: VS.msg("Delete “{word}”?", { word: w.word }),
       body: "Its progress, note and your sentences go too. You can undo it right after.",
       confirmLabel: "Delete",
+      tone: "danger",
     });
     if (!yes) return;
     // Snapshot first; then the word's drafts go with it — they describe a
@@ -1528,6 +1530,7 @@
       title: VS.msg("Reset “{word}” to new?", { word: w.word }),
       body: "Its recall schedule starts again from the first day. Notes and sentences are kept.",
       confirmLabel: "Reset to new",
+      tone: "reset",
     });
     if (!yes) return;
     const snap = VS.store.snapshot([id]);

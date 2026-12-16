@@ -220,6 +220,7 @@
         title: "Replace everything on this device?",
         body: "Words and progress here that the backup doesn't have will be lost. This can't be undone.",
         confirmLabel: "Replace",
+        tone: "danger", icon: "swap",
       });
       if (!yes) return;
     }

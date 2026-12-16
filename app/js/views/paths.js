@@ -569,6 +569,7 @@
             body: VS.msg("Your progress on {name} is kept. You can switch back any time.", { name: currentName }),
             confirmLabel: "Resume this roadmap",
             cancelLabel: "Keep current roadmap",
+            tone: "go", icon: "play",
           });
           if (!yes) return;
           /* Splice the found node out of the chain and make it active.
@@ -601,6 +602,7 @@
           body: VS.msg("Your progress on {name} is kept. You can resume it later from its page.", { name: currentName }),
           confirmLabel: "Switch roadmap",
           cancelLabel: "Keep current roadmap",
+          tone: "go", icon: "swap",
         });
         if (!yes) return;
         const next = VS.paths.newProgress(currentId, minutes, today);

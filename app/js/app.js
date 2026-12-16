@@ -805,6 +805,7 @@
         title: "Reset progress?",
         body: "Your words and settings stay. The recall schedule, streak and scores will be cleared. This cannot be undone.",
         confirmLabel: "Reset progress",
+        tone: "danger", icon: "refresh",
       });
       if (!yes) return;
       VS.store.resetProgress();

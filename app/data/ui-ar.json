@@ -1662,5 +1662,9 @@
   "This browser is too old to unpack the data. Update it, or use a backup file instead.": "هذا المتصفح قديم جدًا لفك البيانات. حدّثه أو استخدم ملف نسخة احتياطية.",
   "The data didn't come through whole. Try again.": "لم تصل البيانات كاملة. حاول مجددًا.",
   "Slower": "أبطأ",
-  "Faster": "أسرع"
+  "Faster": "أسرع",
+  "For Excel, Google Sheets or Notion. A spreadsheet carries your words, not the rest of your progress: to keep everything, save a backup file. Any filtered list in the {library} can be exported too.": "لـ Excel أو Google Sheets أو Notion. جدول البيانات يحمل كلماتك، لا بقية تقدّمك: للاحتفاظ بكل شيء، احفظ ملف نسخة احتياطية. أي قائمة مُصفّاة في {library} يمكن تصديرها أيضًا.",
+  "Status, place on the ruler, next recall, right and wrong answers, and your notes. {count}.": "الحالة وموقعها على المسطرة والاسترجاع التالي والإجابات الصحيحة والخاطئة وملاحظاتك. {count}.",
+  "A {csv} or {tsv} from this app, Excel, Google Sheets or Notion. Only the word is needed; the meaning, definition and example fill in.": "ملف {csv} أو {tsv} من هذا التطبيق أو Excel أو Google Sheets أو Notion. الكلمة وحدها تكفي؛ والمعنى والتعريف والمثال سيُكملون تلقائيًا.",
+  "Word sheets and PDFs to print: {link}.": "أوراق كلمات وملفات PDF للطباعة: {link}."
 }

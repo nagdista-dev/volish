@@ -181,6 +181,7 @@ assert.equal(VS.msg("Filters, {n} on", { n: 2 }), "Filters, 2 on");
 assert.equal(VS.msg("Showing {shown} of {total}", { shown: "60", total: "100" }), "Showing 60 of 100");
 assert.equal(VS.msg("comes back in {box}", { box: "3 days" }), "comes back in 3 days");
 for (const k of ["Share these words", "Print or PDF", "Export CSV"]) assert.equal(VS.t(k), k, k);
+assert.equal(VS.msg("Status, place on the ruler, next recall, right and wrong answers, and your notes. {count}.", { count: "22 words" }), "Status, place on the ruler, next recall, right and wrong answers, and your notes. 22 words.");
 
 /* ── Arabic mode ─────────────────────────────────────────────────────── */
 assert.equal(VS.setLang("ar"), "ar");
@@ -374,6 +375,8 @@ assert.equal(VS.msg("Remove {what}", { what: VS.msg("the filter {label}", { labe
 assert.equal(VS.msg("comes back in {box}", { box: VS.t("3 days") }), "يعود بعد 3 أيام");
 assert.equal(VS.t("Share these words"), "شارك هذه الكلمات");
 assert.equal(VS.t("count:word:two:acc"), "كلمتين");
+assert.equal(VS.msg("Status, place on the ruler, next recall, right and wrong answers, and your notes. {count}.", { count: VS.uiCount(22, "word") }), "الحالة وموقعها على المسطرة والاسترجاع التالي والإجابات الصحيحة والخاطئة وملاحظاتك. 22 كلمة.");
+assert.equal(VS.msg("Word sheets and PDFs to print: {link}.", { link: VS.t("Print & PDF") }), "أوراق كلمات وملفات PDF للطباعة: الطباعة وPDF.");
 // Calques flagged by the PR audit are gone from the touched entries.
 assert.equal(messages["All done"], "تم كل شيء");
 assert.ok(!messages["Nothing due"].includes("مستحقة"));

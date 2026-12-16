@@ -185,12 +185,12 @@
         <div class="data-row">
           <div class="data-row-head">
             <p class="data-row-title">Export words</p>
-            <p>Status, place on the ruler, next recall, right and wrong answers, and your notes. ${VS.uiCount(wordsFor(exportOpts.which).length, "word")}.</p>
+            <p>${VS.msg("Status, place on the ruler, next recall, right and wrong answers, and your notes. {count}.", { count: VS.uiCount(wordsFor(exportOpts.which).length, "word") })}</p>
           </div>
           <div class="row data-actions">
             <div class="seg" role="group" aria-label="Which words">
               ${[["all", "All words"], ["studied", "Studied"]].map(([v, l]) =>
-                html`<button type="button" data-action="data-which" data-value="${v}" aria-pressed="${exportOpts.which === v}">${l}</button>`)}
+                html`<button type="button" data-action="data-which" data-value="${v}" aria-pressed="${exportOpts.which === v}">${VS.t(l)}</button>`)}
             </div>
             <button class="btn" type="button" data-action="data-csv">Download CSV</button>
             <button class="btn btn-quiet" type="button" data-action="data-copy">Copy as table</button>
@@ -199,7 +199,8 @@
         <div class="data-row">
           <div class="data-row-head">
             <p class="data-row-title">Import words</p>
-            <p>A <code>.csv</code> or <code>.tsv</code> from this app, Excel, Google Sheets or Notion. Only the word is needed; the meaning, definition and example fill in.</p>
+            <p>${VS.raw(VS.msg("A {csv} or {tsv} from this app, Excel, Google Sheets or Notion. Only the word is needed; the meaning, definition and example fill in.", {
+              csv: '<code dir="ltr">.csv</code>', tsv: '<code dir="ltr">.tsv</code>' }))}</p>
           </div>
           <div class="row data-actions">
             <button class="btn" type="button" id="importWordsBtn" data-pick="import">Choose a file</button>
@@ -278,7 +279,8 @@
 
             <section class="data-sec" aria-labelledby="data-sheet-title">
               <div class="section-title data-sec-title"><h2 id="data-sheet-title" tabindex="-1">Your words as a spreadsheet</h2></div>
-              <p class="data-sec-hint">For Excel, Google Sheets or Notion. A spreadsheet carries your words, not the rest of your progress: to keep everything, save a backup file. Any filtered list in the <a href="#/library">Library</a> can be exported too.</p>
+              <p class="data-sec-hint">${VS.raw(VS.msg("For Excel, Google Sheets or Notion. A spreadsheet carries your words, not the rest of your progress: to keep everything, save a backup file. Any filtered list in the {library} can be exported too.", {
+                library: '<a href="#/library">' + VS.escape(VS.t("Library")) + "</a>" }))}</p>
               ${sheetRows()}
             </section>
 
@@ -290,7 +292,8 @@
               <a class="btn btn-danger-quiet" href="#/reset">Start over…</a>
             </section>
 
-            <p class="hint data-foot">Word sheets and PDFs to print: <a href="#/print/pick">Print &amp; PDF</a>.</p>
+            <p class="hint data-foot">${VS.raw(VS.msg("Word sheets and PDFs to print: {link}.", {
+              link: '<a href="#/print/pick">' + VS.escape(VS.t("Print & PDF")) + "</a>" }))}</p>
           </div>
         </div>`;
     },

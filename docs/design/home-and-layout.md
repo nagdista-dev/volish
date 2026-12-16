@@ -119,11 +119,13 @@ Add words is the door, and the one-line word field (`.add-line`,
   (rebuilt 2026-12-13, screen-rebuilds item 2): the page head (title,
   Practise, the quiet More-actions menu, Add words), then the finding
   tools in the order a learner reaches for them — search
-  with Filters beside it, then the status tabs — on a phone the tabs wrap
-  two to a row rather than scroll offscreen (below 1024px search leads
-  the page; from 1024px the rail's search is the field and filters the
-  list live on this page, and the Filters + tabs bar stays pinned at the
-  top while the list scrolls, in the same order as on a phone). Every
+  with Filters beside it, then the status tabs — on a phone the tabs stay
+  one compact segmented strip whose natural-width pills wrap and centre
+  (four fit one row; a fifth, Due, wraps beneath cleanly) rather than
+  scroll offscreen or stretch into half-row cells (below 1024px search
+  leads the page; from 1024px the rail's search is the field and filters
+  the list live on this page, and the Filters + tabs bar stays pinned at
+  the top while the list scrolls, in the same order as on a phone). Every
   active filter (the search and each advanced filter; status has its
   tabs) sits as a chip under those tools, its × removes it, with Clear
   all once two or more narrow the list; Clear all keeps the sort. Then

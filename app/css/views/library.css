@@ -1,4 +1,5 @@
-/* views/library.css — page headers, the word library: filters, rows, tags. */
+/* views/library.css — page shell and the word library: header actions,
+   finding tools, rows and tags. */
 
 
 /* ── The page: one title, then finding, then the words ──────────
@@ -9,8 +10,38 @@
    (how many, Sort); then the words, set straight on the page. */
 .lib-page { display: grid; gap: var(--s-5); container-type: inline-size; }
 .lib-add { min-height: var(--tap); padding-inline: var(--s-4); white-space: nowrap; }
-
 .lib-section { display: grid; gap: var(--s-3); min-width: 0; }
+
+/* ── Head actions: Practise, More, Add words ─────────────────────
+   Practise is the neutral outlined key (the play icon carries the brand
+   colour). More is the same outlined 44px square so it reads as a real
+   control beside it, not a stray glyph between two buttons. */
+[data-lib-actions] { min-width: 0; }
+.lib-actions {
+  display: flex; align-items: center; gap: var(--s-2); flex: none;
+  position: relative; min-width: 0;
+}
+.lib-actions .btn { min-height: var(--tap); padding: 0 var(--s-3); }
+.lib-actions .lib-practise {
+  gap: var(--s-2); padding: 0 var(--s-3);
+  border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  background: var(--surface); color: var(--ink); font-weight: 600;
+}
+@media (hover: hover) {
+  .lib-actions .lib-practise:hover { background: var(--surface-2); }
+}
+.lib-actions .lib-practise .icon { color: var(--sw-blue); }   /* logo blue by day, its night line tone after dark */
+.lib-chev { transform: rotate(90deg); }
+.lib-more[open] > summary .lib-chev { transform: rotate(-90deg); }
+.lib-actions .lib-more-btn {
+  width: var(--tap); min-width: var(--tap); padding: 0; gap: 0; justify-content: center;
+  border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  background: var(--surface); color: var(--ink-2);
+  transition: background var(--fast), border-color var(--fast), color var(--fast), transform var(--fast);
+}
+@media (hover: hover) {
+  .lib-actions .lib-more-btn:hover { background: var(--surface-2); color: var(--ink); }
+}
 
 /* ── Finding: search, Filters, status tabs ───────────────────────
    Below 1024px search leads the page with Filters beside it, the status
@@ -35,17 +66,23 @@
 }
 .lib-filter-btn {
   grid-area: filter; position: relative;
-  gap: var(--s-15); min-height: var(--tap); min-width: 44px; padding: 0 var(--s-3);
+  gap: var(--s-15); min-width: var(--tap); padding: 0 var(--s-3);
   border: 1px solid var(--line); background: var(--surface); color: var(--ink);
   font-weight: 600;
 }
+/* Same 46px outer height as the search field beside it (input floor + border);
+   two classes so it outranks the 44px touch-floor list in system.css. */
+.lib-controls .lib-filter-btn { min-height: calc(var(--tap) + 2px); }
 @media (hover: hover) {
   .lib-filter-btn:hover { background: var(--surface-hover); border-color: var(--line-strong); }
 }
 .lib-filter-btn[aria-expanded="true"] { border-color: var(--line-strong); background: var(--surface-2); }
 .lib-filter-btn .pill { flex: none; }
 
-/* Status: one segmented row, the active tab on white. */
+/* Status: one segmented strip, the active tab on white. On a phone every
+   pill keeps its natural width and the strip wraps and centres as whole
+   pills — four fit one row, a fifth (Due) wraps under them cleanly rather
+   than scrolling offscreen or stretching into half-row cells. */
 .lib-tabs {
   grid-area: tabs; justify-self: start;
   display: flex; align-items: center; gap: var(--s-05);
@@ -56,12 +93,14 @@
 .lib-tabs::-webkit-scrollbar { display: none; }
 .lib-tab {
   display: inline-flex; align-items: center; gap: var(--s-2); flex: none;
-  min-height: var(--tap); padding: 0 var(--s-4);
+  min-width: var(--tap); min-height: var(--tap); padding: 0 var(--s-4); justify-content: center;
   border: 0; border-radius: var(--r-md); background: transparent;
   color: var(--ink-2); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-tight);
   white-space: nowrap; cursor: pointer;
-  transition: background var(--fast), color var(--fast), box-shadow var(--fast);
+  transition: background var(--fast), color var(--fast), box-shadow var(--fast), transform var(--fast);
 }
+.lib-tab:active { transform: translateY(1px); }
+.lib-tab:focus-visible { outline-offset: -3px; }
 .lib-tab[aria-pressed="true"] {
   background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1);
 }
@@ -88,16 +127,23 @@
 .lib-count b { color: var(--ink); font-weight: 700; }
 .lib-sort-field {
   display: inline-flex; align-items: center; gap: var(--s-15); min-width: 0;
-  min-height: var(--tap); padding: 0 var(--s-3);
+  min-height: var(--tap); padding: 0 var(--s-2) 0 var(--s-3);
   border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
-  color: var(--ink-2); font-size: var(--text-sm); font-weight: 500; white-space: nowrap;
+  color: var(--ink-3); font-size: var(--text-xs); font-weight: 600; white-space: nowrap;
+  transition: border-color var(--fast);
+}
+.lib-sort-field > span { line-height: var(--lh-none); }
+@media (hover: hover) {
+  .lib-sort-field:hover { border-color: var(--line-strong); }
 }
 .lib-sort-field:focus-within { border-color: var(--brand); }
+.lib-sort-field:has(select:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
 .lib-sort-field select {
-  min-width: 0; max-width: 12rem; border: 0; background: transparent;
-  color: var(--ink); font-size: var(--text-md); font-weight: 600; line-height: var(--lh-normal);
+  min-width: 0; max-width: 12rem; border: 0; border-radius: var(--r-sm); background: transparent;
+  color: var(--ink); font-size: max(16px, var(--text-sm)); font-weight: 600; line-height: var(--lh-normal);
   cursor: pointer;
 }
+.lib-sort-field select:focus-visible { outline: none; }
 /* The wrapper is a grid item: without this it refuses to shrink below its
    widest chip's min-content, the column outgrows the page, and the chip's
    percentage cap resolves against that blown-out width instead of the row. */
@@ -218,6 +264,92 @@
 .lib-load-more .hint { font-weight: 500; }
 .lib-empty { margin: var(--s-2) 0 0; }
 
+/* ── Filter sheet ───────────────────────────────────────────────
+   A bottom sheet on phones, a centred sheet elsewhere. Filters update
+   the list underneath while it stays open. */
+.filter-sheet {
+  width: min(660px, calc(100vw - 32px)); max-height: calc(100dvh - 48px);
+}
+.filter-body { padding: var(--s-4) var(--s-5) var(--s-5); gap: var(--s-5); }
+/* Two columns while the labels fit; one column at 320 with Larger text, where
+   "Any memory" was being clipped inside a 136px select. The minimum is in rem,
+   so it grows with Settings → Text size. */
+.lib-panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: var(--s-3); }
+.filter-sheet .lib-panel-grid { gap: var(--s-25) var(--s-3); }
+.lib-toggles { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 0 var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--line); }
+.lib-toggles .check { min-height: var(--tap); }
+.filter-foot { justify-content: space-between; gap: var(--s-2); }
+.filter-foot .btn-primary { white-space: nowrap; }
+.filter-group-title { margin: var(--s-2) 0 0; font-size: var(--text-xs); font-weight: 600; color: var(--ink-3); }
+.filter-more > summary { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--tap); cursor: pointer; list-style: none; font-weight: 600; color: var(--ink-2); }
+.filter-more > summary::-webkit-details-marker { display: none; }
+.filter-more[open] .filter-more-chev { transform: rotate(90deg); }
+.filter-more .lib-panel-grid { margin-top: var(--s-2); }
+
+/* ── Menus ──────────────────────────────────────────────────────
+   A menu is a small focused moment: the page behind it dims, the menu
+   stays the only paper in the light. The dimmer is the details' own
+   ::before, so it exists only while the menu does. It sits under the
+   rail and the dock (--z-bar), so the margin stays one tap away and a
+   menu never traps the learner. */
+.lib-more { position: relative; }
+.lib-more[open]::before {
+  content: ""; position: fixed; inset: 0;
+  z-index: var(--z-scrim);
+  background: var(--scrim-menu);
+  animation: fade-in var(--fast) var(--ease) both;
+}
+.lib-more[open] .lib-more-menu { z-index: calc(var(--z-bar) + 2); }
+.lib-more > summary { list-style: none; }
+.lib-more > summary::-webkit-details-marker { display: none; }
+.lib-more > summary .icon { transition: transform var(--fast); }
+.lib-more[open] > summary { border-color: var(--line-strong); background: var(--surface-2); color: var(--ink); }
+.lib-more-menu {
+  position: absolute; z-index: var(--z-sticky); inset-inline-start: auto; inset-inline-end: 0; top: calc(100% + 4px); min-width: 210px;
+  max-width: calc(100vw - 2 * var(--gutter));
+  display: grid; padding: var(--s-1); border-radius: var(--r-lg);
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-2);
+}
+/* The Practise menu grows from the page's start edge. The More actions
+   menu is at the end of the row and grows back from it; sharing one
+   right-aligned edge would push the Practise menu off a phone screen. */
+.lib-practise-more .lib-more-menu { inset-inline-start: 0; inset-inline-end: auto; }
+/* Not enough room below (landscape phones): open upwards instead. */
+.lib-more.is-up .lib-more-menu { top: auto; bottom: calc(100% + 4px); }
+.lib-more-menu .btn { justify-content: flex-start; }
+.lib-more-menu .icon { color: var(--ink-3); }
+/* Night edge: the menu border must survive the dark scrim. */
+:root[data-theme="night"] .lib-more-menu { border-color: var(--line-strong); }
+.lib-more-menu .btn:focus-visible, .lib-mode:focus-visible { outline-offset: -3px; }
+.lib-more-menu .btn:hover .icon, .lib-more-menu .btn:focus-visible .icon { color: var(--ink); }
+/* Delete in a menu is a quiet row like its neighbours; --bad is spent on
+   hover/focus only — the boxed .btn-danger-quiet door belongs outside menus. */
+.lib-more-menu .btn-danger-quiet {
+  justify-self: stretch; background: transparent; border-color: transparent; color: var(--ink-2);
+}
+@media (hover: hover) {
+  .lib-more-menu .btn-danger-quiet:hover,
+  .lib-more-menu .btn-danger-quiet:focus-visible { background: var(--bad-soft); border-color: transparent; color: var(--bad); }
+  .lib-more-menu .btn-danger-quiet:hover .icon,
+  .lib-more-menu .btn-danger-quiet:focus-visible .icon { color: var(--bad); }
+}
+.lib-menu-head { margin: 0; padding: var(--s-2) var(--s-2) var(--s-1); font-size: var(--text-xs); font-weight: 600; color: var(--ink-3); }
+.lib-menu-sep { margin: var(--s-1) var(--s-2); border: 0; border-top: 1px solid var(--line); }
+/* The ways to practise: tiles, each saying what it asks of you. */
+.lib-modes-menu { width: min(320px, calc(100vw - 2 * var(--gutter))); }
+.lib-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-1); padding: 0; }
+.lib-mode { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: var(--s-2); align-items: center; min-height: 52px;
+  padding: var(--s-15) var(--s-2); border-radius: var(--r-md); color: var(--ink); text-decoration: none; transition: background var(--fast); }
+.lib-mode:hover, .lib-mode:focus-visible { background: var(--surface-2); }
+.lib-mode-ico { grid-row: span 2; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--surface-2); }
+.lib-more-menu .lib-mode-ico .icon { color: var(--ink-2); }
+.lib-mode:hover .lib-mode-ico, .lib-mode:focus-visible .lib-mode-ico { background: var(--surface-2); }
+.lib-mode:hover .lib-mode-ico .icon, .lib-mode:focus-visible .lib-mode-ico .icon { color: var(--brand); }
+.lib-mode b { font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-tight); }
+.lib-mode small { font-size: var(--text-xs); font-weight: 500; color: var(--ink-3); line-height: var(--lh-145); overflow-wrap: anywhere; }
+
+/* ── Responsive ───────────────────────────────────────────────── */
 @media (max-width: 1199px) {
   .lib-table-head,
   .lib-row-open {
@@ -226,43 +358,6 @@
   .lib-table-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) 64px 104px 44px; }
   .lib-table-head span:nth-child(4), .lib-table-head span:nth-child(5) { display: none; }
   .lib-row-open .lib-type, .lib-row-open .lib-freq { display: none; }
-}
-
-@media (max-width: 599px) {
-  .lib-page { gap: var(--s-4); }
-  /* Head actions share the row's slack evenly: the Practise group (with
-     More beside it) and Add words grow by the same amount from their
-     natural widths, so neither button balloons to fill the row alone and
-     neither is squeezed below its label — at larger text the row wraps
-     instead. (Before: Add words took all the slack — a page-wide blue
-     bar beside a short Practise, the ⋯ stranded between them.) */
-  .lib-page-actions { width: 100%; justify-content: flex-start; }
-  .lib-page-actions [data-lib-actions] { flex: 1 1 auto; }
-  .lib-actions > .lib-more { flex: none; }
-  .lib-actions > .lib-practise-more { flex: 1 1 auto; }
-  .lib-actions .lib-practise { width: 100%; }
-  .lib-actions .lib-more-btn { width: var(--tap); min-width: var(--tap); justify-content: center; } /* padding:0 lives in the later ≤599 block (line ~450), which wins over the base */
-  .lib-add { flex: 1 1 auto; justify-content: center; }
-  /* Status tabs wrap two to a row instead of scrolling offscreen: every
-     status stays visible on a phone, Due included. (Before: five tabs
-     overflowed a 375px row and the last one sat cut off, unreachable.) */
-  .lib-tabs { width: 100%; justify-self: stretch; flex-wrap: wrap; overflow: visible; }
-  .lib-tab { flex: 1 1 45%; min-width: 0; min-height: var(--tap); justify-content: center; padding: 0 var(--s-2); }
-  .lib-filter-label { display: none; }
-  .lib-filter-btn { width: 46px; min-width: 46px; padding: 0; justify-content: center; }
-  .lib-filter-btn .pill {
-    position: absolute; top: -6px; inset-inline-end: -4px;
-    min-width: 18px; height: 18px; padding: 0 var(--s-1);
-    border: 2px solid var(--paper); font-size: var(--text-badge);
-  }
-  /* The results line wraps rather than squeezing the Sort select (larger
-     text settings stretch both): two lines beat a truncated control. */
-  .lib-sort-field { flex: 0 1 auto; }
-  .lib-sort-field select { max-width: 11rem; }
-  /* A long search/tag chip caps at the row width, never past it: at
-     Larger text 16rem alone outgrows a 320px row and the × would clip
-     off-screen (the old scroll row used to absorb this). */
-  .lib-chip { flex: none; max-width: min(16rem, 100%); }
 }
 
 /* A narrow page reads the words as cards, not as a squeezed table: each
@@ -309,6 +404,74 @@
   .lib-load-more { flex: 1 1 100%; }
 }
 
+@media (max-width: 599px) {
+  .lib-page { gap: var(--s-4); }
+  /* Head actions share the row's slack evenly: the Practise group (with
+     More beside it) and Add words grow by the same amount from their
+     natural widths, so neither button balloons to fill the row alone and
+     neither is squeezed below its label — at larger text the row wraps
+     instead. */
+  .lib-page-actions { width: 100%; justify-content: flex-start; }
+  .lib-page-actions [data-lib-actions] { flex: 1 1 auto; }
+  .lib-actions > .lib-more { flex: none; position: static; }
+  .lib-actions > .lib-practise-more { flex: 1 1 auto; }
+  .lib-actions .lib-practise { width: 100%; }
+  .lib-add { flex: 1 1 auto; justify-content: center; }
+
+  .lib-filter-label { display: none; }
+  .lib-filter-btn {
+    width: calc(var(--tap) + 2px); min-width: calc(var(--tap) + 2px);
+    padding: 0; justify-content: center;
+  }
+  .lib-filter-btn .pill {
+    position: absolute; top: calc(var(--s-15) * -1); inset-inline-end: calc(var(--s-1) * -1);
+    min-width: 18px; height: 18px; padding: 0 var(--s-1);
+    border: 2px solid var(--paper); font-size: var(--text-badge);
+  }
+
+  /* Status tabs: natural-width pills, centred and wrapping as whole pills.
+     Every status stays visible on a phone, Due included. */
+  .lib-tabs {
+    width: 100%; justify-self: stretch; justify-content: center;
+    flex-wrap: wrap; overflow: visible;
+  }
+  .lib-tab { flex: 0 0 auto; padding: 0 var(--s-2); }
+
+  /* The results line wraps rather than squeezing the Sort select (larger
+     text settings stretch both): two lines beat a truncated control. */
+  .lib-sort-field { flex: 0 1 auto; }
+  .lib-sort-field select { max-width: 11rem; }
+  /* A long search/tag chip caps at the row width, never past it: at
+     Larger text 16rem alone outgrows a 320px row and the × would clip
+     off-screen. */
+  .lib-chip { flex: none; max-width: min(16rem, 100%); }
+
+  /* On a phone the menus open from the toolbar's edge, so a wide one never
+     leaves the screen: More's menu aligns with the action row's start. */
+  .lib-more-actions .lib-more-menu { inset-inline-start: 0; inset-inline-end: auto; }
+
+  .filter-sheet {
+    width: 100%; max-width: none; max-height: 88dvh;
+    margin: auto 0 0; border-radius: var(--r-lg) var(--r-lg) 0 0;
+  }
+  .filter-body { padding: var(--s-4) var(--gutter) var(--s-3); gap: var(--s-4); }
+  .filter-foot { padding: var(--s-3) var(--gutter) calc(var(--s-3) + env(safe-area-inset-bottom)); }
+  .filter-foot .btn { flex: 1; }
+  .filter-foot .btn-quiet { flex: 0 0 auto; }
+}
+
+@media (max-width: 374px) {
+  /* The narrowest phones stack the head actions deliberately: Practise and
+     More share the first row, Add words takes the second at full width —
+     rather than three controls squeezed onto one row (or wrapping by
+     accident). */
+  .lib-page-actions [data-lib-actions], .lib-page-actions .lib-add { flex: 1 1 100%; }
+  .lib-tab { padding: 0 var(--s-15); gap: var(--gap-icon); font-size: var(--text-xs); }
+  .lib-sort-field { padding-inline: var(--s-2); }
+  .lib-sort-field > span { display: none; }
+  .lib-panel-grid { gap: var(--s-2); }
+}
+
 @media (min-width: 1024px) {
   /* The rail's search is the desktop field (live here), so the bar keeps
      Filters and the tabs, pinned while the list scrolls: changing what you
@@ -325,162 +488,6 @@
     box-shadow: 0 1px 0 var(--line);
   }
   .lib-search-field { display: none; }
-}
-@media (max-width: 374px) {
-  /* The narrowest phones stack the head actions deliberately: Practise and
-     More share the first row, Add words takes the second at full width —
-     rather than three controls squeezed onto one row (or wrapping by
-     accident). */
-  .lib-page-actions [data-lib-actions], .lib-page-actions .lib-add { flex: 1 1 100%; }
-  .lib-tab { padding: 0 var(--s-15); gap: var(--gap-icon); font-size: var(--text-xs); }
-  .lib-sort-field { padding-inline: var(--s-2); }
-  .lib-sort-field > span { display: none; }
-}
-
-/* ── Filter sheet ───────────────────────────────────────────────
-   A bottom sheet on phones, a centred sheet elsewhere. Filters update
-   the list underneath while it stays open. */
-.filter-sheet {
-  width: min(660px, calc(100vw - 32px)); max-height: calc(100dvh - 48px);
-}
-.filter-body { padding: var(--s-4) var(--s-5) var(--s-5); gap: var(--s-5); }
-/* Two columns while the labels fit; one column at 320 with Larger text, where
-   "Any memory" was being clipped inside a 136px select. The minimum is in rem,
-   so it grows with Settings → Text size. */
-.lib-panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: var(--s-3); }
-.filter-sheet .lib-panel-grid { gap: var(--s-25) var(--s-3); }
-.lib-toggles { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 0 var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--line); }
-.lib-toggles .check { min-height: var(--tap); }
-.filter-foot { justify-content: space-between; gap: var(--s-2); }
-.filter-foot .btn-primary { white-space: nowrap; }
-
-.lib-actions { display: flex; align-items: center; gap: var(--s-1); flex: none; }
-.lib-actions .btn { min-height: var(--tap); padding: 0 var(--s-3); }
-.lib-actions .lib-more-btn { padding: 0 var(--s-3); }
-.lib-more { position: relative; }
-.lib-practise-more, .lib-more-actions { position: relative; }
-/* A menu is a small focused moment: the page behind it dims, the menu
-   stays the only paper in the light. The dimmer is the details' own
-   ::before, so it exists only while the menu does. It sits under the
-   rail and the dock (--z-bar), so the margin stays one tap away and a
-   menu never traps the learner. */
-.lib-more[open]::before {
-  content: ""; position: fixed; inset: 0;
-  z-index: var(--z-scrim);
-  background: var(--scrim-menu);
-  animation: fade-in var(--fast) var(--ease) both;
-}
-.lib-more[open] .lib-more-menu { z-index: calc(var(--z-bar) + 2); }
-.lib-more > summary { list-style: none; }
-.lib-more > summary::-webkit-details-marker { display: none; }
-.lib-more > summary .icon { transition: transform var(--fast); }
-.lib-more[open] > summary { border-color: var(--line-strong); background: var(--surface-2); color: var(--ink); }
-.lib-more-menu {
-  position: absolute; z-index: var(--z-sticky); inset-inline-start: auto; inset-inline-end: 0; top: calc(100% + 4px); min-width: 210px;
-  max-width: calc(100vw - 2 * var(--gutter));
-  display: grid; padding: var(--s-1); border-radius: var(--r-lg);
-  overflow-y: auto; overscroll-behavior: contain;
-  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-2);
-}
-/* The Practise menu grows from the page's start edge. The More actions
-   menu is at the end of the row and grows back from it; sharing one
-   right-aligned edge would push the Practise menu off a phone screen. */
-.lib-practise-more .lib-more-menu { inset-inline-start: 0; inset-inline-end: auto; }
-/* Not enough room below (landscape phones): open upwards instead. */
-.lib-more.is-up .lib-more-menu { top: auto; bottom: calc(100% + 4px); }
-.lib-more-menu .btn { justify-content: flex-start; }
-.lib-more-menu .icon { color: var(--ink-3); }
-/* Night edge: the menu border must survive the dark scrim. */
-:root[data-theme="night"] .lib-more-menu { border-color: var(--line-strong); }
-.lib-more-menu .btn:focus-visible, .lib-mode:focus-visible { outline-offset: -3px; }
-.lib-more-menu .btn:hover .icon, .lib-more-menu .btn:focus-visible .icon { color: var(--ink); }
-/* Delete in a menu is a quiet row like its neighbours; --bad is spent on
-   hover/focus only — the boxed .btn-danger-quiet door belongs outside menus. */
-.lib-more-menu .btn-danger-quiet {
-  justify-self: stretch; background: transparent; border-color: transparent; color: var(--ink-2);
-}
-@media (hover: hover) {
-  .lib-more-menu .btn-danger-quiet:hover,
-  .lib-more-menu .btn-danger-quiet:focus-visible { background: var(--bad-soft); border-color: transparent; color: var(--bad); }
-}
-@media (hover: hover) {
-  .lib-more-menu .btn-danger-quiet:hover .icon,
-  .lib-more-menu .btn-danger-quiet:focus-visible .icon { color: var(--bad); }
-}
-
-/* Practise: the list's main action — a neutral outlined key (no pale
-   fill at rest), play icon in identity blue, untiled. */
-.lib-actions { gap: var(--s-2); }
-.lib-actions .lib-practise { gap: var(--s-2); padding: 0 var(--s-3); border: 1px solid var(--line-strong); border-radius: var(--r-md);
-  background: var(--surface); color: var(--ink); font-weight: 600; }
-@media (hover: hover) {
-  .lib-actions .lib-practise:hover { background: var(--surface-2); }
-}
-.lib-actions .lib-practise .icon { color: var(--sw-blue); }   /* logo blue by day, its night line tone after dark */
-.lib-chev { transform: rotate(90deg); }
-.lib-more[open] > summary .lib-chev { transform: rotate(-90deg); }
-/* More actions: a quiet outlined button with a label on a computer, ⋯ on a phone. */
-.lib-actions .lib-more-btn { gap: var(--s-15); color: var(--ink-2); }
-@media (hover: hover) {
-  .lib-actions .lib-more-btn:hover { color: var(--ink); }
-}
-.lib-menu-head { margin: 0; padding: var(--s-2) var(--s-2) var(--s-1); font-size: var(--text-xs); font-weight: 600; color: var(--ink-3); }
-.lib-menu-sep { margin: var(--s-1) var(--s-2); border: 0; border-top: 1px solid var(--line); }
-/* The ways to practise: tiles, each saying what it asks of you. */
-.lib-modes-menu { width: min(320px, calc(100vw - 2 * var(--gutter))); }
-.lib-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-1); padding: 0; }
-.lib-mode { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: var(--s-2); align-items: center; min-height: 52px;
-  padding: var(--s-15) var(--s-2); border-radius: var(--r-md); color: var(--ink); text-decoration: none; transition: background var(--fast); }
-.lib-mode:hover, .lib-mode:focus-visible { background: var(--surface-2); }
-.lib-mode-ico { grid-row: span 2; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--surface-2); }
-.lib-more-menu .lib-mode-ico .icon { color: var(--ink-2); }
-.lib-mode:hover .lib-mode-ico, .lib-mode:focus-visible .lib-mode-ico { background: var(--surface-2); }
-.lib-mode:hover .lib-mode-ico .icon, .lib-mode:focus-visible .lib-mode-ico .icon { color: var(--brand); }
-.lib-mode b { font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-tight); }
-.lib-mode small { font-size: var(--text-xs); font-weight: 500; color: var(--ink-3); line-height: var(--lh-145); overflow-wrap: anywhere; }
-
-
-
-@media (max-width: 599px) {
-  .lib-filter-label { display: none; }
-  .lib-filter-btn { width: 46px; min-width: 46px; padding: 0; position: relative; }
-  .lib-filter-btn .pill { position: absolute; top: -6px; inset-inline-end: -4px; min-width: 18px; height: 18px; font-size: var(--text-badge); padding: 0 var(--s-1); border: 2px solid var(--paper); }
-  .lib-actions .btn { min-height: var(--tap); }
-  .lib-actions .lib-more-btn { width: 44px; padding: 0; justify-content: center; }
-
-  .filter-sheet {
-    width: 100%; max-width: none; max-height: 88dvh;
-    margin: auto 0 0; border-radius: var(--r-lg) var(--r-lg) 0 0;
-  }
-  .filter-body { padding: var(--s-4) var(--gutter) var(--s-3); gap: var(--s-4); }
-  .filter-foot { padding: var(--s-3) var(--gutter) calc(var(--s-3) + env(safe-area-inset-bottom)); }
-  .filter-foot .btn { flex: 1; }
-  .filter-foot .btn-quiet { flex: 0 0 auto; }
-}
-@media (max-width: 374px) {
-  .lib-panel-grid { gap: var(--s-2); }
-}
-@media (min-width: 600px) {
-  .lib-filter-btn .lib-filter-label { display: inline; }
-}
-/* Tablet rows (A4/A8) breathe one step more than phone rows; the
-   desktop row padding is untouched (bounded ≤1023px here). */
-
-/* Filters in three steps (V2.15): sort · show only · more filters. */
-.filter-group-title { margin: var(--s-2) 0 0; font-size: var(--text-xs); font-weight: 600; color: var(--ink-3); }
-.filter-more > summary { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--tap); cursor: pointer; list-style: none; font-weight: 600; color: var(--ink-2); }
-.filter-more > summary::-webkit-details-marker { display: none; }
-.filter-more[open] .filter-more-chev { transform: rotate(90deg); }
-.filter-more .lib-panel-grid { margin-top: var(--s-2); }
-
-
-
-/* Edit word: with "Fill it in with AI" open, the fields step aside — the AI box,
-/* On a phone the menus open from the toolbar's edge, so a wide one never leaves the screen. */
-@media (max-width: 599px) {
-  .lib-actions { position: relative; }
-  .lib-actions > .lib-more { position: static; }
-  .lib-modes-menu { width: min(320px, calc(100vw - 2 * var(--gutter))); }
 }
 
 /* ── Rows stay still ───────────────────────────────────────────────

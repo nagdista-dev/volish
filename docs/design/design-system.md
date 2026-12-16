@@ -177,7 +177,8 @@ first-paint theme colours in page/about/404/offline.
 
 **Named variants (re-challenged Round 3, kept with reasons):** `.lib-tabs`
 is the white-selected variant of the seg family (`views/library.css`:
-embedded counts, fit-content width, wraps ≤599px where `.seg` scrolls — a
+embedded counts, fit-content width, natural-width pills wrap and centre
+≤599px where `.seg` scrolls — a
 `.seg` modifier would need ~80% of its rules); the choice-card forks
 `.layout-opt`/`.ai2-choice`/`.studio-choice` keep pale pressed fills as
 in-code documented exceptions (composing the base nets ~0 declarations;

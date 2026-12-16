@@ -46,6 +46,10 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- Word of the day paints into its own card now, instead of redrawing
+  the whole home page when the fetch lands — one less full-page repaint
+  (and focus/scroll churn) on the first open of the day; a burst of
+  auto-filled words likewise redraws home once, not once per word.
 - Word of the day sits in one column: the word, its actions and the
   source line now share the reading-start edge in both languages (the
   English island previously hugged the far edge in Arabic while its

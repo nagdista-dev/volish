@@ -578,11 +578,11 @@
     VS.wotd.load().then((card) => {
       if (token !== wotdToken) return;
       wotdStatus = card ? "idle" : "error";
-      if (VS.app.current() === "home") VS.app.render();
+      if (VS.app.current() === "home" && !paintWotd()) VS.app.render();
     }).catch(() => {
       if (token !== wotdToken) return;
       wotdStatus = "error";
-      if (VS.app.current() === "home") VS.app.render();
+      if (VS.app.current() === "home" && !paintWotd()) VS.app.render();
     });
   }
 
@@ -641,6 +641,26 @@
       </section>`;
   }
 
+  /* Paint the fetched word into its own section instead of redrawing
+     the whole page: the resolve used to cost a second full render
+     (~23ms main-thread block on a seeded profile) plus focus/scroll
+     churn with it. Falls back to a full render when the section (or
+     its replacement) is gone. A focus parked on the card's primary
+     door follows it to the replacement. */
+  function paintWotd() {
+    const sec = document.querySelector(".home-wotd");
+    const body = wotdCard();
+    if (!sec || !body) return false;
+    const keepFocus = document.activeElement && document.activeElement.dataset
+      && document.activeElement.dataset.name === "wotd-primary";
+    sec.outerHTML = String(body);
+    if (keepFocus) {
+      const el = document.querySelector('[data-name="wotd-primary"]');
+      if (el) el.focus({ preventScroll: true });
+    }
+    return true;
+  }
+
   VS.actions["wotd-add"] = () => {
     const card = VS.wotd && VS.wotd.cachedToday();
     if (!card || VS.findWord(card.word)) { if (VS.app.current() === "home") VS.app.render(); return; }
@@ -682,7 +702,7 @@
   VS.actions["wotd-retry"] = () => {
     wotdTried = "";
     wotdStatus = "idle";
-    if (VS.app.current() === "home") VS.app.render();
+    if (VS.app.current() === "home" && !paintWotd()) VS.app.render();
     loadWotd();
   };
 
@@ -780,9 +800,20 @@
 
     leave() {
       if (wotdStatus === "loading") { wotdToken++; wotdStatus = "idle"; wotdTried = ""; }
+      if (fillRedrawTimer) { clearTimeout(fillRedrawTimer); fillRedrawTimer = 0; }
     },
   };
 
   // A word just filled in by auto-fill: redraw the recent cards.
-  VS.autofill.onFill(() => { if (VS.app.current() === "home") VS.app.render(); });
+  // Coalesced: a burst of fills (a word brought in from the day card, a
+  // bulk add landing just as Home opens) costs one trailing render,
+  // not one full-page render per filled word.
+  let fillRedrawTimer = 0;
+  VS.autofill.onFill(() => {
+    if (VS.app.current() !== "home" || fillRedrawTimer) return;
+    fillRedrawTimer = setTimeout(() => {
+      fillRedrawTimer = 0;
+      if (VS.app.current() === "home") VS.app.render();
+    }, 250);
+  });
 })();

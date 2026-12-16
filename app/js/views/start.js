@@ -40,7 +40,7 @@
 
   let country = VS.DEFAULT_DIALECT;
   let level = VS.DEFAULT_LEVEL;
-  let lang = "en";
+  let lang = "ar";
   let step = "language";
   let known = false;
   let rootEl = null;
@@ -495,14 +495,19 @@
       /* Language precedence: the saved setting for a learner who has
          finished (or is returning with words — existing users are never
          moved), then this session's unfinished draft (flipped live, so
-         the first render is already in it), then an Arabic browser
-         language as a seed, then English. The seed never overrides a
-         saved setting or a draft. When it seeds Arabic the runtime
-         flips with it (applyRuntimeLang), so the first render is
-         already Arabic and the checked card is live — tapping the
-         already-checked radio would fire no change event and leave a
-         learner whose browser is Arabic stuck on an English step.
-         settings.lang is still written only by finish(). */
+         the first render is already in it), then Arabic — the first-run
+         default for a brand-new learner (founder ruling, 2026-12-16,
+         amending the Arabic-interface decision's English default: the
+         learner's own language is the chrome they start in, and they
+         tap English only to switch). The default never overrides a
+         saved setting or a draft. It flips the runtime with it
+         (applyRuntimeLang), so the first render is already Arabic RTL
+         and the checked card is live — tapping the already-checked
+         radio would fire no change event and leave a new learner on
+         an English step they never chose. settings.lang is still
+         written only by finish(), and the stored default stays "en"
+         (core/store.js) so an existing learner's save that predates
+         the setting never flips. */
       const savedLang = VS.store.settings().lang;
       const draftLang = draft && validLang(draft.lang) ? draft.lang : null;
       if (known || VS.profileSet()) {
@@ -511,15 +516,8 @@
         lang = draftLang;
         applyRuntimeLang(lang);
       } else {
-        lang = validLang(savedLang) ? savedLang : "en";
-        try {
-          const navs = (Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [])
-            .concat(navigator.language ? [navigator.language] : []);
-          if (navs.some((l) => /^ar(?:[-_]|$)/i.test(String(l)))) {
-            lang = "ar";
-            applyRuntimeLang(lang);
-          }
-        } catch (e) { /* no browser language to read: English stands */ }
+        lang = "ar";
+        applyRuntimeLang(lang);
       }
       step = "language";
     },

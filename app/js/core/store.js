@@ -151,7 +151,9 @@
       // The accent list is ACCENTS (Settings → Look): an old save carrying a
       // removed (or unknown) accent falls back to Ink blue, the default.
       if (!ACCENTS.includes(st.settings.accent)) st.settings.accent = "blue";
-      // UI language is opt-in Arabic chrome (English default): only
+      // UI language is Arabic chrome (stored default "en", so a save
+      // that predates the setting never flips an existing learner;
+      // first run pre-selects Arabic in views/start.js): only
       // "en" / "ar" survive a save or restore, like the accent list.
       if (!["en", "ar"].includes(st.settings.lang)) st.settings.lang = "en";
       return st;

@@ -733,4 +733,83 @@ assert.ok(messages["You also appear to be offline. Reconnect, then try again —
 assert.ok(messages["This page isn't saved on this device yet, so VOLISH can't fetch it right now. Your words and progress are safe — the app works fully offline once it has opened once."].includes("بالكامل"));
 assert.ok(messages["VOLISH is a free, open-source English learning workspace for Arabic speakers. Add the words you actually meet, get an English definition, a real example and pronunciation, write a sentence from your life, and recall each word after 1, 3, 7, 14, 30 and 60 days. No account, no ads, and it works offline after the first visit."].includes("1 و3 و7 و14 و30 و60"));
 
-console.log("Arabic UI: en identity, ar labels/attributes/data boundary, dual plurals, msg/uiCount, catalogue hygiene (bidi, numerals, brand) passed.");
+/* ── First-run language default (views/start.js) ────────────────────
+   A brand-new learner pre-selects Arabic (the runtime flips with it,
+   so the first render is Arabic RTL with the Arabic card checked);
+   this session's draft and a saved setting for a learner who already
+   has a profile or words always win — existing learners are never
+   moved. Stubs only for what start()/render() touch. */
+global.VS = VS;
+global.sessionStorage = {
+  _m: new Map(),
+  getItem(k) { return this._m.has(k) ? this._m.get(k) : null; },
+  setItem(k, v) { this._m.set(k, String(v)); },
+  removeItem(k) { this._m.delete(k); },
+};
+let _savedLang = "en", _hasProfile = false, _words = [];
+VS.icon = () => "";
+VS.brandMark = "";
+VS.credit = { link: () => "stub" };
+VS.myLevel = () => "A2";
+VS.allWords = () => _words;
+VS.profileSet = () => _hasProfile;
+VS.countries = () => [{ value: "eg", dialect: "Egyptian Arabic" }];
+VS.countryInfo = (v) => VS.countries().find((c) => c.value === v) || null;
+VS.dialectSummaryLine = () => "summary";
+VS.flagChip = () => "";
+VS.dialectSelect = () => "";
+VS.levelPicker = () => "";
+VS.levelGroup = () => "lvl-a";
+VS.LEVELS = [{ code: "A2" }];
+VS.DEFAULT_LEVEL = "A2";
+VS.DEFAULT_DIALECT = "eg";
+VS.store = { settings: () => ({ dialect: "eg", lang: _savedLang }), setSetting() {} };
+VS.views = VS.views || {};
+require(path.join(root, "app/js/views/start.js"));
+function startCase(setup) {
+  sessionStorage._m.clear();
+  const rootEl = document.documentElement;
+  rootEl.lang = "en"; rootEl.dir = "ltr"; rootEl.dataset.lang = "en";
+  VS.setLang("en");
+  setup();
+  VS.views.start.start();
+  return String(VS.views.start.render());
+}
+const checked = (markup, v) => new RegExp('id="start-lang-' + v + '"[^>]*\\bchecked\\b').test(markup);
+// Brand-new learner (stored default "en", no draft): Arabic is the
+// pre-selected default and the whole first render is Arabic RTL.
+let m = startCase(() => { _savedLang = "en"; _hasProfile = false; _words = []; });
+assert.equal(VS.lang(), "ar");
+assert.equal(document.documentElement.dir, "rtl");
+assert.ok(checked(m, "ar"), "new learner: Arabic card checked");
+assert.ok(!checked(m, "en"), "new learner: English card not checked");
+// This session's unfinished draft wins: the learner already tapped
+// English, so a restored tab keeps English.
+m = startCase(() => {
+  _savedLang = "en"; _hasProfile = false; _words = [];
+  sessionStorage.setItem("volish-start-draft", JSON.stringify({ country: "eg", level: "A2", lang: "en" }));
+});
+assert.equal(VS.lang(), "en");
+assert.equal(document.documentElement.dir, "ltr");
+assert.ok(checked(m, "en"), "draft learner: English card stays checked");
+// Existing learner (profile set, saved English): never moved.
+m = startCase(() => { _savedLang = "en"; _hasProfile = true; _words = []; });
+assert.equal(VS.lang(), "en");
+assert.ok(checked(m, "en"), "existing learner: saved English stands");
+// Returning learner with words but no profile: saved language stands.
+m = startCase(() => { _savedLang = "en"; _hasProfile = false; _words = [{ id: "w1" }]; });
+assert.equal(VS.lang(), "en");
+assert.ok(checked(m, "en"), "learner with words: saved English stands");
+// Existing learner who saved Arabic: Arabic stands (simulating boot
+// applyLang, which puts the saved language live before start()).
+m = startCase(() => {
+  _savedLang = "ar"; _hasProfile = true; _words = [];
+  VS.setLang("ar");
+  document.documentElement.lang = "ar";
+  document.documentElement.dir = "rtl";
+  document.documentElement.dataset.lang = "ar";
+});
+assert.equal(VS.lang(), "ar");
+assert.ok(checked(m, "ar"), "existing learner: saved Arabic stands");
+
+console.log("Arabic UI: en identity, ar labels/attributes/data boundary, dual plurals, msg/uiCount, catalogue hygiene (bidi, numerals, brand), first-run Arabic default passed.");

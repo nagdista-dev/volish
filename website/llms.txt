@@ -101,7 +101,7 @@ Full text of every page: https://volish.nagdista.com/llms-full.txt
 - **Themes:** Light, Night or Auto, nine accents, three text sizes.
 - **Community:** a WhatsApp group for updates and app talk:
   https://chat.whatsapp.com/EHuPYovOMIvCGPRdAZ28kT
-- **Interface language:** English by default; Modern Standard Arabic is opt-in (chosen at first run or in Settings). Buttons, headings and help follow that choice; definitions, examples and mistake explanations stay in English. The Arabic meaning appears in
+- **Interface language:** Modern Standard Arabic pre-selected at first run for a new learner, English available there and in Settings (existing learners stay English until they switch). Buttons, headings and help follow that choice; definitions, examples and mistake explanations stay in English. The Arabic meaning appears in
   the Library word card's "In Arabic" field, on the word/selection lookup
   page, and on the card image exported from a word.
 - **Limits:** no ready-made 1,000-word list or graded course (first open offers five removable starter words for the chosen level; the word of the day is fetched live daily and added only by choice), no automatic sync between devices,

@@ -370,11 +370,13 @@
     if (v === false || v == null) return "";
     return VS.escape(v);
   }
-  /* ── UI language (opt-in Arabic chrome) ──────────────────────────
+  /* ── UI language (Arabic chrome) ─────────────────────────────────
      VOLISH_UI (core/ui-ar.js) may already be inline in <head> or arrive
      in the bundle right after this file, so it is read at call time,
      never at load. With no VOLISH_UI — or lang "en" — every helper here
-     is the identity it was before i18n existed: English default. */
+     is the identity it was before i18n existed (English: the stored
+     default in core/store.js; first run pre-selects Arabic instead —
+     views/start.js). */
   VS.lang = () => (window.VOLISH_UI ? window.VOLISH_UI.lang() : "en");
   VS.isAr = () => VS.lang() === "ar";
   VS.setLang = (lang) => {

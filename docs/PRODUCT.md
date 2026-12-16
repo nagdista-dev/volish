@@ -54,9 +54,11 @@ English) lives in [SEO-STRATEGY.md](SEO-STRATEGY.md).
   only when a lookup cannot be completed or no gloss exists — still the
   same lookup home. No fourth home for a word's meaning. The app's own
   chrome (buttons, headings, help, onboarding, splash) follows the
-  learner's opt-in interface language — English by default, Modern
-  Standard Arabic when chosen at first run or in Settings — because a
-  beginner should not have to pass a language exam to reach the lesson;
+  learner's interface language — Modern Standard Arabic pre-selected
+  at first run for a new learner, English there or in Settings when
+  they tap or switch (existing learners stay English until they
+  switch) — because a beginner should not have to pass a language
+  exam to reach the lesson;
   that choice never touches learning content, saved words or progress.
   The learner's own Arabic (typed words, notes) is shown as they wrote
   it. The marketing pages (`about.html`, the `/ar/` guides) are Arabic
@@ -119,9 +121,11 @@ installable PWA; connected features are optional and off until used.
 3. The learner's library, progress and notes never leave the device unless
    the learner exports or shares them.
 4. English learning content everywhere, in both interface languages; the
-   chrome follows the learner's opt-in choice (English default, Arabic
-   available) — a word's Arabic meaning still shows only in its three
-   D-019 homes: the immersion rule above is the whole rule.
+   chrome follows the learner's choice (Arabic MSA pre-selected for a
+   new learner at first run, English available; existing learners stay
+   English until they switch) — a word's Arabic meaning still shows
+   only in its three D-019 homes: the immersion rule above is the
+   whole rule.
 5. Open source and readable: plain HTML, CSS and JavaScript anyone can learn from.
 6. Free forever: a founding commitment (2026-12-13) — offered as charity
    from the founder's knowledge and as a benefit to Arabic-speaking
@@ -176,7 +180,8 @@ anywhere in this record.
   the day is added, it is stored on the device like any other word.
 - **Languages.** The app teaches in English in both interface languages:
   the learner chooses English or Arabic (MSA) for the chrome at first run
-  or in Settings (default English; existing learners are never switched
+  or in Settings (Arabic pre-selected for a new learner at first run —
+  founder amendment 2026-12-16; existing learners are never switched
   without choosing), while words, definitions, examples and answers stay
   English. A word's Arabic meaning shows only in the three D-019 homes
   above. The learner's chosen country and dialect (English names in the

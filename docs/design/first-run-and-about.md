@@ -42,8 +42,10 @@ Home is never a place to go back to), and all chrome hides (`body[data-mode="sta
   displayed there (in Arabic UI mode the panel text itself follows the
   catalogue like all chrome). Defaults are the saved setting, then this
   session's draft, then the browser language's region, then Egypt (A2
-  for level; the language step defaults saved → draft → browser `ar`
-  prefix → English), so the action works on the first tap.
+  for level; the language step defaults saved → draft → Arabic for a
+  brand-new learner — founder amendment 2026-12-16 — flipping the
+  runtime before the first render so the Arabic card is already live),
+  so the action works on the first tap.
 - **Level is six native radio cards** on one visible A1→C2 scale: code,
   name, note, and a check. Two-up from 600px (one per row inside the narrow
   1024–1199 split panel), one per row on phones. A live hint names the first

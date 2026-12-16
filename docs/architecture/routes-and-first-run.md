@@ -102,9 +102,12 @@ run). The language step is two native-radio cards (English / العربية,
 each label in its own script island); picking one flips `<html lang/dir>`
 and the first-paint mirror live — the current step re-renders in the new
 language without moving steps — while `settings.lang` itself is written
-only by `finish()`, like every other answer. Its default is the saved
-setting, then this session's draft, then a browser language starting
-with `ar`, then English. The country is chosen with one native
+only by `finish()`, like every other answer. Its precedence is the
+saved setting for a learner with a profile or words (existing learners
+are never moved), then this session's draft, then Arabic — the
+first-run default for a brand-new learner (founder amendment
+2026-12-16), which flips the runtime before the first render so the
+Arabic card is already live. The country is chosen with one native
 `<select>` with English names; its ISO stamp, the dialect and the level
 code (`EG / A2`) appear in English only (D-019). The five starter cards come from
 `app/data/starters.js` (`VS_STARTERS`), five complete entries for each of
@@ -112,7 +115,8 @@ A1–C2, with Arabic, definition, example, IPA, type, memory hook, mistake and
 collocations. Nothing is fetched: the first lesson works offline.
 `VS.seedStarters(level)` deep-copies the starters and passes them
 to `VS.store.saveUserWords`. The defaults are Egypt and A2 (language as
-above), so the primary button is ready immediately. Language, country
+above: Arabic for a brand-new learner), so the primary button is ready
+immediately. Language, country
 and level ride in the view and in the session draft
 (`volish-start-draft` carries `lang` beside country and level) until the
 final "Add 5 words and start", which writes all three settings and seeds

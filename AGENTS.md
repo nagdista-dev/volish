@@ -11,8 +11,9 @@ and JavaScript — no framework, no bundler, no npm.
 ## Non-negotiable rules
 
 - Learning content is English everywhere in the app, in both interface
-  languages; the chrome follows the learner's opt-in choice (English
-  default, Arabic MSA available — chosen at first run or in Settings).
+  languages; the chrome follows the learner's choice (Arabic MSA
+  pre-selected at first run for a new learner, English available there
+  and in Settings; existing learners stay in English until they switch).
   The Arabic meaning of a word is displayed in exactly three places: the
   Library word card's 'In Arabic' field, the word/selection lookup page
   when the learner opens it (Arabic primary there, English definition

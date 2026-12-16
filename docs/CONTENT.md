@@ -1,8 +1,8 @@
 # Content
 
 Voice, languages, labels and messages. [PRODUCT.md](PRODUCT.md) owns the
-language rule (English learning content; opt-in Arabic chrome since
-2026-12-16) and [DESIGN.md](DESIGN.md) owns the glossary
+language rule (English learning content; Arabic chrome since
+2026-12-16, pre-selected at first run) and [DESIGN.md](DESIGN.md) owns the glossary
 and the teacher's marks; this file owns tone, surfaces and copy rules, and
 links to those owners instead of restating them.
 
@@ -10,7 +10,7 @@ links to those owners instead of restating them.
 
 | Surface | Language |
 | --- | --- |
-| The app chrome (buttons, headings, help, onboarding, splash, celebrations) | The learner's opt-in interface language: English by default, or Modern Standard Arabic (`settings.lang`, chosen at first run, changed in Settings; existing learners stay English until they switch). Chrome copy is authored in pinned English literals and presented through the catalogue when Arabic is on — learning content never follows this switch |
+| The app chrome (buttons, headings, help, onboarding, splash, celebrations) | The learner's interface language: Modern Standard Arabic pre-selected at first run for a new learner, English if they tap it there, both changeable in Settings (`settings.lang`; existing learners stay English until they switch). Chrome copy is authored in pinned English literals and presented through the catalogue when Arabic is on — learning content never follows this switch |
 | App-supplied Arabic meaning | Exactly three places: the Library word card's "In Arabic" field, the lookup page when the learner opens it (Arabic primary, English definition secondary; short Arabic help line there only when a lookup fails or no gloss exists), and the card image exported from a word (the learner's Arabic meaning; the rest of the image is English) — D-019, enforced by `tools/check.py`. Interface-language Arabic is chrome only, never a fourth meaning home |
 | The learner's own Arabic (typed words, notes, sentences) | Shown as they wrote it |
 | Reading the learner's chosen dialect | English names only in the UI; the dialect anchors AI prompts for the stored Arabic meaning ([architecture/routes-and-first-run.md](architecture/routes-and-first-run.md) → First run) |

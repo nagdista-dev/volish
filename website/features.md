@@ -258,7 +258,7 @@ added is stored on the device.
 - No ready-made word lists or graded course; first open offers five removable starter words for your level. The word of the day is fetched live each day and joins your library only if you add it.
 - No native iOS or Android app; it is an installable PWA.
 - No automatic sync; moving is manual by QR code or backup file.
-- English-immersion learning by design: learning content is in English in both interface languages (English by default, Arabic MSA opt-in in Settings), and the Arabic meaning
+- English-immersion learning by design: learning content is in English in both interface languages (Arabic MSA pre-selected at first run for a new learner, English available there and in Settings), and the Arabic meaning
   is shown in the Library word card's "In Arabic" field, on the
   word/selection lookup page and on the card image exported from a word.
 - It is a learning workspace (vocabulary, reading articles, VoTube

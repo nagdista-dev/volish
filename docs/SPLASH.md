@@ -24,7 +24,7 @@ can reach a screen that is still being prepared.
 "Warm" is detected **before paint** by the existing `volish-theme` /
 `volish-accent` localStorage mirrors (written by `app.js` after a
 successful boot). One later key joined them: `volish-lang` (2026-12-16,
-the opt-in Arabic interface), the pre-paint hint that sets
+the Arabic interface), the pre-paint hint that sets
 `<html lang/dir>` and picks the splash status copy before IndexedDB
 answers — its head-script read is sanctioned on its own line in
 `tools/check.py`, separate from the theme line. The six Arabic status

@@ -730,7 +730,8 @@
   }
   if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener("change", applyTheme);
 
-  /* UI language (opt-in Arabic chrome, English default): <html> lang/dir
+  /* UI language (Arabic chrome; stored default "en" — first run
+     pre-selects Arabic in views/start.js): <html> lang/dir
      plus the VS current language, and its first-paint mirror. Runs from
      applySettings() at boot, so it lands before the first go() — still
      under the splash. */

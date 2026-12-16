@@ -247,6 +247,16 @@
     ["Keep the answer", "Paste the reply back. The difference stays on this device."],
   ];
 
+  /* Step 1's body carries English example words: in Arabic they stay
+     verbatim inside LTR islands within the one catalogue sentence. */
+  function howBody(i) {
+    if (i !== 0) return VS.t(HOW[i][1]);
+    const isl = (w) => '<span lang="en" dir="ltr">' + w + "</span>";
+    return VS.raw(VS.msg("The two you keep confusing, like {a} and {b} or {c} and {d}.", {
+      a: isl("affect"), b: isl("effect"), c: isl("borrow"), d: isl("lend"),
+    }));
+  }
+
   function emptyState() {
     return html`
       <section class="pairs-empty" aria-labelledby="pairsEmptyTitle">
@@ -258,7 +268,7 @@
         <div class="pairs-empty-copy">
           <h2 id="pairsEmptyTitle">No pairs yet</h2>
           <ol class="pairs-how">
-            ${HOW.map(([t, d], i) => html`<li><span class="step-n" aria-hidden="true">${i + 1}</span><span><b>${t}</b> ${d}</span></li>`)}
+            ${HOW.map(([t], i) => html`<li><span class="step-n" aria-hidden="true">${i + 1}</span><span><b>${VS.t(t)}</b> ${howBody(i)}</span></li>`)}
           </ol>
           <a class="btn btn-primary" href="#/pairs/new">${icon("plus", "icon-sm")} Compare two words</a>
         </div>
@@ -466,8 +476,8 @@
     return html`
       <span class="step-n" aria-hidden="true">${n}</span>
       <div class="pairs-step-head">
-        <h2 id="${id}">${title}</h2>
-        <p>${desc}</p>
+        <h2 id="${id}">${VS.t(title)}</h2>
+        <p>${VS.t(desc)}</p>
       </div>`;
   }
 
@@ -516,7 +526,7 @@
     return html`
       <aside class="pairs-keep" aria-label="What you keep">
         <p class="pairs-label">What you keep</p>
-        <ul>${parts.map((t) => html`<li>${icon("check", "icon-sm")}<span>${t}</span></li>`)}</ul>
+        <ul>${parts.map((t) => html`<li>${icon("check", "icon-sm")}<span>${VS.t(t)}</span></li>`)}</ul>
         <p class="hint">${icon("lock", "icon-sm")} Saved on this device and in your backup. Nothing is sent from this page.</p>
       </aside>`;
   }
@@ -585,7 +595,7 @@
             <div class="pairs-save-row">
               <button class="btn btn-primary pairs-save" type="submit" data-pair-save
                 aria-describedby="pairsSaveHint" ${canSave() ? "" : VS.raw("disabled")}>
-                ${icon("check", "icon-sm")} <span data-pair-save-label>${saveLabel()}</span></button>
+                ${icon("check", "icon-sm")} <span data-pair-save-label>${VS.t(saveLabel())}</span></button>
               <a class="btn btn-quiet" href="#/pairs" data-pair-cancel>Cancel</a>
               <p class="hint pairs-save-hint" id="pairsSaveHint" data-pair-save-hint>${saveHint()}</p>
             </div>
@@ -681,7 +691,7 @@
     const btn = rootEl && rootEl.querySelector("[data-pair-save]");
     if (btn) btn.disabled = !canSave();
     const label = rootEl && rootEl.querySelector("[data-pair-save-label]");
-    if (label) label.textContent = saveLabel();
+    if (label) label.textContent = VS.t(saveLabel());
     const hint = rootEl && rootEl.querySelector("[data-pair-save-hint]");
     if (hint) {
       const text = saveHint();

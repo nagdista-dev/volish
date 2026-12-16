@@ -82,6 +82,16 @@
       return id === "shared" ? "Shared" : "General";
     },
 
+    /* Display-only name for chrome: the two built-in defaults translate in
+       Arabic mode while their stored name is still the untouched default;
+       a learner-renamed folder (or any learner folder) shows verbatim.
+       Stored data is never renamed by this. */
+    walletFolderDisplayName(id) {
+      const name = VS.store.walletFolderName(id);
+      const def = id === "shared" ? "Shared" : id === "general" ? "General" : null;
+      return def && name === def && typeof VS.t === "function" ? VS.t(def) : name;
+    },
+
     /** Make a folder. Returns { ok, folder } or { ok: false, error }. */
     walletFolderCreate(name) {
       const clean = cleanFolderName(name);

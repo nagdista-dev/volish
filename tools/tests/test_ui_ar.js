@@ -136,6 +136,14 @@ assert.equal(VS.fmtRelative(-3, "day"), "3 days ago");
 assert.equal(VS.uiCount(2, "week"), "2 weeks");
 assert.equal(VS.uiCount(2, "video"), "2 videos");
 assert.equal(VS.uiCount(2, "hour"), "2 hours");
+// Wallet/pairs sweep: English identity for the flagged literals, the folder
+// defaults and the pairs example-words sentence.
+for (const k of ["English or Arabic", "Add the sentence where you met it", "Saves to", "General", "Shared",
+  "Arabic is kept exactly as you write it.", "Three ways a word lands here", "Write the two words", "Keep the answer"])
+  assert.equal(VS.t(k), k, k);
+assert.equal(
+  VS.msg("The two you keep confusing, like {a} and {b} or {c} and {d}.", { a: "affect", b: "effect", c: "borrow", d: "lend" }),
+  "The two you keep confusing, like affect and effect or borrow and lend.");
 
 /* ── Arabic mode ─────────────────────────────────────────────────────── */
 assert.equal(VS.setLang("ar"), "ar");
@@ -273,6 +281,21 @@ assert.equal(VS.uiCount(5, "week"), "5 أسابيع");
 assert.equal(VS.uiCount(2, "video"), "فيديوهان");
 assert.equal(VS.uiCount(2, "hour"), "ساعتان");
 assert.equal(VS.t("today"), "اليوم"); // VS.ui.dateText (views/shared.js) resolves through this
+// Wallet/pairs sweep in Arabic.
+assert.equal(VS.t("English or Arabic"), "الإنجليزية أو العربية");
+assert.equal(VS.t("Saves to"), "يُحفظ في");
+assert.equal(VS.t("General"), "عام");
+assert.equal(VS.t("Shared"), "المشتركة");
+assert.equal(VS.t("Arabic is kept exactly as you write it."), "تُحفظ العربية تمامًا كما تكتبها.");
+assert.equal(VS.msg("Search {where}", { where: VS.t("your wallet") }), "ابحث في محفظتك");
+assert.equal(VS.msg("{shown} of {total}", { shown: 3, total: 10 }), "3 من 10");
+assert.equal(
+  VS.msg("The two you keep confusing, like {a} and {b} or {c} and {d}.", {
+    a: '<span lang="en" dir="ltr">affect</span>', b: '<span lang="en" dir="ltr">effect</span>',
+    c: '<span lang="en" dir="ltr">borrow</span>', d: '<span lang="en" dir="ltr">lend</span>',
+  }),
+  'الكلمتان اللتان تخلط بينهما، مثل <span lang="en" dir="ltr">affect</span> و<span lang="en" dir="ltr">effect</span> أو <span lang="en" dir="ltr">borrow</span> و<span lang="en" dir="ltr">lend</span>.');
+assert.equal(VS.msg("Remove “{word}” from your wallet", { word: "borrow" }), "أزل «borrow» من محفظتك");
 // Calques flagged by the PR audit are gone from the touched entries.
 assert.equal(messages["All done"], "تم كل شيء");
 assert.ok(!messages["Nothing due"].includes("مستحقة"));

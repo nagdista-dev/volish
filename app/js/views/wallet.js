@@ -60,7 +60,8 @@
   };
 
   const folders = () => VS.store.walletFolders();
-  const folderName = (id) => VS.store.walletFolderName(id);
+  const folderName = (id) => (typeof VS.store.walletFolderDisplayName === "function"
+    ? VS.store.walletFolderDisplayName(id) : VS.store.walletFolderName(id));
   const folderHref = (id) => "#/wallet" + (id && id !== "all" ? "?folder=" + encodeURIComponent(id) : "");
 
   /* The search in the address (decision 12): #/wallet?folder=…&q=…, capped
@@ -286,7 +287,7 @@
     return html`
       <li class="wallet-slip ${isArabic ? "is-arabic" : ""} ${picked ? "is-picked" : ""}" data-id="${e.id}">
         ${st.selecting ? html`<label class="wallet-select-label"><input type="checkbox" class="wallet-select" data-id="${e.id}"
-          aria-label="Select “${e.word}”" ${picked ? VS.raw("checked") : ""}></label>` : ""}
+          aria-label="${VS.msg("Select “{word}”", { word: e.word })}" ${picked ? VS.raw("checked") : ""}></label>` : ""}
         <div class="wallet-slip-body">
           <div class="wallet-slip-head">
             <h3 class="wallet-word ${isArabic ? "is-arabic" : ""}" ${isArabic ? VS.raw('lang="ar" dir="rtl"') : VS.raw('lang="en"')}>${VS.cap(e.word)}</h3>
@@ -298,7 +299,7 @@
           ${e.sentence ? html`<div class="wallet-sentence-wrap"><blockquote class="wallet-sentence" ${VS.isArabicTyping(e.sentence) ? VS.raw('lang="ar" dir="rtl"') : VS.raw('dir="auto"')}>“${sentence(e)}”</blockquote></div>${String(e.sentence).length > 90 ? html`<button class="link-btn wallet-sentence-toggle" type="button" data-action="wallet-sentence-toggle" data-id="${e.id}" aria-expanded="false">Show full sentence</button>` : ""}` : ""}
           <p class="wallet-meta">
             <button class="wallet-folder-tag" type="button" data-action="wallet-move" data-id="${e.id}"
-              aria-label="In ${inName}. Move “${VS.cap(e.word)}” to another folder" title="Move to another folder">
+              aria-label="${VS.msg("In {folder}. Move “{word}” to another folder", { folder: inName, word: VS.cap(e.word) })}" title="Move to another folder">
               ${icon("folder", "icon-sm")}<span ${arNameAttrs(inName)}>${inName}</span></button>
             ${from ? html`<span class="wallet-sep" aria-hidden="true">·</span><span class="wallet-from">${from}</span>` : ""}
             <span class="wallet-sep" aria-hidden="true">·</span><span>Saved ${VS.ui.dateText(e.added)}</span>
@@ -320,7 +321,7 @@
                 title="Ask ChatGPT or Claude for its Arabic, definition and example, then check it and add it">
                 ${icon("bolt", "icon-sm")}<span>Make with AI</span></button>`}
           <button class="icon-btn wallet-remove" type="button" data-action="wallet-remove" data-id="${e.id}"
-            aria-label="Remove “${e.word}” from your wallet" title="Remove from your wallet">${icon("trash", "icon-sm")}</button>
+            aria-label="${VS.msg("Remove “{word}” from your wallet", { word: e.word })}" title="Remove from your wallet">${icon("trash", "icon-sm")}</button>
         </div>`}
       </li>`;
   }
@@ -377,13 +378,13 @@
     if (count) {
       const folderList = snapshot().list;
       const denom = st.qf !== "all" ? computeViewList(folderList).length : folderList.length;
-      count.textContent = (q || st.qf !== "all") ? `${shown} of ${denom}` : "";
+      count.textContent = (q || st.qf !== "all") ? VS.msg("{shown} of {total}", { shown, total: denom }) : "";
     }
     const selBtn = root.querySelector("[data-action='wallet-select-shown']");
     if (selBtn) {
       selBtn.hidden = visibleIds.length === 0;
       const allSel = visibleIds.length > 0 && visibleIds.every((id) => st.selIds.has(id));
-      selBtn.textContent = allSel ? "Clear selection" : "Select all shown";
+      selBtn.textContent = VS.t(allSel ? "Clear selection" : "Select all shown");
       selBtn.setAttribute("aria-pressed", allSel ? "true" : "false");
     }
   }
@@ -443,13 +444,13 @@
     }
     return html`<li class="wallet-folder-row" data-folder="${f.id}">
       <span class="wallet-folder-ico" aria-hidden="true">${icon("folder", "icon-sm")}</span>
-      <span class="wallet-folder-name" ${arNameAttrs(f.name)}>${f.name}</span>
+      <span class="wallet-folder-name" ${arNameAttrs(folderName(f.id))}>${folderName(f.id)}</span>
       ${builtin ? html`<span class="wallet-folder-badge">Default</span>` : ""}
       <span class="wallet-folder-n">${n}</span>
       <button class="icon-btn" type="button" data-action="wallet-folder-rename" data-id="${f.id}"
-        aria-label="Rename “${f.name}”" title="Rename">${icon("pen", "icon-sm")}</button>
+        aria-label="${VS.msg("Rename “{name}”", { name: folderName(f.id) })}" title="Rename">${icon("pen", "icon-sm")}</button>
       ${builtin ? "" : html`<button class="icon-btn wallet-folder-del" type="button" data-action="wallet-folder-delete" data-id="${f.id}"
-        aria-label="Delete “${f.name}”" title="Delete">${icon("trash", "icon-sm")}</button>`}
+        aria-label="${VS.msg("Delete “{name}”", { name: folderName(f.id) })}" title="Delete">${icon("trash", "icon-sm")}</button>`}
     </li>`;
   }
 
@@ -593,7 +594,9 @@
 
   function moveMarkup(items, counts) {
     const list = Array.isArray(items) ? items : [items];
-    const title = list.length === 1 ? `Move “${VS.cap(list[0].word)}”` : `Move ${VS.uiCount(list.length, "word")}`;
+    const title = list.length === 1
+      ? VS.msg("Move “{word}”", { word: VS.cap(list[0].word) })
+      : VS.msg("Move {words}", { words: VS.uiCount(list.length, "word") });
     const checkedId = list.length && list.every((e) => e.folder === list[0].folder) ? list[0].folder : "";
     return html`
       <div class="sheet-head"><h2 id="walletMoveTitle">${title}</h2>
@@ -605,7 +608,7 @@
             ${folders().map((f) => html`
               <label class="wallet-move-row">
                 <input type="radio" name="folder" value="${f.id}" ${f.id === checkedId ? VS.raw("checked") : ""}>
-                <span class="wallet-move-name" ${arNameAttrs(f.name)}>${f.name}</span>
+                <span class="wallet-move-name" ${arNameAttrs(folderName(f.id))}>${folderName(f.id)}</span>
                 <span class="wallet-move-n">${counts.by[f.id] || 0}</span>
               </label>`)}
           </fieldset>
@@ -811,7 +814,7 @@
             <div class="wallet-keep-foot">
               <label class="wallet-dest"><span>Saves to</span>
                 <select data-wallet-dest>
-                  ${folders().map((f) => html`<option value="${f.id}" dir="auto" ${VS.isArabicTyping(f.name) ? VS.raw('lang="ar"') : ""} ${f.id === effDest ? VS.raw("selected") : ""}>${f.name}</option>`)}
+                  ${folders().map((f) => html`<option value="${f.id}" dir="auto" ${VS.isArabicTyping(folderName(f.id)) ? VS.raw('lang="ar"') : ""} ${f.id === effDest ? VS.raw("selected") : ""}>${folderName(f.id)}</option>`)}
                 </select></label>
               ${st.sentence ? "" : html`<button class="link-btn wallet-keep-more" type="button" data-action="wallet-keep-more">Add the sentence where you met it</button>`}
             </div>
@@ -824,7 +827,7 @@
                 <span class="wallet-folder-name">All</span><span class="chip-n">${counts.all}</span></a>
               ${folders().map((f) => html`
                 <a class="chip wallet-folder-chip" href="${folderHref(f.id)}" ${st.folder === f.id ? VS.raw('aria-current="true"') : ""}>
-                  <span class="wallet-folder-name" ${arNameAttrs(f.name)}>${f.name}</span><span class="chip-n">${counts.by[f.id] || 0}</span></a>`)}
+                  <span class="wallet-folder-name" ${arNameAttrs(folderName(f.id))}>${folderName(f.id)}</span><span class="chip-n">${counts.by[f.id] || 0}</span></a>`)}
               <button class="chip wallet-folder-new" type="button" data-action="wallet-folders">
                 ${icon("plus", "icon-sm")}<span>New folder</span></button>
             </nav>` : ""}
@@ -835,13 +838,13 @@
               <h2 class="sr-only" id="walletListTitle">${inAll ? "Words saved for later" : "Words in " + name}</h2>
               ${n > 1 ? html`
                 <div class="wallet-tools">
-                  <label class="field wallet-search">${icon("search", "icon-sm")}<span class="sr-only">Search ${scope}</span>
-                    <input type="search" data-wallet-q maxlength="120" value="${st.q}" placeholder="Search ${scope}" autocomplete="off" spellcheck="false"/>
+                  <label class="field wallet-search">${icon("search", "icon-sm")}<span class="sr-only">${VS.msg("Search {where}", { where: inAll ? VS.t("your wallet") : name })}</span>
+                    <input type="search" data-wallet-q maxlength="120" value="${st.q}" placeholder="${VS.msg("Search {where}", { where: inAll ? VS.t("your wallet") : name })}" autocomplete="off" spellcheck="false"/>
                     <button class="icon-btn wallet-search-clear" type="button" data-action="wallet-search-clear" aria-label="Clear search" title="Clear search" ${st.q ? "" : VS.raw("hidden")}>${icon("x", "icon-sm")}</button></label>
                   <div class="wallet-tools-row">
                     <label class="wallet-pick"><span>Show:</span>
                       <select data-wallet-qf>
-                        ${QF_DEFS.map(([key, label]) => html`<option value="${key}" ${st.qf === key ? VS.raw("selected") : ""}>${label} (${qCounts[key]})</option>`)}
+                        ${QF_DEFS.map(([key, label]) => html`<option value="${key}" ${st.qf === key ? VS.raw("selected") : ""}>${VS.t(label)} (${qCounts[key]})</option>`)}
                       </select></label>
                     <label class="wallet-pick"><span>Sort:</span>
                       <select data-wallet-sort>
@@ -1111,7 +1114,7 @@
         if (!slipEl) return;
         const open = slipEl.classList.toggle("is-open");
         el.setAttribute("aria-expanded", open ? "true" : "false");
-        el.textContent = open ? "Show less" : "Show full sentence";
+        el.textContent = VS.t(open ? "Show less" : "Show full sentence");
       },
 
       "wallet-select-shown"() {

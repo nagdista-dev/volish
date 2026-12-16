@@ -222,6 +222,8 @@ const E = (id) => store.word(id);
   ok("folder create", created.ok === true && !!created.folder.id);
   store.walletSetFolder(w1.entry.id, created.folder.id);
   eq("folder move sticks", store.walletFolderName(created.folder.id), "IELTS");
+  eq("folder display name is the stored name in English", store.walletFolderDisplayName("general"), "General");
+  eq("learner folder display name stays verbatim", store.walletFolderDisplayName(created.folder.id), "IELTS");
   const dup = store.walletFolderCreate("IELTS");
   ok("folder duplicate refused", dup.ok === false);
   ok("builtin folder rename refused", store.walletFolderRename("general", "All")?.ok === false || !!store.walletFolder("general"));

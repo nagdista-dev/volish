@@ -193,9 +193,19 @@
       }))
       .filter((l) => l.id);
   }
+  /* Built-in starter shelves (core/store-votube.js SEED_LISTS): their
+     default names translate for display only — a renamed shelf (name no
+     longer the default) or any learner list shows verbatim, and stored
+     data is never renamed. Heuristic: seed id + exact default name both
+     required (the store keeps no default flag). */
+  const SEED_LIST_NAMES = { podcasts: "Podcasts", arab: "Arab", english: "English" };
+  function listDisplayName(l) {
+    const def = l && SEED_LIST_NAMES[l.id];
+    return def && l.name === def ? VS.t(def) : (l ? l.name : "");
+  }
   function listName(id) {
     const l = lists().find((x) => x.id === String(id));
-    return l ? l.name : "";
+    return l ? listDisplayName(l) : "";
   }
   function channels() {
     const raw = storeCall("votubeChannels");
@@ -401,11 +411,11 @@
         ${card
           ? html`<div class="votube-ask-copy">
               <h2 class="votube-ask-title">Let Votube check your channels.</h2>
-              <p class="votube-ask-text">${text}</p>
+              <p class="votube-ask-text">${VS.t(text)}</p>
             </div>`
-          : html`<p class="votube-ask-text">${text}</p>`}
+          : html`<p class="votube-ask-text">${VS.t(text)}</p>`}
         <div class="votube-ask-actions">
-          <button class="btn btn-primary" type="button" data-action="votube-ask-allow" data-context="${context}">${variant || card ? "Allow and check" : "Allow"}</button>
+          <button class="btn btn-primary" type="button" data-action="votube-ask-allow" data-context="${context}">${VS.t(variant || card ? "Allow and check" : "Allow")}</button>
           <button class="btn btn-quiet" type="button" data-action="votube-ask-no" data-context="${context}">Not now</button>
         </div>
       </div>`;
@@ -989,7 +999,7 @@
           ${allLists.map((l) => html`
             <label class="votube-check-row">
               <input type="checkbox" data-add-list value="${l.id}" ${addSt.selected.includes(l.id) ? VS.raw("checked") : ""}>
-              <span class="votube-check-name"><bdi dir="auto">${l.name}</bdi></span>
+              <span class="votube-check-name"><bdi dir="auto">${listDisplayName(l)}</bdi></span>
             </label>`)}
         </fieldset>` : ""}
       ${addSt.showNewList ? html`
@@ -1268,7 +1278,7 @@
       </li>`;
     }
     return html`<li class="votube-list-row">
-      <span class="votube-list-name"><bdi dir="auto">${l.name}</bdi></span>
+      <span class="votube-list-name"><bdi dir="auto">${listDisplayName(l)}</bdi></span>
       <span class="votube-list-count">${plural(n, "channel")}</span>
       <span class="votube-list-actions">
         <button class="icon-btn" type="button" data-action="votube-list-rename" data-id="${l.id}"
@@ -1384,7 +1394,7 @@
             ${all.map((l) => html`
               <label class="votube-check-row">
                 <input type="checkbox" data-channel-list value="${l.id}" ${mine.includes(l.id) ? VS.raw("checked") : ""}>
-                <span class="votube-check-name"><bdi dir="auto">${l.name}</bdi></span>
+                <span class="votube-check-name"><bdi dir="auto">${listDisplayName(l)}</bdi></span>
               </label>`)}
           </fieldset>`
           : html`<p class="votube-no-lists">No lists yet.</p>
@@ -1561,8 +1571,8 @@
           ${allLists.length ? html`
             <button class="chip" type="button" data-action="votube-list-filter" data-value="all" aria-pressed="${feedList === "all"}">All<span class="chip-n">${total}</span></button>
             ${allLists.map((l) => html`
-              <button class="chip" type="button" data-action="votube-list-filter" data-value="${l.id}" aria-pressed="${feedList === l.id}"><bdi dir="auto">${l.name}</bdi><span class="chip-n">${channelsInList(l.id)}</span></button>`)}` : ""}
-          <button class="chip votube-list-manage" type="button" data-action="votube-lists-open">${icon(allLists.length ? "folder" : "plus", "icon-sm")}<span>${allLists.length ? "Lists" : "Make a list"}</span></button>
+              <button class="chip" type="button" data-action="votube-list-filter" data-value="${l.id}" aria-pressed="${feedList === l.id}"><bdi dir="auto">${listDisplayName(l)}</bdi><span class="chip-n">${channelsInList(l.id)}</span></button>`)}` : ""}
+          <button class="chip votube-list-manage" type="button" data-action="votube-lists-open">${icon(allLists.length ? "folder" : "plus", "icon-sm")}<span>${VS.t(allLists.length ? "Lists" : "Make a list")}</span></button>
         </div>
       </div>`;
   }
@@ -1886,7 +1896,7 @@
                 value="${channelsQ}" placeholder="Search channels" aria-label="Search your channels">
               ${channelsQ ? html`<button class="icon-btn" type="button" data-action="votube-channels-clear" aria-label="Clear search" title="Clear search">${icon("x", "icon-sm")}</button>` : ""}
             </div>
-            <button class="chip" type="button" data-action="votube-lists-open">${icon("folder", "icon-sm")}<span>${allLists.length ? "Lists" : "New list"}</span></button>
+            <button class="chip" type="button" data-action="votube-lists-open">${icon("folder", "icon-sm")}<span>${VS.t(allLists.length ? "Lists" : "New list")}</span></button>
           </div>
           <div class="votube-channels-list-wrap" data-channels-list>${channelsRowsHtml()}</div>`;
       const ask = showAsk("channels");

@@ -182,6 +182,10 @@ assert.equal(VS.msg("Showing {shown} of {total}", { shown: "60", total: "100" })
 assert.equal(VS.msg("comes back in {box}", { box: "3 days" }), "comes back in 3 days");
 for (const k of ["Share these words", "Print or PDF", "Export CSV"]) assert.equal(VS.t(k), k, k);
 assert.equal(VS.msg("Status, place on the ruler, next recall, right and wrong answers, and your notes. {count}.", { count: "22 words" }), "Status, place on the ruler, next recall, right and wrong answers, and your notes. 22 words.");
+// Votube gate/lists: English identity + brand spelling (never فوتيوب).
+assert.equal(VS.t("Allow and check"), "Allow and check");
+assert.equal(VS.t("It asks a public reader for each channel's newest videos. Only the channels you add are sent."), "It asks a public reader for each channel's newest videos. Only the channels you add are sent.");
+for (const v of Object.values(messages)) assert.ok(!v.includes("فوتيوب"), "فوتيوب must not appear in catalogue values");
 
 /* ── Arabic mode ─────────────────────────────────────────────────────── */
 assert.equal(VS.setLang("ar"), "ar");
@@ -375,6 +379,11 @@ assert.equal(VS.msg("Remove {what}", { what: VS.msg("the filter {label}", { labe
 assert.equal(VS.msg("comes back in {box}", { box: VS.t("3 days") }), "يعود بعد 3 أيام");
 assert.equal(VS.t("Share these words"), "شارك هذه الكلمات");
 assert.equal(VS.t("count:word:two:acc"), "كلمتين");
+assert.equal(VS.t("Votube"), "ڤوتيوب");
+assert.equal(VS.t("Allow and check"), "اسمح وتحقّق");
+assert.equal(VS.t("Arab"), "العرب");
+assert.equal(VS.t("Podcasts"), "البودكاست");
+assert.equal(VS.t("English"), "الإنجليزية");
 assert.equal(VS.msg("Status, place on the ruler, next recall, right and wrong answers, and your notes. {count}.", { count: VS.uiCount(22, "word") }), "الحالة وموقعها على المسطرة والاسترجاع التالي والإجابات الصحيحة والخاطئة وملاحظاتك. 22 كلمة.");
 assert.equal(VS.msg("Word sheets and PDFs to print: {link}.", { link: VS.t("Print & PDF") }), "أوراق كلمات وملفات PDF للطباعة: الطباعة وPDF.");
 // Calques flagged by the PR audit are gone from the touched entries.

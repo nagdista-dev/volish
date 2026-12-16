@@ -111,16 +111,16 @@
     const next = VS.finishStep(s.scope, "speak");
     if (!s.missed.length && s.right) VS.celebrate?.notePerfect?.({ kind: "speak", count: s.right });
     return VS.ui.summary({
-      title: s.missed.length ? "Speaking done" : "Every word said right",
-      message: s.missed.length ? "Listen to these again, then try once more — slowly is fine." : "Your mouth knows these words now.",
+      title: VS.t(s.missed.length ? "Speaking done" : "Every word said right"),
+      message: VS.t(s.missed.length ? "Listen to these again, then try once more — slowly is fine." : "Your mouth knows these words now."),
       stats: [
-        { value: s.right + " / " + s.words.length, label: "said right", tone: "good" },
-        { value: s.missed.length, label: "to practise", tone: s.missed.length ? "bad" : "" },
+        { value: s.right + " / " + s.words.length, label: VS.t("said right"), tone: "good" },
+        { value: s.missed.length, label: VS.t("to practise"), tone: s.missed.length ? "bad" : "" },
       ],
       words: s.missed,
       actions: [
         next ? Object.assign({ primary: true }, next) : { href: s.scope.back, label: "Done", primary: true },
-        { action: "restart", label: "Speak again" },
+        { action: "restart", label: VS.t("Speak again") },
       ],
     });
   }
@@ -190,9 +190,9 @@
               <button class="btn btn-primary" type="button" data-action="speak-on">${icon("mic", "icon-sm")} Turn it on</button>
               <a class="btn btn-quiet" href="#/">Go back</a>
             </div></div></div>`;
-        return VS.ui.emptyActivity("#/", "This browser can't listen. Speak works in Chrome, Edge and Safari.");
+        return VS.ui.emptyActivity("#/", VS.t("This browser can't listen. Speak works in Chrome, Edge and Safari."));
       }
-      if (!s.scope || !s.words.length) return VS.ui.emptyActivity("#/", "There are no words to say.");
+      if (!s.scope || !s.words.length) return VS.ui.emptyActivity("#/", VS.t("There are no words to say."));
       if (s.index >= s.words.length) return html`<div class="activity">${finish()}</div>`;
       const w = s.words[s.index];
       const said = s.state === "right";
@@ -209,14 +209,14 @@
               <button class="btn btn-quiet" type="button" data-action="slow">${icon("clock", "icon-sm")} Slower</button></div>
             ${VS.ui.soundTraps(w)}
             <button class="mic ${s.state === "listening" ? "is-listening" : ""}" type="button" data-action="listen"
-                    aria-label="${s.state === "listening" ? "Listening — say the word" : "Tap and say the word"}" ${said ? VS.raw("disabled") : ""}>
+                    aria-label="${VS.t(s.state === "listening" ? "Listening — say the word" : "Tap and say the word")}" ${said ? VS.raw("disabled") : ""}>
               ${icon("mic", "icon-lg")}
             </button>
             <p class="speak-status" role="status">${
-              s.state === "listening" ? "Listening… say the word."
-              : said ? html`${icon("check", "icon-sm")} Clear — I heard “${s.heard}”.`
-              : missed ? (s.heard ? html`I heard “${s.heard}”. ${s.tries < TRIES ? "Listen once more and try again." : "Listen to it again later."}` : MESSAGES[s.error] || "Couldn't hear that. Try again.")
-              : "Tap the mic and say it."}</p>
+              s.state === "listening" ? VS.t("Listening… say the word.")
+              : said ? html`${icon("check", "icon-sm")} ${VS.msg("Clear — I heard “{heard}”.", { heard: s.heard })}`
+              : missed ? (s.heard ? VS.msg("I heard “{heard}”. {tail}", { heard: s.heard, tail: VS.t(s.tries < TRIES ? "Listen once more and try again." : "Listen to it again later.") }) : VS.t(MESSAGES[s.error] || "Couldn't hear that. Try again."))
+              : VS.t("Tap the mic and say it.")}</p>
           </section>
           <p class="hint speak-note">Your browser does the listening (Chrome and Edge use their online speech service). Turn Speak off in Settings.</p>
           </div>
@@ -224,7 +224,7 @@
             ${said || s.tries >= TRIES
               ? html`<button class="btn btn-lg btn-primary" type="button" data-action="next" id="nextBtn">Next word <kbd>Enter</kbd></button>`
               : html`<button class="btn btn-lg" type="button" data-action="skip">Skip</button>
-                     <button class="btn btn-lg btn-primary" type="button" data-action="listen">${icon("mic", "icon-sm")} Say it <kbd>Space</kbd></button>`}
+                     <button class="btn btn-lg btn-primary" type="button" data-action="listen">${icon("mic", "icon-sm")} ${VS.t("Say it")} <kbd>Space</kbd></button>`}
           </div>
         </div>`;
       s.fresh = false;   // consumed once, after building the markup

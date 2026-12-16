@@ -1669,8 +1669,15 @@
     },
     levelBadge: (w) => (w.level ? html`<span class="badge ${VS.levelGroup(w.level)}" title="CEFR level">${w.level}</span>` : ""),
 
-    speakButton: (text, label) =>
-      html`<button class="speak-btn" type="button" data-action="speak" data-say="${text}" aria-label="${label || "Hear " + text}">${icon("volume", "icon-sm")}</button>`,
+    speakButton: (text, label) => {
+      /* Central label seam: the composed Hear “word” labels every caller
+         passes resolve whole through the catalogue here, once. */
+      const heard = /^Hear “(.+)”$/.exec(label || "");
+      const aria = heard ? VS.msg("Hear “{word}”", { word: heard[1] })
+        : label ? VS.t(label)
+        : VS.msg("Hear {word}", { word: text });
+      return html`<button class="speak-btn" type="button" data-action="speak" data-say="${text}" aria-label="${aria}">${icon("volume", "icon-sm")}</button>`;
+    },
 
     /** The short sense that tells two meanings apart. The AI writes one; for
         older or hand-typed words, the first phrase of the definition stands in
@@ -2528,7 +2535,7 @@
       const right = score ? Math.max(0, Number(score.right) || 0) : 0;
       const of = score ? Math.max(0, Number(score.total) || 0) : 0;
       const split = of > 0 && right <= of
-        ? html`<div class="summary-split" role="img" aria-label="${right} of ${of} remembered">
+        ? html`<div class="summary-split" role="img" aria-label="${VS.msg("{right} of {of} remembered", { right, of })}">
             ${right ? html`<i class="is-good" style="--share:${right / of}"></i>` : ""}${of - right ? html`<i class="is-bad" style="--share:${(of - right) / of}"></i>` : ""}</div>`
         : "";
       const lists = !!((moved && moved.length) || (words && words.length));
@@ -2538,28 +2545,28 @@
             ${reached ? html`
               <div class="milestone-hit">
                 ${icon("trophy", "icon-lg")}
-                <p><b>${reached === 1 ? (firstWord ? "“" + firstWord + "” is yours now." : "Your first word mastered.") : reached.toLocaleString("en-GB") + " words mastered."}</b>
-                  <span>${reached === 1 ? "You remembered it after a week or more."
-                    : reached.toLocaleString("en-GB") + " words you remembered after a week or more — they're yours now."}</span></p>
+                <p><b>${reached === 1 ? (firstWord ? VS.msg("“{word}” is yours now.", { word: firstWord }) : VS.t("Your first word mastered.")) : VS.msg("{count} words mastered.", { count: VS.isAr() ? VS.uiCount(reached, "word") : VS.fmtNumber(reached) })}</b>
+                  <span>${reached === 1 ? VS.t("You remembered it after a week or more.")
+                    : VS.msg("{count} words you remembered after a week or more — they're yours now.", { count: VS.isAr() ? VS.uiCount(reached, "word") : VS.fmtNumber(reached) })}</span></p>
               </div>` : ""}
             ${sessionBlocks}
             <header class="summary-head">
               <p class="summary-kicker">Round finished</p>
-              <h1 class="summary-title"><span class="mark">${title}</span></h1>
-              <p class="summary-lead">${message}</p>
+              <h1 class="summary-title"><span class="mark">${VS.t(title)}</span></h1>
+              <p class="summary-lead">${VS.t(message)}</p>
             </header>
-            ${teacher ? html`<p class="summary-teacher">${teacher}</p>` : ""}
+            ${teacher ? html`<p class="summary-teacher">${VS.t(teacher)}</p>` : ""}
             <div class="summary-score">
               <div class="summary-tally">
-                ${stats.map((s) => html`<div class="summary-stat ${s.tone ? "is-" + s.tone : ""}"><b>${s.value}</b><span>${s.label}</span></div>`)}
+                ${stats.map((s) => html`<div class="summary-stat ${s.tone ? "is-" + s.tone : ""}"><b>${s.value}</b><span>${VS.t(s.label)}</span></div>`)}
               </div>
               ${split}
             </div>
             <div class="summary-actions">
               ${actions.filter(Boolean).map((a) =>
                 a.href
-                  ? html`<a class="btn btn-lg ${a.primary ? "btn-primary" : ""}" href="${a.href}">${a.label}</a>`
-                  : html`<button class="btn btn-lg ${a.primary ? "btn-primary" : ""}" type="button" data-action="${a.action}">${a.label}</button>`
+                  ? html`<a class="btn btn-lg ${a.primary ? "btn-primary" : ""}" href="${a.href}">${VS.t(a.label)}</a>`
+                  : html`<button class="btn btn-lg ${a.primary ? "btn-primary" : ""}" type="button" data-action="${a.action}">${VS.t(a.label)}</button>`
               )}
             </div>
           </div>
@@ -2568,8 +2575,8 @@
               ${moved && moved.length ? html`
                 <div class="summary-moved">
                   <h2 class="summary-sub">Moving forward</h2>
-                  <ul>${moved.slice(0, 8).map((m) => html`<li><mark class="mark" lang="en">${VS.cap(m.word)}</mark>${VS.ui.ruler(m.box, true)}<span>comes back ${m.when}</span></li>`)}</ul>
-                  ${moved.length > 8 ? html`<p class="hint">and ${moved.length - 8} more</p>` : ""}
+                  <ul>${moved.slice(0, 8).map((m) => html`<li><mark class="mark" lang="en">${VS.cap(m.word)}</mark>${VS.ui.ruler(m.box, true)}<span>${VS.msg("comes back {when}", { when: m.when })}</span></li>`)}</ul>
+                  ${moved.length > 8 ? html`<p class="hint">${VS.msg("and {n} more", { n: moved.length - 8 })}</p>` : ""}
                 </div>` : ""}
               ${words && words.length ? html`
                 <div class="summary-again">

@@ -153,6 +153,11 @@ assert.equal(VS.msg("Starts with {first}, {count}", { first: "b", count: "7 lett
 assert.equal(VS.uiCount(8, "letter"), "8 letters");
 assert.equal(VS.msg("Your {words}, in five minutes", { words: "10 most important words" }), "Your 10 most important words, in five minutes");
 assert.equal(VS.t("Not quite"), "Not quite");
+// Speak + central speakButton: English identity.
+assert.equal(VS.msg("Hear “{word}”", { word: "borrow" }), "Hear “borrow”");
+assert.equal(VS.msg("Hear {word}", { word: "borrow" }), "Hear borrow");
+assert.equal(VS.t("Slower"), "Slower");
+assert.equal(VS.msg("Clear — I heard “{heard}”.", { heard: "borrow" }), "Clear — I heard “borrow”." );
 // Wallet/pairs sweep: English identity for the flagged literals, the folder
 // defaults and the pairs example-words sentence.
 for (const k of ["English or Arabic", "Add the sentence where you met it", "Saves to", "General", "Shared",
@@ -426,6 +431,10 @@ assert.equal(VS.uiCount(8, "letter"), "8 أحرف");
 assert.equal(VS.msg("Your {words}, in five minutes", { words: VS.uiCount(10, "word") }), "أهم 10 كلمات لديك، في خمس دقائق");
 assert.equal(VS.t("Not quite"), "ليس تمامًا");
 assert.equal(VS.t("5-minute review"), "مراجعة 5 دقائق");
+assert.equal(VS.msg("Hear “{word}”", { word: "borrow" }), "استمع إلى «borrow»");
+assert.equal(VS.msg("Hear {word}", { word: "borrow" }), "استمع إلى borrow");
+assert.equal(VS.t("Slower"), "أبطأ");
+assert.equal(VS.msg("Clear — I heard “{heard}”.", { heard: "borrow" }), "واضح — سمعت «borrow».");
 assert.equal(VS.msg("Status, place on the ruler, next recall, right and wrong answers, and your notes. {count}.", { count: VS.uiCount(22, "word") }), "الحالة وموقعها على المسطرة والاسترجاع التالي والإجابات الصحيحة والخاطئة وملاحظاتك. 22 كلمة.");
 assert.equal(VS.msg("Word sheets and PDFs to print: {link}.", { link: VS.t("Print & PDF") }), "أوراق كلمات وملفات PDF للطباعة: الطباعة وPDF.");
 // Calques flagged by the PR audit are gone from the touched entries.

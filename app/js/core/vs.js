@@ -424,6 +424,68 @@
     }
     return n + " " + localized;
   };
+  /* ── Locale display formatters (the one home for dates/times/numbers) ──
+     Every DISPLAY site formats through these so the UI locale is decided
+     once: en-GB in English, ar-u-nu-latn (Arabic words, Latin digits) in
+     Arabic. Date KEYS ("YYYY-MM-DD") are logic, never formatted here.
+     English output is byte-identical to the en-GB calls these replace. */
+  VS.uiLocale = () => (VS.isAr() ? "ar-u-nu-latn" : "en-GB");
+  const fmtDateObj = (value) => {
+    if (value instanceof Date) return value;
+    if (typeof value === "number") return new Date(value);
+    if (typeof value === "string") {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return new Date(value);
+    }
+    return new Date(value);
+  };
+  VS.fmtDate = (value, options) => {
+    const d = fmtDateObj(value);
+    if (!d || isNaN(d.getTime())) return "";
+    try { return d.toLocaleDateString(VS.uiLocale(), options); }
+    catch (e) { try { return d.toLocaleDateString("en-GB", options); } catch (e2) { return ""; } }
+  };
+  VS.fmtTime = (value, options) => {
+    const d = fmtDateObj(value);
+    if (!d || isNaN(d.getTime())) return "";
+    const opts = Object.assign({ hourCycle: "h23" }, options || { hour: "2-digit", minute: "2-digit" });
+    try { return d.toLocaleTimeString(VS.uiLocale(), opts); }
+    catch (e) { try { return d.toLocaleTimeString("en-GB", opts); } catch (e2) { return ""; } }
+  };
+  VS.fmtWeekday = (value, style) => VS.fmtDate(value, { weekday: style || "short" });
+  VS.fmtNumber = (n) => {
+    const v = Number(n);
+    if (!Number.isFinite(v)) return String(n);
+    try { return new Intl.NumberFormat(VS.uiLocale()).format(v); }
+    catch (e) { return String(v); }
+  };
+  /* Relative past ("3 days ago" / "قبل 3 أيام") through Intl, so the
+     Arabic dual/few forms come from the platform, with Latin digits. */
+  VS.fmtRelative = (value, unit, style) => {
+    try {
+      return new Intl.RelativeTimeFormat(VS.uiLocale(), { numeric: "always", style: style || "long" })
+        .format(Number(value), unit);
+    } catch (e) { return ""; }
+  };
+  /* "{count} ago": English composes through uiCount; Arabic clock units go
+     through RelativeTimeFormat so the dual takes its genitive ("قبل يومين",
+     not the nominative uiCount form). */
+  const REL_UNITS = ["second", "minute", "hour", "day", "week", "month", "year"];
+  VS.agoText = (n, unit) => (VS.isAr() && REL_UNITS.includes(unit))
+    ? VS.fmtRelative(-Number(n), unit)
+    : VS.msg("{count} ago", { count: VS.uiCount(n, unit) });
+  /* "1 h 20 min" style study durations (home of the old study-time copy):
+     English byte-identical; Arabic counts hours/minutes with uiCount. */
+  VS.formatDuration = function (seconds) {
+    const m = Math.floor((seconds || 0) / 60);
+    if (!VS.isAr()) return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + (m % 60) + " min";
+    if (m < 60) return VS.uiCount(m, "minute");
+    const h = Math.floor(m / 60), rest = m % 60;
+    return rest
+      ? VS.msg("{hours} {mins}", { hours: VS.uiCount(h, "hour"), mins: VS.uiCount(rest, "minute") })
+      : VS.uiCount(h, "hour");
+  };
   VS.html = function (strings, ...values) {
     if (VS.isAr() && window.VOLISH_UI) strings = window.VOLISH_UI.markup(strings);
     let out = strings[0];

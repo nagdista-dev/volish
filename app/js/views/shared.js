@@ -1641,11 +1641,11 @@
     /** "2026-11-16" → "today" / "yesterday" / "16 Nov" / "16 Nov 2025" */
     dateText(iso) {
       if (!iso) return "";
-      if (iso === VS.todayKey()) return "today";
-      if (iso === VS.yesterdayKey()) return "yesterday";
+      if (iso === VS.todayKey()) return VS.t("today");
+      if (iso === VS.yesterdayKey()) return VS.t("yesterday");
       const d = new Date(iso + "T12:00:00");
       const sameYear = d.getFullYear() === new Date().getFullYear();
-      return d.toLocaleDateString("en-GB", sameYear ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" });
+      return VS.fmtDate(iso, sameYear ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" });
     },
 
     /** Suggestions for tag inputs: every tag already in the library. */

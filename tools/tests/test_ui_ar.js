@@ -118,6 +118,24 @@ for (const [k, p, v] of [
 // identity for every tab label (the count stays a bare numeral beside it).
 for (const label of ["All", "New", "Learning", "Mastered", "Due today"])
   assert.equal(VS.t(label), label, label);
+// Central locale formatters (core/vs.js): English is byte-identical to the
+// en-GB calls they replaced.
+assert.equal(VS.uiLocale(), "en-GB");
+assert.equal(VS.fmtDate("2026-12-13", { day: "numeric", month: "short", year: "numeric" }), "13 Dec 2026");
+assert.equal(VS.fmtDate("2026-12-13", { day: "numeric", month: "long", year: "numeric" }), "13 December 2026");
+assert.equal(VS.fmtDate("not-a-date", { day: "numeric" }), "");
+assert.equal(VS.fmtWeekday("2026-12-13", "long"), "Sunday");
+assert.equal(VS.fmtTime(new Date(2026, 11, 13, 14, 32)), "14:32");
+assert.equal(VS.fmtNumber(2345), "2,345");
+assert.equal(VS.formatDuration(5 * 60), "5 min");
+assert.equal(VS.formatDuration(80 * 60), "1 h 20 min");
+assert.equal(VS.formatDuration(60 * 60), "1 h 0 min");
+assert.equal(VS.agoText(3, "day"), "3 days ago");
+assert.equal(VS.agoText(1, "day"), "1 day ago");
+assert.equal(VS.fmtRelative(-3, "day"), "3 days ago");
+assert.equal(VS.uiCount(2, "week"), "2 weeks");
+assert.equal(VS.uiCount(2, "video"), "2 videos");
+assert.equal(VS.uiCount(2, "hour"), "2 hours");
 
 /* ── Arabic mode ─────────────────────────────────────────────────────── */
 assert.equal(VS.setLang("ar"), "ar");
@@ -234,6 +252,27 @@ for (const [label, ar] of [
   ["All", "الكل"], ["New", "جديد"], ["Learning", "التعلّم"],
   ["Mastered", "متقَن"], ["Due today", "للمراجعة اليوم"],
 ]) assert.equal(VS.t(label), ar, label);
+// Central locale formatters in Arabic: ar-u-nu-latn (Arabic month/weekday
+// names, Latin digits, grouping per Intl).
+assert.equal(VS.uiLocale(), "ar-u-nu-latn");
+assert.equal(VS.fmtDate("2026-12-13", { day: "numeric", month: "short", year: "numeric" }), "13 ديسمبر 2026");
+assert.equal(VS.fmtDate("2026-12-13", { day: "numeric", month: "long", year: "numeric" }), "13 ديسمبر 2026");
+assert.equal(VS.fmtWeekday("2026-12-13", "long"), "الأحد");
+assert.equal(VS.fmtTime(new Date(2026, 11, 13, 14, 32)), "14:32");
+assert.equal(VS.fmtNumber(2345), "2,345");
+assert.equal(VS.formatDuration(5 * 60), "5 دقائق");
+assert.equal(VS.formatDuration(2 * 60), "دقيقتان");
+assert.equal(VS.formatDuration(80 * 60), "1 ساعة و20 دقيقة");
+assert.equal(VS.formatDuration(60 * 60), "1 ساعة");
+assert.equal(VS.formatDuration(120 * 60), "ساعتان");
+assert.equal(VS.agoText(3, "day"), "قبل 3 أيام");
+assert.equal(VS.agoText(2, "day"), "قبل يومين");
+assert.equal(VS.agoText(1, "day"), "قبل يوم واحد");
+assert.equal(VS.uiCount(2, "week"), "أسبوعان");
+assert.equal(VS.uiCount(5, "week"), "5 أسابيع");
+assert.equal(VS.uiCount(2, "video"), "فيديوهان");
+assert.equal(VS.uiCount(2, "hour"), "ساعتان");
+assert.equal(VS.t("today"), "اليوم"); // VS.ui.dateText (views/shared.js) resolves through this
 // Calques flagged by the PR audit are gone from the touched entries.
 assert.equal(messages["All done"], "تم كل شيء");
 assert.ok(!messages["Nothing due"].includes("مستحقة"));

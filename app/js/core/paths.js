@@ -524,9 +524,12 @@
     const p = parseKey(key);
     if (!p) return "";
     try {
-      return new Date(p.y, p.m - 1, p.d).toLocaleDateString("en-GB", {
-        day: "numeric", month: "long", year: "numeric",
-      });
+      const d = new Date(p.y, p.m - 1, p.d);
+      /* Display only (finish dates in the plan): the UI locale decides,
+         en-GB byte-identical in English. Keys/logic never pass through here. */
+      return (typeof VS.fmtDate === "function")
+        ? VS.fmtDate(d, { day: "numeric", month: "long", year: "numeric" })
+        : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
     } catch (e) { return ""; }
   }
 

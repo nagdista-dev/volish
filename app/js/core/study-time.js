@@ -88,9 +88,5 @@
     }
   }, TICK * 1000);
 
-  /** "1 h 20 min" style, for the home screen. */
-  VS.formatDuration = function (seconds) {
-    const m = Math.floor((seconds || 0) / 60);
-    return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + (m % 60) + " min";
-  };
+  /* VS.formatDuration lives in core/vs.js (the one formatter home). */
 })();

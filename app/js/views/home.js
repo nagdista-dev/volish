@@ -434,9 +434,9 @@
               ${week.days.map((d) => {
                 const n = d.row ? d.row.answered : 0;
                 const dayDate = new Date(d.date + "T12:00:00");
-                const short = VS.isAr() ? dayDate.toLocaleDateString("ar-u-nu-latn", { weekday: "narrow" })
-                  : dayDate.toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 2);
-                const long = dayDate.toLocaleDateString(VS.isAr() ? "ar-u-nu-latn" : "en-GB", { weekday: "long" });
+                const short = VS.isAr() ? VS.fmtWeekday(dayDate, "narrow")
+                  : VS.fmtWeekday(dayDate, "short").slice(0, 2);
+                const long = VS.fmtWeekday(dayDate, "long");
                 const h = n ? Math.max(8, Math.round((n / max) * 100)) : 0;
                 return html`
                   <li class="${d.today ? "is-today" : ""} ${d.future ? "is-future" : ""}">
@@ -547,7 +547,7 @@
         <div class="home-strip-copy">
           <p class="home-strip-kicker">Backup</p>
           <h2 id="homeBackupTitle">Keep your words safe</h2>
-          <p class="home-strip-meta">${VS.uiCount(started, "word")} · ${last ? VS.uiCount(days, "day") + " ago" : "never backed up"}</p>
+          <p class="home-strip-meta">${VS.uiCount(started, "word")} · ${last ? VS.agoText(days, "day") : VS.t("never backed up")}</p>
         </div>
         <a class="btn home-backup-btn" href="#/backup">Back up</a>
         <button class="icon-btn home-backup-x" type="button" data-action="backup-ignore" aria-label="Hide backup reminder for a week">${icon("x", "icon-sm")}</button>
@@ -695,7 +695,7 @@
     const h = new Date().getHours();
     return h < 5 ? "Good evening" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
   };
-  const dateText = () => new Date().toLocaleDateString(VS.isAr() ? "ar-u-nu-latn" : "en-GB", { weekday: "long", day: "numeric", month: "long" });
+  const dateText = () => VS.fmtDate(new Date(), { weekday: "long", day: "numeric", month: "long" });
 
   VS.views.home = {
     title: () => "Home",

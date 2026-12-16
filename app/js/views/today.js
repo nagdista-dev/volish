@@ -79,8 +79,8 @@
       const key = VS.paths.keyFromEpoch(epoch);
       const entry = (progress.days && progress.days[key]) || {};
       const date = new Date(epoch * 86400000);
-      const short = date.toLocaleDateString("en-GB", { weekday: "short" });
-      const long = date.toLocaleDateString("en-GB", { weekday: "long" });
+      const short = VS.fmtWeekday(date, "short");
+      const long = VS.fmtWeekday(date, "long");
       const dayNum = VS.paths.parseKey(key) ? VS.paths.parseKey(key).d : "";
       const sunday = i === 6;
       let cls = "";
@@ -95,7 +95,7 @@
         <li class="paths-week-cell ${cls}">
           <span class="paths-week-dot" aria-hidden="true">${cls === "is-done" ? icon("check", "icon-sm") : dayNum}</span>
           <span class="paths-week-label" aria-hidden="true">${short}</span>
-          <span class="sr-only">${long}: ${stateText}</span>
+          <span class="sr-only">${long}: ${VS.t(stateText)}</span>
         </li>`);
     }
     return html`

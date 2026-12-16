@@ -213,7 +213,7 @@
   function day(iso) {
     const d = new Date(iso);
     if (isNaN(d.getTime())) return "";
-    return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    return VS.fmtDate(d, { day: "numeric", month: "short" });
   }
 
   /** The first name only: a card is a signpost, not the article's byline. */

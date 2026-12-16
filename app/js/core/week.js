@@ -98,7 +98,9 @@
     /** "Sat 14 Nov – Fri 20 Nov" */
     label(start) {
       const r = range(start);
-      const f = (iso) => at(iso).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+      const f = (iso) => (typeof VS.fmtDate === "function"
+        ? VS.fmtDate(iso, { weekday: "short", day: "numeric", month: "short" })
+        : at(iso).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }));
       return f(r.start) + " – " + f(r.end);
     },
   };

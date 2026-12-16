@@ -164,6 +164,11 @@ assert.equal(VS.t("Science & Tech"), "Science & Tech");
 assert.equal(VS.msg("{count} min read", { count: 6 }), "6 min read");
 assert.equal(VS.t("Oldest first"), "Oldest first");
 assert.equal(VS.t("With my notes"), "With my notes");
+// Add-words page: English identity.
+assert.equal(VS.msg("{count} in your library.", { count: "22 words" }), "22 words in your library.");
+assert.equal(VS.t("Make cards with AI"), "Make cards with AI");
+assert.equal(VS.t("e.g. resilient"), "e.g. resilient");
+assert.equal(VS.msg("Written for {level} · {dialect}", { level: "Intermediate", dialect: "Egyptian Arabic" }), "Written for Intermediate · Egyptian Arabic");
 // Wallet/pairs sweep: English identity for the flagged literals, the folder
 // defaults and the pairs example-words sentence.
 for (const k of ["English or Arabic", "Add the sentence where you met it", "Saves to", "General", "Shared",
@@ -449,6 +454,11 @@ assert.equal(VS.msg("{count} min read", { count: VS.uiCount(2, "minute") }), "ق
 assert.equal(VS.t("Oldest first"), "الأقدم أولًا");
 assert.equal(VS.t("With my notes"), "بملاحظاتي");
 assert.equal(VS.t("Read"), "مقروء");
+assert.equal(VS.msg("{count} in your library.", { count: VS.uiCount(22, "word") }), "22 كلمة في مكتبتك.");
+assert.equal(VS.t("Make cards with AI"), "أنشئ بطاقات بالذكاء الاصطناعي");
+assert.equal(VS.t("e.g. resilient"), "مثال: resilient");
+assert.equal(VS.t("Verb"), "فعل");
+assert.equal(VS.msg("Written for {level} · {dialect}", { level: VS.t("Intermediate"), dialect: "Egyptian Arabic" }), "مكتوب لـ متوسط · Egyptian Arabic");
 assert.equal(VS.msg("Status, place on the ruler, next recall, right and wrong answers, and your notes. {count}.", { count: VS.uiCount(22, "word") }), "الحالة وموقعها على المسطرة والاسترجاع التالي والإجابات الصحيحة والخاطئة وملاحظاتك. 22 كلمة.");
 assert.equal(VS.msg("Word sheets and PDFs to print: {link}.", { link: VS.t("Print & PDF") }), "أوراق كلمات وملفات PDF للطباعة: الطباعة وPDF.");
 // Calques flagged by the PR audit are gone from the touched entries.

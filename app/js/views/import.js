@@ -114,11 +114,11 @@
     const o = opts || {};
     const value = st.form[name] || "";
     const control = o.options
-      ? html`<select data-form-field="${name}"><option value="">${o.empty}</option>${o.options.map((v) => html`<option ${v === value ? VS.raw("selected") : ""}>${v}</option>`)}</select>`
+      ? html`<select data-form-field="${name}"><option value="">${VS.t(o.empty)}</option>${o.options.map((v) => html`<option ${v === value ? VS.raw("selected") : ""}>${VS.t(v)}</option>`)}</select>`
       : o.long
-        ? html`<textarea data-form-field="${name}" rows="2" dir="auto" placeholder="${o.placeholder || ""}">${value}</textarea>`
-        : html`<input data-form-field="${name}" value="${value}" placeholder="${o.placeholder || ""}" ${o.ar ? VS.raw('lang="ar" dir="rtl"') : ""} ${name === "ipa" ? VS.raw('data-ai-k="ipa"') : ""} ${o.list ? VS.raw('list="' + o.list + '"') : ""} autocomplete="off"/>`;
-    return html`<label class="form-field ${o.wide ? "is-wide" : ""}"><span>${label}</span>${control}</label>`;
+        ? html`<textarea data-form-field="${name}" rows="2" dir="auto" placeholder="${VS.t(o.placeholder || "")}">${value}</textarea>`
+        : html`<input data-form-field="${name}" value="${value}" placeholder="${VS.t(o.placeholder || "")}" ${o.ar ? VS.raw('lang="ar" dir="rtl"') : ""} ${name === "ipa" ? VS.raw('data-ai-k="ipa"') : ""} ${o.list ? VS.raw('list="' + o.list + '"') : ""} autocomplete="off"/>`;
+    return html`<label class="form-field ${o.wide ? "is-wide" : ""}"><span>${VS.t(label)}</span>${control}</label>`;
   }
 
   /* ── The three doors and the open chapter ──────────────────────── */
@@ -153,7 +153,7 @@
       <div class="seg add-tabs" role="group" aria-label="Ways to add words">
         ${CHAPTERS.map((c) => html`
           <button type="button" data-action="add-chapter" data-value="${c.tab}"
-            aria-pressed="${current === c.tab ? "true" : "false"}">${c.name}</button>`)}
+            aria-pressed="${current === c.tab ? "true" : "false"}">${VS.t(c.name)}</button>`)}
       </div>`;
   }
 
@@ -162,8 +162,8 @@
     const copy = chapterCopy[key]();
     return html`
       <div class="add-chapter-head">
-        <h2 class="add-h2" id="addModeTitle" tabindex="-1">${copy.title}</h2>
-        <p class="add-intro">${copy.hint}</p>
+        <h2 class="add-h2" id="addModeTitle" tabindex="-1">${VS.t(copy.title)}</h2>
+        <p class="add-intro">${VS.t(copy.hint)}</p>
       </div>`;
   }
 
@@ -177,15 +177,15 @@
           <div class="add-line write-line">
             <label class="form-field write-field">
               <span>Word or phrase</span>
-              <input class="write-input" data-form-field="word" id="addWord" dir="auto" value="${st.form.word || ""}" placeholder="e.g. resilient"
+              <input class="write-input" data-form-field="word" id="addWord" dir="ltr" value="${st.form.word || ""}" placeholder="${VS.t("e.g. resilient")}"
                      spellcheck="false" autocapitalize="off" enterkeyhint="done"/>
             </label>
           </div>
           <p class="write-help">${auto
             ? (navigator.onLine
-              ? "Press Enter to add it."
-              : "Saved on this device. Its meaning fills in when you're back online.")
-            : "Nothing leaves this device."}</p>
+              ? VS.t("Press Enter to add it.")
+              : VS.t("Saved on this device. Its meaning fills in when you're back online."))
+            : VS.t("Nothing leaves this device.")}</p>
           <button class="btn btn-primary btn-lg write-submit" type="submit">Add word</button>
           <details class="write-more" ${!auto || filled || st.openDetails ? VS.raw("open") : ""}>
             <summary>
@@ -559,14 +559,14 @@
     return html`
       <section class="add-sec" id="recentBox" aria-labelledby="recent-title">
         <div class="add-sec-head">
-          <h2 id="recent-title">${st.recent.length ? "Just added" : "Newest words"}</h2>
+          <h2 id="recent-title">${VS.t(st.recent.length ? "Just added" : "Newest words")}</h2>
           <a class="add-sec-link" href="#/library">All words</a>
         </div>
         <ul class="card add-list">
           ${words.slice(0, 5).map((w) => {
             const waiting = VS.autofill.pending(w.id);
             const s = VS.store.status(w.id);
-            const meta = [w.type, w.level].filter(Boolean).join(", ");
+            const meta = [w.type ? VS.t(w.type) : "", w.level].filter(Boolean).join(", ");
             const state = waiting ? "Adding…" : s === "new" ? "New" : s === "learning" ? "Learning" : "Mastered";
             return html`<li>
               <a class="add-row" href="#/library?q=${encodeURIComponent(w.word)}">
@@ -574,7 +574,7 @@
                   <b class="add-row-word" lang="en">${VS.cap(w.word)}</b>
                   <small class="add-row-meta">${meta || "Word"}</small>
                 </span>
-                <span class="badge">${state}</span>
+                <span class="badge">${VS.t(state)}</span>
                 <span class="add-row-chev" aria-hidden="true">${icon("chevron-right", "icon-sm")}</span>
               </a>
             </li>`;
@@ -725,7 +725,7 @@
           <header class="page-head">
             <div class="page-head-copy">
             <h1>Add words</h1>
-            ${total ? html`<p class="page-desc">${VS.uiCount(total, "word")} in your library.</p>` : ""}
+            ${total ? html`<p class="page-desc">${VS.msg("{count} in your library.", { count: VS.uiCount(total, "word") })}</p>` : ""}
             </div>
           </header>
 
@@ -739,8 +739,8 @@
             <aside class="add-aside">
               ${recent()}
               <footer class="add-foot">
-                <a class="add-foot-link" href="#/backup">${icon("folder", "icon-sm")} Import a spreadsheet</a>
-                <p class="add-privacy">${icon("lock", "icon-sm")} Only the English word is looked up online.</p>
+                <a class="add-foot-link" href="#/backup">${icon("folder", "icon-sm")} ${VS.t("Import a spreadsheet")}</a>
+                <p class="add-privacy">${icon("lock", "icon-sm")} ${VS.t("Only the English word is looked up online.")}</p>
               </footer>
             </aside>
           </div>
@@ -868,12 +868,16 @@
           const missingAr = kinds.some((k) => k === "needar" || k === "bad");
           const allThere = kinds.every((k) => k === "dup" || k === "repeat");
           status.innerHTML = fine.length
-            ? String(html`${icon("check", "icon-sm")}<span><b>${VS.uiCount(fine.length, "word")} ready</b>${skipped ? " — " + skipped + " skipped" : ""} — check ${fine.length === 1 ? "it" : "them"} in the next step.</span>`)
+            ? String(html`${icon("check", "icon-sm")}<span>${VS.raw(VS.msg("{ready}{skipped} — check {them} in the next step.", {
+                ready: "<b>" + VS.escape(VS.uiCount(fine.length, "word") + " ready") + "</b>",
+                skipped: skipped ? VS.msg(" — {n} skipped", { n: skipped }) : "",
+                them: VS.t(fine.length === 1 ? "it" : "them"),
+              }))}</span>`)
             : allThere
-              ? String(html`${icon("book", "icon-sm")}<span>Nothing new here — ${st.ai.rows.length === 1 ? "this word is" : "these words are"} already in your library.</span>`)
+              ? String(html`${icon("book", "icon-sm")}<span>${VS.msg("Nothing new here — {these} already in your library.", { these: VS.t(st.ai.rows.length === 1 ? "this word is" : "these words are") })}</span>`)
               : missingAr
-                ? String(html`${icon("info", "icon-sm")}<span>Nothing can be added yet — give each second meaning its own Arabic.</span>`)
-                : String(html`${icon("info", "icon-sm")}<span>Nothing can be added yet — the reasons are on the next step.</span>`);
+                ? String(html`${icon("info", "icon-sm")}<span>${VS.t("Nothing can be added yet — give each second meaning its own Arabic.")}</span>`)
+                : String(html`${icon("info", "icon-sm")}<span>${VS.t("Nothing can be added yet — the reasons are on the next step.")}</span>`);
         }
         saveAiDraft();
       };

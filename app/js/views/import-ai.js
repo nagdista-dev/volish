@@ -34,8 +34,11 @@
   const aiMatchLabel = (m) => {
     const se = String(m.sense || "").trim();
     const ar = String(m.arabic || "").trim();
-    return "Looks like " + m.word + (se ? " (" + se + ")" : "") + (ar ? " — " + ar : "");
+    return VS.msg("Looks like {word}{sense}{arabic}", {
+      word: m.word, sense: se ? " (" + se + ")" : "", arabic: ar ? " — " + ar : "",
+    });
   };
+  const aiStatusText = (info) => VS.t(info.text);
   function aiRowInfo(r, rows, i) {
     if (!r.word) return { kind: "bad", text: "No word" };
     const ar = VS.arKey(r.arabic);
@@ -197,53 +200,53 @@
           return html`
           <li class="ai-row is-${info.kind} ${on ? "" : "is-off"}" data-ai-item="${i}" style="--i:${i}">
             <div class="ai-row-head">
-              <label class="ai-row-check" title="Keep “${r.word}”">
+              <label class="ai-row-check" title="${VS.msg("Keep “{word}”", { word: r.word })}">
                 <input type="checkbox" data-ai-keep="${i}" ${on ? VS.raw("checked") : ""} ${boxDisabled ? VS.raw("disabled") : ""}>
-                <span class="sr-only">Keep “${r.word}”</span>
+                <span class="sr-only">${VS.msg("Keep “{word}”", { word: r.word })}</span>
               </label>
               <details class="ai-row-details">
                 <summary class="ai-row-summary">
                   <span class="ai-row-title"><b lang="en">${VS.cap(r.word)}</b>
                     ${r.sense ? html`<i class="ai-row-sense">${r.sense}</i>` : ""}
                     <span class="ai-row-meta">${aiRowMeta(r)}</span></span>
-                  <span class="ai-row-status is-${info.kind}" data-ai-status>${icon(AI_STATUS_ICON[info.kind] || "info", "icon-sm")}${info.text}</span>
+                  <span class="ai-row-status is-${info.kind}" data-ai-status>${icon(AI_STATUS_ICON[info.kind] || "info", "icon-sm")}${aiStatusText(info)}</span>
                   <span class="ai-row-chev" aria-hidden="true">${icon("chevron-right", "icon-sm")}</span>
                 </summary>
                 <div class="ai-row-body">
                   ${r.context ? html`<p class="ai-row-context">${icon("book", "icon-sm")}<span ${VS.isArabicTyping(r.context) ? VS.raw('lang="ar" dir="rtl"') : VS.raw('dir="auto"')}>${r.context}</span></p>` : ""}
                   <div class="ai-row-fields">
                     <label class="form-field"><span>Arabic</span>
-                      <input dir="rtl" lang="ar" data-ai-row="${i}" data-ai-k="arabic" value="${r.arabic || ""}" placeholder="Arabic meaning" aria-label="Arabic meaning of ${r.word}"></label>
+                      <input dir="rtl" lang="ar" data-ai-row="${i}" data-ai-k="arabic" value="${r.arabic || ""}" placeholder="Arabic meaning" aria-label="${VS.msg("Arabic meaning of {word}", { word: r.word })}"></label>
                     <label class="form-field"><span>Sense</span>
-                      <input dir="auto" data-ai-row="${i}" data-ai-k="sense" value="${r.sense || ""}" placeholder="music" aria-label="Sense label for ${r.word}"></label>
+                      <input dir="auto" data-ai-row="${i}" data-ai-k="sense" value="${r.sense || ""}" placeholder="music" aria-label="${VS.msg("Sense label for {word}", { word: r.word })}"></label>
                     <label class="form-field is-wide"><span>Definition</span>
-                      <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="definition" placeholder="What it means, in simple English" aria-label="Definition of ${r.word}">${r.definition || ""}</textarea></label>
+                      <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="definition" placeholder="What it means, in simple English" aria-label="${VS.msg("Definition of {word}", { word: r.word })}">${r.definition || ""}</textarea></label>
                     <label class="form-field is-wide"><span>Example</span>
-                      <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="example" placeholder="A sentence that uses it" aria-label="Example for ${r.word}">${r.example || ""}</textarea></label>
+                      <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="example" placeholder="A sentence that uses it" aria-label="${VS.msg("Example for {word}", { word: r.word })}">${r.example || ""}</textarea></label>
                     <label class="form-field"><span>Type</span>
-                      <input dir="auto" data-ai-row="${i}" data-ai-k="type" value="${r.type || ""}" placeholder="Verb" aria-label="Type of ${r.word}"></label>
+                      <input dir="auto" data-ai-row="${i}" data-ai-k="type" value="${r.type || ""}" placeholder="Verb" aria-label="${VS.msg("Type of {word}", { word: r.word })}"></label>
                     <label class="form-field"><span>Level</span>
-                      <input dir="auto" data-ai-row="${i}" data-ai-k="level" value="${r.level || ""}" placeholder="B1" aria-label="CEFR level of ${r.word}"></label>
+                      <input dir="auto" data-ai-row="${i}" data-ai-k="level" value="${r.level || ""}" placeholder="B1" aria-label="${VS.msg("CEFR level of {word}", { word: r.word })}"></label>
                     <label class="form-field"><span>IPA</span>
-                      <input dir="auto" data-ai-row="${i}" data-ai-k="ipa" value="${r.ipa || ""}" placeholder="/pleɪ/" aria-label="Pronunciation of ${r.word}"></label>
+                      <input dir="auto" data-ai-row="${i}" data-ai-k="ipa" value="${r.ipa || ""}" placeholder="/pleɪ/" aria-label="${VS.msg("Pronunciation of {word}", { word: r.word })}"></label>
                     <p class="ai-row-divide">More of the card</p>
                     <label class="form-field"><span>Similar</span>
-                      <input dir="auto" data-ai-row="${i}" data-ai-k="synonyms" value="${r.synonyms || ""}" placeholder="perform, compete" aria-label="Similar words to ${r.word}"></label>
+                      <input dir="auto" data-ai-row="${i}" data-ai-k="synonyms" value="${r.synonyms || ""}" placeholder="perform, compete" aria-label="${VS.msg("Similar words to {word}", { word: r.word })}"></label>
                     <label class="form-field"><span>Opposite</span>
-                      <input dir="auto" data-ai-row="${i}" data-ai-k="antonyms" value="${r.antonyms || ""}" placeholder="stop, finish" aria-label="Opposites of ${r.word}"></label>
+                      <input dir="auto" data-ai-row="${i}" data-ai-k="antonyms" value="${r.antonyms || ""}" placeholder="stop, finish" aria-label="${VS.msg("Opposites of {word}", { word: r.word })}"></label>
                     <label class="form-field is-wide"><span>Goes with</span>
-                      <input dir="auto" data-ai-row="${i}" data-ai-k="goes" value="${r.goes || ""}" placeholder="play the piano, play football" aria-label="Word partners of ${r.word}"></label>
+                      <input dir="auto" data-ai-row="${i}" data-ai-k="goes" value="${r.goes || ""}" placeholder="play the piano, play football" aria-label="${VS.msg("Word partners of {word}", { word: r.word })}"></label>
                     <label class="form-field is-wide"><span>Memory hook</span>
-                      <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="memory" placeholder="A short memory hook in English" aria-label="Memory hook for ${r.word}">${r.memory || ""}</textarea></label>
+                      <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="memory" placeholder="A short memory hook in English" aria-label="${VS.msg("Memory hook for {word}", { word: r.word })}">${r.memory || ""}</textarea></label>
                     <fieldset class="ai-mistake">
                       <legend>Mistake to avoid <span class="hint">— leave it blank if none</span></legend>
                       <div class="ai-mistake-grid">
                         <label class="form-field"><span>Wrong</span>
-                          <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="mistakeWrong" placeholder="What a learner may say" aria-label="A mistake with ${r.word}">${r.mistakeWrong || ""}</textarea></label>
+                          <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="mistakeWrong" placeholder="What a learner may say" aria-label="${VS.msg("A mistake with {word}", { word: r.word })}">${r.mistakeWrong || ""}</textarea></label>
                         <label class="form-field"><span>Right</span>
                           <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="mistakeRight" placeholder="The correct sentence" aria-label="The fix for that mistake">${r.mistakeRight || ""}</textarea></label>
                         <label class="form-field is-wide"><span>Why</span>
-                          <input dir="auto" data-ai-row="${i}" data-ai-k="mistakeWhy" value="${r.mistakeWhy || ""}" placeholder="One short line — the rule" aria-label="Why that is the rule"></label>
+                          <input dir="auto" data-ai-row="${i}" data-ai-k="mistakeWhy" value="${r.mistakeWhy || ""}" placeholder="One short line — the rule" aria-label="${VS.t("Why that is the rule")}"></label>
                       </div>
                     </fieldset>
                   </div>
@@ -254,9 +257,9 @@
         })}
       </ul>
       <div class="ai-add-bar">
-        <span class="ai-add-ready"><b data-add-count>${n}</b> ${n === 1 ? "word" : "words"} ready</span>
+        <span class="ai-add-ready"><b data-add-count>${n}</b> ${VS.isAr() ? VS.escape(VS.uiCount(n, "word").replace(/^\d+ /, "")) + " " + VS.t("ready") : (n === 1 ? "word" : "words") + " ready"}</span>
         <button class="btn btn-primary btn-lg ai-add-btn" type="button" data-action="ai-add" aria-label="Add the checked words" ${n ? "" : VS.raw("disabled")}>
-          ${icon("plus", "icon-sm")}<span data-add-label>${n ? "Add " + n : "Add words"}</span></button>
+          ${icon("plus", "icon-sm")}<span data-add-label>${n ? VS.msg("Add {n}", { n }) : VS.t("Add words")}</span></button>
       </div>`;
   }
 
@@ -279,7 +282,7 @@
       const box = li.querySelector("[data-ai-keep]");
       if (box) { box.checked = on; box.disabled = blocked && !aiProbableKind(info); }
       const chip = li.querySelector("[data-ai-status]");
-      if (chip) chip.innerHTML = String(html`${icon(AI_STATUS_ICON[info.kind] || "info", "icon-sm")}${info.text}`);
+      if (chip) chip.innerHTML = String(html`${icon(AI_STATUS_ICON[info.kind] || "info", "icon-sm")}${aiStatusText(info)}`);
     });
     const n = rows.filter((r, i) => r.keep && !aiRowBlocked(infos[i], r)).length;
     const count = review.querySelector("[data-add-count]");
@@ -345,7 +348,7 @@
     return html`
       <label class="form-field">
         <span>English words <span class="hint">one per line, or separated by commas</span></span>
-        <textarea id="aiWords" rows="3" dir="auto" data-ai-words spellcheck="false" autocapitalize="off"
+        <textarea id="aiWords" rows="3" dir="ltr" data-ai-words spellcheck="false" autocapitalize="off"
           placeholder="resilient, deadline, take off">${st.ai.words}</textarea></label>`;
   }
   const AI_ONE = {
@@ -364,13 +367,13 @@
   function aiStepHead(n) {
     return html`
       <div class="ai-panel-head">
-        <h3 class="ai-panel-title" id="aiStepTitle${n}" tabindex="-1">${aiStepTitle(n)}</h3>
-        <p class="ai-panel-desc">${aiStepDesc(n)}</p>
+        <h3 class="ai-panel-title" id="aiStepTitle${n}" tabindex="-1">${VS.t(aiStepTitle(n))}</h3>
+        <p class="ai-panel-desc">${VS.t(aiStepDesc(n))}</p>
       </div>`;
   }
   /** The one way back: a quiet text button under the primary action. */
   const aiBack = (n, label) => html`
-    <button class="link-btn ai-back" type="button" data-action="ai-step" data-step="${n}">${label}</button>`;
+    <button class="link-btn ai-back" type="button" data-action="ai-step" data-step="${n}">${VS.t(label)}</button>`;
   function aiStepBody(n, ready) {
     if (n === 1) return html`
       ${aiStepOne()}
@@ -467,7 +470,7 @@
           <div class="ai-profile">${VS.levelPick()}</div>
           <div class="seg ai-source-list" role="group" aria-label="What the AI starts from">
             ${AI_MODES.map(([v, label]) => html`
-              <button type="button" data-action="add-ai-mode" data-value="${v}" aria-pressed="${st.tab === v}">${label}</button>`)}
+              <button type="button" data-action="add-ai-mode" data-value="${v}" aria-pressed="${st.tab === v}">${VS.t(label)}</button>`)}
           </div>
         </div>
 
@@ -476,7 +479,7 @@
           <div class="ai-progress" aria-hidden="true">
             ${[1, 2, 3, 4].map((n) => html`<span class="ai-progress-seg ${segState(n)}"></span>`)}
           </div>
-          <p class="ai-caption">Step ${step} of 4</p>
+          <p class="ai-caption">${VS.msg("Step {n} of {total}", { n: step, total: 4 })}</p>
           <div class="ai-panels">
             ${[1, 2, 3, 4].map((n) => html`
               <div class="ai-panel" id="aiStepPanel${n}" role="group" aria-labelledby="aiStepTitle${n}" ${n === step ? "" : VS.raw("hidden")}>

@@ -299,7 +299,10 @@
     const d = VS.myDialect();
     return html`<button type="button" class="me-chip ${VS.profileSet() ? "" : "is-unset"}" data-action="open-profile" aria-haspopup="dialog" aria-expanded="false" aria-controls="profile">
       ${VS.profileSet()
-        ? html`<span class="me-chip-level" aria-hidden="true">${VS.myLevel()}</span>${VS.raw(VS.flagChip(d[0], "me-chip-flag"))}<span class="me-chip-text">Written for <b>${LEVEL_NAMES[VS.myLevel()] || VS.myLevel()}</b> · ${dialectDisplayName(d[0])}</span><span class="me-chip-edit">Change</span>`
+        ? html`<span class="me-chip-level" aria-hidden="true">${VS.myLevel()}</span>${VS.raw(VS.flagChip(d[0], "me-chip-flag"))}<span class="me-chip-text">${VS.raw(VS.msg("Written for {level} · {dialect}", {
+          level: "<b>" + VS.escape(VS.t(LEVEL_NAMES[VS.myLevel()] || VS.myLevel())) + "</b>",
+          dialect: '<bdi dir="ltr">' + VS.escape(dialectDisplayName(d[0])) + "</bdi>",
+        }))}</span><span class="me-chip-edit">Change</span>`
         : html`${icon("target", "icon-sm")}<span class="me-chip-text">Choose your level and Arabic first</span><span class="me-chip-edit">Choose</span>`}
     </button>`;
   };
@@ -378,20 +381,20 @@
     const dirty = draftProfile.level !== savedProfile.level || draftProfile.dialect !== savedProfile.dialect;
     btn.classList.remove("is-saved");
     btn.disabled = !dirty;
-    btn.textContent = dirty ? "Save changes" : "No changes";
+    btn.textContent = VS.t(dirty ? "Save changes" : "No changes");
   };
   /* The tab values and the footer summary always name the current draft. */
   const syncChoiceSummary = (dlg) => {
     const info = levelInfo(draftProfile.level);
     const name = dialectDisplayName(draftProfile.dialect);
     const tabLevel = dlg.querySelector("#tabLevelValue");
-    if (tabLevel) tabLevel.textContent = info.code + " · " + info.name;
+    if (tabLevel) tabLevel.textContent = info.code + " · " + VS.t(info.name);
     const tabDialect = dlg.querySelector("#tabDialectValue");
     if (tabDialect) tabDialect.innerHTML = VS.flagChip(draftProfile.dialect) + VS.escape(name);
     const nowFlag = dlg.querySelector("#nowFlag");
     if (nowFlag) nowFlag.innerHTML = VS.flagChip(draftProfile.dialect);
     const nowText = dlg.querySelector(".profile-now-text");
-    if (nowText) nowText.textContent = draftProfile.level + " · " + name;
+    if (nowText) nowText.textContent = draftProfile.level + " · " + VS.t(name);
     updateSaveButton(dlg);
   };
 
@@ -408,7 +411,7 @@
     if (scale) scale.style.setProperty("--k", String(idx));
     dlg.querySelectorAll(".level-bands > span").forEach((s, i) => s.classList.toggle("is-on", i === (idx >> 1)));
     const desc = dlg.querySelector("#levelDesc");
-    if (desc) desc.textContent = info.code + " · " + info.name + " — " + info.desc;
+    if (desc) desc.textContent = VS.msg("{code} · {name} — {desc}", { code: info.code, name: VS.t(info.name), desc: VS.t(info.desc) });
     syncChoiceSummary(dlg);
     /* No second announcement here: #levelDesc is aria-live and already
        speaks the new level; announcing again would double-speak it. */
@@ -425,7 +428,7 @@
       b.tabIndex = on ? 0 : -1;
     });
     syncChoiceSummary(dlg);
-    announceProfile(dlg, dialectDisplayName(id) + " selected");
+    announceProfile(dlg, VS.msg("{dialect} selected", { dialect: dialectDisplayName(id) }));
     if (focusIt) { const b = dlg.querySelector('.dialect-opt[data-dialect="' + id + '"]'); if (b) b.focus(); }
   };
 
@@ -488,13 +491,13 @@
     const empty = dlg.querySelector("#dialectEmpty");
     if (empty) {
       empty.hidden = visible !== 0;
-      if (!visible) empty.textContent = "No dialect matches \u201C" + q + "\u201D. Try a country name.";
+      if (!visible) empty.textContent = VS.msg("No dialect matches “{q}”. Try a country name.", { q });
     }
     const count = dlg.querySelector("#dialectCount");
     if (count) {
-      if (!visible) count.textContent = "No dialects match \u201C" + q + "\u201D";
-      else if (!ql && filterRegion === "All") count.textContent = visible + " dialects";
-      else count.textContent = visible + " " + (visible === 1 ? "dialect" : "dialects") + " shown";
+      if (!visible) count.textContent = VS.msg("No dialects match “{q}”", { q });
+      else if (!ql && filterRegion === "All") count.textContent = VS.msg("{count} dialects", { count: VS.uiCount(visible, "dialect") });
+      else count.textContent = VS.msg("{count} shown", { count: VS.uiCount(visible, "dialect") });
     }
   };
 
@@ -553,13 +556,13 @@
     if (ok && (VS.myLevel() !== draftProfile.level || ((VS.myDialect() || [])[0] || "") !== draftProfile.dialect)) ok = false;
     if (!ok) {
       const err = dlg.querySelector("#profileError");
-      if (err) { err.textContent = "Could not save. Your choices are still here — try again."; err.hidden = false; }
-      if (btn) { btn.classList.remove("is-saved"); btn.disabled = false; btn.textContent = "Save changes"; }
+      if (err) { err.textContent = VS.t("Could not save. Your choices are still here — try again."); err.hidden = false; }
+      if (btn) { btn.classList.remove("is-saved"); btn.disabled = false; btn.textContent = VS.t("Save changes"); }
       return;
     }
     savedProfile = { level: draftProfile.level, dialect: draftProfile.dialect };
-    if (btn) { btn.classList.add("is-saved"); btn.disabled = true; btn.textContent = "Saved ✓"; }
-    announceProfile(dlg, "Your level and Arabic are saved.");
+    if (btn) { btn.classList.add("is-saved"); btn.disabled = true; btn.textContent = VS.t("Saved ✓"); }
+    announceProfile(dlg, VS.t("Your level and Arabic are saved."));
     if (VS.app && typeof VS.app.bar === "function") { try { VS.app.bar(); } catch (e) { /* the stamp refreshes on the next render */ } }
     cancelSaveTimer();
     saveTimer = setTimeout(() => { saveTimer = null; closeProfile(); }, 650);

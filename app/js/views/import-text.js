@@ -181,7 +181,7 @@
               <input dir="auto" id="collectSource" value="${c.source}" placeholder="A series, an article, an email…" autocomplete="off"></label>
             <div class="collect-actions">
               <button class="btn btn-primary" type="button" data-action="collect-save" ${fresh ? "" : VS.raw("disabled")}>
-                ${fresh ? `Add ${VS.uiCount(fresh, "word")}` : "Already in your library"}</button>
+                ${fresh ? VS.msg("Add {words}", { words: VS.uiCount(fresh, "word") }) : VS.t("Already in your library")}</button>
             </div>`
           : html`<p class="text-picks-hint">Tap a word in the passage. It keeps the sentence around it, so the card remembers where you met it.</p>`}
         </aside>
@@ -198,9 +198,11 @@
       + "+'&share-title='+encodeURIComponent(document.title)+'&share-url='+encodeURIComponent(location.href),'volish');})()";
     return html`
       <details class="text-capture">
-        <summary>${icon("bulb", "icon-sm")} Add words from any website</summary>
-        <p><b>On a phone:</b> install VOLISH (Settings → Install), then select a word in Chrome or any app and tap <b>Share → VOLISH</b>.</p>
-        <p><b>On a computer:</b> drag this button to your bookmarks bar. Select a word on any page — an article, YouTube subtitles, an email — and click it.</p>
+        <summary>${icon("bulb", "icon-sm")} ${VS.t("Add words from any website")}</summary>
+        <p>${VS.raw(VS.msg("{lead} install VOLISH (Settings → Install), then select a word in Chrome or any app and tap {share}.", {
+          lead: "<b>" + VS.escape(VS.t("On a phone:")) + "</b>", share: "<b>" + VS.escape(VS.t("Share → VOLISH")) + "</b>" }))}</p>
+        <p>${VS.raw(VS.msg("{lead} drag this button to your bookmarks bar. Select a word on any page — an article, YouTube subtitles, an email — and click it.", {
+          lead: "<b>" + VS.escape(VS.t("On a computer:")) + "</b>" }))}</p>
         <p><a class="btn btn-tonal text-bookmarklet" href="${VS.raw(VS.escape(code))}" draggable="true" data-action="bookmarklet-tip">${icon("plus", "icon-sm")} Add to VOLISH</a></p>
       </details>`;
   }
@@ -211,14 +213,14 @@
       <div class="text-work">
         <details class="text-source" ${c.text ? "" : VS.raw("open")}>
           <summary>
-            <span class="text-source-title">${c.text ? "Edit the text" : "Paste or type some English"}</span>
+            <span class="text-source-title">${VS.t(c.text ? "Edit the text" : "Paste or type some English")}</span>
             ${c.source ? html`<span class="text-source-meta">${c.source}</span>` : ""}
             <span class="text-source-chev" aria-hidden="true">${icon("chevron-down", "icon-sm")}</span>
           </summary>
           <div class="text-source-body">
             <label class="form-field">
               <span class="sr-only">English text</span>
-              <textarea dir="auto" id="collectText" rows="${c.text ? 2 : 5}" spellcheck="false" lang="en" placeholder="An article, subtitles, an email…">${c.text}</textarea>
+              <textarea dir="ltr" id="collectText" rows="${c.text ? 2 : 5}" spellcheck="false" lang="en" placeholder="${VS.t("An article, subtitles, an email…")}">${c.text}</textarea>
             </label>
           </div>
         </details>

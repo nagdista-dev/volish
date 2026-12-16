@@ -573,11 +573,10 @@
    and example keep one LTR alignment in Arabic UI as well, labels seated
    over their blocks. The action row and source line stay outside it. */
 .home-wotd-main { display: grid; gap: var(--s-3); min-width: 0; }
-/* One measure at the card's reading start, shared with the source line.
-   The card's justify-items:start (above) seats every row — island,
-   actions, source — on the start edge in both languages, so in Arabic
-   the English island sits at the right edge under its actions as one
-   column instead of hugging the far edge while its buttons sit near. */
+/* One measure for the English island, shared with the source line.
+   The card's justify-items:start (above) seats the stacked rows on
+   the start edge in both languages below 1024px; from there the two
+   zones below take over (island, then the ruled side column). */
 .home-wotd-main, .home-wotd-source { max-width: 40rem; }
 .home-wotd-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); min-width: 0; }
 .home-wotd-word {
@@ -625,11 +624,31 @@
   font-size: var(--text-sm); line-height: var(--lh-normal);
 }
 .home-wotd-act { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; min-width: 0; }
+/* Actions and source share one side column: stacked under the island
+   below 1024px, ruled beside it from there (the media block below). */
+.home-wotd-side { display: grid; gap: var(--s-3); justify-items: start; align-content: start; min-width: 0; }
 @media (min-width: 600px) {
   .home-wotd-card { padding: var(--s-5); }
 }
 @media (min-width: 1024px) {
   .home-wotd-card { padding: var(--s-6); }
+  /* Two zones, the lookup page's pattern: the English island in the
+     first column, actions and source ruled beside it in the second,
+     so the card's wide measure is used instead of leaving its end
+     side empty. Loading/error cards have no island and keep the
+     stacked form. Both columns start on the card's top edge. */
+  .home-wotd-card:has(> .home-wotd-main) {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    grid-template-areas: "main side" "main side";
+    column-gap: var(--s-5);
+  }
+  .home-wotd-main { grid-area: main; }
+  .home-wotd-side {
+    grid-area: side; justify-self: stretch;
+    border-inline-start: 1px solid var(--line); padding-inline-start: var(--s-4);
+  }
+  .home-wotd-side .home-wotd-act { flex-direction: column; }
+  .home-wotd-side .home-wotd-source { margin-top: auto; }
 }
 
 /* ── The stage widens: the plan becomes the card's margin ─────── */

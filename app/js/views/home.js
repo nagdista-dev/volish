@@ -629,6 +629,7 @@
             </div>
             ${card.example ? html`<div class="home-wotd-block"><p class="home-wotd-label">Example</p><p class="home-wotd-ex" lang="en" dir="ltr">“${card.example}”</p></div>` : ""}
           </div>
+          <div class="home-wotd-side">
           <div class="home-wotd-act">
             ${existing ? html`<button class="btn" type="button" data-action="word-open" data-id="${existing.id}" data-name="wotd-primary">${icon("cards-new", "icon-sm")} Study now</button>`
               : html`<button class="btn" type="button" data-action="wotd-add" data-name="wotd-primary">${icon("plus", "icon-sm")} Add to my words</button>${kept ? html`<a class="btn" href="#/wallet?folder=${encodeURIComponent(kept.folder || "general")}" data-name="wotd-primary">${icon("check", "icon-sm")} In your wallet</a>` : html`<button class="btn" type="button" data-action="wotd-keep" data-name="wotd-primary">${icon("wallet", "icon-sm")} Keep in wallet</button>`}`}
@@ -637,6 +638,7 @@
             <summary>From Wiktionary · CC BY-SA 4.0</summary>
             <p class="home-wotd-source-more">${entryOk ? html`<a href="${card.link}" target="_blank" rel="noopener">Wiktionary entry</a> · ` : "Wiktionary · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>${card.ipa || card.exampleSource ? html` · ${card.ipa ? html`Pronunciation from <a href="https://freedictionaryapi.com" target="_blank" rel="noopener">FreeDictionaryAPI.com</a>` : ""}${card.ipa && card.exampleSource ? " · " : ""}${card.exampleSource === "dictionary" ? html`Example from <a href="https://freedictionaryapi.com" target="_blank" rel="noopener">FreeDictionaryAPI.com</a>` : ""}${card.exampleSource === "tatoeba" ? html`Example from ${tatoId ? html`<a href="https://tatoeba.org/en/sentences/show/${tatoId}" target="_blank" rel="noopener">Tatoeba</a>` : "Tatoeba"}${card.exampleOwner ? html` by ${card.exampleOwner}` : ""}${card.exampleLicense ? html` (${card.exampleLicense})` : ""}` : ""}` : ""}</p>
           </details>
+          </div>
         </div>
       </section>`;
   }

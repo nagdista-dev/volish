@@ -50,11 +50,12 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   the whole home page when the fetch lands — one less full-page repaint
   (and focus/scroll churn) on the first open of the day; a burst of
   auto-filled words likewise redraws home once, not once per word.
-- Word of the day sits in one column: the word, its actions and the
-  source line now share the reading-start edge in both languages (the
-  English island previously hugged the far edge in Arabic while its
-  buttons sat at the near one), and the roadmap's Continue button rises
-  to its title line instead of floating mid-strip.
+- Word of the day sits in two zones: from 1024px the English island
+  stands in the first column and its actions and source in a ruled
+  column beside it, using the space the single column left empty;
+  below that they stack on one start-aligned column in both languages.
+  The roadmap's Continue button rises to its title line instead of
+  floating mid-strip.
 - The Library menu scrim now covers the whole screen: the sidebar and
   the dock dim with the page while More actions / Practise is open,
   the menu is the only lit paper, and tapping anywhere outside it —

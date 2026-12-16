@@ -88,6 +88,7 @@
     transform: translateY(-2px);
   }
   .pairs-card:hover .pairs-go { color: var(--brand); transform: translateX(2px); }
+  [dir="rtl"] .pairs-card:hover .pairs-go { transform: translateX(-2px); }
 }
 
 .pairs-card-words {

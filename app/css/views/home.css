@@ -166,6 +166,7 @@
     transform: translateX(2px);
     background: color-mix(in srgb, var(--on-brand) 10%, transparent);
   }
+  [dir="rtl"] .home-cta:hover .home-cta-go { transform: translateX(-2px); }
 }
 .home-cheer {
   display: flex; align-items: flex-start; gap: var(--s-2);
@@ -320,6 +321,10 @@
 .home-card-link .icon { transition: transform var(--fast) var(--ease); }
 @media (hover: hover) {
   .home-card-link:hover .icon { transform: translateX(2px); }
+  /* Forward is the inline-end edge: in RTL the nudge reverses and the
+     arrow's flip (shell.css) must be reasserted, or the hover transform
+     replaces it and the arrow points backward. Same pattern as start.css. */
+  [dir="rtl"] .home-card-link:hover .icon { transform: translateX(-2px) scaleX(-1); }
 }
 /* One door per row on a phone; side by side once each door has room
    for its name and note on two short lines. */
@@ -331,7 +336,9 @@
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center; gap: var(--s-3);
   min-height: 68px; min-width: 0;
-  padding: var(--s-3) var(--s-4) var(--s-3) var(--s-3);
+  /* Logical padding: the physical left padding gave the icon tile 16px at
+     the start edge in Arabic instead of the English 12px. */
+  padding-block: var(--s-3); padding-inline-start: var(--s-3); padding-inline-end: var(--s-4);
   background: var(--surface);
   border: 1px solid var(--line); border-radius: var(--r-lg);
   box-shadow: var(--shadow-1);
@@ -341,6 +348,7 @@
 .home-tool:visited { color: var(--ink); }
 @media (hover: hover) {
   .home-tool:hover { background: var(--surface-2); border-color: var(--line-strong); }
+  [dir="rtl"] .home-tool:hover .home-tool-go { transform: translateX(-2px); }
 }
 .home-tool:active { background: var(--surface-3); }
 .home-tool-ico {

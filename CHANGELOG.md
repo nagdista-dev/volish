@@ -153,6 +153,13 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Fixed
 
+- Home's Arabic alignment: the Keep-going doors' physical padding is
+  logical now, so the icon tile sits at the same start-edge distance as
+  in English (it was 4px further out in Arabic), and the hover arrows
+  on the stage CTA, section links, doors and Pairs cards nudge toward
+  the inline-end edge in RTL — the section-link arrow also keeps its
+  RTL flip on hover instead of being un-flipped by the hover
+  transform and pointing backward. English unchanged.
 - Arabic alignment on the Library table and the word page: table rows
   no longer sit 12px off their headers in Arabic (the row's physical
   left padding is logical now, mirroring the header), the word page's
@@ -185,7 +192,8 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   end-of-round session banners («Your first session is done.») and the
   Articles rail and filter chips («Saved by you», «Easier») and Home's
   caught-up line («Next recall: …»), the Today page and the Home
-  roadmap card, the word edit form and the reset-word confirm now follow
+  roadmap card, the word edit form, the reset-word confirm and the
+  Use it screen now follow
   the Arabic interface too, and the spaced-days ruler reads 1 → 60 in
   both languages. They were missed by the first Arabic pass: their
   strings are built dynamically, so the catalogue never saw them.

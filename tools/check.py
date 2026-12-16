@@ -963,6 +963,8 @@ ARABIC_R2_ALLOWLIST = [
     {"file": "app/page.html", "needle": 'timeout: "ما زلنا نفتح مكتبتك"'},
     {"file": "app/page.html", "needle": 'failed: "تعذّر فتح مكتبتك"'},
     {"file": "app/page.html", "needle": 'skip: "انتقل إلى المحتوى"'},
+    {"file": "app/page.html", "needle": 'hint: "قد يستغرق هذا لحظات إذا كان اتصالك بطيئًا."'},
+    {"file": "app/page.html", "needle": 'retry: "أعد تحميل ڤوليش"'},
     # Bilingual offline/404 system pages (2026-12-16 sweep): the inline
     # volish-lang swap copy, one pin per Arabic line in each page's ar
     # object (default HTML stays English). Any other Arabic in those

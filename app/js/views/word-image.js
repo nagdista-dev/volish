@@ -301,10 +301,10 @@
     const state = failed ? "error" : exportState;
     el.dataset.state = state;
     const F = VS.wordImageLayout.FORMATS[s ? s.format : "square"];
-    el.textContent = state === "ready" ? "2× file ready"
-      : state === "working" ? "Rendering 2×…"
-      : state === "error" ? "2× unavailable"
-      : `2× export · ${F.w * 2} px`;
+    el.textContent = state === "ready" ? VS.t("2× file ready")
+      : state === "working" ? VS.t("Rendering 2×…")
+      : state === "error" ? VS.t("2× unavailable")
+      : VS.msg("2× export · {px} px", { px: F.w * 2 });
   }
 
   const nextFrame = () => new Promise((resolve) => {
@@ -551,10 +551,10 @@
     const w = s.w;
     const F = VS.wordImageLayout.FORMATS[s.format];
     const bits = [s.data.type, s.data.ipa, s.data.level].filter(Boolean);
-    const exportText = exportState === "ready" ? "2× file ready"
-      : exportState === "working" ? "Rendering 2×…"
-      : exportState === "error" ? "2× unavailable"
-      : `2× export · ${F.w * 2} px`;
+    const exportText = exportState === "ready" ? VS.t("2× file ready")
+      : exportState === "working" ? VS.t("Rendering 2×…")
+      : exportState === "error" ? VS.t("2× unavailable")
+      : VS.msg("2× export · {px} px", { px: F.w * 2 });
     return html`
       <div class="page studio-page view-enter">
         <header class="page-head studio-head">

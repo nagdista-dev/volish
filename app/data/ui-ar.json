@@ -2408,5 +2408,9 @@
   "No tricky words — nothing you keep missing. Well done.": "لا كلمات صعبة — لا شيء تخطئ فيه مرارًا. أحسنت.",
   "No words in this list. Choose other words, or loosen a filter.": "لا توجد كلمات في هذه القائمة. اختر كلمات أخرى أو خفّف فلترًا.",
   "These words have no meaning yet — wait for auto-fill, or add it in your words.": "هذه الكلمات بلا معنى بعد — انتظر الإكمال التلقائي أو أضفه في كلماتك.",
-  "This list was not found.": "لم تُوجد هذه القائمة."
+  "This list was not found.": "لم تُوجد هذه القائمة.",
+  "2× file ready": "الملف 2× جاهز",
+  "Rendering 2×…": "جارٍ إنشاء 2×…",
+  "2× unavailable": "2× غير متاح",
+  "2× export · {px} px": "تصدير 2× · {px} بكسل"
 }

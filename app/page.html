@@ -264,7 +264,9 @@ window.VS_BOOT = (function () {
       ready: "جاهز",
       timeout: "ما زلنا نفتح مكتبتك",
       failed: "تعذّر فتح مكتبتك",
-      skip: "انتقل إلى المحتوى"
+      skip: "انتقل إلى المحتوى",
+      hint: "قد يستغرق هذا لحظات إذا كان اتصالك بطيئًا.",
+      retry: "أعد تحميل ڤوليش"
     } : {
       opening: "Opening your library",
       words: "Loading your words",
@@ -272,7 +274,9 @@ window.VS_BOOT = (function () {
       ready: "Ready",
       timeout: "Still opening your library",
       failed: "Couldn't open your library",
-      skip: "Skip to content"
+      skip: "Skip to content",
+      hint: "This can take a moment on a slow connection.",
+      retry: "Reload VOLISH"
     }
   };
 
@@ -300,6 +304,8 @@ window.VS_BOOT = (function () {
   }
   var loadingHint = document.getElementById("appLoadingHint");
   var loadingRetry = document.getElementById("appLoadingRetry");
+  if (uiLangAr && loadingHint) loadingHint.textContent = cfg.copy.hint;
+  if (uiLangAr && loadingRetry) loadingRetry.textContent = cfg.copy.retry;
   var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var warm = root.dataset.boot === "warm";
 

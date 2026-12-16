@@ -712,7 +712,7 @@ runCase("case13 migration pins", () => {
   ok("FIX2: sentence-fix routes via cardNote", shared.indexOf('VS.cardNote("Sentence fixed') >= 0);
   ok("FIX2: sentence-removed routes via cardNote", shared.indexOf('VS.cardNote("Sentence removed."') >= 0);
   ok("FIX2: meaning-changed routes via cardNote", shared.indexOf('VS.cardNote("Meaning changed."') >= 0);
-  ok("FIX2: respell stays VS.toast (reopen clears cardNote)", shared.indexOf('VS.toast(`Changed to') >= 0);
+  ok("FIX2: respell stays VS.toast (reopen clears cardNote)", shared.indexOf('VS.toast(VS.msg("Changed to') >= 0);
   ok("GATE1: no dismiss-reserve padding rule", read("app/css/overlays.css").indexOf("has-dismiss") < 0);
   ok("FIX11: system paper floor hides toast", read("app/css/system.css").indexOf(".nav-rail, .nav-dock, .update-bar, .install-nudge, .no-print, .toast,") >= 0);
   ok("FIX10: forced-colors primary rule present", read("app/css/system.css").indexOf(".toast-action-primary { forced-color-adjust: none;") >= 0);

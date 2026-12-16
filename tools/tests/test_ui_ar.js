@@ -118,6 +118,14 @@ for (const [k, p, v] of [
 // identity for every tab label (the count stays a bare numeral beside it).
 for (const label of ["All", "New", "Learning", "Mastered", "Due today"])
   assert.equal(VS.t(label), label, label);
+// Status labels outside the tabs (library table row, wordRow, word-page
+// meta in views/shared.js; the Library empty-state noun; print source seg):
+// the same tab keys through VS.t, English identity.
+assert.equal(VS.t("Started"), "Started");
+assert.equal(VS.t("started words"), "started words");
+assert.equal(VS.t("due today words"), "due today words");
+assert.equal(VS.t("Nothing is due today"), "Nothing is due today");
+assert.equal(VS.t("Today's"), "Today's");
 // Central locale formatters (core/vs.js): English is byte-identical to the
 // en-GB calls they replaced.
 assert.equal(VS.uiLocale(), "en-GB");
@@ -347,6 +355,12 @@ for (const [label, ar] of [
   ["All", "الكل"], ["New", "جديد"], ["Learning", "التعلّم"],
   ["Mastered", "متقَن"], ["Due today", "للمراجعة اليوم"],
 ]) assert.equal(VS.t(label), ar, label);
+// The same status words in the table row / word meta / empty noun / print seg.
+assert.equal(VS.t("Started"), "بدأ تعلّمها");
+assert.equal(VS.t("started words"), "كلمات بدأت تعلّمها");
+assert.equal(VS.t("due today words"), "كلمات للمراجعة اليوم");
+assert.equal(VS.t("Nothing is due today"), "لا شيء للمراجعة اليوم.");
+assert.equal(VS.t("Today's"), "كلمات اليوم");
 // Central locale formatters in Arabic: ar-u-nu-latn (Arabic month/weekday
 // names, Latin digits, grouping per Intl).
 assert.equal(VS.uiLocale(), "ar-u-nu-latn");

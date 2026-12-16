@@ -2412,5 +2412,10 @@
   "2× file ready": "الملف 2× جاهز",
   "Rendering 2×…": "جارٍ إنشاء 2×…",
   "2× unavailable": "2× غير متاح",
-  "2× export · {px} px": "تصدير 2× · {px} بكسل"
+  "2× export · {px} px": "تصدير 2× · {px} بكسل",
+  "Started": "بدأ تعلّمها",
+  "started words": "كلمات بدأت تعلّمها",
+  "due today words": "كلمات للمراجعة اليوم",
+  "Nothing is due today": "لا شيء للمراجعة اليوم.",
+  "Today's": "كلمات اليوم"
 }

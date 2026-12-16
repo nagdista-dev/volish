@@ -271,7 +271,7 @@
         const emptyNoun = f.status === "new" ? VS.t("new words")
           : f.status === "learning" ? VS.t("words being learned")
           : f.status === "mastered" ? VS.t("Mastered words")
-          : F.STATUS[f.status].toLowerCase() + " words";
+          : VS.t(F.STATUS[f.status].toLowerCase() + " words");
         return html`<div class="empty lib-empty" role="status">
           <h2>${due ? "Nothing is due today" : VS.msg("No {noun} yet", { noun: emptyNoun })}</h2>
           <p>${VS.t(due ? "Every word is on schedule. Recall brings them back on their day."

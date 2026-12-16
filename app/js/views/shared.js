@@ -1988,7 +1988,7 @@
      */
     wordRow(w) {
       const s = VS.store.status(w.id);
-      const state = s === "mastered" ? "Mastered" : s === "learning" ? "Learning" : "New";
+      const state = VS.t(s === "mastered" ? "Mastered" : s === "learning" ? "Learning" : "New");
       const waiting = VS.autofill.pending(w.id);
       const sense = VS.ui.senseOf(w);
       return html`
@@ -2023,7 +2023,7 @@
      */
     libraryWordRow(w) {
       const s = VS.store.status(w.id);
-      const state = s === "mastered" ? "Mastered" : s === "learning" ? "Learning" : "New";
+      const state = VS.t(s === "mastered" ? "Mastered" : s === "learning" ? "Learning" : "New");
       const waiting = VS.autofill.pending(w.id);
       const sense = VS.ui.senseOf(w);
       const band = VS.frequency.band(w);
@@ -2065,7 +2065,7 @@
       const traps = VS.usageTraps(w);
       const mine = w.mine || [];
       const band = VS.frequency.band(w);
-      const state = s === "mastered" ? "Mastered" : s === "learning" ? "Learning" : "New";
+      const state = VS.t(s === "mastered" ? "Mastered" : s === "learning" ? "Learning" : "New");
       // Tricky is the store's own gate (trickyWords): 3+ wrong, more wrong
       // than half the right ones, not yet mastered.
       const tricky = e.wrong >= 3 && e.wrong > e.right / 2 && e.box < 4;

@@ -378,7 +378,7 @@
     return html`
       <div class="seg" role="group" aria-label="${name}">
         ${options.map(([value, label]) => html`
-          <button type="button" data-action="print-opt" data-name="${name}" data-value="${value}" aria-pressed="${String(opts[name]) === String(value)}">${label}</button>`)}
+          <button type="button" data-action="print-opt" data-name="${name}" data-value="${value}" aria-pressed="${String(opts[name]) === String(value)}">${VS.t(label)}</button>`)}
       </div>`;
   }
   function check(name, value, label, on) {

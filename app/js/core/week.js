@@ -108,9 +108,15 @@
   /* Accuracy after 7 answers on day 1 ("29%") says more about luck than about
      the learner. It shows from 30 answers on; before that, how many are left. */
   const ACCURACY_FROM = 30;
-  VS.accuracyText = (right, answered) => answered >= ACCURACY_FROM
-    ? Math.round((right / answered) * 100) + "%"
-    : VS.html`<span class="muted-num rail-later">— after ${ACCURACY_FROM - answered} more ${ACCURACY_FROM - answered === 1 ? "answer" : "answers"}</span>`;
+  VS.accuracyText = (right, answered) => {
+    if (answered >= ACCURACY_FROM) return Math.round((right / answered) * 100) + "%";
+    const left = ACCURACY_FROM - answered;
+    /* English keeps its exact wording; Arabic composes whole through
+       uiCount so the noun agrees with the number. */
+    return VS.html`<span class="muted-num rail-later">${VS.isAr()
+      ? VS.msg("— after {count} more", { count: VS.uiCount(left, "answer") })
+      : "— after " + left + " more " + (left === 1 ? "answer" : "answers")}</span>`;
+  };
 
   // Words already mastered when the app opened: only milestones past this are celebrated.
   // Captured lazily on first claim() — the store now loads async (core/db.js),

@@ -35,13 +35,14 @@
   const dayLabel = (iso, i, n) => {
     const d = new Date(iso + "T12:00:00");
     const back = n - 1 - i;
-    if (!back) return "Today";
+    if (!back) return VS.t("Today");
     // Long charts count back in weeks ("2 wk") — dates of the month read as noise.
-    if (n > 14) return back % 7 === 0 && back < n - 1 ? back / 7 + " wk" : "";
+    if (n > 14) return back % 7 === 0 && back < n - 1
+      ? (VS.isAr() ? VS.uiCount(back / 7, "week") : back / 7 + " wk") : "";
     // Never a label right beside "Today": they ran together ("TToday").
-    return back === 1 ? "" : d.toLocaleDateString("en-GB", { weekday: "narrow" });
+    return back === 1 ? "" : VS.fmtWeekday(d, "narrow");
   };
-  const longDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const longDate = (iso) => VS.fmtDate(iso, { weekday: "short", day: "numeric", month: "short" });
 
   /**
    * One bar chart. items = [{ label, value, tip, tone? }]
@@ -79,15 +80,15 @@
     return html`
       <section class="forecast" aria-labelledby="fc-title">
         <div class="section-title"><h2 id="fc-title">Coming up</h2>
-          <span class="hint">${VS.uiCount(days.reduce((n, d) => n + d.count, 0), "word")} in 7 days</span></div>
+          <span class="hint">${VS.msg("{count} in 7 days", { count: VS.uiCount(days.reduce((n, d) => n + d.count, 0), "word") })}</span></div>
         <ol class="fc-bars card">
           ${days.map((d, i) => {
             const day = new Date(d.date + "T12:00:00");
             return html`
-              <li class="${i === 0 ? "is-today" : ""}" title="${d.count} on ${day.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}">
+              <li class="${i === 0 ? "is-today" : ""}" title="${VS.msg("{n} on {date}", { n: d.count, date: VS.fmtDate(day, { weekday: "long", day: "numeric", month: "short" }) })}">
                 <b>${d.count || ""}</b>
                 <span class="fc-bar"><i style="--i:${i};height:${Math.round((d.count / max) * 100)}%"></i></span>
-                <small>${i === 0 ? html`<span class="today-long">Today</span><span class="today-short">Now</span>` : day.toLocaleDateString("en-GB", { weekday: "short" })}</small>
+                <small>${i === 0 ? html`<span class="today-long">Today</span><span class="today-short">Now</span>` : VS.fmtWeekday(day, "short")}</small>
               </li>`;
           })}
         </ol>
@@ -99,7 +100,7 @@
      strip and milestone that used to top this page now come from the week
      report (views/week.js), so they are not duplicated here. */
   VS.ui.statsHead = () => html`
-    <header class="page-head"><div><h1>Progress</h1><p class="hint">Since ${longDate(VS.store.history()[0].date)}</p></div></header>`;
+    <header class="page-head"><div><h1>Progress</h1><p class="hint">${VS.msg("Since {date}", { date: longDate(VS.store.history()[0].date) })}</p></div></header>`;
 
   VS.ui.statsSections = () => {
     const t = VS.store.totals();
@@ -114,30 +115,33 @@
           <dl class="stat-tiles card">
             <div><dt>${icon("clock", "icon-sm")} Study time</dt><dd>${VS.formatDuration(totalSec)}</dd></div>
             <div><dt>${icon("flame", "icon-sm")} Days studied</dt><dd>${history.length} <small>${VS.msg("{words} streak", { words: VS.uiCount(t.streak, "day") })}</small></dd></div>
-            <div><dt>${icon("target", "icon-sm")} Accuracy</dt><dd>${VS.accuracyText(right, answered)}${answered >= 30 ? html` <small>${answered.toLocaleString("en-GB")} answers</small>` : ""}</dd></div>
-            <div><dt>${icon("star", "icon-sm")} Mastered</dt><dd>${t.mastered} <small>of ${t.words}</small></dd></div>
+            <div><dt>${icon("target", "icon-sm")} Accuracy</dt><dd>${VS.accuracyText(right, answered)}${answered >= 30 ? html` <small>${VS.uiCount(answered, "answer")}</small>` : ""}</dd></div>
+            <div><dt>${icon("star", "icon-sm")} Mastered</dt><dd>${t.mastered} <small>${VS.msg("of {total}", { total: t.words })}</small></dd></div>
           </dl>
 
           ${forecast()}
           <div class="chart-grid">
             ${barChart({
-              id: "time", title: "Study time", sub: "Minutes per day, last 14 days", unit: "m",
+              id: "time", title: VS.t("Study time"), sub: VS.t("Minutes per day, last 14 days"), unit: "m",
               items: d14.map((d, i) => ({ label: dayLabel(d.date, i, 14), value: Math.round(d.seconds / 60), tip: longDate(d.date) + ": " + VS.formatDuration(d.seconds) })),
             })}
             ${barChart({
-              id: "answers", title: "Practice", sub: "Answers per day, last 14 days",
+              id: "answers", title: VS.t("Practice"), sub: VS.t("Answers per day, last 14 days"),
               items: d14.map((d, i) => ({ label: dayLabel(d.date, i, 14), value: d.answered,
-                tip: longDate(d.date) + ": " + d.answered + " answers" + (d.answered ? ", " + Math.round((d.right / d.answered) * 100) + "% right" : "") })),
+                tip: longDate(d.date) + ": " + (d.answered
+                  ? VS.msg("{count}, {pct}% right", { count: VS.uiCount(d.answered, "answer"), pct: Math.round((d.right / d.answered) * 100) })
+                  : VS.uiCount(0, "answer")) })),
             })}
             ${barChart({
-              id: "mastered", title: "Mastered words", sub: "Total at the end of each day, last 30 days",
-              items: d30.map((d, i) => ({ label: dayLabel(d.date, i, 30), value: d.mastered, tip: longDate(d.date) + ": " + d.mastered + " mastered" })),
+              id: "mastered", title: VS.t("Mastered words"), sub: VS.t("Total at the end of each day, last 30 days"),
+              items: d30.map((d, i) => ({ label: dayLabel(d.date, i, 30), value: d.mastered,
+                tip: longDate(d.date) + ": " + VS.msg("{n} mastered", { n: VS.isAr() ? VS.fmtNumber(d.mastered) : String(d.mastered) }) })),
             })}
             ${barChart({
-              id: "boxes", title: "Your words on the ruler",
+              id: "boxes", title: VS.t("Your words on the ruler"),
               // Unstudied words aren't memory yet: they'd dwarf every other bar, so they go in the subtitle.
-              sub: "How many days each word waits before it comes back · " + boxes[0] + " not studied yet",
-              items: boxes.slice(1).map((n, i) => ({ label: String([1, 3, 7, 14, 30, 60][i]), value: n, tone: "seq-" + (i + 1), tip: BOX_LABELS[i + 1] + ": " + VS.uiCount(n, "word") })),
+              sub: VS.msg("{head} · {box} not studied yet", { head: VS.t("How many days each word waits before it comes back"), box: VS.t(boxes[0]) }),
+              items: boxes.slice(1).map((n, i) => ({ label: String([1, 3, 7, 14, 30, 60][i]), value: n, tone: "seq-" + (i + 1), tip: VS.t(BOX_LABELS[i + 1]) + ": " + VS.uiCount(n, "word") })),
             })}
           </div>
           <p class="hint stats-note">Remember a word on its day and it moves one step along the ruler. Mastered means it came back after a week or more, and now waits two weeks.</p>

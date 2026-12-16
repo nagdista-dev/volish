@@ -149,6 +149,14 @@ assert.equal(VS.msg("Recommended · your level is {level}", { level: "B1" }), "R
 assert.equal(VS.msg("{title} roadmap", { title: "Upper-intermediate" }), "Upper-intermediate roadmap");
 assert.equal(VS.msg("About {weeks} at 45 min a day · all six skills · free", { weeks: "39 weeks" }), "About 39 weeks at 45 min a day · all six skills · free");
 assert.equal(VS.msg("Weeks {a}–{b} · more {skill}", { a: 1, b: 10, skill: "listening" }), "Weeks 1–10 · more listening");
+// Progress/week: English identity for the composed fragments.
+assert.equal(VS.msg("Since {date}", { date: "Sat 14 Nov" }), "Since Sat 14 Nov");
+assert.equal(VS.msg("{count} in 7 days", { count: "3 words" }), "3 words in 7 days");
+assert.equal(VS.msg("{count}, {pct}% right", { count: "5 answers", pct: 80 }), "5 answers, 80% right");
+assert.equal(VS.msg("{count} words mastered", { count: "1,000" }), "1,000 words mastered");
+assert.equal(VS.msg("You made {words} stick.", { words: "2 words" }), "You made 2 words stick.");
+assert.equal(VS.msg("{arrow} {count} vs {when}", { arrow: "▲", count: "3", when: "last week" }), "▲ 3 vs last week");
+assert.equal(VS.t("Words you keep missing"), "Words you keep missing");
 
 /* ── Arabic mode ─────────────────────────────────────────────────────── */
 assert.equal(VS.setLang("ar"), "ar");
@@ -309,6 +317,14 @@ assert.equal(VS.msg("About {weeks} at 45 min a day · all six skills · free", {
 assert.equal(VS.t("30, 45 or 60 minutes a day. The plan shows your weeks and finish date."), "30 أو 45 أو 60 دقيقة يوميًا. وستعرض الخطة عدد الأسابيع وتاريخ الانتهاء.");
 assert.equal(VS.msg("{n} min", { n: 45 }), "45 دقيقة");
 assert.equal(VS.uiCount(266, "session"), "266 جلسة");
+assert.equal(VS.msg("Since {date}", { date: "السبت، 14 نوفمبر" }), "منذ السبت، 14 نوفمبر");
+assert.equal(VS.msg("{count} in 7 days", { count: VS.uiCount(3, "word") }), "3 كلمات في 7 أيام");
+assert.equal(VS.msg("{count}, {pct}% right", { count: VS.uiCount(5, "answer"), pct: 80 }), "5 إجابات، منها 80% صحيحة");
+assert.equal(VS.msg("{count} words mastered", { count: VS.uiCount(1000, "word") }), "1000 كلمة متقنة");
+assert.equal(VS.msg("You made {words} stick.", { words: VS.uiCount(2, "word") }), "جعلت كلمتان تثبت في ذاكرتك.");
+assert.equal(VS.msg("{arrow} {count} vs {when}", { arrow: "▼", count: VS.fmtNumber(3), when: VS.t("last week so far") }), "▼ 3 مقابل الأسبوع الماضي حتى الآن");
+assert.equal(VS.t("Words you keep missing"), "كلمات تخطئ فيها مرارًا");
+assert.equal(VS.fmtWeekday("2026-12-13", "short"), "الأحد");
 // Calques flagged by the PR audit are gone from the touched entries.
 assert.equal(messages["All done"], "تم كل شيء");
 assert.ok(!messages["Nothing due"].includes("مستحقة"));

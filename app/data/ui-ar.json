@@ -1673,5 +1673,20 @@
   "Allow": "اسمح",
   "Arab": "العرب",
   "Podcasts": "البودكاست",
-  "New list": "قائمة جديدة"
+  "New list": "قائمة جديدة",
+  "count:channel": "قناة",
+  "count:channel:few": "قنوات",
+  "count:channel:two": "قناتان",
+  "count:unwatched video": "فيديو غير مشاهد",
+  "count:unwatched video:few": "فيديوهات غير مشاهدة",
+  "count:unwatched video:two": "فيديوهان غير مشاهدان",
+  "Unwatched videos": "فيديوهات لم تُشاهد",
+  "Unwatched": "لم تُشاهد",
+  "Shorts": "مقاطع قصيرة",
+  "{channels} not checked yet": "{channels} لم تُتحقق بعد",
+  "Couldn't check {channels}": "تعذّر التحقق من {channels}",
+  "{n} more": "{n} أخرى",
+  "Up next from {channel}": "التالي من {channel}",
+  "More from {channel}": "المزيد من {channel}",
+  "In:": "في:"
 }

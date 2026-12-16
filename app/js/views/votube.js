@@ -106,12 +106,27 @@
   function absDate(v) {
     const ms = parseMs(v);
     if (!ms) return "";
-    return new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    return VS.fmtDate(ms, { day: "numeric", month: "short", year: "numeric" });
   }
+  /* Relative past: English keeps its exact short forms ("5 min ago");
+     Arabic goes through the shared VS.fmtRelative (Intl, latn digits). */
   function relDate(v) {
     const ms = parseMs(v);
     if (!ms) return "";
     const diff = Date.now() - ms;
+    if (VS.isAr()) {
+      if (diff < 60000) return VS.t("just now");
+      const mins = Math.floor(diff / 60000);
+      if (mins < 60) return VS.fmtRelative(-mins, "minute");
+      const hours = Math.floor(mins / 60);
+      if (hours < 24) return VS.fmtRelative(-hours, "hour");
+      const days = Math.floor(hours / 24);
+      if (days < 7) return VS.fmtRelative(-days, "day");
+      if (days < 30) return VS.fmtRelative(-Math.floor(days / 7), "week");
+      const months = Math.floor(days / 30);
+      if (months < 12) return VS.fmtRelative(-months, "month");
+      return absDate(ms);
+    }
     if (diff < 60000) return "just now";
     const mins = Math.floor(diff / 60000);
     if (mins < 60) return mins + " min ago";
@@ -126,8 +141,8 @@
   }
   function formatChecked(ms) {
     if (!ms) return "";
-    return new Date(ms).toLocaleString("en-GB", {
-      day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+    return VS.fmtDateTime(ms, {
+      day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
     });
   }
   /* The same time at a glance: today is just the clock, an older day
@@ -136,15 +151,16 @@
     if (!ms) return "";
     const d = new Date(ms);
     if (d.toDateString() === new Date().toDateString()) {
-      return d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+      return VS.fmtTime(d);
     }
-    return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    return VS.fmtDate(d, { day: "numeric", month: "short" });
   }
   /* Dense rows (channels, status) take a short form: "19h ago". */
   function relDateShort(v) {
     const ms = parseMs(v);
     if (!ms) return "";
     const diff = Date.now() - ms;
+    if (VS.isAr()) return relDate(v) === VS.t("just now") ? VS.t("now") : relDate(v);
     if (diff < 60000) return "now";
     const mins = Math.floor(diff / 60000);
     if (mins < 60) return mins + "m ago";
@@ -501,10 +517,10 @@
     // not make the others look fresh too. The channels page names each
     // channel's own check time.
     if (latest) bits.push(html`<span title="${formatChecked(latest)}">Latest check ${formatCheckedShort(latest)}</span>`);
-    if (never && latest) bits.push(html`<span>${plural(never, "channel")} not checked yet</span>`);
+    if (never && latest) bits.push(html`<span>${VS.msg("{channels} not checked yet", { channels: VS.uiCount(never, "channel") })}</span>`);
     if (offline && latest) bits.push(html`<span>Offline. Showing saved videos.</span>`);
     const failedN = isFeed ? list.filter((c) => failedChannels.has(c.id)).length : 0;
-    if (failedN) bits.push(html`<span class="votube-status-lists">Couldn't check ${plural(failedN, "channel")}</span>`);
+    if (failedN) bits.push(html`<span class="votube-status-lists">${VS.msg("Couldn't check {channels}", { channels: VS.uiCount(failedN, "channel") })}</span>`);
     if (extraLists && extraLists.length) {
       bits.push(html`<span class="votube-status-lists">In: ${extraLists.map((n, i) => html`${i ? ", " : ""}<bdi dir="auto">${n}</bdi>`)}</span>`);
     }
@@ -1279,7 +1295,7 @@
     }
     return html`<li class="votube-list-row">
       <span class="votube-list-name"><bdi dir="auto">${listDisplayName(l)}</bdi></span>
-      <span class="votube-list-count">${plural(n, "channel")}</span>
+      <span class="votube-list-count">${VS.uiCount(n, "channel")}</span>
       <span class="votube-list-actions">
         <button class="icon-btn" type="button" data-action="votube-list-rename" data-id="${l.id}"
           aria-label="${VS.msg("Rename “{name}”", { name: l.name })}" title="Rename">${icon("pen", "icon-sm")}</button>
@@ -1526,7 +1542,7 @@
       return { text: failedCodes.get(ch.id) === "notfound" ? "Not found" : "Couldn't check", kind: "failed" };
     }
     const fresh = vids.filter((v) => !watchedOf(v)).length;
-    if (fresh) return { text: plural(fresh, "unwatched video"), kind: "unwatched", count: fresh };
+    if (fresh) return { text: VS.uiCount(fresh, "unwatched video"), kind: "unwatched", count: fresh };
     if (vids.length) return { text: "Up to date", kind: "quiet" };
     return { text: fetchedAtOf(ch) ? "No videos yet" : "Not checked yet", kind: "quiet" };
   }
@@ -1592,8 +1608,8 @@
     return html`
       <section class="votube-shelf" aria-labelledby="${id}">
         <div class="section-title votube-shelf-title">
-          <h2 id="${id}">${title}</h2>
-          ${entries.length ? html`<span class="votube-shelf-count">${plural(entries.length, "video")}</span>` : ""}
+          <h2 id="${id}">${VS.t(title)}</h2>
+          ${entries.length ? html`<span class="votube-shelf-count">${VS.uiCount(entries.length, "video")}</span>` : ""}
         </div>
         ${entries.length
           ? html`<div class="votube-grid">${entries.slice(0, showN).map((e) => videoCard(e.v, { channel: e.ch }))}</div>`
@@ -1601,7 +1617,7 @@
         ${entries.length > showN ? html`
           <div class="votube-shelf-more">
             <button class="btn btn-tonal" type="button" data-action="votube-feed-more" data-value="${which}">Show more videos</button>
-            <span class="votube-shelf-left">${entries.length - showN} more</span>
+            <span class="votube-shelf-left">${VS.msg("{n} more", { n: entries.length - showN })}</span>
           </div>` : ""}
       </section>`;
   }
@@ -2041,7 +2057,7 @@
       const handle = handleText(ch.handle);
       const facts = [];
       if (handle && handle !== title) facts.push(handle);
-      if (vids.length) facts.push(plural(vids.length, "video"));
+      if (vids.length) facts.push(VS.uiCount(vids.length, "video"));
       const showOffline = typeof navigator !== "undefined" && navigator.onLine === false;
       const passiveLine = showOffline
         ? "Offline. Showing saved videos."
@@ -2064,7 +2080,7 @@
           <section class="votube-shelf votube-chan-videos" aria-labelledby="votubeChanVideosTitle">
             <h2 class="sr-only" id="votubeChanVideosTitle">Videos</h2>
             <div class="chip-row votube-chips" role="group" aria-label="Show videos" data-scroll-fade>
-              ${filters.map((f) => html`<button class="chip" type="button" data-action="votube-channel-filter" data-value="${f.id}" aria-pressed="${channelFilter === f.id}">${f.label}<span class="chip-n">${f.n}</span></button>`)}
+              ${filters.map((f) => html`<button class="chip" type="button" data-action="votube-channel-filter" data-value="${f.id}" aria-pressed="${channelFilter === f.id}">${VS.t(f.label)}<span class="chip-n">${f.n}</span></button>`)}
             </div>
             ${picked.length
               ? html`<div class="votube-grid">${picked.map((v) => videoCard(v))}</div>`
@@ -2351,7 +2367,9 @@
       <aside class="votube-upnext" aria-label="Up next">
         ${same.length ? html`
           <section class="votube-upnext-group" aria-labelledby="votubeUpTitle">
-            <h2 class="votube-upnext-title" id="votubeUpTitle">${restFresh.length ? "Up next from" : "More from"} <bdi dir="auto">${chTitle}</bdi></h2>
+            <h2 class="votube-upnext-title" id="votubeUpTitle">${VS.raw(VS.msg(restFresh.length ? "Up next from {channel}" : "More from {channel}", {
+              channel: '<bdi dir="auto">' + VS.escape(chTitle) + "</bdi>",
+            }))}</h2>
             ${same.map((v) => miniCard(v))}
             ${rest.length > same.length ? html`<a class="votube-more" href="${channelHref(channel.id)}"><span>All saved videos</span>${icon("arrow-right", "icon-sm")}</a>` : ""}
           </section>` : ""}

@@ -454,6 +454,12 @@
     catch (e) { try { return d.toLocaleTimeString("en-GB", opts); } catch (e2) { return ""; } }
   };
   VS.fmtWeekday = (value, style) => VS.fmtDate(value, { weekday: style || "short" });
+  VS.fmtDateTime = (value, options) => {
+    const d = fmtDateObj(value);
+    if (!d || isNaN(d.getTime())) return "";
+    try { return d.toLocaleString(VS.uiLocale(), options); }
+    catch (e) { try { return d.toLocaleString("en-GB", options); } catch (e2) { return ""; } }
+  };
   VS.fmtNumber = (n) => {
     const v = Number(n);
     if (!Number.isFinite(v)) return String(n);

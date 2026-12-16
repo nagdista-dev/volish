@@ -150,8 +150,8 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
         },
         {
           "@type": "Question",
-          "name": "ليه التطبيق نفسه بالإنجليزي؟",
-          "acceptedAnswer": {"@type": "Answer", "text": "قاصدين ده. كل زرار وكل جملة في التطبيق تمرين صغير على الإنجليزي: التعريف والمثال وشرح الغلطات اللي العرب بيقعوا فيها بالإنجليزي. والمعنى العربي محفوظ ليظهر في حقل In Arabic في بطاقة الكلمة بالمكتبة، وعلى صفحة البحث لما تفتح كلمة أو تحدد نص وتدور عليه، وكمان في صورة البطاقة اللي بتصدّرها من الكلمة. والجمل قصيرة وسهلة، يعني لو مستواك A2 هتمشي معاه عادي."}
+          "name": "ليه لغة الواجهة إنجليزية افتراضيًا؟",
+          "acceptedAnswer": {"@type": "Answer", "text": "الإنجليزية هي الافتراضية، مش الوحيدة. تقدر تختار لغة الواجهة من أول مرة أو من الإعدادات: إنجليزي أو عربي فصحى، والأزرار والعناوين والمساعدة بتتبع اختيارك. أما التعريف والمثال وشرح الغلطات اللي العرب بيقعوا فيها فبيفضلوا بالإنجليزي على طول. والمعنى العربي محفوظ ليظهر في حقل In Arabic في بطاقة الكلمة بالمكتبة، وعلى صفحة البحث لما تفتح كلمة أو تحدد نص وتدور عليه، وكمان في صورة البطاقة اللي بتصدّرها من الكلمة. والجمل قصيرة وسهلة، يعني لو مستواك A2 هتمشي معاه عادي."}
         },
         {
           "@type": "Question",
@@ -182,7 +182,7 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
 <body>
 <a class="skip-link" href="#main">روح للمحتوى</a>
 <!-- The introduction for people who haven't tried the app yet, in Egyptian
-     Arabic. The app itself stays in English on purpose: every screen is practice. -->
+     Arabic. The app's learning content is English on purpose; its interface language is the learner's choice (English by default, Arabic MSA opt-in), and every lesson screen is practice. -->
 <header class="top">
   <div class="top-inner">
     <a class="brand" href="./" lang="en" dir="ltr">
@@ -393,8 +393,8 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
       <details><summary>هو فلاش كاردز وبس؟</summary>
         <p>لأ. الفلاش كاردز نشاط واحد جوه مساحة شغل كاملة: كلمات بتضيفها وتراجعها على أيام متباعدة، وأوضة قراية مقالات تدوس فيها على الكلمة وتحفظها في المحفظة، وVoTube فيه قنوات يوتيوب إنت ضايفها بتشوف أحدث فيديوهاتها في مكان واحد. وحوله محفظة وطباعة وPDF وتقدم ونسخ احتياطي.
           التفاصيل كلها في <a href="/ar/features/">دليل المميزات</a>.</p></details>
-      <details><summary>ليه التطبيق نفسه بالإنجليزي؟</summary>
-        <p>قاصدين ده. كل زرار وكل جملة في التطبيق تمرين صغير على الإنجليزي: التعريف والمثال وشرح الغلطات اللي العرب بيقعوا فيها بالإنجليزي. والمعنى العربي محفوظ ليظهر في حقل <span lang="en">In Arabic</span> في بطاقة الكلمة بالمكتبة، وعلى صفحة البحث لما تفتح كلمة أو تحدد نص وتدور عليه، وكمان في صورة البطاقة اللي بتصدّرها من الكلمة.
+      <details><summary>ليه لغة الواجهة إنجليزية افتراضيًا؟</summary>
+        <p>الإنجليزية هي الافتراضية، مش الوحيدة. تقدر تختار لغة الواجهة من أول مرة أو من الإعدادات: إنجليزي أو عربي فصحى، والأزرار والعناوين والمساعدة بتتبع اختيارك. أما التعريف والمثال وشرح الغلطات اللي العرب بيقعوا فيها فبيفضلوا بالإنجليزي على طول. والمعنى العربي محفوظ ليظهر في حقل <span lang="en">In Arabic</span> في بطاقة الكلمة بالمكتبة، وعلى صفحة البحث لما تفتح كلمة أو تحدد نص وتدور عليه، وكمان في صورة البطاقة اللي بتصدّرها من الكلمة.
           والجمل قصيرة وسهلة، يعني لو مستواك A2 هتمشي معاه عادي.</p></details>
       <details><summary>هو ببلاش بجد؟</summary>
         <p>أيوه، كله ببلاش. مفيش اشتراك ولا إعلانات ولا حاجة بفلوس. والكود نفسه منشور، أي حد يقدر يقراه ويساعد فيه.</p></details>
@@ -479,7 +479,7 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
     <p class="foot-lang"><span lang="ar">العربية</span> <span aria-hidden="true">·</span> <a href="en/" hreflang="en" lang="en" dir="ltr">English</a></p>
   </div>
   <div class="foot-fine">
-    <p>آخر تحديث: 12 ديسمبر 2026 · أرقام شيوع الكلمات من <a href="https://github.com/rspeer/wordfreq" lang="en">wordfreq</a> <span class="foot-nowrap" lang="en" dir="ltr">(CC BY-SA 4.0).</span></p>
+    <p>آخر تحديث: 16 ديسمبر 2026 · أرقام شيوع الكلمات من <a href="https://github.com/rspeer/wordfreq" lang="en">wordfreq</a> <span class="foot-nowrap" lang="en" dir="ltr">(CC BY-SA 4.0).</span></p>
   </div>
 </footer>
 </body>

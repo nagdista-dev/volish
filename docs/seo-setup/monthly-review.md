@@ -57,6 +57,13 @@ learn English`) when a browser/AI surface is available.
   mid-run → GSC recheck: still 6 indexed pages (hubs pending in priority
   queue, do not re-request daily), total clicks 0→1. AI-assistant probes
   not performed today (no direct surface here).
+- 2026-12-16 (websearch surface + GSC recheck via Brave, reconnected
+  mid-run): indexed still 6 pages (hubs pending priority queue from
+  2026-12-14 requests — do not re-request daily); clicks 1 total.
+  Arabic brand query → /ar/ hub #1 returned with refreshed snippet.
+  Generic EN → EN hub absent from returned set today (present Dec 15 —
+  n=1 variance, not a rate). AI assistants still not probed (no direct
+  surface here).
 
 ### Content
 
@@ -95,10 +102,11 @@ Features: vocabulary core with spaced recall; Articles tap-to-lookup to
 Wallet; VoTube own-channels feed; wallet (sentence kept, folders); 112
 usage traps for Arabic speakers; quiz/spelling/matching/writing/speaking;
 progress charts + weekly report; print/PDF layouts and card images; JSON
-backup, CSV export, QR transfer. Honest limits: English interface by design
-(Arabic meaning in the Library word card's "In Arabic" field, the lookup
-page, and the card image exported from a word); no ready-made word list or
-complete A1-C2 course.
+backup, CSV export, QR transfer. Honest limits: English learning content
+everywhere; English-default interface with opt-in Arabic MSA chrome, chosen
+at first run or in Settings — Arabic meaning shown only in the Library word
+card's "In Arabic" field, the lookup page, and the card image exported from
+a word; no ready-made word list or complete A1-C2 course.
 
 Needs founder: choose directory, create/own the account, approve
 icon/screenshots, handle verification mail.
@@ -111,8 +119,7 @@ scheduled). Format: silent faceless photo carousel, 7 photos, no video, no
 voiceover. Every slide carries the footer: «الشرح بالعربي للبوست ده بس. جوه
 ڤوليش التعريف والمثال بالإنجليزي.»
 Needs founder: real screen captures (slides 1–3), upload as photo carousel
-from own account, paste caption verbatim, decide the sound question below
-before posting. Do not execute the superseded narrated script.
+from own account, paste caption verbatim, publish silent — attach no track (founder ruling 2026-12-15) — before posting. Do not execute the superseded narrated script.
 
 Hook (use A): «بتقرا مقال بالإنجليزي، ووقفت عند كلمة؟ دوس عليها.»
 Alternative B: «الكلمة اللي قابلتها في المقال مش لازم تضيع منك.»
@@ -130,23 +137,26 @@ Slides (on-screen text exact):
    visual: schedule screenshot or text card. No words-per-day claim anywhere.
 6. «من غير حساب ولا إعلانات. وكلماتك بتفضل على جهازك.» / «وبيشتغل من غير نت
    بعد أول مرة تفتحه.» — visual: plain text card.
-7. CTA: «جرّب بكلمة واحدة قابلتها النهارده.» / «دور على VOLISH في المتصفح، أو
-   هنا على TikTok: @vocabstudy.nagdista» — visual: VOLISH wordmark card. No
+7. CTA: «جرّب بكلمة واحدة قابلتها النهارده.» / «دور على VOLISH في المتصفح.» — visual: VOLISH wordmark card. No
    URL, no link claim, no bio-link wording on this or any slide.
 
 Caption (paste verbatim):
 بتقرا مقال بالإنجليزي ووقفت عند كلمة؟
 دوس عليها في Articles، وهيتفتحلك معناها وتعريفها بالإنجليزي. احفظها في الـ Wallet بالجملة اللي شفتها فيها، وبعدين ڤوليش هيرجعهالك بعد 1 و3 و7 و14 و30 و60 يوم.
 
-من غير حساب ولا إعلانات. دور على VOLISH في المتصفح، أو هنا على TikTok: @vocabstudy.nagdista
+من غير حساب ولا إعلانات. دور على VOLISH في المتصفح: https://volish.nagdista.com/
 
 #volish #تعلم_الانجليزية #learnenglish #englishvocabulary
 
-Unresolved founder decisions before publishing: (1) silent (this draft, per
-frozen corrections) vs the Fire Crackling nature track recorded 2026-12-14
-evening in marketing/tiktok-december-2026.md; (2) URL-in-caption if routed
-through tools/tiktok_pack.py — this draft follows the frozen no-link rule
-(search-only CTA, no "link in bio" anywhere).
+Resolved before publishing: (1) sound — silent publishing, no track attached
+(founder ruling 2026-12-15 in marketing/tiktok-december-2026.md supersedes
+the 2026-12-14 Fire Crackling track; Dec 14–15 posts already published with
+it stay as-is); (2) routing — this draft is a manual Articles-screenshot
+carousel, not a tools/tiktok_pack.py items manifest; the pack's caption
+gates (exact https://volish.nagdista.com/ in caption, no vocab…study string)
+apply only if the post is rebuilt through that tool, with the caption/slide-7
+corrections above. No "link in bio" wording until a clickable bio-link field
+is re-verified live.
 
 #### Draft C — WhatsApp community post (existing VOLISH group)
 
@@ -173,3 +183,7 @@ this environment — founder-run or a future browser session required.
 recheck performed — still 6 indexed pages, clicks 0→1 (hub indexing
 requests already queued 2026-12-14; do not re-request daily).
 AI-assistant probes still have no direct surface here.
+2026-12-16: Brave paired-offline at run start, reconnected on the single
+retry before the report; GSC recheck performed — still 6 indexed pages,
+total clicks 1 (hub indexing requests already queued 2026-12-14; do not
+re-request daily). AI-assistant probes still have no direct surface here.

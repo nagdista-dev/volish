@@ -1,6 +1,6 @@
 # VOLISH — feature sheet
 
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-16
 **Canonical URL:** https://volish.nagdista.com/
 **Source code:** https://github.com/nagdista-dev/volish
 **Author:** Mahmoud Elnagdy (@nagdista) — https://nagdista.com/
@@ -122,9 +122,7 @@ change.
 
 - Card image at Square 1080 × 1080 or Story 1080 × 1920, in Light or Night.
 - The card picture shows the word, sense label, the Arabic meaning, IPA,
-  type, level, definition and example. The Arabic meaning is the only
-  Arabic on the picture; the Card studio and the rest of the card stay
-  English. It never includes notes, personal sentences, tags or progress.
+  type, level, definition and example. The Arabic meaning is the only Arabic on the picture itself; the rest of the exported card stays English, while the Card studio follows the chosen interface language. It never includes notes, personal sentences, tags or progress.
 - A QR code on the card opens VOLISH with the word ready to add; its payload
   carries the stored Arabic meaning as data for the recipient's Library card.
 - Share up to 200 words by link, QR code, readable message or CSV file.
@@ -165,8 +163,7 @@ change.
   days) moments appear on the home card. At most three small moments and
   one rain moment a day; each milestone celebrates once, existing learners'
   past milestones are never re-celebrated, and reduced-motion keeps the
-  words without the rain. All celebration copy is English, like the rest
-  of the interface.
+  words without the rain. Shipped celebration copy follows the interface language through the Arabic catalogue (for example, “Goal met. Well done.”), like the rest of the chrome; learning content stays in English.
 - Study time measures time inside activities, not time with the tab open.
 - Progress keeps the week shown and its scroll place on return.
 
@@ -261,7 +258,7 @@ added is stored on the device.
 - No ready-made word lists or graded course; first open offers five removable starter words for your level. The word of the day is fetched live each day and joins your library only if you add it.
 - No native iOS or Android app; it is an installable PWA.
 - No automatic sync; moving is manual by QR code or backup file.
-- English immersion by design: learning is in English, and the Arabic meaning
+- English-immersion learning by design: learning content is in English in both interface languages (English by default, Arabic MSA opt-in in Settings), and the Arabic meaning
   is shown in the Library word card's "In Arabic" field, on the
   word/selection lookup page and on the card image exported from a word.
 - It is a learning workspace (vocabulary, reading articles, VoTube

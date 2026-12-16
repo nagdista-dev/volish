@@ -1,6 +1,6 @@
 # VOLISH — fact sheet
 
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-16
 **Canonical URL:** https://volish.nagdista.com/
 **Source code:** https://github.com/nagdista-dev/volish
 **Author:** Mahmoud Elnagdy (@nagdista) — https://nagdista.com/
@@ -49,7 +49,7 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 | Community | A WhatsApp group for updates and app talk: https://chat.whatsapp.com/EHuPYovOMIvCGPRdAZ28kT |
 | Arabic support | 112 hand-written usage traps for mistakes Arabic speakers make (explained in English in the app); the Arabic meaning is filled and stored and shown in the Library word card's "In Arabic" field, on the word/selection lookup page, and on the card image exported from a word. |
 | Word frequency | Every word is graded from Top 1,000 to Rare using a 30,000-word frequency list (wordfreq, CC BY-SA 4.0). |
-| Interface language | English immersion, by design; the Arabic meaning appears in the Library word card's "In Arabic" field, on the word/selection lookup page, and on the card image exported from a word. |
+| Interface language | English by default, Arabic (MSA) opt-in in Settings; learning content stays in English; the Arabic meaning appears in the Library word card's "In Arabic" field, on the word/selection lookup page, and on the card image exported from a word. |
 | Ready-made word lists | No 1,000-word list or graded course. On first open the app offers five starter words for the chosen level so the method can be tried; they can be removed, and after that the learner adds every word. The word of the day is fetched live each day and added only by choice. |
 | Licence | MIT. The source is public. |
 
@@ -81,7 +81,7 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 - No ready-made 1,000-word list or graded course from A1 to C1. First open offers five starter words for the chosen level; they can be removed.
 - No automatic sync between devices.
 - No native iOS or Android app.
-- The interface is English, not Arabic.
+- The interface is English by default; Arabic (MSA) is opt-in in Settings. Learning content (definitions, examples, trap explanations) stays in English in both interface languages.
 - It is a learning workspace (vocabulary, reading articles, VoTube listening),
   not a graded course or a complete conversation/grammar course.
 - The AI path needs an external AI chat; there is no model inside the app and

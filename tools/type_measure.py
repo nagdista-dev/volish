@@ -15,7 +15,7 @@ Usage:
                                 [--check]   # gate mode: assert invariants, exit 1 on fail
 Default out: /tmp/opencode/type
 """
-import argparse, functools, http.server, json, shutil, subprocess, sys, threading, time, urllib.request
+import argparse, functools, http.server, json, re, shutil, subprocess, sys, threading, time, urllib.request
 from pathlib import Path
 from websockets.sync.client import connect
 
@@ -310,6 +310,13 @@ def check_invariants(out: Path, widths, themes, screens):
                 if h2sizes and h3sizes and max(h3sizes) > min(h2sizes) + 0.6:
                     fails.append(f"{tag}: h3 ({max(h3sizes)}px) larger than h2 ({min(h2sizes)}px) — hierarchy inversion")
                 for r in d.get("rows", []):
+                    # Leaked i18n plural keys: a "key:category" catalogue key
+                    # rendered verbatim (VS.t is identity in English, so a
+                    # keyed-only form like "them:many" must never reach the
+                    # page outside the Arabic branch that resolves it).
+                    _txt = r["text"] or ""
+                    if re.search(r"[A-Za-z][\w-]*:(one|two|few|many|other)\b", _txt):
+                        fails.append(f"{tag}: leaked i18n key in visible text: '{_txt[:60]}' [{r['sel'][-50:]}]")
                     if r["size"] < 11.9 and (r["text"] or r.get("placeholder")):
                         if name == "about" and "mini-" in r["sel"]:
                             continue  # documented miniature specimen

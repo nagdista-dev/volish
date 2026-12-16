@@ -228,6 +228,13 @@ for (const k of ["English or Arabic", "Add the sentence where you met it", "Save
 assert.equal(
   VS.msg("The two you keep confusing, like {a} and {b} or {c} and {d}.", { a: "affect", b: "effect", c: "borrow", d: "lend" }),
   "The two you keep confusing, like affect and effect or borrow and lend.");
+// Wallet headcount pronoun in English: the plain word, never the keyed
+// "it:one"/"them:many" forms (VS.t is identity in English; the view
+// branches on VS.isAr() for those). A leaked key fails here.
+assert.equal(VS.msg("{words} waiting · not studied until you add {them}.", { words: "7 words", them: (7 === 1 ? "it" : "them") }),
+  "7 words waiting · not studied until you add them.");
+assert.equal(VS.msg("{words} waiting · not studied until you add {them}.", { words: "1 word", them: (1 === 1 ? "it" : "them") }),
+  "1 word waiting · not studied until you add it.");
 // Paths chrome: English identity for the data-value compositions.
 assert.equal(VS.msg("Recommended · your level is {level}", { level: "B1" }), "Recommended · your level is B1");
 assert.equal(VS.msg("{title} roadmap", { title: "Upper-intermediate" }), "Upper-intermediate roadmap");
@@ -458,6 +465,12 @@ assert.equal(
   }),
   'الكلمتان اللتان تخلط بينهما، مثل <span lang="en" dir="ltr">affect</span> و<span lang="en" dir="ltr">effect</span> أو <span lang="en" dir="ltr">borrow</span> و<span lang="en" dir="ltr">lend</span>.');
 assert.equal(VS.msg("Remove “{word}” from your wallet", { word: "borrow" }), "أزل «borrow» من محفظتك");
+// Wallet headcount pronoun: Arabic takes the keyed forms (the Wallet view
+// branches on VS.isAr() exactly like this, as Home's streak units do).
+assert.equal(VS.msg("{words} waiting · not studied until you add {them}.", { words: "7 words", them: VS.t("them:many") }),
+  "7 words في الانتظار · لا تُدرَس حتى تضيف بقية الكلمات.");
+assert.equal(VS.msg("{words} waiting · not studied until you add {them}.", { words: "1 word", them: VS.t("it:one") }),
+  "1 word في الانتظار · لا تُدرَس حتى تضيف الواحدة.");
 // Paths chrome in Arabic: whole-sentence order, uiCount agreement, LTR codes.
 assert.equal(VS.msg("Recommended · your level is {level}", { level: "B1" }), "موصى به · مستواك B1");
 assert.equal(VS.msg("{title} roadmap", { title: VS.t("Upper-intermediate") }), "مسار فوق المتوسط");

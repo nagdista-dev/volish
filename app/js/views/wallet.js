@@ -50,7 +50,6 @@
     rename: "",            // the folder id being renamed in the sheet
     renameName: "",
     renameError: "",
-    moveId: "",            // the slip being moved
     moveIds: [],           // every slip the move sheet holds (one or many)
     sort: "new",           // in-memory slip order: newest | oldest | A–Z
     qf: "all",             // in-memory quick filter: all | en | ar | sentence | meaning
@@ -236,12 +235,15 @@
       if (typedArabic) {
         VS.store.walletSetArabic(r.entry.id, typedArabic);     // the store keeps the first Arabic it was given
       }
-      VS.toast(VS.msg("“{word}” is already saved in your wallet.", { word: VS.cap(r.entry.word) }));
+      VS.toast(VS.msg("“{word}” is already saved in “{folder}”.", { word: VS.cap(r.entry.word), folder: folderName(r.entry.folder) }));
       return { ok: false, reason: "wallet", entry: r.entry, word };
     }
-    if (!r.ok) return { ok: false, reason: "bad", word };
+    if (!r.ok) {
+      VS.toast(VS.t("That word could not be saved. Try again."));
+      return { ok: false, reason: "bad", word };
+    }
     VS.sfx.play("pop");
-    VS.toast(VS.msg("“{word}” saved to your wallet.", { word: VS.cap(r.entry.word) }), {
+    VS.toast(VS.msg("“{word}” saved to “{folder}”.", { word: VS.cap(r.entry.word), folder: folderName(r.entry.folder) }), {
       label: "Undo",
       run: () => { VS.store.walletRemove(r.entry.id); VS.app.render(); },
     });
@@ -296,7 +298,7 @@
           ${isArabic
             ? html`<p class="wallet-next">Its English comes next: ask the AI for it.</p>`
             : e.definition ? html`<p class="wallet-def">${e.definition}</p>` : ""}
-          ${e.sentence ? html`<div class="wallet-sentence-wrap"><blockquote class="wallet-sentence" ${VS.isArabicTyping(e.sentence) ? VS.raw('lang="ar" dir="rtl"') : VS.raw('dir="auto"')}>“${sentence(e)}”</blockquote></div>${String(e.sentence).length > 90 ? html`<button class="link-btn wallet-sentence-toggle" type="button" data-action="wallet-sentence-toggle" data-id="${e.id}" aria-expanded="false">Show full sentence</button>` : ""}` : ""}
+          ${e.sentence ? html`<div class="wallet-sentence-wrap"><blockquote class="wallet-sentence" ${VS.isArabicTyping(e.sentence) ? VS.raw('lang="ar" dir="rtl"') : VS.raw('dir="auto"')}>“${sentence(e)}”</blockquote></div>${html`<button class="link-btn wallet-sentence-toggle" type="button" data-action="wallet-sentence-toggle" data-id="${e.id}" aria-expanded="false">Show full sentence</button>`}` : ""}
           <p class="wallet-meta">
             <button class="wallet-folder-tag" type="button" data-action="wallet-move" data-id="${e.id}"
               aria-label="${VS.msg("In {folder}. Move “{word}” to another folder", { folder: inName, word: VS.cap(e.word) })}" title="Move to another folder">
@@ -419,13 +421,13 @@
   }
 
   /* ── The folder sheet: create, rename, delete ──────────────────── */
-  const folderError = (code) => code === "empty" ? "Give the folder a name."
-    : code === "reserved" ? "“All” is the view that shows every folder — choose another name."
-    : code === "duplicate" ? "A folder with that name already exists."
-    : code === "limit" ? "You have reached the folder limit — delete one first."
-    : code === "builtin" ? "General and Shared can be renamed, not deleted."
-    : code === "missing" ? "That folder is no longer here."
-    : "That folder could not be saved.";
+  const folderError = (code) => code === "empty" ? VS.t("Give the folder a name.")
+    : code === "reserved" ? VS.t("“All” is the view that shows every folder — choose another name.")
+    : code === "duplicate" ? VS.t("A folder with that name already exists.")
+    : code === "limit" ? VS.t("You have reached the folder limit — delete one first.")
+    : code === "builtin" ? VS.t("General and Shared can be renamed, not deleted.")
+    : code === "missing" ? VS.t("That folder is no longer here.")
+    : VS.t("That folder could not be saved.");
 
   function folderRow(f, n) {
     const builtin = f.id === "general" || f.id === "shared";
@@ -547,6 +549,7 @@
     st.createName = "";
     st.createError = "";
     closeFolderSheet();
+    st.destOverride = r.folder.id;   // the toast below promises new words save there
     st.folder = r.folder.id;
     st.selIds.clear();
     st.q = "";
@@ -586,7 +589,7 @@
     dlg.className = "sheet wallet-sheet";
     dlg.setAttribute("aria-labelledby", "walletMoveTitle");
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-    dlg.addEventListener("close", () => { st.moveId = ""; st.moveIds = []; });
+    dlg.addEventListener("close", () => { st.moveIds = []; });
     dlg.addEventListener("submit", (e) => { e.preventDefault(); moveEntry(); });
     document.body.appendChild(dlg);
     return dlg;
@@ -623,7 +626,6 @@
   function openMoveMany(items) {
     const list = (items || []).filter(Boolean);
     if (!list.length) return;
-    st.moveId = list.length === 1 ? list[0].id : "";
     st.moveIds = list.map((e) => e.id);
     const dlg = ensureMoveDialog();
     dlg.innerHTML = String(moveMarkup(list, snapshot().counts));
@@ -645,11 +647,37 @@
     if (view) view.focus({ preventScroll: true });
   }
 
+  /* After a slip leaves by add/remove, the focused button is gone with it:
+     put focus on the slip that took its place (its first door — never the
+     remove icon), or back on the keep field when the list is empty. */
+  function slipIndex(id) {
+    return Array.from(document.querySelectorAll(".wallet-slip")).findIndex((li) => li.dataset.id === id);
+  }
+  function focusSlipNear(idx) {
+    const slips = Array.from(document.querySelectorAll(".wallet-slip:not([hidden])"));
+    if (!slips.length) {
+      const input = document.querySelector("[data-form='wallet-keep'] [name='word']");
+      if (input) input.focus({ preventScroll: true });
+      return;
+    }
+    const li = slips[Math.min(Math.max(idx, 0), slips.length - 1)];
+    const btn = li.querySelector(".wallet-actions .btn") || li.querySelector(".wallet-slip-body button");
+    if (btn) btn.focus({ preventScroll: true });
+  }
+  function focusSelectToggle() {
+    const btn = document.querySelector("[data-action='wallet-select-mode']");
+    if (btn) btn.focus({ preventScroll: true });
+  }
+
   function moveEntry() {
     const dlg = document.getElementById("walletMove");
     if (!dlg || !st.moveIds.length) return;
     const picked = dlg.querySelector("input[name='folder']:checked");
-    if (!picked) return;
+    if (!picked) {
+      const first = dlg.querySelector("input[name='folder']");
+      if (first) first.focus();
+      return;
+    }
     const ids = st.moveIds.slice();
     const froms = [];
     ids.forEach((id) => {
@@ -659,11 +687,17 @@
     const single = ids.length === 1 ? ids[0] : "";
     const multi = ids.length > 1;
     dlg.close();
-    st.moveId = "";
     st.moveIds = [];
     if (!froms.length) {
-      if (multi) VS.app.render();
-      else if (single) focusMoveTag(single);
+      const dest = folderName(picked.value);
+      if (multi) {
+        VS.toast(VS.msg("{words} are already in “{folder}”.", { words: VS.uiCount(ids.length, "word"), folder: dest }));
+        VS.app.render();
+      } else if (single) {
+        const first = VS.store.wallet().find((x) => x.id === single);
+        VS.toast(VS.msg("“{word}” is already in “{folder}”.", { word: first ? VS.cap(first.word) : "", folder: dest }));
+        focusMoveTag(single);
+      }
       return;
     }
     if (multi) { st.selIds.clear(); st.selecting = false; }
@@ -755,7 +789,6 @@
         const dlg = document.getElementById(id);
         if (dlg && dlg.open) dlg.close();
       });
-      st.moveId = "";
       st.moveIds = [];
       st.selIds.clear();
       st.selecting = false;
@@ -776,7 +809,12 @@
       const effDest = effectiveDest();
       const showFolders = total > 0 || folders().length > 2 || !inAll;
       const allViewSel = view.length > 0 && view.every((e) => st.selIds.has(e.id));
-      const scope = inAll ? "your wallet" : name;
+      /* The headcount pronoun: English takes the plain word (VS.t is the
+         identity there, so a "them:many" catalogue key would leak verbatim);
+         Arabic takes its keyed forms, as on Home's streak units. */
+      const themWord = (count) => VS.isAr()
+        ? VS.t(count === 1 ? "it:one" : "them:many")
+        : (count === 1 ? "it" : "them");
       return html`
         <div class="page wallet-page view-enter ${st.selecting ? "is-selecting" : ""}">
           <header class="page-head wallet-head">
@@ -784,10 +822,10 @@
               <h1>Wallet</h1>
               ${inAll
                 ? total
-                  ? html`<p class="page-desc">${VS.raw(VS.msg("{words} waiting · not studied until you add {them}.", { words: "<b>" + VS.escape(VS.uiCount(total, "word")) + "</b>", them: VS.t(total === 1 ? "it:one" : "them:many") }))}</p>`
+                  ? html`<p class="page-desc">${VS.raw(VS.msg("{words} waiting · not studied until you add {them}.", { words: "<b>" + VS.escape(VS.uiCount(total, "word")) + "</b>", them: themWord(total) }))}</p>`
                   : ""
                 : n
-                  ? html`<p class="page-desc">${VS.raw(VS.msg("{words} in {folder} · not studied until you add {them}.", { words: "<b>" + VS.escape(VS.uiCount(n, "word")) + "</b>", folder: "<b>" + VS.escape(name) + "</b>", them: VS.t(n === 1 ? "it:one" : "them:many") }))}</p>`
+                  ? html`<p class="page-desc">${VS.raw(VS.msg("{words} in {folder} · not studied until you add {them}.", { words: "<b>" + VS.escape(VS.uiCount(n, "word")) + "</b>", folder: "<b" + (VS.isArabicTyping(name) ? ' lang="ar" dir="rtl"' : "") + ">" + VS.escape(name) + "</b>", them: themWord(n) }))}</p>`
                   : ""}
             </div>
             ${n > 1 ? html`
@@ -816,7 +854,7 @@
                 <select data-wallet-dest>
                   ${folders().map((f) => html`<option value="${f.id}" dir="auto" ${VS.isArabicTyping(folderName(f.id)) ? VS.raw('lang="ar"') : ""} ${f.id === effDest ? VS.raw("selected") : ""}>${folderName(f.id)}</option>`)}
                 </select></label>
-              ${st.sentence ? "" : html`<button class="link-btn wallet-keep-more" type="button" data-action="wallet-keep-more">Add the sentence where you met it</button>`}
+              ${st.sentence ? html`<button class="link-btn wallet-keep-more" type="button" data-action="wallet-keep-less">Hide the sentence box</button>` : html`<button class="link-btn wallet-keep-more" type="button" data-action="wallet-keep-more">Add the sentence where you met it</button>`}
             </div>
             <p class="wallet-keep-note" id="walletKeepNote">Arabic is kept exactly as you write it.</p>
           </form>
@@ -835,11 +873,11 @@
           <div class="wallet-main">
           ${n ? html`
             <section class="wallet-slips" aria-labelledby="walletListTitle">
-              <h2 class="sr-only" id="walletListTitle">${inAll ? "Words saved for later" : "Words in " + name}</h2>
+              <h2 class="sr-only" id="walletListTitle">${inAll ? "Words saved for later" : VS.msg("Words in {folder}", { folder: name })}</h2>
               ${n > 1 ? html`
                 <div class="wallet-tools">
                   <label class="field wallet-search">${icon("search", "icon-sm")}<span class="sr-only">${VS.msg("Search {where}", { where: inAll ? VS.t("your wallet") : name })}</span>
-                    <input type="search" data-wallet-q maxlength="120" value="${st.q}" placeholder="${VS.msg("Search {where}", { where: inAll ? VS.t("your wallet") : name })}" autocomplete="off" spellcheck="false"/>
+                    <input type="search" data-wallet-q dir="auto" maxlength="120" value="${st.q}" placeholder="${VS.msg("Search {where}", { where: inAll ? VS.t("your wallet") : name })}" autocomplete="off" spellcheck="false"/>
                     <button class="icon-btn wallet-search-clear" type="button" data-action="wallet-search-clear" aria-label="Clear search" title="Clear search" ${st.q ? "" : VS.raw("hidden")}>${icon("x", "icon-sm")}</button></label>
                   <div class="wallet-tools-row">
                     <label class="wallet-pick"><span>Show:</span>
@@ -915,6 +953,14 @@
             anchor: form.querySelector(".wallet-keep-field"),
           });
           if (!r.ok) { if (input) input.focus(); return; }
+          /* Saved to a folder other than the one on screen: follow it there,
+             so the new slip is seen (and flashes) instead of landing hidden. */
+          if (r.entry && r.entry.folder && st.folder !== "all" && r.entry.folder !== st.folder
+            && VS.store.walletFolder(r.entry.folder)) {
+            st.folder = r.entry.folder;
+            st.selIds.clear();
+            st.selecting = false;
+          }
           st.q = ""; st.qf = "all"; st.sort = "new"; st.sentence = false; st.draft = ""; st.draftSentence = "";
           if (walletQTimer) { clearTimeout(walletQTimer); walletQTimer = null; }
           qInUrl = "";
@@ -926,6 +972,20 @@
           if (again) again.focus();
         });
       }
+      /* The sentence toggle exists on every kept sentence; hide it when the
+         clamp is not actually cutting anything at this width/text size, so
+         a short sentence never promises a reveal that changes nothing —
+         and a sentence clamped at any width always has its way back. */
+      const tidyToggles = () => {
+        root.querySelectorAll(".wallet-slip").forEach((li) => {
+          const quote = li.querySelector(".wallet-sentence");
+          const toggle = li.querySelector(".wallet-sentence-toggle");
+          if (!quote || !toggle || li.classList.contains("is-open")) return;
+          toggle.hidden = quote.scrollHeight <= quote.clientHeight + 1;
+        });
+      };
+      tidyToggles();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(tidyToggles).catch(() => {});
       const q = root.querySelector("[data-wallet-q]");
       if (q) {
         q.addEventListener("input", () => {
@@ -1031,6 +1091,15 @@
         if (t) t.focus();
       },
 
+      "wallet-keep-less"() {
+        const box = document.querySelector("[data-form='wallet-keep'] [name='sentence']");
+        if (box) st.draftSentence = box.value;   // keep what was typed if they reopen it
+        st.sentence = false;
+        VS.app.render();
+        const input = document.querySelector("[data-form='wallet-keep'] [name='word']");
+        if (input) input.focus();
+      },
+
       "wallet-folders"() { openFolderSheet(); },
       "wallet-folders-close"() { closeFolderSheet(); },
       "wallet-folder-rename"(el) {
@@ -1061,7 +1130,7 @@
         });
         if (!yes) return;
         const r = VS.store.walletFolderDelete(f.id);
-        if (!r.ok) return;
+        if (!r.ok) { VS.toast(folderError(r.error)); return; }
         if (st.folder === f.id) {
           st.folder = "all";
           st.selIds.clear();
@@ -1080,7 +1149,6 @@
       "wallet-move-close"() {
         const dlg = document.getElementById("walletMove");
         if (dlg && dlg.open) dlg.close();
-        st.moveId = "";
         st.moveIds = [];
       },
 
@@ -1197,13 +1265,15 @@
         st.selIds.clear(); st.selecting = false;
         VS.app.render();
         if (!addedIds.length) {
-          if (hadArabic) VS.toast("The Arabic ones wait here for From Arabic.");
+          VS.toast(hadArabic ? VS.t("The Arabic ones wait here for From Arabic.") : VS.t("None of those words could be added. Try again."));
+          focusSelectToggle();
           return;
         }
         VS.toast(VS.msg("{words} added to your words.", { words: VS.uiCount(addedIds.length, "word") }) + (hadArabic ? " " + VS.t("The Arabic ones wait here for From Arabic.") : ""), {
           label: "Undo",
           run: () => { VS.store.deleteUserWords(addedIds); VS.store.walletRestore(restored); VS.app.render(); },
         });
+        focusSelectToggle();
       },
 
       "wallet-bulk-move"() {
@@ -1236,6 +1306,7 @@
           label: "Undo",
           run: () => { VS.store.walletRestore(gone); VS.app.render(); },
         });
+        focusSelectToggle();
       },
 
       /* Nothing is added from here in one tap: both doors open the Add
@@ -1271,7 +1342,7 @@
           location.hash = "#/add?tab=ai-ar";
           return;
         }
-        if (arabic.length) VS.toast("English slips go to With AI. The Arabic ones wait here for From Arabic.");
+        if (arabic.length) VS.toast(VS.t("English slips go to With AI. The Arabic ones wait here for From Arabic."));
         VS.walletDraft = { ai: true, items: english, tag };
         location.hash = "#/add?tab=ai";
       },
@@ -1297,13 +1368,15 @@
           location.hash = "#/add?tab=type";
           return;
         }
+        const idx = slipIndex(el.dataset.id);
         const w = VS.addWord(fields);
-        if (!w) return;
+        if (!w) return;   // VS.addWord has already toasted why
         VS.app.render();
         VS.toast(VS.msg("“{word}” added to your words — its meaning fills in by itself. Edit it any time.", { word: w.word }), {
           label: "Undo",
           run: () => { VS.store.deleteUserWords([w.id]); VS.store.walletRestore([e]); VS.app.render(); },
         });
+        focusSlipNear(idx);
       },
 
       async "wallet-remove"(el) {
@@ -1315,6 +1388,7 @@
           confirmLabel: "Remove",
         });
         if (!yes) return;
+        const idx = slipIndex(el.dataset.id);
         const gone = VS.store.walletRemove(el.dataset.id);
         if (!gone) return;
         VS.app.render();
@@ -1322,6 +1396,7 @@
           label: "Undo",
           run: () => { VS.store.walletRestore([gone]); VS.app.render(); },
         });
+        focusSlipNear(idx);
       },
 
       async "wallet-clear"() {
@@ -1343,6 +1418,7 @@
           label: "Undo",
           run: () => { VS.store.walletRestore(gone); VS.app.render(); },
         });
+        focusSlipNear(0);   // the list is empty now: focus lands on the keep field
       },
     },
   };

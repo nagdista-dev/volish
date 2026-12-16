@@ -2593,7 +2593,7 @@
         <div class="activity view-enter">
           <div class="empty">
             <h1>Nothing to practise here yet</h1>
-            <p>${text}</p>
+            <p>${VS.t(text)}</p>
             <a class="btn btn-primary" href="${back}">${VS.t(label || "Go back")}</a>
           </div>
         </div>`;

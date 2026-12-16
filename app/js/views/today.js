@@ -109,9 +109,9 @@
     if (task.kind === "vocabulary") {
       return due > 0
         ? VS.msg("Review {words} in VOLISH", { words: VS.uiCount(due, "due word") })
-        : "No words due — open recall to look.";
+        : VS.t("No words due — open recall to look.");
     }
-    if (task.resourceName && task.resourceNote) return task.resourceName + " — " + task.resourceNote;
+    if (task.resourceName && task.resourceNote) return task.resourceName + " — " + VS.t(task.resourceNote);
     return task.resourceName || task.resourceNote || "";
   }
 
@@ -125,7 +125,7 @@
       if (task.kind === "vocabulary") {
         start = html`<a class="btn${primary}" href="#/recall">Start review</a>`;
       } else if (task.url) {
-        start = html`<a class="btn${primary} paths-task-open" href="${task.url}" target="_blank" rel="noopener"><span>Start</span>${icon("external", "icon-sm")}<span class="sr-only">: open ${task.resourceName} in a new tab</span></a>`;
+        start = html`<a class="btn${primary} paths-task-open" href="${task.url}" target="_blank" rel="noopener"><span>Start</span>${icon("external", "icon-sm")}<span class="sr-only">${VS.msg(": open {name} in a new tab", { name: task.resourceName })}</span></a>`;
       } else {
         start = html`<button class="btn${primary}" type="button" data-action="today-resource" data-name="${task.resourceName}">Start</button>`;
       }
@@ -134,13 +134,13 @@
       <li class="paths-task ${stateCls}">
         <span class="paths-task-ico" aria-hidden="true">${icon(done ? "check" : SKILL_ICONS[task.skill] || "book-open")}</span>
         <div class="paths-task-body">
-          <p class="paths-task-title"><b>${task.label}</b><span class="paths-muted"> · ${task.minutes} min</span></p>
+          <p class="paths-task-title"><b>${VS.t(task.label)}</b><span class="paths-muted"> · ${VS.msg("{n} min", { n: task.minutes })}</span></p>
           <p class="paths-muted paths-task-desc">${taskDesc(task, due)}</p>
         </div>
         ${done ? html`<span class="paths-task-done-label">${icon("check", "icon-sm")} Done</span>` : html`
           <div class="paths-task-actions">
             ${start}
-            <button class="btn btn-quiet" type="button" data-action="today-done" data-task="${task.id}" data-value="${task.id}" aria-label="Mark ${String(task.skill).toLowerCase()} done">Mark done</button>
+            <button class="btn btn-quiet" type="button" data-action="today-done" data-task="${task.id}" data-value="${task.id}" aria-label="${VS.msg("Mark {skill} done", { skill: VS.isAr() ? VS.t(VS.cap(task.skill)) : String(task.skill).toLowerCase() })}">Mark done</button>
           </div>`}
       </li>`;
   }

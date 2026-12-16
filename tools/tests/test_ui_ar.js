@@ -163,6 +163,8 @@ assert.equal(VS.t("World"), "World");
 assert.equal(VS.t("Science & Tech"), "Science & Tech");
 assert.equal(VS.msg("{count} min read", { count: 6 }), "6 min read");
 assert.equal(VS.t("Oldest first"), "Oldest first");
+assert.equal(VS.msg("Mark {skill} done", { skill: "reading" }), "Mark reading done");
+assert.equal(VS.t("VOLISH — home"), "VOLISH — home");
 assert.equal(VS.t("With my notes"), "With my notes");
 assert.equal(VS.t("Round complete"), "Round complete");
 assert.equal(VS.t("Keep going"), "Keep going");
@@ -464,6 +466,7 @@ assert.equal(VS.msg("{count} min read", { count: VS.uiCount(2, "minute") }), "ق
 assert.equal(VS.t("Oldest first"), "الأقدم أولًا");
 assert.equal(VS.t("With my notes"), "بملاحظاتي");
 assert.equal(VS.t("Read"), "مقروء");
+assert.equal(VS.t("VOLISH — home"), "ڤوليش، الرئيسية");
 assert.equal(VS.t("Write short messages and notes about your daily life."), "اكتب رسائل وملاحظات قصيرة عن حياتك اليومية.");
 assert.equal(VS.t("Round complete"), "اكتملت الجولة");
 assert.equal(VS.t("Keep going"), "واصل التعلّم");
@@ -481,6 +484,8 @@ assert.equal(VS.msg("“{word}” added to your words.", { word: "Beethovenian" 
 assert.equal(VS.msg("This copy keeps its own separate library. Open {url} for your main library.", { url: "https://volish.nagdista.com" }), "هذه النسخة لها مكتبتها المنفصلة. افتح https://volish.nagdista.com لمكتبتك الرئيسية.");
 assert.equal(VS.t("Egyptian Arabic"), "العربية المصرية");
 assert.equal(VS.t("Saudi Arabic"), "السعودية");
+assert.equal(VS.msg("Mark {skill} done", { skill: VS.t("Reading") }), "حدّد قراءة كمكتمل");
+assert.equal(VS.t("Mix-ups"), "كلمات تحتاج إلى مراجعة");
 assert.equal(VS.t("Modern Standard Arabic"), "العربية الفصحى");
 assert.equal(VS.uiCount(23, "dialect"), "23 لهجة");
 assert.equal(VS.msg("Status, place on the ruler, next recall, right and wrong answers, and your notes. {count}.", { count: VS.uiCount(22, "word") }), "الحالة وموقعها على المسطرة والاسترجاع التالي والإجابات الصحيحة والخاطئة وملاحظاتك. 22 كلمة.");

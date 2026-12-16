@@ -274,18 +274,18 @@
           : F.STATUS[f.status].toLowerCase() + " words";
         return html`<div class="empty lib-empty" role="status">
           <h2>${due ? "Nothing is due today" : VS.msg("No {noun} yet", { noun: emptyNoun })}</h2>
-          <p>${due ? "Every word is on schedule. Recall brings them back on their day."
+          <p>${VS.t(due ? "Every word is on schedule. Recall brings them back on their day."
             : f.status === "new" ? "Every word you added has been studied at least once."
-            : "Words move here as you practise them."}</p>
+            : "Words move here as you practise them.")}</p>
           <div class="row empty-actions">
             <button class="btn" type="button" data-action="lib-status" data-value="all">Show all words</button>
           </div></div>`;
       }
       return html`<div class="empty lib-empty" role="status">
         <h2>${q ? html`No words match “<span dir="auto">${q}</span>”` : "No words match these filters"}</h2>
-        <p>${q && (others || f.status !== "all") ? "Try another spelling, or remove a filter above."
+        <p>${VS.t(q && (others || f.status !== "all") ? "Try another spelling, or remove a filter above."
           : q ? "Try another spelling, or search in Arabic or for a tag."
-          : "Remove a filter above to see more words."}</p>
+          : "Remove a filter above to see more words.")}</p>
         <div class="row empty-actions">
           <button class="btn" type="button" data-action="lib-clear">${q && !others && f.status === "all" ? "Clear the search" : "Show all words"}</button>
           <a class="btn btn-quiet" href="#/add">${icon("plus", "icon-sm")} Add words</a>

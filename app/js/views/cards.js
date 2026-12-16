@@ -235,7 +235,7 @@
   }
 
   function foot(ico, text) {
-    return html`<p class="learn-foot">${icon(ico, "icon-sm")}<span>${text}</span></p>`;
+    return html`<p class="learn-foot">${icon(ico, "icon-sm")}<span>${VS.t(text)}</span></p>`;
   }
 
   /** Meet: the whole entry open on one sheet — read, listen, say it. */

@@ -784,12 +784,12 @@
      pressed state is only for toggles that stay on or off. */
   const tbBtn = (fmt, label, inner, title, pressedState) => html`
     <button class="icon-btn note-tb-btn" type="button" data-action="note-fmt" data-fmt="${fmt}"
-      ${pressedState === false ? "" : VS.raw('aria-pressed="false"')} aria-label="${label}" title="${title || label}">${VS.raw(inner)}</button>`;
+      ${pressedState === false ? "" : VS.raw('aria-pressed="false"')} aria-label="${VS.t(label)}" title="${VS.t(title || label)}">${VS.raw(inner)}</button>`;
   /* Icon buttons carry their word visibly (touch shows no tooltips);
      the word is the accessible name, pressed only for toggles. */
   const tbWord = (fmt, iconName, word, title, pressedState) => html`
     <button class="icon-btn note-tb-btn" type="button" data-action="note-fmt" data-fmt="${fmt}"
-      ${pressedState === false ? "" : VS.raw('aria-pressed="false"')} aria-label="${word}" title="${title || word}">${icon(iconName)}<span class="note-tb-word" aria-hidden="true">${word}</span></button>`;
+      ${pressedState === false ? "" : VS.raw('aria-pressed="false"')} aria-label="${VS.t(word)}" title="${VS.t(title || word)}">${icon(iconName)}<span class="note-tb-word" aria-hidden="true">${VS.t(word)}</span></button>`;
   const tbSep = html`<span class="note-tb-sep" role="separator" aria-orientation="vertical" aria-hidden="true"></span>`;
 
   VS.views.note = {
@@ -850,15 +850,15 @@
 
             <div class="note-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="Formatting" aria-controls="noteBody">
               <div class="note-tb-group" role="group" aria-label="Style">
-                ${tbBtn("bold", "Bold", '<span class="note-tb-letter is-b" aria-hidden="true">B</span><span class="note-tb-word is-ghost" aria-hidden="true">Bold</span>', "Bold (Ctrl+B)")}
-                ${tbBtn("italic", "Italic", '<span class="note-tb-letter is-i" aria-hidden="true">I</span><span class="note-tb-word is-ghost" aria-hidden="true">Italic</span>', "Italic (Ctrl+I)")}
-                ${tbBtn("underline", "Underline", '<span class="note-tb-letter is-u" aria-hidden="true">U</span><span class="note-tb-word is-ghost" aria-hidden="true">Underline</span>', "Underline (Ctrl+U)")}
+                ${tbBtn("bold", "Bold", html`<span class="note-tb-letter is-b" aria-hidden="true">B</span><span class="note-tb-word is-ghost" aria-hidden="true">${VS.t("Bold")}</span>`, "Bold (Ctrl+B)")}
+                ${tbBtn("italic", "Italic", html`<span class="note-tb-letter is-i" aria-hidden="true">I</span><span class="note-tb-word is-ghost" aria-hidden="true">${VS.t("Italic")}</span>`, "Italic (Ctrl+I)")}
+                ${tbBtn("underline", "Underline", html`<span class="note-tb-letter is-u" aria-hidden="true">U</span><span class="note-tb-word is-ghost" aria-hidden="true">${VS.t("Underline")}</span>`, "Underline (Ctrl+U)")}
                 ${tbWord("marker", "marker", "Highlight", "Highlight the selection (Ctrl+Shift+M)")}
               </div>
               ${tbSep}
               <div class="note-tb-group" role="group" aria-label="Headings">
-                ${tbBtn("h2", "Heading", '<span class="note-tb-letter is-h" aria-hidden="true">H<i>2</i></span><span class="note-tb-word" aria-hidden="true">Heading</span>', "Heading (Alt+1)")}
-                ${tbBtn("h3", "Subheading", '<span class="note-tb-letter is-h" aria-hidden="true">H<i>3</i></span><span class="note-tb-word" aria-hidden="true">Subheading</span>', "Subheading (Alt+2)")}
+                ${tbBtn("h2", "Heading", html`<span class="note-tb-letter is-h" aria-hidden="true">H<i>2</i></span><span class="note-tb-word" aria-hidden="true">${VS.t("Heading")}</span>`, "Heading (Alt+1)")}
+                ${tbBtn("h3", "Subheading", html`<span class="note-tb-letter is-h" aria-hidden="true">H<i>3</i></span><span class="note-tb-word" aria-hidden="true">${VS.t("Subheading")}</span>`, "Subheading (Alt+2)")}
                 ${tbBtn("body", "Text", '<span class="note-tb-letter is-body" aria-hidden="true">Text</span>', "Normal text (Alt+0)", false)}
               </div>
               ${tbSep}

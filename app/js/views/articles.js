@@ -149,12 +149,12 @@
   function prefGroup(title, pref, options, p) {
     return html`
       <div class="reading-pref">
-        <p class="reading-pref-title" id="readPref-${pref}">${title}</p>
+        <p class="reading-pref-title" id="readPref-${pref}">${VS.t(title)}</p>
         <div class="seg" role="group" aria-labelledby="readPref-${pref}">
           ${options.map(([value, label]) => {
             const on = pref === "marks" ? (p.marks ? value === "on" : value === "off") : p[pref] === value;
             return html`<button type="button" data-action="reading-pref" data-pref="${pref}"
-              data-value="${value}" aria-pressed="${on}">${label}</button>`;
+              data-value="${value}" aria-pressed="${on}">${VS.t(label)}</button>`;
           })}
         </div>
       </div>`;
@@ -195,7 +195,7 @@
         <div class="sheet-body reading-prefs-body">
           <div class="reading-preview" aria-hidden="true">
             <p class="reading-preview-kicker">Your page</p>
-            <p class="reading-preview-text">On a <span class="tap-word">quiet</span> morning, the whole street smelled of bread.</p>
+            <p class="reading-preview-text" dir="ltr" lang="en">On a <span class="tap-word">quiet</span> morning, the whole street smelled of bread.</p>
           </div>
           ${prefGroup("Text size", "size", [["sm", "Small"], ["md", "Normal"], ["lg", "Large"], ["xl", "Huge"]], p)}
           ${prefGroup("Typeface", "face", [["sans", "Sans"], ["serif", "Serif"]], p)}
@@ -288,8 +288,8 @@
     const label = on ? "Remove from saved" : "Save for later";
     return html`
       <button class="article-save" type="button" data-action="article-save" data-id="${a.id}"
-        aria-pressed="${on}" aria-label="${label}: ${a.title}" title="${label}"
-        data-where="${where || "card"}">${icon("bookmark", "icon-sm")}<span class="article-save-text">${on ? "Saved" : "Save"}</span></button>`;
+        aria-pressed="${on}" aria-label="${VS.msg("{label}: {title}", { label: VS.t(label), title: a.title })}" title="${VS.t(label)}"
+        data-where="${where || "card"}">${icon("bookmark", "icon-sm")}<span class="article-save-text">${VS.t(on ? "Saved" : "Save")}</span></button>`;
   }
 
   /** Update every control for one article without redrawing the page: the
@@ -300,8 +300,8 @@
     document.querySelectorAll('[data-action="article-save"]').forEach((b) => {
       if (String(b.dataset.id) !== String(id)) return;
       b.setAttribute("aria-pressed", String(on));
-      b.setAttribute("aria-label", label + ": " + (a ? a.title : "article"));
-      b.title = label;
+      b.setAttribute("aria-label", VS.msg("{label}: {title}", { label: VS.t(label), title: a ? a.title : "article" }));
+      b.title = VS.t(label);
       const text = b.querySelector(".article-save-text");
       if (text) text.textContent = VS.t(on ? "Saved" : "Save");
     });
@@ -466,7 +466,7 @@
         <p class="article-slip-deck">${a.summary}</p>
         <div class="article-slip-foot">
           ${meta(a)}
-          ${keptCount ? html`<span class="article-kept-chip">${icon("bookmark", "icon-sm")} ${VS.uiCount(keptCount, "word")} kept</span>` : ""}
+          ${keptCount ? html`<span class="article-kept-chip">${icon("bookmark", "icon-sm")} ${VS.msg("{words} kept", { words: VS.uiCount(keptCount, "word") })}</span>` : ""}
         </div>
       </article>`;
   }

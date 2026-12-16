@@ -784,10 +784,10 @@
               <h1>Wallet</h1>
               ${inAll
                 ? total
-                  ? html`<p class="page-desc"><b>${VS.uiCount(total, "word")}</b> waiting · not studied until you add ${total === 1 ? "it" : "them"}.</p>`
+                  ? html`<p class="page-desc">${VS.raw(VS.msg("{words} waiting · not studied until you add {them}.", { words: "<b>" + VS.escape(VS.uiCount(total, "word")) + "</b>", them: VS.t(total === 1 ? "it:one" : "them:many") }))}</p>`
                   : ""
                 : n
-                  ? html`<p class="page-desc"><b>${VS.uiCount(n, "word")}</b> in <b ${arNameAttrs(name)}>${name}</b> · not studied until you add ${n === 1 ? "it" : "them"}.</p>`
+                  ? html`<p class="page-desc">${VS.raw(VS.msg("{words} in {folder} · not studied until you add {them}.", { words: "<b>" + VS.escape(VS.uiCount(n, "word")) + "</b>", folder: "<b>" + VS.escape(name) + "</b>", them: VS.t(n === 1 ? "it:one" : "them:many") }))}</p>`
                   : ""}
             </div>
             ${n > 1 ? html`
@@ -799,7 +799,7 @@
           </header>
 
           <div class="wallet-desk">
-          <form class="wallet-keep" data-form="wallet-keep" autocomplete="off">
+          <form class="wallet-keep" data-form="wallet-keep" autocomplete="off" novalidate>
             <label class="wallet-keep-label" for="walletKeepWord">Keep a word for later</label>
             <div class="wallet-keep-row">
               <span class="field wallet-keep-field">
@@ -869,7 +869,7 @@
               <footer class="wallet-end">
                 <p class="wallet-end-note">Saved on this device, and inside your backup.</p>
                 <button class="btn btn-danger-quiet wallet-clear" type="button" data-action="wallet-clear">
-                  ${icon("trash", "icon-sm")}<span>${inAll ? "Clear wallet" : "Clear this folder"}</span></button>
+                  ${icon("trash", "icon-sm")}<span>${VS.t(inAll ? "Clear wallet" : "Clear this folder")}</span></button>
               </footer>
             </section>`
           : total === 0 ? html`
@@ -906,6 +906,7 @@
         if (sentenceBox) sentenceBox.addEventListener("input", () => { st.draftSentence = sentenceBox.value; });
         form.addEventListener("submit", async (e) => {
           e.preventDefault();
+          if (!input.value.trim()) { VS.toast(VS.t("Please fill out this field.")); input.focus(); return; }
           const r = await VS.walletCapture({
             word: input.value,
             sentence: sentenceBox ? sentenceBox.value : "",
@@ -1216,7 +1217,7 @@
         if (!entries.length) return;
         const nSel = entries.length;
         const yes = await VS.confirm({
-          title: `Remove ${VS.uiCount(nSel, "word")} from your wallet?`,
+          title: VS.msg("Remove {words} from your wallet?", { words: VS.uiCount(nSel, "word") }),
           body: entries.some((e) => e.sentence)
             ? "The sentences you kept with them go too. You can undo it right after."
             : "You can undo it right after.",
@@ -1309,7 +1310,7 @@
         const e = VS.store.wallet().find((x) => x.id === el.dataset.id);
         if (!e) return;
         const yes = await VS.confirm({
-          title: `Remove “${VS.cap(e.word)}” from your wallet?`,
+          title: VS.msg("Remove “{word}” from your wallet?", { word: VS.cap(e.word) }),
           body: e.sentence ? "The sentence you kept with it goes too. You can undo it right after." : "You can undo it right after.",
           confirmLabel: "Remove",
         });
@@ -1329,10 +1330,10 @@
         const n = snapshot().list.length;
         if (!n) return;
         const yes = await VS.confirm({
-          title: inAll ? `Clear ${VS.uiCount(n, "word")} from your wallet?` : `Clear ${VS.uiCount(n, "word")} from “${name}”?`,
+          title: inAll ? VS.msg("Clear {words} from your wallet?", { words: VS.uiCount(n, "word") }) : VS.msg("Clear {words} from “{folder}”?", { words: VS.uiCount(n, "word"), folder: name }),
           body: inAll
             ? "The words and the sentences you kept go too. Your library and your progress are not touched."
-            : `Only the words in “${name}” go. Words in your other folders, your library and your progress are not touched.`,
+            : VS.msg("Only the words in “{folder}” go. Words in your other folders, your library and your progress are not touched.", { folder: name }),
           confirmLabel: inAll ? "Clear wallet" : "Clear folder",
         });
         if (!yes) return;

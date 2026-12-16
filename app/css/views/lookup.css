@@ -47,6 +47,16 @@
 }
 .word-pop-head-actions .icon-btn, .word-pop-head-actions .speak-btn { min-width: var(--tap); min-height: var(--tap); }
 .word-pop-head .speak-btn { flex: none; }
+/* The full page's head is an LTR zone (patterns-word.md): the headword
+   start-aligns left in both interface languages — in Arabic UI it sat
+   at the right edge while its own Meaning zone below aligned left —
+   and Listen/Copy sit beside the word, not stranded at the far edge.
+   The popup keeps its space-between head. */
+.word-pop-page .word-pop-head { direction: ltr; justify-content: flex-start; flex-wrap: wrap; }
+.word-pop-page .word-pop-head-actions { margin-inline-start: var(--s-3); }
+/* On the full page the gloss is the primary line (D-019): one step up
+   from the popup's size, inside its own Arabic column below. */
+.word-pop-page .word-pop-arabic { font-size: calc(var(--text-lg) * var(--arabic-scale, 1.12)); }
 
 .word-pop-meaning {
   display: grid; gap: var(--s-3); min-height: var(--s-8); min-width: 0; align-content: start;
@@ -96,6 +106,35 @@
 }
 .word-pop-no-gloss { margin: 0; font-size: var(--text-sm); color: var(--ink-3); }
 .word-pop-open-known { min-height: 0; padding: 0; }
+/* ── The two language zones, full page ───────────────────────────
+   From 1200px (the word page's Arabic-column width) Translation and
+   Meaning stand side by side in one grid instead of stacking: the
+   Arabic zone in its 240px column at the reading start, the English
+   zone beside it, one vertical hairline between them. Both labels
+   share the row's top edge; each zone keeps its own alignment
+   (Arabic start-aligned in RTL, English in LTR), so the eye reads
+   down one column, then the other — never zigzag across the page.
+   With no gloss there is no Translation section and Meaning spans
+   the row alone. Below 1200px the stacked zones stand as before. */
+@media (min-width: 1200px) {
+  .word-pop-page .word-pop-meaning {
+    grid-template-columns: var(--word-ar-w) minmax(0, 1fr);
+    column-gap: var(--s-5);
+  }
+  .word-pop-page .word-pop-sec + .word-pop-sec {
+    border-top: 0; padding-top: 0;
+    border-inline-start: 1px solid var(--line); padding-inline-start: var(--s-3);
+  }
+  .word-pop-page .word-pop-meaning:not(:has(> .word-pop-sec-translation)) > .word-pop-sec {
+    grid-column: 1 / -1;
+  }
+}
+/* The one footer choice, at content width from 600px: a full-column
+   button outshouted the meaning it serves. Phones keep it full-width
+   in the sticky foot below. */
+@media (min-width: 600px) {
+  .word-pop-page .word-pop-keep { width: auto; justify-self: start; padding-inline: var(--s-5); }
+}
 .word-pop-arabic {
   margin: 0; color: var(--ink); text-align: start; overflow-wrap: anywhere;
   font-family: var(--font-arabic); font-size: calc(var(--text-md) * var(--arabic-scale, 1.12));

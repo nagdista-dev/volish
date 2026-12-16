@@ -128,6 +128,14 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   holds that exact selection until it changes or collapses. Failure
   states (offline, not found, meanings switched off) keep simple
   action-first messages inside Meaning, with Listen/Copy/Keep usable.
+  The full page's zones stand side by side from 1200px: Translation in
+  its `--word-ar-w` column at the reading start, Meaning beside it
+  behind one vertical hairline, both labels on the same top edge (with
+  no gloss, Meaning spans the row alone); below that width they stack
+  as before. The head is an LTR zone in both languages — headword
+  start-aligned left with Listen/Copy grouped beside it, never
+  stranded at the far edge — and Keep-in-wallet is content-width from
+  600px (full-width only in the phone sticky foot).
 - Graded pre-answer faces (`data-no-lookup`: Learn fronts, Recall, Quiz,
   Spell, Speak, Use it, Match prompts) never open it — tap-words there are
   inert and selection is suppressed. Teaching and post-answer faces keep

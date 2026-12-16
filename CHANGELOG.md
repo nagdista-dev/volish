@@ -46,6 +46,14 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- Lookup page rebuilt as two language zones: from 1200px the Arabic
+  translation stands in its own column beside the English meaning
+  behind one hairline — both labels on the same top edge — instead of
+  stacking across the full width and zigzagging between right- and
+  left-aligned blocks. The headword is now left-aligned in both
+  languages with Listen/Copy beside it, the Arabic gloss steps up as
+  the primary line, and Keep-in-wallet is content-width on wider
+  screens (full-width only in the phone sticky foot).
 - Practice settles in sequence: the plan marks land in order, the next
   step's count draws its highlighter, and the mode tiles settle as one
   grid. A lone last tile spans its row instead of leaving a hole, and

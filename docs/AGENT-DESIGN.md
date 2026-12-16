@@ -123,7 +123,8 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
   and the highlighter meaningful. Full keyboard control stays (`n`, `/`,
   `Space`, `1`–`4`, `Enter`).
 - Motion: opacity and transform only, under a second — except the boot
-  splash and celebration rain. Nothing loops except the listening mic.
+  splash and celebration rain. Nothing loops except the listening mic
+  and the install bar's pulse (founder ruling 2026-12-16).
   ([design/motion-and-celebrations.md](design/motion-and-celebrations.md) → Motion.)
 - Durations come from tokens (`--fast`, `--base`, `--slow`, `--draw`) on one
   easing; text about to be read never fades in piece by piece, and nothing

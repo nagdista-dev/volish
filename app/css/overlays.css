@@ -29,9 +29,10 @@
   border-radius: var(--r-lg);
   background: var(--surface); color: var(--ink);
   box-shadow: var(--shadow-2);
+  transform-origin: center bottom;
   animation: nudge-in var(--base) var(--ease) both;
 }
-@keyframes nudge-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes nudge-in { from { opacity: 0; transform: translateY(14px) scale(.985); } }
 @media (min-width: 1024px) and (pointer: fine) { .install-nudge { display: none; } }
 body:has(.activity) .install-nudge,
 body:has(.studio-canvas) .install-nudge,
@@ -60,7 +61,29 @@ body:has(input:focus, textarea:focus, select:focus) .install-nudge { display: no
 .install-nudge-title { font-family: var(--font-body); font-weight: 600; font-size: var(--text-md); line-height: var(--lh-tight); }
 .install-nudge-text { margin-top: var(--s-1); color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-compact); }
 .install-nudge .btn { flex: none; white-space: nowrap; }
+/* The pulse (founder ruling 2026-12-16, amended same day): the bar is
+   permanent, so it carries the app's second loop besides the mic — a
+   slow heartbeat on the Install button (and the brand mark where it
+   shows) that says "not installed yet" while nothing else on the page
+   moves. Transform only, on the token easing; paused while the button
+   is hovered, focused or pressed so the press lands still; base.css
+   turns every animation off under reduced motion. The cycle is
+   token-derived (8 × --draw ≈ 4.5s) and the bump lives in its first
+   fifth, so most of the time the bar is perfectly still. */
+@keyframes install-pulse {
+  0%, 100% { transform: scale(1); }
+  10% { transform: scale(1.06); }
+  20% { transform: scale(1); }
+}
+.install-nudge .btn,
+.install-nudge-ico { animation: install-pulse calc(var(--draw) * 8) var(--ease) infinite; }
+.install-nudge .btn:hover,
+.install-nudge .btn:focus-visible,
+.install-nudge .btn:active { animation-play-state: paused; }
 @media (max-width: 599px) { .install-nudge-ico { display: none; } }
+/* Manual phones have no Install button to pulse (iOS, Firefox): the
+   brand mark stays and carries the heartbeat instead. */
+@media (max-width: 599px) { .install-nudge:not(:has(.btn)) .install-nudge-ico { display: grid; } }
 
 /* Toast / notification card (core/vs.js VS.toast + VS.notify): the study-desk
    card. #toast itself is the card (role=region, NOT a live region — the

@@ -4,10 +4,12 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 
 ## Motion (`app/css/motion.css`)
 
-Motion shows what just happened and is over in under a second — with two
+Motion shows what just happened and is over in under a second — with
 documented exceptions: the boot splash (a true boot sequence, 1.8–3.5s,
-[SPLASH.md](../SPLASH.md)) and the celebration rain tiers (see Celebrations
-below), which fall 2.3–3.2s per piece with a gentle sway and flutter —
+[SPLASH.md](../SPLASH.md)), the celebration rain tiers (see Celebrations
+below), which fall 2.3–3.2s per piece with a gentle sway and flutter,
+and the install bar's heartbeat pulse (a state loop on the permanent
+bar, table below) —
 tier 2 gone by ~3.9s, tier 3's last wave by ~4.3s. Everything else is
 still under a second. Four durations
 and one easing, from `tokens.css`: `--fast` 140ms (hover, press),
@@ -44,6 +46,7 @@ the only blurs are static backdrop tints (the studio veil).
 | A nav switch | the newly current card lands once (240ms, 0.985 → 1, `card-land`); a due count that changed pops once; no sliding indicator |
 | Presses | options and tiles sink 1.5% while held, nav icons 6%; the hero arrow leans on hover |
 | Speak | the mic pulses only while it is listening — the app's one loop once the splash is gone |
+| The install bar | rises 14px from the dock on arrival (240ms, scale .985 → 1, origin at the dock edge); while the app is uninstalled in a browser, the Install button and the brand mark carry a slow heartbeat pulse (transform scale 1 → 1.06 → 1 inside a ~4.5s token-derived cycle, paused on hover/focus/press, off under reduced motion) — the second loop, founder ruling 2026-12-16, because the bar itself is permanent and the pulse is the state indication that ends only by installing |
 
 The screen entrance (`.view-enter`) runs `view-in` with no fill mode. `both`
 would leave the final transform on `.page`, create a stacking context and trap

@@ -2391,5 +2391,22 @@
   "In your wallet": "في محفظتك",
   "it:one": "الواحدة",
   "them:many": "بقية الكلمات",
-  "Hide": "أخفِ"
+  "Hide": "أخفِ",
+  "You've finished today's new words. The rest are waiting for tomorrow.": "أنهيت كلمات اليوم الجديدة. الباقي بانتظار الغد.",
+  "You've started every word in your library. Add more words to keep learning.": "بدأت كل كلمة في مكتبتك. أضف كلمات أكثر لمواصلة التعلّم.",
+  "There are no words in this list.": "لا توجد كلمات في هذه القائمة.",
+  "Back to today": "العودة إلى اليوم",
+  "The words appear here, ready to check, once you paste the answer.": "تظهر الكلمات هنا، جاهزة للمراجعة، بمجرد لصق الرد.",
+  "Your first word starts the chain — it comes back tomorrow, then after 3 days and a week.": "كلمتك الأولى تبدأ السلسلة — تعود غدًا، ثم بعد 3 أيام وأسبوع.",
+  "Match needs at least two words with an English definition.": "تحتاج المطابقة إلى كلمتين على الأقل بتعريف إنجليزي.",
+  "No words match these options. Choose other words or loosen a filter.": "لا كلمات تطابق هذه الخيارات. اختر كلمات أخرى أو خفّف فلترًا.",
+  "Filling in…": "جارٍ الإكمال…",
+  "Fills in when online": "يُكمل عند الاتصال",
+  "Articles arrive with the site build. If you are offline, the last copy still works once it has been downloaded.": "تصل المقالات مع بناء الموقع. إن كنت غير متصل، النسخة الأخيرة تعمل بعد تنزيلها.",
+  "Use Save on any article you want to come back to. It stays here, on this device — even offline.": "استخدم «حفظ» على أي مقال تريد العودة إليه. يبقى هنا، على هذا الجهاز — حتى دون اتصال.",
+  "A quiz needs at least two words in your library. Add another one.": "يحتاج الاختبار إلى كلمتين على الأقل في مكتبتك. أضف واحدة أخرى.",
+  "No tricky words — nothing you keep missing. Well done.": "لا كلمات صعبة — لا شيء تخطئ فيه مرارًا. أحسنت.",
+  "No words in this list. Choose other words, or loosen a filter.": "لا توجد كلمات في هذه القائمة. اختر كلمات أخرى أو خفّف فلترًا.",
+  "These words have no meaning yet — wait for auto-fill, or add it in your words.": "هذه الكلمات بلا معنى بعد — انتظر الإكمال التلقائي أو أضفه في كلماتك.",
+  "This list was not found.": "لم تُوجد هذه القائمة."
 }

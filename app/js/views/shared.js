@@ -2238,7 +2238,7 @@
             </div>
             <div class="word-hero-ar">
               <p class="word-ar-label">In Arabic</p>
-              ${VS.ui.arabicLine(w) || html`<p class="word-ar-empty">${VS.autofill.pending(w.id) ? (navigator.onLine ? "Filling in…" : "Fills in when online") : "No Arabic meaning yet."}</p>`}
+              ${VS.ui.arabicLine(w) || html`<p class="word-ar-empty">${VS.t(VS.autofill.pending(w.id) ? (navigator.onLine ? "Filling in…" : "Fills in when online") : "No Arabic meaning yet.")}</p>`}
             </div>
           </div>
           <div class="word-hero-actions">

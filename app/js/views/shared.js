@@ -178,22 +178,22 @@
         <form class="word-edit" data-edit-id="${w.id}">
           ${VS.aiFill({ action: "ai-copy", id: w.id, paste: "data-ai-answer", done: "Save changes", wide: true })}
           ${EDIT_FIELDS.map(([k, label]) => html`
-            <label class="form-field ${LONG_FIELDS.includes(k) ? "is-wide" : ""}"><span>${label}</span>
-              ${k === "type" ? html`<select name="type">${VS.importer.TYPES.map((t) => html`<option ${t === w.type ? VS.raw("selected") : ""}>${t}</option>`)}</select>`
+            <label class="form-field ${LONG_FIELDS.includes(k) ? "is-wide" : ""}"><span>${VS.t(label)}</span>
+              ${k === "type" ? html`<select name="type">${VS.importer.TYPES.map((t) => html`<option value="${t}" ${t === w.type ? VS.raw("selected") : ""}>${VS.t(t)}</option>`)}</select>`
                 : k === "level" ? html`<select name="level"><option value="">—</option>${VS.importer.LEVELS.map((l) => html`<option ${l === w.level ? VS.raw("selected") : ""}>${l}</option>`)}</select>`
                 : k === "tags" ? html`<input dir="auto" name="tags" value="${w.tags.join(", ")}" placeholder="IELTS, work" list="tagList">`
                 : k === "synonyms" ? html`<input dir="auto" name="synonyms" value="${w.synonyms.join(", ")}" placeholder="delay, put off">`
                 : k === "antonyms" ? html`<input dir="auto" name="antonyms" value="${w.antonyms.join(", ")}" placeholder="hurry, rush">`
                 : k === "goes" ? html`<input dir="auto" name="goes" value="${w.goes.join(", ")}" placeholder="heavy rain, light rain">`
-                : LONG_FIELDS.includes(k) ? html`<textarea name="${k}" rows="2" dir="auto" ${k === "memory" ? VS.raw('placeholder="A short memory hook in English"') : ""}>${w[k] || ""}</textarea>`
+                : LONG_FIELDS.includes(k) ? html`<textarea name="${k}" rows="2" dir="auto" placeholder="${k === "memory" ? VS.t("A short memory hook in English") : ""}">${w[k] || ""}</textarea>`
                 : html`<input name="${k}" value="${w[k] || ""}" ${k === "arabic" ? VS.raw('lang="ar" dir="rtl"') : ""}>`}
             </label>`)}
           <fieldset class="word-edit-mistake is-wide">
             <legend>Mistake to avoid <span class="hint">— optional; the AI often writes one</span></legend>
             <div class="word-edit-mistake-grid">
               ${MISTAKE_FIELDS.map(([k, label, hint], i) => html`
-                <label class="form-field ${i === 2 ? "is-wide" : ""}"><span>${label}</span>
-                  <input name="${k}" dir="auto" value="${(w.mistake && w.mistake[k === "mistakeWrong" ? "wrong" : k === "mistakeRight" ? "right" : "why"]) || ""}" placeholder="${hint}"></label>`)}
+                <label class="form-field ${i === 2 ? "is-wide" : ""}"><span>${VS.t(label)}</span>
+                  <input name="${k}" dir="auto" value="${(w.mistake && w.mistake[k === "mistakeWrong" ? "wrong" : k === "mistakeRight" ? "right" : "why"]) || ""}" placeholder="${VS.t(hint)}"></label>`)} 
             </div>
           </fieldset>
           ${VS.ui.tagList()}

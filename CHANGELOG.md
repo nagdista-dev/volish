@@ -185,7 +185,7 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   end-of-round session banners («Your first session is done.») and the
   Articles rail and filter chips («Saved by you», «Easier») and Home's
   caught-up line («Next recall: …»), the Today page and the Home
-  roadmap card now follow
+  roadmap card and the word edit form now follow
   the Arabic interface too, and the spaced-days ruler reads 1 → 60 in
   both languages. They were missed by the first Arabic pass: their
   strings are built dynamically, so the catalogue never saw them.

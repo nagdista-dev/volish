@@ -177,6 +177,14 @@ assert.equal(VS.uiCount(4, "task"), "4 tasks");
 assert.equal(VS.msg("Day {current} of {total} · {count} streak · finish around {finish}", { current: 1, total: 134, count: VS.uiCount(0, "day"), finish: "14 September 2027" }), "Day 1 of 134 · 0 days streak · finish around 14 September 2027");
 assert.equal(VS.msg("Day {current} of {total} · {count} streak", { current: 1, total: 134, count: VS.uiCount(0, "day") }), "Day 1 of 134 · 0 days streak");
 assert.equal(VS.msg("Total {totalDays}", { totalDays: 134 }), "Total 134");
+// Word edit form (shared.js EDIT_FIELDS/MISTAKE_FIELDS rendered through
+// VS.t, 2026-12-16 screenshot): English identity for the new label keys.
+for (const k of ["Sense (to tell two meanings apart)", "IPA", "Similar words",
+  "Opposite words", "Goes with (word partners)", "Where you met it (the sentence)",
+  "Source (a series, a book, work…)", "What a learner may say or write",
+  "What a native speaker says", "One short line — the rule, in English",
+  "Nothing changes until you press Save.", "— optional; the AI often writes one"])
+  assert.equal(VS.t(k), k, k);
 // Status labels outside the tabs (library table row, wordRow, word-page
 // meta in views/shared.js; the Library empty-state noun; print source seg):
 // the same tab keys through VS.t, English identity.
@@ -701,6 +709,20 @@ assert.equal(VS.msg("{name} — {note}", { name: "ESL Fast", note: "قصص قص�
 assert.equal(VS.uiCount(2, "task"), "مهمتان");
 assert.equal(VS.msg("Day {current} of {total} · {count} streak · finish around {finish}", { current: 1, total: 134, count: VS.uiCount(0, "day"), finish: "14 سبتمبر 2027" }), "اليوم 1 من 134 · 0 يوم على التوالي · الانتهاء حول 14 سبتمبر 2027");
 assert.equal(VS.msg("Day {current} of {total} · {count} streak", { current: 1, total: 134, count: VS.uiCount(0, "day") }), "اليوم 1 من 134 · 0 يوم على التوالي");
+for (const [k, v] of [
+  ["Sense (to tell two meanings apart)", "المعنى (للتمييز بين معنيين)"],
+  ["IPA", "النطق الصوتي (IPA)"],
+  ["Similar words", "كلمات قريبة"],
+  ["Opposite words", "كلمات مضادة"],
+  ["Goes with (word partners)", "كلمات تُستخدم معها (شركاء الكلمة)"],
+  ["Where you met it (the sentence)", "أين صادفت الكلمة؟ (الجملة)"],
+  ["Source (a series, a book, work…)", "المصدر (مسلسل، كتاب، عمل…)"],
+  ["What a learner may say or write", "ما قد يقوله متعلّم أو يكتبه"],
+  ["What a native speaker says", "ما يقوله ناطق أصلي"],
+  ["One short line — the rule, in English", "سطر قصير واحد — القاعدة بالإنجليزية"],
+  ["Nothing changes until you press Save.", "لا يتغيّر شيء حتى تضغط حفظ."],
+  ["— optional; the AI often writes one", "— اختياري؛ الذكاء الاصطناعي يكتبه غالبًا"],
+]) assert.equal(VS.t(k), v, k);
 // The rest page's spaced-days paragraph is a static quasi: markup rewrites it.
 assert.deepEqual(
   chunks(['<p class="hint">Each word you learn comes back on day 1, 3, 7, 14, 30 and 60, just before you would forget it. Remember it and it waits longer; forget it and it comes back tomorrow.</p>']),

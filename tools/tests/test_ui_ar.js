@@ -165,6 +165,11 @@ assert.equal(VS.msg("{words} a day · goal {answers} · rounds of {rounds} · a 
   { words: "<b>10</b> new words", answers: "<b>50</b> answers", rounds: "<b>20</b>", break: "<b>50 min</b>" }),
   "<b>10</b> new words a day · goal <b>50</b> answers · rounds of <b>20</b> · a break every <b>50 min</b>");
 assert.equal(VS.t("Opens like an app from your home screen and works offline."), "Opens like an app from your home screen and works offline.");
+// Share steps 3-5: English identity.
+assert.equal(VS.t("What goes"), "What goes");
+assert.equal(VS.msg("{words} · a link of {count} characters", { words: "22 words", count: "2,345" }), "22 words · a link of 2,345 characters");
+assert.equal(VS.msg("{base} · fits a QR code", { base: "22 words · a link of 2,345 characters" }), "22 words · a link of 2,345 characters · fits a QR code");
+assert.equal(VS.msg("{words} — the shortest link; their app fills in the rest.", { words: "<b>Words only</b>" }), "<b>Words only</b> — the shortest link; their app fills in the rest.");
 // Library residuals + actions menu: English identity.
 assert.equal(VS.msg("No {noun} yet", { noun: "new words" }), "No new words yet");
 assert.equal(VS.msg("Filters, {n} on", { n: 2 }), "Filters, 2 on");
@@ -347,6 +352,10 @@ assert.equal(VS.msg("{words} a day · goal {answers} · rounds of {rounds} · a 
   { words: "<b>10</b> كلمات جديدة", answers: "<b>50</b> إجابة", rounds: "<b>20</b>", break: "<b>50 دقيقة</b>" }),
   "<b>10</b> كلمات جديدة في اليوم · الهدف <b>50</b> إجابة · جولات من <b>20</b> · استراحة كل <b>50 دقيقة</b>");
 assert.equal(VS.t("Opens like an app from your home screen and works offline."), "يُفتح كتطبيق من شاشتك الرئيسية ويعمل دون اتصال.");
+assert.equal(VS.t("What goes"), "ما سيُرسل");
+assert.equal(VS.msg("{words} · a link of {count} characters", { words: VS.uiCount(22, "word"), count: VS.fmtNumber(2345) + " حرف" }), "22 كلمة · رابط من 2,345 حرف");
+assert.equal(VS.msg("{words} · a link of {count} characters", { words: VS.uiCount(2, "word"), count: VS.uiCount(5, "character") }), "كلمتان · رابط من 5 أحرف");
+assert.equal(VS.msg("{words} — the shortest link; their app fills in the rest.", { words: "<b>الكلمات فقط</b>" }), "<b>الكلمات فقط</b> — أقصر رابط؛ وسيكمل تطبيقهم الباقي.");
 assert.equal(VS.msg("No {noun} yet", { noun: VS.t("new words") }), "لا توجد كلمات جديدة بعد");
 assert.equal(VS.msg("No {noun} yet", { noun: VS.t("words being learned") }), "لا توجد كلمات قيد التعلّم بعد");
 assert.equal(VS.msg("Filters, {n} on", { n: 2 }), "عوامل تصفية، 2 مفعلة");

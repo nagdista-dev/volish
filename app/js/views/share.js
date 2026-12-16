@@ -230,11 +230,17 @@
   /** What the send panel says about the link: how many words, how long, what to do if long. */
   function linkState() {
     const n = s.picked.size, L = s.link.length, lim = VS.share.LIMITS;
-    if (!n) return { tone: "idle", text: "Choose at least one word." };
-    if (n > lim.words) return { tone: "warn", text: `Only the first ${lim.words} words fit in one link. Share the rest in a second one.` };
-    if (s.busy || !s.link) return { tone: "idle", text: "Making the link…" };
-    if (L > lim.longLink) return { tone: "warn", text: `A long link (${num(L)} characters): some chat apps cut links this long. Try “Words only”, fewer words, or send a file.` };
-    return { tone: "ok", text: `${VS.uiCount(n, "word")} · a link of ${num(L)} characters${L <= lim.qr ? " · fits a QR code" : ""}` };
+    const charCount = (() => {
+      if (!VS.isAr()) return VS.fmtNumber(L);
+      const s = VS.uiCount(L, "character");
+      return s.startsWith(String(L) + " ") ? VS.fmtNumber(L) + s.slice(String(L).length) : s;
+    })();
+    if (!n) return { tone: "idle", text: VS.t("Choose at least one word.") };
+    if (n > lim.words) return { tone: "warn", text: VS.msg("Only the first {limit} words fit in one link. Share the rest in a second one.", { limit: lim.words }) };
+    if (s.busy || !s.link) return { tone: "idle", text: VS.t("Making the link…") };
+    if (L > lim.longLink) return { tone: "warn", text: VS.msg("A long link ({count} characters): some chat apps cut links this long. Try “Words only”, fewer words, or send a file.", { count: charCount }) };
+    const meta = VS.msg("{words} · a link of {count} characters", { words: VS.uiCount(n, "word"), count: charCount });
+    return { tone: "ok", text: L <= lim.qr ? VS.msg("{base} · fits a QR code", { base: meta }) : meta };
   }
 
   /** Update the counts, the link line and the buttons without redrawing the page (keeps focus and scroll). */
@@ -261,7 +267,7 @@
     if (!box) return;
     if (!s.link || s.link.length > VS.share.LIMITS.qr) { box.hidden = true; s.qr = false; return; }
     box.hidden = false;
-    try { await VS.loadScript("assets/vendor/qrcode.js", "qrcode"); } catch (e) { box.querySelector("p").textContent = "The QR maker didn't load. Reload the app and try again."; return; }
+    try { await VS.loadScript("assets/vendor/qrcode.js", "qrcode"); } catch (e) { box.querySelector("p").textContent = VS.t("The QR maker didn't load. Reload the app and try again."); return; }
     const qr = window.qrcode(0, "M");
     qr.addData(s.link, "Byte");
     qr.make();
@@ -384,10 +390,10 @@
               <h2 id="shareWhatTitle"><span class="act-n" aria-hidden="true">3</span> What goes</h2>
               <div class="share-checks ${s.wordsOnly ? "is-off" : ""}">
                 ${[["a", "Arabic meaning (for their word card)"], ["d", "Definition and example"], ["p", "Part of speech, level and IPA"], ["c", "Where I met it — my sentence"]].map(([k, l]) => html`
-                  <label class="check"><input type="checkbox" data-share-inc="${k}" ${s.inc[k] ? VS.raw("checked") : ""} ${s.wordsOnly ? VS.raw("disabled") : ""}><span>${l}</span></label>`)}
+                  <label class="check"><input type="checkbox" data-share-inc="${k}" ${s.inc[k] ? VS.raw("checked") : ""} ${s.wordsOnly ? VS.raw("disabled") : ""}><span>${VS.t(l)}</span></label>`)}
               </div>
               <label class="check share-only"><input type="checkbox" data-share-only ${s.wordsOnly ? VS.raw("checked") : ""}>
-                <span><b>Words only</b> — the shortest link; their app fills in the rest.</span></label>
+                <span>${VS.raw(VS.msg("{words} — the shortest link; their app fills in the rest.", { words: "<b>" + VS.escape(VS.t("Words only")) + "</b>" }))}</span></label>
               <p class="share-private">${icon("check", "icon-sm")}<span>Never sent: your progress, notes and your own sentences. The words travel inside the link — no server sees them.</span></p>
             </section>
 
@@ -612,8 +618,8 @@
 
         <details class="share-setup">
           <summary>
-            <b class="share-setup-tag ${tag ? "" : "is-empty"}" data-shared-tag-label dir="auto">${tag || "No tag"}</b>
-            ${hasAr ? html`<span class="share-setup-sub" data-shared-ar-label>${r.useAr ? "Arabic kept" : "Arabic not kept"}</span>` : ""}
+            <b class="share-setup-tag ${tag ? "" : "is-empty"}" data-shared-tag-label dir="auto">${tag || VS.t("No tag")}</b>
+            ${hasAr ? html`<span class="share-setup-sub" data-shared-ar-label>${VS.t(r.useAr ? "Arabic kept" : "Arabic not kept")}</span>` : ""}
             ${icon("chevron-down", "icon-sm share-setup-chev")}
           </summary>
           <div class="share-setup-body">
@@ -674,12 +680,12 @@
     const el = VS.$("[data-shared-tag-label]");
     if (!el) return;
     const tag = String(r.tag || "").trim();
-    el.textContent = tag || "No tag";
+    el.textContent = tag || VS.t("No tag");
     el.classList.toggle("is-empty", !tag);
   }
   function paintAr() {
     const el = VS.$("[data-shared-ar-label]");
-    if (el) el.textContent = r.useAr ? "Arabic kept" : "Arabic not kept";
+    if (el) el.textContent = VS.t(r.useAr ? "Arabic kept" : "Arabic not kept");
   }
 
   function receivedWords() {

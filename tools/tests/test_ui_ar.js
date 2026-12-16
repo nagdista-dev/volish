@@ -165,6 +165,12 @@ assert.equal(VS.msg("{words} a day · goal {answers} · rounds of {rounds} · a 
   { words: "<b>10</b> new words", answers: "<b>50</b> answers", rounds: "<b>20</b>", break: "<b>50 min</b>" }),
   "<b>10</b> new words a day · goal <b>50</b> answers · rounds of <b>20</b> · a break every <b>50 min</b>");
 assert.equal(VS.t("Opens like an app from your home screen and works offline."), "Opens like an app from your home screen and works offline.");
+// Library residuals + actions menu: English identity.
+assert.equal(VS.msg("No {noun} yet", { noun: "new words" }), "No new words yet");
+assert.equal(VS.msg("Filters, {n} on", { n: 2 }), "Filters, 2 on");
+assert.equal(VS.msg("Showing {shown} of {total}", { shown: "60", total: "100" }), "Showing 60 of 100");
+assert.equal(VS.msg("comes back in {box}", { box: "3 days" }), "comes back in 3 days");
+for (const k of ["Share these words", "Print or PDF", "Export CSV"]) assert.equal(VS.t(k), k, k);
 
 /* ── Arabic mode ─────────────────────────────────────────────────────── */
 assert.equal(VS.setLang("ar"), "ar");
@@ -341,6 +347,14 @@ assert.equal(VS.msg("{words} a day · goal {answers} · rounds of {rounds} · a 
   { words: "<b>10</b> كلمات جديدة", answers: "<b>50</b> إجابة", rounds: "<b>20</b>", break: "<b>50 دقيقة</b>" }),
   "<b>10</b> كلمات جديدة في اليوم · الهدف <b>50</b> إجابة · جولات من <b>20</b> · استراحة كل <b>50 دقيقة</b>");
 assert.equal(VS.t("Opens like an app from your home screen and works offline."), "يُفتح كتطبيق من شاشتك الرئيسية ويعمل دون اتصال.");
+assert.equal(VS.msg("No {noun} yet", { noun: VS.t("new words") }), "لا توجد كلمات جديدة بعد");
+assert.equal(VS.msg("No {noun} yet", { noun: VS.t("words being learned") }), "لا توجد كلمات قيد التعلّم بعد");
+assert.equal(VS.msg("Filters, {n} on", { n: 2 }), "عوامل تصفية، 2 مفعلة");
+assert.equal(VS.msg("Showing {shown} of {total}", { shown: "60", total: "100" }), "عرض 60 من 100");
+assert.equal(VS.msg("Remove {what}", { what: VS.msg("the filter {label}", { label: VS.t("With notes") }) }), "أزل الفلتر بملاحظاتي");
+assert.equal(VS.msg("comes back in {box}", { box: VS.t("3 days") }), "يعود بعد 3 أيام");
+assert.equal(VS.t("Share these words"), "شارك هذه الكلمات");
+assert.equal(VS.t("count:word:two:acc"), "كلمتين");
 // Calques flagged by the PR audit are gone from the touched entries.
 assert.equal(messages["All done"], "تم كل شيء");
 assert.ok(!messages["Nothing due"].includes("مستحقة"));

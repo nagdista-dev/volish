@@ -111,22 +111,26 @@
     }
   }
 
-  /** A short human name for a filtered list, used as the activity title. */
+  /** A short human name for a filtered list, used as the activity title.
+      Chrome words translate through the catalogue here (one home); codes,
+      type names in English mode, tags and the learner's search stay verbatim. */
   function describe(f) {
+    const t = (s) => (typeof VS.t === "function" ? VS.t(s) : s);
+    const msg = (k, p) => (typeof VS.msg === "function" ? VS.msg(k, p) : k);
     const parts = [];
-    if (f.status !== "all") parts.push(STATUS[f.status]);
-    if (f.level === "none") parts.push("No level");
+    if (f.status !== "all") parts.push(t(STATUS[f.status]));
+    if (f.level === "none") parts.push(t("No level"));
     else if (f.level !== "all") parts.push(f.level.length === 1 ? f.level + "1–" + f.level + "2" : f.level);
-    if (f.type !== "all") parts.push(f.type + "s");
-    if (f.box !== "all") parts.push(f.box === "0" ? "not studied yet" : "comes back in " + BOXES[Number(f.box)]);
-    if (f.added !== "all") parts.push("Added " + ADDED[f.added].toLowerCase());
-    if (f.freq !== "all") parts.push(FREQ[f.freq] || "");
-    if (f.tag === "none") parts.push("No tag");
+    if (f.type !== "all") parts.push(VS.isAr && VS.isAr() ? t(f.type) : f.type + "s");
+    if (f.box !== "all") parts.push(f.box === "0" ? t("not studied yet") : msg("comes back in {box}", { box: t(BOXES[Number(f.box)]) }));
+    if (f.added !== "all") parts.push(msg("Added {when}", { when: t(ADDED[f.added]).toLowerCase() }));
+    if (f.freq !== "all") parts.push(t(FREQ[f.freq] || ""));
+    if (f.tag === "none") parts.push(t("No tag"));
     else if (f.tag !== "all") parts.push("#" + f.tag);
-    if (f.note) parts.push("With notes");
-    if (f.tricky) parts.push("Tricky");
-    if (f.trap) parts.push("Sound traps");
-    if (f.usage) parts.push("Usage traps");
+    if (f.note) parts.push(t("With notes"));
+    if (f.tricky) parts.push(t("Tricky"));
+    if (f.trap) parts.push(t("Sound traps"));
+    if (f.usage) parts.push(t("Usage traps"));
     if (f.q.trim()) parts.push("“" + f.q.trim() + "”");
     return parts.join(" · ");
   }

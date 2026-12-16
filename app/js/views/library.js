@@ -126,6 +126,7 @@
     const levels = [...new Set(all.map((w) => w.level).filter(Boolean))].sort();
     const tags = VS.allTags();
     const n = words().length;
+    const boxOpts = [["all", "Any time"]].concat(F.BOXES.map((b, i) => [String(i), i ? VS.msg("{box} (step {n} of 6)", { box: VS.t(b), n: i }) : VS.t("Not studied yet")]));
     return html`
       <dialog class="sheet filter-sheet" id="libPanel" aria-labelledby="filtersTitle">
         <div class="sheet-head">
@@ -149,7 +150,7 @@
           <details class="filter-more" ${["level", "type", "box", "added", "freq"].some((k) => f[k] !== "all") ? VS.raw("open") : ""}>
             <summary>${icon("chevron-right", "icon-sm filter-more-chev")} More filters</summary>
             <div class="lib-panel-grid">
-              ${select("box", "Comes back in", [["all", "Any time"]].concat(F.BOXES.map((b, i) => [String(i), i ? b + " (step " + i + " of 6)" : "Not studied yet"])))}
+              ${select("box", "Comes back in", boxOpts)}
               ${select("added", "Added", Object.entries(F.ADDED))}
               ${select("freq", "How common", [["all", "Any"], ["5", "Top 1,000"], ["4", "Top 3,000"], ["3", "Top 6,000"], ["2", "Top 12,000"], ["1", "Uncommon"], ["0", "Rare"]])}
               ${select("type", "Type", [["all", "All types"]].concat(types.map((t) => [t, t])))}
@@ -160,7 +161,7 @@
         <div class="sheet-foot filter-foot">
           <button class="btn btn-quiet" type="button" data-action="lib-clear" ${F.active(f) || f.q ? "" : VS.raw("disabled")}>Clear all</button>
           <button class="btn btn-primary" type="button" data-action="lib-panel-done">
-            Show <span data-filter-count aria-live="polite">${n}</span> <span data-filter-noun>${n === 1 ? "word" : "words"}</span>
+            Show <span data-filter-count aria-live="polite">${n}</span> <span data-filter-noun>${VS.isAr() && n === 2 ? VS.t("count:word:two:acc") : nounOf(n)}</span>
           </button>
         </div>
       </dialog>`;
@@ -224,7 +225,7 @@
         ${keys.map((k) => {
           const label = chipLabel(k);
           return html`<button class="chip lib-chip" type="button" data-action="lib-unfilter" data-key="${k}"
-            data-nav-id="lib-chip-${k}" aria-label="Remove ${k === "q" ? "the search " + label : "the filter " + label}">
+            data-nav-id="lib-chip-${k}" aria-label="${VS.msg("Remove {what}", { what: k === "q" ? VS.msg("the search {label}", { label }) : VS.msg("the filter {label}", { label }) })}">
             <span class="lib-chip-text" dir="auto">${label}</span>${icon("x", "icon-sm")}</button>`;
         })}
         ${keys.length + (f.status !== "all" ? 1 : 0) > 1
@@ -232,12 +233,28 @@
       </div>`;
   }
 
+  /* The count noun alone (no numeral): "words" / "word" / كلمات / كلمتان.
+     Arabic duals carry their own "two", so they replace the numeral. */
+  function nounOf(n) {
+    const s = VS.uiCount(n, "word");
+    const num = String(n);
+    return s.startsWith(num + " ") ? s.slice(num.length + 1) : s;
+  }
+  function boldCount(n) {
+    if (VS.isAr() && !VS.uiCount(n, "word").startsWith(String(n) + " "))
+      return "<b>" + VS.escape(VS.uiCount(n, "word")) + "</b>";
+    return "<b>" + n + "</b> " + VS.escape(nounOf(n));
+  }
+
   /* One line that answers "how many?" for the list on screen. */
   function countText(list) {
     const total = VS.allWords().length;
-    return list.length === total
-      ? html`<b>${total}</b> ${total === 1 ? "word" : "words"}`
-      : html`<b>${list.length}</b> of <b>${total}</b> ${total === 1 ? "word" : "words"}`;
+    if (list.length === total) return html`${VS.raw(boldCount(total))}`;
+    const shown = "<b>" + list.length + "</b>";
+    const ofTotal = VS.isAr() && total === 2
+      ? VS.msg("{shown} of {total}", { shown, total: "<b>" + VS.escape(VS.uiCount(2, "word")) + "</b>" })
+      : VS.msg("{shown} of {total}", { shown, total: "<b>" + total + "</b>" }) + " " + VS.escape(nounOf(total));
+    return html`${VS.raw(ofTotal)}`;
   }
 
   /* The tools are always here (P1): status tabs, search, filters and
@@ -251,8 +268,12 @@
       // Only a status tab narrows the list: say what that tab is waiting for.
       if (!q && !others && f.status !== "all") {
         const due = f.status === "due";
+        const emptyNoun = f.status === "new" ? VS.t("new words")
+          : f.status === "learning" ? VS.t("words being learned")
+          : f.status === "mastered" ? VS.t("Mastered words")
+          : F.STATUS[f.status].toLowerCase() + " words";
         return html`<div class="empty lib-empty" role="status">
-          <h2>${due ? "Nothing is due today" : "No " + F.STATUS[f.status].toLowerCase() + " words yet"}</h2>
+          <h2>${due ? "Nothing is due today" : VS.msg("No {noun} yet", { noun: emptyNoun })}</h2>
           <p>${due ? "Every word is on schedule. Recall brings them back on their day."
             : f.status === "new" ? "Every word you added has been studied at least once."
             : "Words move here as you practise them."}</p>
@@ -278,8 +299,8 @@
         ${shown.map((w) => VS.ui.libraryWordRow(w))}
         ${list.length > shown.length ? html`
         <div class="lib-table-foot">
-          <p>Showing <b>${shown.length}</b> of <b>${list.length}</b></p>
-          <button class="btn lib-load-more" type="button" data-action="lib-more">Show ${Math.min(PAGE, list.length - shown.length)} more<span class="hint"> · ${list.length - shown.length} left</span></button>
+          <p>${VS.raw(VS.msg("Showing {shown} of {total}", { shown: "<b>" + shown.length + "</b>", total: "<b>" + list.length + "</b>" }))}</p>
+          <button class="btn lib-load-more" type="button" data-action="lib-more">${VS.msg("Show {n} more", { n: Math.min(PAGE, list.length - shown.length) })}<span class="hint"> ${VS.msg("· {n} left", { n: list.length - shown.length })}</span></button>
         </div>` : ""}
       </div>`;
   }
@@ -307,14 +328,14 @@
     const pill = VS.$("[data-filter-pill]", btn);
     const n = advanced();
     if (pill) { pill.textContent = n; pill.hidden = !n; }
-    btn.setAttribute("aria-label", n ? "Filters, " + n + " on" : "Filters");
+    btn.setAttribute("aria-label", n ? VS.msg("Filters, {n} on", { n }) : VS.t("Filters"));
   }
 
   function updatePanelCount() {
     const num = VS.$("[data-filter-count]");
     const noun = VS.$("[data-filter-noun]");
     if (num) num.textContent = words().length;
-    if (noun) noun.textContent = words().length === 1 ? "word" : "words";
+    if (noun) noun.textContent = VS.isAr() && words().length === 2 ? VS.t("count:word:two:acc") : nounOf(words().length);
   }
 
   /* One sentence for the persistent live status (below): the visible

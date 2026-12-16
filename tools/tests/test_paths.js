@@ -645,6 +645,19 @@ runCase("roadmap catalog data", () => {
   /* No Arabic script in the catalog. */
   ok("no Arabic script in ROADMAPS", !/[\u0600-\u06FF]/.test(JSON.stringify(P.ROADMAPS)));
 
+  /* Every display string a roadmap carries has an Arabic catalogue entry
+     (outcomes, promises, phase names/focus, resource notes) — display-side
+     VS.t only; the stored English data is unchanged. */
+  const uiAr = JSON.parse(fs.readFileSync(path.join(__dirname, "../../app/data/ui-ar.json"), "utf8"));
+  const displayStrings = [];
+  P.ROADMAPS.forEach((rm) => {
+    displayStrings.push(rm.promise, ...rm.outcomes);
+    rm.phases.forEach((ph) => displayStrings.push(ph.name, ph.focus));
+    Object.values(rm.resources).flat().forEach((r) => displayStrings.push(r.note));
+  });
+  ok("every paths display string has an Arabic catalogue entry",
+    displayStrings.every((s) => typeof uiAr[s] === "string" && uiAr[s].length > 0));
+
   /* paths.js itself: no web-storage/database touches. */
   const src = fs.readFileSync(PATHS_PATH, "utf8");
   ok("paths.js has no localStorage string", src.indexOf("localStorage") === -1);

@@ -460,6 +460,7 @@ assert.equal(VS.msg("{count} min read", { count: VS.uiCount(2, "minute") }), "ق
 assert.equal(VS.t("Oldest first"), "الأقدم أولًا");
 assert.equal(VS.t("With my notes"), "بملاحظاتي");
 assert.equal(VS.t("Read"), "مقروء");
+assert.equal(VS.t("Write short messages and notes about your daily life."), "اكتب رسائل وملاحظات قصيرة عن حياتك اليومية.");
 assert.equal(VS.t("Round complete"), "اكتملت الجولة");
 assert.equal(VS.t("Keep going"), "واصل التعلّم");
 assert.equal(VS.msg("Next {words}", { words: VS.uiCount(10, "word") }), "التالي: 10 كلمات");

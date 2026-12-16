@@ -101,6 +101,14 @@
     ? VS.msg("{title} roadmap", { title: VS.t(rm.title) })
     : VS.t(rm.title));
 
+  /* Badge: the level range/code stays one LTR island (arrow = progression
+     in code space); a category tail (Work) translates as display text. */
+  const badgeDisplay = (rm) => {
+    const parts = String(rm.badge || "").split(" · ");
+    const range = parts.shift();
+    return html`<span dir="ltr">${range}</span>${parts.length ? " · " + parts.map((c) => VS.t(c)).join(" · ") : ""}`;
+  };
+
   const LEVEL_ORDER = ["A1", "A2", "B1", "B2", "C1", "C2"];
   const levelRank = (code) => LEVEL_ORDER.indexOf(String(code || "").toUpperCase());
 
@@ -131,7 +139,7 @@
     return html`
       <section class="paths-featured" aria-labelledby="pathsFeaturedTitle">
         <p class="paths-featured-top"><span class="badge paths-featured-badge">${VS.msg("Your roadmap · day {day} of {total}", { day: s.dayNumber, total: s.totalDays })}</span></p>
-        <h2 class="paths-featured-title" id="pathsFeaturedTitle"><span class="badge ${lvlClass(rm)}">${rm.badge}</span><span>${roadmapName(rm)}</span></h2>
+        <h2 class="paths-featured-title" id="pathsFeaturedTitle"><span class="badge ${lvlClass(rm)}">${badgeDisplay(rm)}</span><span>${roadmapName(rm)}</span></h2>
         <p class="paths-featured-line">${VS.msg("Phase {n} of 4: {phase}", { n: Math.min(s.phaseIndex, 3) + 1, phase: VS.t(phase.name) })}${s.streak ? " · " + VS.msg("{words} streak", { words: VS.uiCount(s.streak, "day") }) : ""}${finish ? " · " + VS.msg("finish around {date}", { date: finish }) : ""}</p>
         <div class="paths-featured-actions">
           <a class="btn paths-featured-btn" href="#/today">Go to today</a>
@@ -144,7 +152,7 @@
     return html`
       <section class="paths-featured" aria-labelledby="pathsFeaturedTitle">
         <p class="paths-featured-top"><span class="badge paths-featured-badge">${VS.msg("Recommended · your level is {level}", { level })}</span></p>
-        <h2 class="paths-featured-title" id="pathsFeaturedTitle"><span class="badge ${lvlClass(rm)}">${rm.badge}</span><span>${roadmapName(rm)}</span></h2>
+        <h2 class="paths-featured-title" id="pathsFeaturedTitle"><span class="badge ${lvlClass(rm)}">${badgeDisplay(rm)}</span><span>${roadmapName(rm)}</span></h2>
         <p class="paths-featured-promise">${VS.t(rm.promise)}</p>
         <p class="paths-featured-line">${VS.msg("About {weeks} at 45 min a day · all six skills · free", { weeks: VS.uiCount(weeksAt(rm, 45), "week") })}</p>
         <div class="paths-featured-actions">
@@ -187,7 +195,7 @@
     return html`
       <article class="paths-card card">
         <p class="paths-card-badge">
-          <span class="badge ${lvlClass(rm)}">${rm.badge}</span>
+          <span class="badge ${lvlClass(rm)}">${badgeDisplay(rm)}</span>
           ${tag ? html`<span class="paths-tag">${VS.t(tag)}</span>` : ""}
         </p>
         <h3 class="paths-card-title">${VS.t(rm.title)}</h3>
@@ -351,8 +359,8 @@
                 <span class="paths-phase-node ${stateCls}" aria-hidden="true">${done ? icon("check", "icon-sm") : i + 1}</span>
                 <div class="paths-phase-copy">
                   <p class="paths-phase-name">${VS.t(phase.name)}</p>
-                  <p class="paths-muted paths-phase-meta">${VS.msg("Weeks {a}–{b} · more {skill}", { a, b, skill: VS.isAr() ? VS.t(skillLabel(phase.leadSkill)) : String(skillLabel(phase.leadSkill)).toLowerCase() })}${current ? " · " + VS.t("you are here") : done ? " · " + VS.t("done") : ""}</p>
-                  <p class="paths-muted paths-phase-focus">${phase.focus}</p>
+                  <p class="paths-muted paths-phase-meta">${VS.raw(VS.msg("Weeks {range} · more {skill}", { range: '<span dir="ltr">' + a + "–" + b + "</span>", skill: VS.isAr() ? VS.t(skillLabel(phase.leadSkill)) : String(skillLabel(phase.leadSkill)).toLowerCase() }))}${current ? " · " + VS.t("you are here") : done ? " · " + VS.t("done") : ""}</p>
+                  <p class="paths-muted paths-phase-focus">${VS.t(phase.focus)}</p>
                 </div>
               </li>`;
           })}
@@ -426,7 +434,7 @@
                       ${r.url
                         ? html`<a class="paths-resource-link" href="${r.url}" target="_blank" rel="noopener"><span>${r.name}</span>${icon("external", "icon-sm")}<span class="sr-only">(opens in a new tab)</span></a>`
                         : html`<span class="paths-resource-name">${r.name}</span>`}
-                      <span class="paths-muted paths-resource-note">${r.note}${r.url ? " · " + VS.paths.hostOf(r.url) : ""}</span>
+                      <span class="paths-muted paths-resource-note">${VS.t(r.note)}${r.url ? html` · <span dir="ltr">${VS.paths.hostOf(r.url)}</span>` : ""}</span>
                     </li>`)}
                 </ul>
               </div>`;
@@ -440,7 +448,7 @@
       <section class="card paths-section" aria-labelledby="pathOutcomesTitle">
         <h2 class="paths-section-title" id="pathOutcomesTitle">By the end you can</h2>
         <ul class="paths-outcomes">
-          ${rm.outcomes.map((o) => html`<li>${o}</li>`)}
+          ${rm.outcomes.map((o) => html`<li>${VS.t(o)}</li>`)}
         </ul>
       </section>
       ${followSteps()}
@@ -508,7 +516,7 @@
           <a class="link-btn paths-back" href="#/paths">${icon("arrow-left", "icon-sm")}<span>Paths</span></a>
           <header class="page-head paths-detail-head">
             <div>
-              <p class="paths-badge-row"><span class="badge ${lvlClass(rm)}">${rm.badge}</span></p>
+              <p class="paths-badge-row"><span class="badge ${lvlClass(rm)}">${badgeDisplay(rm)}</span></p>
               <h1>${heading}</h1>
               ${fitNote(rm, typeof VS.myLevel === "function" ? VS.myLevel() : "")}
             </div>

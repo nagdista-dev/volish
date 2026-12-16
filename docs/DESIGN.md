@@ -9,6 +9,7 @@ Map: design/teacher-marks.md
 Map: design/home-and-layout.md
 Map: design/first-run-and-about.md
 Map: design/patterns-study.md
+Map: design/wallet-page.md
 Full: .impeccable/design-full.md (read a section when you need its detail)
 
 ## Colors (normative summary; values in tokens.css)

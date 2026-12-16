@@ -152,6 +152,14 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Fixed
 
+- The word-of-the-day card on Home now keeps its English word,
+  pronunciation, definition and example in one left-to-right alignment
+  in the Arabic interface too — speaker beside the word, pronunciation
+  reading «Adjective · /…/», each label over its own text — instead of
+  mirroring the word row, scrambling the pronunciation line and
+  stranding the labels at the opposite edge. The card's buttons stay
+  Arabic-first in Arabic, as elsewhere. See
+  [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-16).
 - The empty Recall page, the Learn fold («Show the word»), the
   end-of-round session banners («Your first session is done.») and the
   Articles rail and filter chips («Saved by you», «Easier») and Home's

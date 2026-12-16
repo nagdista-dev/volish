@@ -550,6 +550,11 @@
   border: 1px solid var(--line); border-radius: var(--r-lg);
   box-shadow: var(--shadow-1);
 }
+/* The fetched word is an English island (dir="ltr" in the markup, the
+   lookup meaning section's pattern): word, pronunciation, definition
+   and example keep one LTR alignment in Arabic UI as well, labels seated
+   over their blocks. The action row and source line stay outside it. */
+.home-wotd-main { display: grid; gap: var(--s-3); min-width: 0; }
 .home-wotd-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); min-width: 0; }
 .home-wotd-word {
   margin: 0; color: var(--ink);

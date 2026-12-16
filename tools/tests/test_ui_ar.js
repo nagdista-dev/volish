@@ -186,6 +186,22 @@ for (const k of ["Sense (to tell two meanings apart)", "IPA", "Similar words",
   "Nothing changes until you press Save.", "— optional; the AI often writes one"])
   assert.equal(VS.t(k), k, k);
 assert.equal(VS.msg("Reset “{word}” to new?", { word: "copacetic" }), "Reset “copacetic” to new?");
+// Use it screen (views/write.js, 2026-12-16 screenshot): prompt line,
+// live checks, traps summary, feedback hints and action buttons.
+for (const k of ["Try it with", "See results",
+  "Sure it's right? A checker can be wrong too.",
+  "— it stays with the word, but Recall won't use it as a reminder.",
+  "Kept as you wrote it. It may have a mistake, so Recall won't use it — write another one later.",
+  "It comes back in Recall as a gap — your own life is the strongest reminder.",
+  "You're offline, so the grammar check didn't run. Read it once more before you trust it.",
+  "The online grammar check is off in Settings. Read it once more before you trust it."])
+  assert.equal(VS.t(k), k, k);
+assert.equal(VS.msg("Uses “{word}”", { word: "peek" }), "Uses “peek”");
+assert.equal(VS.msg("{count} of 4 words", { count: 0 }), "0 of 4 words");
+assert.equal(VS.msg("Use “{word}” in any form. Four words or more.", { word: "peek" }), "Use “peek” in any form. Four words or more.");
+assert.equal(VS.msg("Add “{phrase}” to my sentence", { phrase: "take a peek" }), "Add “take a peek” to my sentence");
+assert.equal(VS.msg("Mistakes Arab learners make with “{word}” · {count}", { word: "peek", count: 1 }), "Mistakes Arab learners make with “peek” · 1");
+assert.equal(VS.msg("{tips} (Fixed in the saved copy.)", { tips: "It depends of → depends on." }), "It depends of → depends on. (Fixed in the saved copy.)");
 // Status labels outside the tabs (library table row, wordRow, word-page
 // meta in views/shared.js; the Library empty-state noun; print source seg):
 // the same tab keys through VS.t, English identity.
@@ -725,6 +741,22 @@ for (const [k, v] of [
   ["— optional; the AI often writes one", "— اختياري؛ الذكاء الاصطناعي يكتبه غالبًا"],
 ]) assert.equal(VS.t(k), v, k);
 assert.equal(VS.msg("Reset “{word}” to new?", { word: "copacetic" }), "إعادة ضبط «copacetic» إلى جديد؟");
+for (const [k, v] of [
+  ["Try it with", "جرّبه مع"],
+  ["See results", "اعرض النتائج"],
+  ["Sure it's right? A checker can be wrong too.", "متأكد أنها صحيحة؟ المُدقّق قد يخطئ أيضًا."],
+  ["— it stays with the word, but Recall won't use it as a reminder.", "— ستبقى مع الكلمة، لكن الاسترجاع لن يستخدمها كتذكير."],
+  ["Kept as you wrote it. It may have a mistake, so Recall won't use it — write another one later.", "حُفظت كما كتبتها. قد يكون فيها خطأ، لذا لن يستخدمها الاسترجاع — اكتب جملة أخرى لاحقًا."],
+  ["It comes back in Recall as a gap — your own life is the strongest reminder.", "ستعود داخل الاسترجاع كفراغ — حياتك أنت أقوى تذكير."],
+  ["You're offline, so the grammar check didn't run. Read it once more before you trust it.", "أنت غير متصل، فلم يعمل فحص القواعد. اقرأها مرة أخرى قبل أن تثق بها."],
+  ["The online grammar check is off in Settings. Read it once more before you trust it.", "فحص القواعد عبر الإنترنت متوقف في الإعدادات. اقرأها مرة أخرى قبل أن تثق بها."],
+]) assert.equal(VS.t(k), v, k);
+assert.equal(VS.msg("Uses “{word}”", { word: "peek" }), "يستخدم «peek»");
+assert.equal(VS.msg("{count} of 4 words", { count: 0 }), "0 من 4 كلمات");
+assert.equal(VS.msg("Use “{word}” in any form. Four words or more.", { word: "peek" }), "استخدم «peek» بأي صيغة. أربع كلمات أو أكثر.");
+assert.equal(VS.msg("Add “{phrase}” to my sentence", { phrase: "take a peek" }), "أضف «take a peek» إلى جملتي");
+assert.equal(VS.msg("Mistakes Arab learners make with “{word}” · {count}", { word: "peek", count: 1 }), "أخطاء يقع فيها المتعلمون العرب مع «peek» · 1");
+assert.equal(VS.msg("{tips} (Fixed in the saved copy.)", { tips: "It depends of → depends on." }), "It depends of → depends on. (تُصحَّح في النسخة المحفوظة.)");
 // The rest page's spaced-days paragraph is a static quasi: markup rewrites it.
 assert.deepEqual(
   chunks(['<p class="hint">Each word you learn comes back on day 1, 3, 7, 14, 30 and 60, just before you would forget it. Remember it and it waits longer; forget it and it comes back tomorrow.</p>']),

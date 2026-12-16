@@ -153,8 +153,8 @@
   const liveKey = (st) => (st.uses ? "1" : "0") + ":" + st.count;
   function liveHtml(w, st) {
     return html`
-      <span class="write-live-item ${st.uses ? "is-met" : ""}">${st.uses ? icon("check", "icon-sm") : html`<span class="write-live-dot" aria-hidden="true"></span>`}<span>Uses “${w.word}”</span></span>
-      <span class="write-live-item ${st.count >= 4 ? "is-met" : ""}">${st.count >= 4 ? icon("check", "icon-sm") : html`<span class="write-live-dot" aria-hidden="true"></span>`}<span>${st.count} of 4 words</span></span>`;
+      <span class="write-live-item ${st.uses ? "is-met" : ""}">${st.uses ? icon("check", "icon-sm") : html`<span class="write-live-dot" aria-hidden="true"></span>`}<span>${VS.msg("Uses “{word}”", { word: w.word })}</span></span>
+      <span class="write-live-item ${st.count >= 4 ? "is-met" : ""}">${st.count >= 4 ? icon("check", "icon-sm") : html`<span class="write-live-dot" aria-hidden="true"></span>`}<span>${VS.msg("{count} of 4 words", { count: st.count })}</span></span>`;
   }
   function updateLive(input) {
     if (!s || !input || !s.words || !s.words[s.index]) return;
@@ -179,11 +179,11 @@
         <div class="write-verdict is-pass" role="status">
           <p class="write-verdict-title">${icon(unchecked ? "bulb" : "check", "icon-sm")}<span>${VS.t(unchecked ? "Saved — the word is used well; grammar not checked" : r.unsure ? "Kept with the word" : "Kept with the word — no mistakes found")}</span></p>
           <p class="write-saved" dir="${VS.ui.textDir(r.clean)}">${VS.ui.mixed(r.clean)}</p>
-          ${r.tips.length ? html`<p class="hint">${r.tips.join(" ")} (Fixed in the saved copy.)</p>` : ""}
-          <p class="hint">${r.unsure
+          ${r.tips.length ? html`<p class="hint">${VS.msg("{tips} (Fixed in the saved copy.)", { tips: r.tips.join(" ") })}</p>` : ""}
+          <p class="hint">${VS.t(r.unsure
             ? "Kept as you wrote it. It may have a mistake, so Recall won't use it — write another one later."
-            : "It comes back in Recall as a gap — your own life is the strongest reminder."}</p>
-          ${unchecked ? html`<p class="hint">${VS.grammar.enabled() ? "You're offline, so the grammar check didn't run." : "The online grammar check is off in Settings."} Read it once more before you trust it.</p>` : ""}
+            : "It comes back in Recall as a gap — your own life is the strongest reminder.")}</p>
+          ${unchecked ? html`<p class="hint">${VS.t(VS.grammar.enabled() ? "You're offline, so the grammar check didn't run. Read it once more before you trust it." : "The online grammar check is off in Settings. Read it once more before you trust it.")}</p>` : ""}
         </div>`;
     }
     // One wrong fragment, marked where it sits in the learner's own words:
@@ -357,18 +357,18 @@
             ${metaParts.length ? html`<p class="write-meta">${metaParts.map((part, i) => html`${i ? html`<span class="write-meta-sep" aria-hidden="true">·</span>` : ""}${part}`)}</p>` : ""}
             <p class="write-headword" lang="en"><span class="mark">${VS.cap(w.word)}</span></p>
             <div class="write-wordrow">${VS.ui.speakButton(w.word)}${VS.ui.ipa(w)}</div>
-            ${w.definition ? html`<p class="write-def">${w.definition}</p>` : ""}
+            ${w.definition ? html`<p class="write-def" dir="ltr" lang="en">${w.definition}</p>` : ""}
             <div class="write-rule" aria-hidden="true"></div>
             ${s.result ? feedback() : html`
             <h2 class="write-prompt" id="writePrompt">Write one sentence about your own life.</h2>
-            <p class="write-prompt-line" id="writePromptLine">Use “<span lang="en">${w.word}</span>” in any form. Four words or more.</p>
+            <p class="write-prompt-line" id="writePromptLine">${VS.msg("Use “{word}” in any form. Four words or more.", { word: w.word })}</p>
             <form class="write-form" data-form="write" autocomplete="off">
               <textarea id="writeInput" class="write-box" dir="auto" rows="3" maxlength="300" spellcheck="true" lang="en" enterkeyhint="done"
                 placeholder="${IDEAS[(s.idea + s.index) % IDEAS.length]}" aria-labelledby="writePrompt writePromptLine" ${done ? VS.raw("readonly") : ""}>${s.draft}</textarea>
             </form>
             <p class="write-live" id="writeLive" aria-live="polite" data-key="${liveKey(live)}">${liveHtml(w, live)}</p>
             ${w.goes && w.goes.length ? html`
-            <div class="write-goes"><span class="write-goes-label">Try it with</span>${w.goes.map((g) => html`<button type="button" class="write-chip" data-action="insert-chip" data-text="${g}" aria-label="Add “${g}” to my sentence">${g}</button>`)}</div>` : ""}
+            <div class="write-goes"><span class="write-goes-label">Try it with</span>${w.goes.map((g) => html`<button type="button" class="write-chip" data-action="insert-chip" data-text="${g}" aria-label="${VS.msg("Add “{phrase}” to my sentence", { phrase: g })}">${g}</button>`)}</div>` : ""}
             <div class="write-consent">
               <div class="switch-row">
                 <span id="writeGrammarLabel">Check grammar online</span>
@@ -379,7 +379,7 @@
           </section>
           ${!s.result && traps.length ? html`
           <details class="write-traps">
-            <summary class="write-traps-summary">${icon("chevron-right", "icon-sm write-traps-chevron")}<span>Mistakes Arab learners make with “${w.word}” · ${traps.length}</span></summary>
+            <summary class="write-traps-summary">${icon("chevron-right", "icon-sm write-traps-chevron")}<span>${VS.msg("Mistakes Arab learners make with “{word}” · {count}", { word: w.word, count: traps.length })}</span></summary>
             <div class="write-traps-body">${VS.ui.usage(w, traps.length, "write-usage-flatten")}</div>
           </details>` : ""}
           </div>
@@ -387,14 +387,14 @@
           <div class="action-bar write-bar${done ? " is-single" : ""}">
             ${done
               ? html`<button class="btn btn-lg btn-primary" type="button" data-action="next" id="writeNext">
-                  ${s.index + 1 < s.words.length ? "Next word" : "See results"} <kbd>Enter</kbd></button>`
+                  ${VS.t(s.index + 1 < s.words.length ? "Next word" : "See results")} <kbd>Enter</kbd></button>`
               : failed
               ? html`
                 <button class="btn btn-lg btn-tonal" type="button" data-action="try-again">Try again</button>
                 <button class="btn btn-lg btn-primary" type="button" data-action="skip" id="writeNext">Next <kbd>Enter</kbd></button>`
               : html`
                 <button class="btn btn-lg btn-quiet" type="button" data-action="skip">Skip</button>
-                <button class="btn btn-lg btn-primary" type="button" data-action="check" ${s.checking ? VS.raw("disabled") : ""}>${s.checking ? "Checking…" : "Check"} <kbd>Enter</kbd></button>`}
+                <button class="btn btn-lg btn-primary" type="button" data-action="check" ${s.checking ? VS.raw("disabled") : ""}>${VS.t(s.checking ? "Checking…" : "Check")} <kbd>Enter</kbd></button>`}
           </div>
         </div>`;
     },

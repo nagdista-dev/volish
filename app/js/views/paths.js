@@ -94,7 +94,12 @@
 
   const weeksAt = (rm, mins) => VS.paths.durationWeeks(rm.estimatedHours, mins);
 
-  const roadmapName = (rm) => (rm.kind === "level" ? rm.badge + " roadmap" : rm.title);
+  /* Display name for a roadmap: the level title translates through the
+     catalogue (data values keyed by their exact English source); codes,
+     badges and exam/work titles stay as stored apart from the catalogue. */
+  const roadmapName = (rm) => (rm.kind === "level"
+    ? VS.msg("{title} roadmap", { title: VS.t(rm.title) })
+    : VS.t(rm.title));
 
   const LEVEL_ORDER = ["A1", "A2", "B1", "B2", "C1", "C2"];
   const levelRank = (code) => LEVEL_ORDER.indexOf(String(code || "").toUpperCase());
@@ -125,9 +130,9 @@
     const finish = s.finishKey ? VS.paths.formatKey(s.finishKey) : "";
     return html`
       <section class="paths-featured" aria-labelledby="pathsFeaturedTitle">
-        <p class="paths-featured-top"><span class="badge paths-featured-badge">Your roadmap · day ${s.dayNumber} of ${s.totalDays}</span></p>
-        <h2 class="paths-featured-title" id="pathsFeaturedTitle"><span class="badge ${lvlClass(rm)}">${rm.badge}</span><span>${rm.kind === "level" ? rm.title + " roadmap" : rm.title}</span></h2>
-        <p class="paths-featured-line">Phase ${Math.min(s.phaseIndex, 3) + 1} of 4: ${phase.name}${s.streak ? " · " + VS.msg("{words} streak", { words: VS.uiCount(s.streak, "day") }) : ""}${finish ? " · finish around " + finish : ""}</p>
+        <p class="paths-featured-top"><span class="badge paths-featured-badge">${VS.msg("Your roadmap · day {day} of {total}", { day: s.dayNumber, total: s.totalDays })}</span></p>
+        <h2 class="paths-featured-title" id="pathsFeaturedTitle"><span class="badge ${lvlClass(rm)}">${rm.badge}</span><span>${roadmapName(rm)}</span></h2>
+        <p class="paths-featured-line">${VS.msg("Phase {n} of 4: {phase}", { n: Math.min(s.phaseIndex, 3) + 1, phase: VS.t(phase.name) })}${s.streak ? " · " + VS.msg("{words} streak", { words: VS.uiCount(s.streak, "day") }) : ""}${finish ? " · " + VS.msg("finish around {date}", { date: finish }) : ""}</p>
         <div class="paths-featured-actions">
           <a class="btn paths-featured-btn" href="#/today">Go to today</a>
           <a class="paths-featured-link" href="#/paths/${rm.id}">See your plan</a>
@@ -138,10 +143,10 @@
   function featuredCard(rm, level) {
     return html`
       <section class="paths-featured" aria-labelledby="pathsFeaturedTitle">
-        <p class="paths-featured-top"><span class="badge paths-featured-badge">Recommended · your level is ${level}</span></p>
-        <h2 class="paths-featured-title" id="pathsFeaturedTitle"><span class="badge ${lvlClass(rm)}">${rm.badge}</span><span>${rm.title} roadmap</span></h2>
-        <p class="paths-featured-promise">${rm.promise}</p>
-        <p class="paths-featured-line">About ${weeksAt(rm, 45)} weeks at 45 min a day · all six skills · free</p>
+        <p class="paths-featured-top"><span class="badge paths-featured-badge">${VS.msg("Recommended · your level is {level}", { level })}</span></p>
+        <h2 class="paths-featured-title" id="pathsFeaturedTitle"><span class="badge ${lvlClass(rm)}">${rm.badge}</span><span>${roadmapName(rm)}</span></h2>
+        <p class="paths-featured-promise">${VS.t(rm.promise)}</p>
+        <p class="paths-featured-line">${VS.msg("About {weeks} at 45 min a day · all six skills · free", { weeks: VS.uiCount(weeksAt(rm, 45), "week") })}</p>
         <div class="paths-featured-actions">
           <a class="btn paths-featured-btn" href="#/paths/${rm.id}">See the plan</a>
         </div>
@@ -152,10 +157,10 @@
   function howItWorks(level) {
     const steps = [
       ["Choose a roadmap", level
-        ? "Level roadmaps start at your level in Settings (" + level + "). Exams and Work are for a goal."
-        : "Level roadmaps start at a CEFR level. Exams and Work are for a goal."],
-      ["Set your daily time", "30, 45 or 60 minutes a day. The plan shows your weeks and finish date."],
-      ["Follow Today", "Four short tasks a day, each with a free resource, and a check-in on Sunday."],
+        ? VS.msg("Level roadmaps start at your level in Settings ({level}). Exams and Work are for a goal.", { level })
+        : VS.t("Level roadmaps start at a CEFR level. Exams and Work are for a goal.")],
+      ["Set your daily time", VS.t("30, 45 or 60 minutes a day. The plan shows your weeks and finish date.")],
+      ["Follow Today", VS.t("Four short tasks a day, each with a free resource, and a check-in on Sunday.")],
     ];
     return html`
       <section class="card paths-how" aria-labelledby="pathsHowTitle">
@@ -165,7 +170,7 @@
             <li class="paths-how-step">
               <span class="paths-phase-node" aria-hidden="true">${i + 1}</span>
               <div class="paths-how-copy">
-                <p class="paths-how-name">${title}</p>
+                <p class="paths-how-name">${VS.t(title)}</p>
                 <p class="paths-muted paths-how-text">${text}</p>
               </div>
             </li>`)}
@@ -178,21 +183,19 @@
     const tag = state === "active" ? "In progress"
       : state === "paused" ? "Paused"
       : rm.id === recommendedId ? "Your level" : "";
-    const startLine = rm.kind === "level"
-      ? "Start at " + rm.fromLevel
-      : "Best from " + rm.fromLevel;
+    const startLine = VS.msg(rm.kind === "level" ? "Start at {level}" : "Best from {level}", { level: rm.fromLevel });
     return html`
       <article class="paths-card card">
         <p class="paths-card-badge">
           <span class="badge ${lvlClass(rm)}">${rm.badge}</span>
-          ${tag ? html`<span class="paths-tag">${tag}</span>` : ""}
+          ${tag ? html`<span class="paths-tag">${VS.t(tag)}</span>` : ""}
         </p>
-        <h3 class="paths-card-title">${rm.title}</h3>
-        <p class="paths-card-promise">${rm.promise}</p>
-        <p class="paths-muted paths-card-line">${startLine} · about ${weeksAt(rm, 45)} weeks at 45 min a day</p>
+        <h3 class="paths-card-title">${VS.t(rm.title)}</h3>
+        <p class="paths-card-promise">${VS.t(rm.promise)}</p>
+        <p class="paths-muted paths-card-line">${VS.msg("{start} · about {weeks} at 45 min a day", { start: startLine, weeks: VS.uiCount(weeksAt(rm, 45), "week") })}</p>
         <footer class="paths-card-foot">
           <span class="paths-tag">Free</span>
-          <a class="paths-card-link" href="#/paths/${rm.id}" aria-label="See the plan: ${rm.title}, ${rm.badge}"><span>See the plan</span>${icon("chevron-right", "icon-sm")}</a>
+          <a class="paths-card-link" href="#/paths/${rm.id}" aria-label="${VS.msg("See the plan: {title}, {badge}", { title: VS.t(rm.title), badge: rm.badge })}"><span>See the plan</span>${icon("chevron-right", "icon-sm")}</a>
         </footer>
       </article>`;
   }
@@ -201,7 +204,7 @@
     if (!list.length) return "";
     return html`
       <section class="paths-group" aria-labelledby="${id}">
-        <h2 class="paths-section-title paths-group-title" id="${id}">${title}</h2>
+        <h2 class="paths-section-title paths-group-title" id="${id}">${VS.t(title)}</h2>
         <div class="paths-grid">${list.map((rm) => roadmapCard(rm, progress, recommendedId))}</div>
       </section>`;
   }
@@ -241,7 +244,7 @@
           ${activeRm ? "" : howItWorks(level)}
           <div class="chip-row paths-filters" role="group" aria-label="Filter roadmaps">
             ${FILTERS.map(([value, label]) => html`
-              <button class="chip" type="button" data-action="paths-filter" data-filter="${value}" aria-pressed="${filter === value}">${label}</button>`)}
+              <button class="chip" type="button" data-action="paths-filter" data-filter="${value}" aria-pressed="${filter === value}">${VS.t(label)}</button>`)}
           </div>
           ${nothing ? html`
             <div class="empty system-state paths-empty">
@@ -285,9 +288,9 @@
     if (activeThis) {
       const s = VS.paths.summary(progress, today);
       const finishText = s.finishKey ? VS.paths.formatKey(s.finishKey) : "";
-      mutedLine = "Day " + s.dayNumber + " of " + s.totalDays +
+      mutedLine = VS.msg("Day {day} of {total}", { day: s.dayNumber, total: s.totalDays }) +
         (s.streak ? " · " + VS.msg("{words} streak", { words: VS.uiCount(s.streak, "day") }) : "") +
-        (finishText ? " · finish around " + finishText : "") + ".";
+        (finishText ? " · " + VS.msg("finish around {date}", { date: finishText }) : "") + ".";
       action = html`<a class="btn btn-primary paths-plan-btn" href="#/today">Go to today's roadmap</a>`;
     } else if (previousThis) {
       action = html`<button class="btn btn-primary paths-plan-btn" type="button" data-action="path-start">Resume this roadmap</button>`;
@@ -296,8 +299,10 @@
     }
 
     const liveText = finishLong
-      ? weeks + " weeks at " + minutes + " minutes a day, finishing around " + finishLong + "."
-      : weeks + " weeks at " + minutes + " minutes a day.";
+      ? VS.msg("{weeks} at {mins} a day, finishing around {date}.", {
+          weeks: VS.uiCount(weeks, "week"), mins: VS.uiCount(minutes, "minute"), date: finishLong })
+      : VS.msg("{weeks} at {mins} a day.", {
+          weeks: VS.uiCount(weeks, "week"), mins: VS.uiCount(minutes, "minute") });
 
     return html`
       <aside class="card paths-plan" aria-labelledby="pathPlanTitle">
@@ -305,13 +310,13 @@
         <p class="paths-plan-label" id="pathMinutesLabel">Daily time</p>
         <div class="chip-row paths-minutes" role="group" aria-labelledby="pathMinutesLabel">
           ${VS.paths.DAILY_MINUTES.map((m) => html`
-            <button class="chip" type="button" data-action="path-minutes" data-value="${m}" aria-pressed="${minutes === m}">${m} min</button>`)}
+            <button class="chip" type="button" data-action="path-minutes" data-value="${m}" aria-pressed="${minutes === m}">${VS.msg("{n} min", { n: m })}</button>`)}
         </div>
         <p class="paths-plan-weeks"><b>${weeks}</b><span>weeks</span></p>
-        <p class="paths-plan-finish">${sessions} sessions${finishLong ? " · finish around " + finishLong : ""}</p>
+        <p class="paths-plan-finish">${VS.uiCount(sessions, "session")}${finishLong ? " · " + VS.msg("finish around {date}", { date: finishLong }) : ""}</p>
         <p class="paths-muted paths-plan-note">Hours are estimates. Your pace may differ.</p>
         ${action}
-        <p class="paths-muted paths-plan-muted">${mutedLine || (previousThis
+        <p class="paths-muted paths-plan-muted">${mutedLine || VS.t(previousThis
           ? "Your days on it are kept. Resume and Today picks up where you left off."
           : "You start today. Each day opens in Today with four short tasks.")}</p>
         <p class="paths-muted paths-plan-muted">Pause or switch anytime. Your progress stays on this device.</p>
@@ -345,8 +350,8 @@
               <li class="paths-phase">
                 <span class="paths-phase-node ${stateCls}" aria-hidden="true">${done ? icon("check", "icon-sm") : i + 1}</span>
                 <div class="paths-phase-copy">
-                  <p class="paths-phase-name">${phase.name}</p>
-                  <p class="paths-muted paths-phase-meta">Weeks ${a}–${b} · more ${String(skillLabel(phase.leadSkill)).toLowerCase()}${current ? " · you are here" : done ? " · done" : ""}</p>
+                  <p class="paths-phase-name">${VS.t(phase.name)}</p>
+                  <p class="paths-muted paths-phase-meta">${VS.msg("Weeks {a}–{b} · more {skill}", { a, b, skill: VS.isAr() ? VS.t(skillLabel(phase.leadSkill)) : String(skillLabel(phase.leadSkill)).toLowerCase() })}${current ? " · " + VS.t("you are here") : done ? " · " + VS.t("done") : ""}</p>
                   <p class="paths-muted paths-phase-focus">${phase.focus}</p>
                 </div>
               </li>`;
@@ -365,27 +370,27 @@
     if (rm.kind === "level") {
       const better = recommendedFor(level);
       if (!better || better.id === rm.id) return html`
-        <p class="paths-fit">${icon("check", "icon-sm")}<span>Made for your level (${level}).</span></p>`;
+        <p class="paths-fit">${icon("check", "icon-sm")}<span>${VS.msg("Made for your level ({level}).", { level })}</span></p>`;
       return html`
-        <p class="paths-fit">${icon("info", "icon-sm")}<span>Your level in Settings is ${level}; this roadmap starts at ${rm.fromLevel}.
-          <a class="paths-fit-link" href="#/paths/${better.id}">See the ${better.badge} roadmap</a></span></p>`;
+        <p class="paths-fit">${icon("info", "icon-sm")}<span>${VS.msg("Your level in Settings is {level}; this roadmap starts at {from}.", { level, from: rm.fromLevel })}
+          <a class="paths-fit-link" href="#/paths/${better.id}">${VS.msg("See the {badge} roadmap", { badge: better.badge })}</a></span></p>`;
     }
     if (lr < fr) {
       const first = recommendedFor(level);
       return html`
-        <p class="paths-fit">${icon("info", "icon-sm")}<span>Best from ${rm.fromLevel}; your level in Settings is ${level}.${first ? html`
-          <a class="paths-fit-link" href="#/paths/${first.id}">Start with the ${first.badge} roadmap</a>` : ""}</span></p>`;
+        <p class="paths-fit">${icon("info", "icon-sm")}<span>${VS.msg("Best from {from}; your level in Settings is {level}.", { from: rm.fromLevel, level })}${first ? html`
+          <a class="paths-fit-link" href="#/paths/${first.id}">${VS.msg("Start with the {badge} roadmap", { badge: first.badge })}</a>` : ""}</span></p>`;
     }
     return html`
-      <p class="paths-fit">${icon("check", "icon-sm")}<span>Fits your level (${level}).</span></p>`;
+      <p class="paths-fit">${icon("check", "icon-sm")}<span>${VS.msg("Fits your level ({level}).", { level })}</span></p>`;
   }
 
   function followSteps() {
     const steps = [
-      ["Open Today each day", "Four short tasks, about " + minutes + " minutes in all: vocabulary review in VOLISH plus three skills, each with a free resource."],
-      ["Mark each task done", "Open the resource, do the task, come back and tap Mark done. Finish today banks the day and your streak."],
-      ["Close the week on Sunday", "Sunday has no tasks, only a short check-in. You can also take one rest day a week."],
-      ["Move through the phases", "Each phase is about a quarter of your study days. The next one starts as you bank days."],
+      ["Open Today each day", VS.msg("Four short tasks, about {mins} in all: vocabulary review in VOLISH plus three skills, each with a free resource.", { mins: VS.uiCount(minutes, "minute") })],
+      ["Mark each task done", VS.t("Open the resource, do the task, come back and tap Mark done. Finish today banks the day and your streak.")],
+      ["Close the week on Sunday", VS.t("Sunday has no tasks, only a short check-in. You can also take one rest day a week.")],
+      ["Move through the phases", VS.t("Each phase is about a quarter of your study days. The next one starts as you bank days.")],
     ];
     return html`
       <section class="card paths-section" aria-labelledby="pathFollowTitle">
@@ -395,7 +400,7 @@
             <li class="paths-how-step">
               <span class="paths-phase-node" aria-hidden="true">${i + 1}</span>
               <div class="paths-how-copy">
-                <p class="paths-how-name">${title}</p>
+                <p class="paths-how-name">${VS.t(title)}</p>
                 <p class="paths-muted paths-how-text">${text}</p>
               </div>
             </li>`)}
@@ -414,7 +419,7 @@
             if (!list.length) return "";
             return html`
               <div class="paths-resource-group">
-                <h3 class="paths-resource-title">${s.label}</h3>
+                <h3 class="paths-resource-title">${VS.t(s.label)}</h3>
                 <ul class="paths-resource-list">
                   ${list.map((r) => html`
                     <li class="paths-resource-item">
@@ -447,7 +452,7 @@
             const pct = Number(rm.skillSplit && rm.skillSplit[s.id]) || 0;
             return html`
               <li class="paths-skill">
-                <span class="paths-skill-label">${s.label}</span>
+                <span class="paths-skill-label">${VS.t(s.label)}</span>
                 <span class="paths-skill-track" aria-hidden="true"><i style="--value:${pct / 100}"></i></span>
                 <span class="paths-skill-pct">${pct}%</span>
               </li>`;
@@ -497,7 +502,7 @@
           </div>`;
       }
       const progress = readProgress();
-      const heading = rm.kind === "level" ? rm.title + " roadmap" : rm.title;
+      const heading = roadmapName(rm);
       return html`
         <div class="page view-enter">
           <a class="link-btn paths-back" href="#/paths">${icon("arrow-left", "icon-sm")}<span>Paths</span></a>
@@ -548,12 +553,12 @@
         }
         if (current.roadmapId === currentId) { location.hash = "#/today"; return; }
         const currentRm = VS.paths.byId(current.roadmapId);
-        const currentName = currentRm ? roadmapName(currentRm) : "your current roadmap";
+        const currentName = currentRm ? roadmapName(currentRm) : VS.t("your current roadmap");
         const found = findInChain(current, currentId);
         if (found) {
           const yes = await VS.confirm({
             title: "Resume this roadmap?",
-            body: "Your progress on " + currentName + " is kept. You can switch back any time.",
+            body: VS.msg("Your progress on {name} is kept. You can switch back any time.", { name: currentName }),
             confirmLabel: "Resume this roadmap",
             cancelLabel: "Keep current roadmap",
           });
@@ -585,7 +590,7 @@
         }
         const yes = await VS.confirm({
           title: "Switch roadmap?",
-          body: "Your progress on " + currentName + " is kept. You can resume it later from its page.",
+          body: VS.msg("Your progress on {name} is kept. You can resume it later from its page.", { name: currentName }),
           confirmLabel: "Switch roadmap",
           cancelLabel: "Keep current roadmap",
         });

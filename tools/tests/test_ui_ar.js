@@ -144,6 +144,11 @@ for (const k of ["English or Arabic", "Add the sentence where you met it", "Save
 assert.equal(
   VS.msg("The two you keep confusing, like {a} and {b} or {c} and {d}.", { a: "affect", b: "effect", c: "borrow", d: "lend" }),
   "The two you keep confusing, like affect and effect or borrow and lend.");
+// Paths chrome: English identity for the data-value compositions.
+assert.equal(VS.msg("Recommended · your level is {level}", { level: "B1" }), "Recommended · your level is B1");
+assert.equal(VS.msg("{title} roadmap", { title: "Upper-intermediate" }), "Upper-intermediate roadmap");
+assert.equal(VS.msg("About {weeks} at 45 min a day · all six skills · free", { weeks: "39 weeks" }), "About 39 weeks at 45 min a day · all six skills · free");
+assert.equal(VS.msg("Weeks {a}–{b} · more {skill}", { a: 1, b: 10, skill: "listening" }), "Weeks 1–10 · more listening");
 
 /* ── Arabic mode ─────────────────────────────────────────────────────── */
 assert.equal(VS.setLang("ar"), "ar");
@@ -296,6 +301,14 @@ assert.equal(
   }),
   'الكلمتان اللتان تخلط بينهما، مثل <span lang="en" dir="ltr">affect</span> و<span lang="en" dir="ltr">effect</span> أو <span lang="en" dir="ltr">borrow</span> و<span lang="en" dir="ltr">lend</span>.');
 assert.equal(VS.msg("Remove “{word}” from your wallet", { word: "borrow" }), "أزل «borrow» من محفظتك");
+// Paths chrome in Arabic: whole-sentence order, uiCount agreement, LTR codes.
+assert.equal(VS.msg("Recommended · your level is {level}", { level: "B1" }), "موصى به · مستواك B1");
+assert.equal(VS.msg("{title} roadmap", { title: VS.t("Upper-intermediate") }), "مسار فوق المتوسط");
+assert.equal(VS.msg("About {weeks} at 45 min a day · all six skills · free", { weeks: VS.uiCount(39, "week") }), "حوالي 39 أسبوع عند 45 دقيقة يوميًا · كل المهارات الست · مجاني");
+assert.equal(VS.msg("About {weeks} at 45 min a day · all six skills · free", { weeks: VS.uiCount(5, "week") }), "حوالي 5 أسابيع عند 45 دقيقة يوميًا · كل المهارات الست · مجاني");
+assert.equal(VS.t("30, 45 or 60 minutes a day. The plan shows your weeks and finish date."), "30 أو 45 أو 60 دقيقة يوميًا. وستعرض الخطة عدد الأسابيع وتاريخ الانتهاء.");
+assert.equal(VS.msg("{n} min", { n: 45 }), "45 دقيقة");
+assert.equal(VS.uiCount(266, "session"), "266 جلسة");
 // Calques flagged by the PR audit are gone from the touched entries.
 assert.equal(messages["All done"], "تم كل شيء");
 assert.ok(!messages["Nothing due"].includes("مستحقة"));

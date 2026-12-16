@@ -127,4 +127,11 @@ renders them from `app/favicon.svg`). `tools/build.py` writes `sw.js` from
 `app/sw.template.js` with the exact list of files to keep offline, fonts
 and the PDF maker included. Pages load network-first;
 versioned styles and scripts load cache-first. The service worker only runs
-over http(s); opened as a file the app works without it.
+over http(s); opened as a file the app works without it. While the app runs
+uninstalled in a browser on a phone or tablet, a permanent install bar sits
+above the dock with no close button (`shell-install.js`, founder ruling
+2026-12-16): it leaves only when the app is installed or opened standalone,
+or on a large fine-pointer screen (≥1024px), and it yields while an
+activity, the card studio, the AI review bar or a focused field owns the
+foot. It is a non-modal region, so the page behind it stays operable and
+the manual install instructions in the bar remain followable.

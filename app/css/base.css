@@ -80,7 +80,7 @@ html[lang="ar"] body { font-family: var(--font-arabic); letter-spacing: 0; }
    label class that renders translated UI copy, not English practice
    text — .spell-diff and the spell inputs are English content and keep
    their tracking). Arabic letters join; tracked-out Arabic disconnects. */
-:root[lang="ar"] :is(.summary-kicker, .install-nudge-kicker, .toast-stamp,
+:root[lang="ar"] :is(.summary-kicker, .toast-stamp,
   .nav-group-title, .match-cols-head, .home-kicker, .home-today-title,
   .home-step-state, .home-strip-kicker, .home-wotd-label, .learn-kicker,
   .learn-prompt-label, .learn-label, .lib-table-head, .you-stat-label,

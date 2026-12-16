@@ -334,6 +334,7 @@
   --nav-card-edge: transparent;/* night: a hairline so the card reads on black */
   --dock-h: 60px;              /* phones; 64px from 600 (below) */
   --dock-clear: calc(var(--dock-h) + 18px + env(safe-area-inset-bottom));
+  --install-clear: 148px;       /* first-paint fallback for the foot room the persistent install bar reserves (shell-install.js measures its live height over this) */
   /* Right-rail widths on two-column screens: :root defaults are the
      narrow values; the 1024 overrides below retune them once the labelled
      rail takes its 240px (main columns keep their measure). */

@@ -18,7 +18,10 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   "nothing honest to say", never an empty field for the AI to fill.
 - Copy is never a dead end: Clipboard API, then the selection fallback, then
   a manual sheet with the prompt selected plus Try again. Nothing writes
-  into the learner's answer box. The install invitation never appears here.
+  into the learner's answer box. The permanent install bar (2026-12-16)
+  appears here as everywhere else, except over the AI review bar and
+  past the AI flow's first step, where the wizard's own actions own
+  the foot.
 ### The wallet (`#/wallet`)
 
 Rebuilt 2026-12-13 (screen rebuild item 6) as one page, not a stack of

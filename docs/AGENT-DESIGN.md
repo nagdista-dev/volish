@@ -104,8 +104,13 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
   so no screen is a dead end.
 - Confirmations use the shared `.confirm` sheet (title names the exact
   scope; red only at the final button). Never `confirm()`/`alert()`.
-- Toasts, the update bar and the install invitation float above navigation,
-  never over a primary button, and never inside an activity or on Add.
+- Toasts and the update bar float above navigation, never over a primary
+  button. The install bar is permanent while the app runs uninstalled in
+  a browser on a phone or tablet (founder ruling 2026-12-16): no close
+  button, its height reserved at the page foot, gone only on a large
+  fine-pointer screen (≥1024px), when installed/standalone, and while an
+  activity, the card studio, the AI review bar or a focused field owns
+  the foot.
 
 ## Accessibility and motion
 

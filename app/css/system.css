@@ -61,7 +61,7 @@ html[data-modality="pointer"] .votube-card:has(> .votube-card-link:focus-visible
 
 /* ── Less motion means no entrance at all ───────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .view-enter, .enter, .learn-sheet, .summary, .toast, .toast-stamp, .sheet { animation: none !important; transition: none !important; }
+  .view-enter, .enter, .learn-sheet, .summary, .toast, .toast-stamp, .sheet, .install-nudge { animation: none !important; transition: none !important; }
 }
 
 /* ── One stacking order ─────────────────────────────────────────── */
@@ -86,6 +86,7 @@ html[data-modality="pointer"] .votube-card:has(> .votube-card-link:focus-visible
   /* The toast card keeps a visible edge and a readable primary action when
      the system repaints every fill (mirrors the raised-Add pattern above). */
   .toast { border: 1px solid CanvasText; }
+  .install-nudge { border-color: CanvasText; }
   .toast-stamp { border-color: CanvasText; }
   .toast-action-primary { forced-color-adjust: none; background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; }
   /* The margin keeps its current place visible when the system flattens

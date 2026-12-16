@@ -4,44 +4,63 @@
    load order preserved (see tools/build.py STYLES). */
 
 /* ── Overlays ──────────────────────────────────────────────────── */
-/* Install invitation: a bottom sheet above the thumb bar. It appears on
-   every visit while the app is not installed; "Not now" only puts it away
-   until the next launch. It is modal on purpose: the page behind it dims,
-   so the one decision on screen is whether to install. Hidden on wide
-   fine-pointer screens, where the browser's own install affordance lives. */
+/* Install bar: permanent on phones and tablets (founder ruling
+   2026-12-16). While VOLISH runs in a browser — not installed, not
+   standalone — the bar sits above the dock on every screen with no
+   close button; installing is the only way it leaves. Non-modal on
+   purpose: the page stays operable (no focus trap, Settings stays
+   reachable where no install prompt exists), and the page foot
+   reserves its height (--install-clear) so it never covers a
+   primary action. Hidden only on wide fine-pointer screens
+   (≥1024px, where the browser's own install affordance lives),
+   where another bar owns the foot (an activity's answers, the
+   studio's export bar, the AI review bar), and while a field is
+   focused (the keyboard owns the foot then). A region, not a live
+   region: persistent chrome is met in the tab order, never
+   announced over the lesson. */
 .install-nudge {
   position: fixed; top: auto; z-index: var(--z-float); inset-inline: var(--s-3);
   bottom: calc(var(--dock-clear) + var(--s-2));
   width: min(var(--sheet-narrow), calc(100vw - 24px));
   margin-inline: auto;
-  padding: 14px var(--s-4) var(--s-4);
+  display: flex; align-items: center; gap: var(--s-3);
+  padding: var(--s-3);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background: var(--surface); color: var(--ink);
   box-shadow: var(--shadow-2);
   animation: nudge-in var(--base) var(--ease) both;
 }
-.install-nudge::backdrop { background: var(--scrim); }
 @keyframes nudge-in { from { opacity: 0; transform: translateY(10px); } }
-.install-nudge.is-off { animation: none; opacity: 0; transform: translateY(6px); transition: opacity var(--fast), transform var(--fast); }
-@media (min-width: 600px) and (pointer: fine) { .install-nudge { display: none; } }
-.install-nudge-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 11px; }
+@media (min-width: 1024px) and (pointer: fine) { .install-nudge { display: none; } }
+body:has(.activity) .install-nudge,
+body:has(.studio-canvas) .install-nudge,
+body:has(.ai-add-bar) .install-nudge,
+body:has(input:focus, textarea:focus, select:focus) .install-nudge { display: none; }
+/* The foot reserves the bar while it is up (browse/read pages; an
+   activity keeps its own reserve and the bar is gone there), so the
+   last control scrolls clear of it and focused elements are never
+   obscured by it. */
+@media (max-width: 1023px) {
+  html:has(body[data-mode="browse"]):has(.install-nudge):not(:has(.studio-canvas)):not(:has(.ai-add-bar)) main[data-view],
+  html:has(body[data-mode="read"]):has(.install-nudge) main[data-view] {
+    padding-bottom: calc(var(--dock-clear) + var(--install-clear));
+  }
+  html:has(body[data-mode="browse"]):has(.install-nudge):not(:has(.studio-canvas)):not(:has(.ai-add-bar)),
+  html:has(body[data-mode="read"]):has(.install-nudge) {
+    scroll-padding-bottom: calc(var(--dock-clear) + var(--install-clear));
+  }
+}
 .install-nudge-ico {
-  display: grid; place-items: center; width: 42px; height: 42px; flex: none;
+  display: grid; place-items: center; width: var(--tap); height: var(--tap); flex: none;
   border-radius: var(--r-lg); background: var(--surface-2);
 }
-.install-nudge-ico .brand-mark { width: 42px; height: 42px; border-radius: var(--r-sm); }
-.install-nudge-copy { min-width: 0; }
-.install-nudge-kicker {
-  font-size: var(--text-xs); font-weight: 700; letter-spacing: var(--track-caps);
-  text-transform: uppercase; color: var(--ink-3); line-height: var(--lh-tight);
-}
+.install-nudge-ico .brand-mark { width: var(--tap); height: var(--tap); border-radius: var(--r-sm); }
+.install-nudge-copy { flex: 1; min-width: 0; }
 .install-nudge-title { font-family: var(--font-body); font-weight: 600; font-size: var(--text-md); line-height: var(--lh-tight); }
-.install-nudge-text { margin-top: var(--s-2); color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal); }
-.install-nudge-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3); }
-.install-nudge-actions .btn { flex: 1 1 auto; }
-.install-nudge-actions .btn-primary { flex-grow: 1.4; }
-@media (max-width: 599px) { .install-nudge { padding: var(--s-3) 14px 14px; } }
+.install-nudge-text { margin-top: var(--s-1); color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-compact); }
+.install-nudge .btn { flex: none; white-space: nowrap; }
+@media (max-width: 599px) { .install-nudge-ico { display: none; } }
 
 /* Toast / notification card (core/vs.js VS.toast + VS.notify): the study-desk
    card. #toast itself is the card (role=region, NOT a live region — the

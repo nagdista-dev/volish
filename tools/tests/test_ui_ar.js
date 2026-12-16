@@ -185,6 +185,7 @@ for (const k of ["Sense (to tell two meanings apart)", "IPA", "Similar words",
   "What a native speaker says", "One short line — the rule, in English",
   "Nothing changes until you press Save.", "— optional; the AI often writes one"])
   assert.equal(VS.t(k), k, k);
+assert.equal(VS.msg("Reset “{word}” to new?", { word: "copacetic" }), "Reset “copacetic” to new?");
 // Status labels outside the tabs (library table row, wordRow, word-page
 // meta in views/shared.js; the Library empty-state noun; print source seg):
 // the same tab keys through VS.t, English identity.
@@ -723,6 +724,7 @@ for (const [k, v] of [
   ["Nothing changes until you press Save.", "لا يتغيّر شيء حتى تضغط حفظ."],
   ["— optional; the AI often writes one", "— اختياري؛ الذكاء الاصطناعي يكتبه غالبًا"],
 ]) assert.equal(VS.t(k), v, k);
+assert.equal(VS.msg("Reset “{word}” to new?", { word: "copacetic" }), "إعادة ضبط «copacetic» إلى جديد؟");
 // The rest page's spaced-days paragraph is a static quasi: markup rewrites it.
 assert.deepEqual(
   chunks(['<p class="hint">Each word you learn comes back on day 1, 3, 7, 14, 30 and 60, just before you would forget it. Remember it and it waits longer; forget it and it comes back tomorrow.</p>']),

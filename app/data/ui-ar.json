@@ -2346,6 +2346,7 @@
   "{count} filled in — check them, then Save.": "أُكملت {count} — راجعها، ثم احفظ.",
   "Changed to “{word}”. Filling in its meaning…": "تغيّرت إلى «{word}». جارٍ إكمال معناها…",
   "“{word}” reset to new.": "أُعيد ضبط «{word}» كجديدة.",
+  "Reset “{word}” to new?": "إعادة ضبط «{word}» إلى جديد؟",
   "Saved — {w} × {h} PNG.": "حُفظت — {w} × {h} PNG.",
   "Your keyboard is in Arabic — read as “{typed}”. Switch it to English next time.": "لوحة مفاتيحك بالعربية — قُرئت «{typed}». بدّلها للإنجليزية في المرة القادمة.",
   "This resource link is being added. Search \"{name}\" to open it free today.": "جارٍ إضافة رابط هذا المورد. ابحث عن «{name}» لفتحه مجانًا اليوم.",

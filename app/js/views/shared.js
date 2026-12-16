@@ -1525,7 +1525,7 @@
     const w = VS.byId[id];
     if (!w) return;
     const yes = await VS.confirm({
-      title: `Reset “${w.word}” to new?`,
+      title: VS.msg("Reset “{word}” to new?", { word: w.word }),
       body: "Its recall schedule starts again from the first day. Notes and sentences are kept.",
       confirmLabel: "Reset to new",
     });

@@ -168,10 +168,12 @@
 .word-menu-text small { display: block; font-size: var(--text-xs); color: var(--ink-3); line-height: var(--lh-145); }
 .word-menu-panel .btn { justify-content: flex-start; }
 /* Delete is a quiet row among its neighbours: ink, never red, until the
-   final confirm spends the colour. */
+   final confirm spends the colour. Stretched full-width like them — the
+   boxed .btn-danger-quiet door (justify-self: start) belongs outside menus. */
 .word-menu-panel .btn-danger-quiet,
 .word-menu-danger {
-  background: transparent; border-color: transparent; color: var(--ink-2);
+  justify-self: stretch;
+  background: transparent; border-color: transparent; color: var(--ink);
 }
 @media (hover: hover) {
   .word-menu-panel .btn-danger-quiet:hover,

@@ -176,7 +176,7 @@
   const plan = (stages) => html`
     <ol class="practice-plan" aria-label="Today's plan">
       ${stages.map((s, i) => html`
-        <li class="practice-stage is-${s.state}" ${s.state === "now" ? VS.raw('aria-current="step"') : ""}>
+        <li class="practice-stage is-${s.state}" style="--i:${i}" ${s.state === "now" ? VS.raw('aria-current="step"') : ""}>
           <span class="practice-stage-node" aria-hidden="true">${s.state === "done" ? icon("check", "icon-sm") : i + 1}</span>
           <span class="practice-stage-copy">
             <span class="practice-stage-label">${VS.t(s.label)}<span class="sr-only">, ${VS.t(STAGE_STATE[s.state])}</span></span>
@@ -185,8 +185,8 @@
         </li>`)}
     </ol>`;
 
-  const modeTile = (m) => html`
-    <a class="practice-tile${m.now ? " is-next" : ""}" href="${m.href}" aria-label="${VS.t(m.label)}, ${VS.t(m.status)}">
+  const modeTile = (m, i) => html`
+    <a class="practice-tile${m.now ? " is-next" : ""}" style="--i:${i || 0}" href="${m.href}" aria-label="${VS.t(m.label)}, ${VS.t(m.status)}">
       <span class="practice-ico" aria-hidden="true">${icon(m.icon)}</span>
       <span class="practice-copy">
         <span class="practice-title">${VS.t(m.label)}</span>
@@ -231,7 +231,7 @@
     <header class="page-head practice-head">
       <div class="page-head-copy">
         <h1 id="practiceTitle" tabindex="-1">Practice</h1>
-        ${d.words ? html`<p class="page-desc"><b>${VS.msg("{due} due · {new} left today", { due: VS.uiCount(d.due, "word"), new: VS.uiCount(d.learnToday, "new word") })}</b></p>` : ""}
+        ${d.words ? html`<p class="page-desc">${VS.raw(VS.msg("{due} due · {new} left today", { due: "<b>" + VS.escape(VS.uiCount(d.due, "word")) + "</b>", new: "<b>" + VS.escape(VS.uiCount(d.learnToday, "new word")) + "</b>" }))}</p>` : ""}
       </div>
     </header>`;
 
@@ -276,7 +276,7 @@
         <p class="hint practice-sec-hint">${VS.t(isToday
           ? "The words you recalled or learned today. Pick any activity."
           : "Every word you have. Pick any activity.")}</p>
-        <div class="practice-grid">${d.modes.map(modeTile)}</div>
+        <div class="practice-grid">${d.modes.map((m, i) => modeTile(m, i))}</div>
       </section>`;
   };
 

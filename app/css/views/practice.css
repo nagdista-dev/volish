@@ -124,6 +124,14 @@
 @media (min-width: 600px) {
   .practice-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
 }
+/* A lone last tile spans its row instead of leaving a hole beside it
+   (the Home doors' rule): five tiles on a phone, four at three
+   columns; five at three columns leaves the last tile spanning two. */
+.practice-grid:has(> :nth-child(5)) > :last-child { grid-column: 1 / -1; }
+@media (min-width: 600px) {
+  .practice-grid:has(> :nth-child(4)):not(:has(> :nth-child(5))) > :last-child { grid-column: 1 / -1; }
+  .practice-grid:has(> :nth-child(5)) > :last-child { grid-column: span 2; }
+}
 /* Tiles: a neutral --surface-3 square with a --brand stroke icon —
    never a pale blue fill. Pressed tiles sink 1.5%, like every tile. */
 .practice-tile {

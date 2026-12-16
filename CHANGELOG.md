@@ -46,6 +46,10 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- Practice settles in sequence: the plan marks land in order, the next
+  step's count draws its highlighter, and the mode tiles settle as one
+  grid. A lone last tile spans its row instead of leaving a hole, and
+  the head line bolds only its counts.
 - One pick, one card, one numbered marker: Wallet's labelled selects
   (Show, Sort, Saves to), Library's Sort field, the Wallet keep panel
   and bulk bar, and the first-time numbered markers now share the same

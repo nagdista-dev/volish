@@ -26,6 +26,7 @@
 .feedback .mark,
 .summary-title .mark,
 .home-stage h1 .mark,
+.practice-sentence .mark,
 .system-code .mark {
   animation: mark-draw var(--draw) var(--ease) var(--fast) both;
   background-repeat: no-repeat; background-size: 100% 100%;
@@ -83,6 +84,16 @@ main[data-view] > .view-enter { animation-name: screen-in; animation-duration: v
    pulse (wallet.css) owns it alone. */
 .view-enter .wallet-slip:not(.is-new) {
   animation: screen-in var(--base) var(--ease) backwards;
+  animation-delay: calc(min(var(--i, 0), 8) * 40ms);
+}
+/* Practice: the plan's marks land in order and the mode tiles settle
+   as one grid getting ready — capped staggers, under a second. */
+.view-enter .practice-stage-node {
+  animation: badge-soft var(--base) var(--ease) backwards;
+  animation-delay: calc(min(var(--i, 0), 2) * 40ms);
+}
+.view-enter .practice-tile {
+  animation: view-in var(--base) var(--ease) backwards;
   animation-delay: calc(min(var(--i, 0), 8) * 40ms);
 }
 .milestone-hit { animation: badge-soft var(--base) var(--ease) backwards; }

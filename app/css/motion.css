@@ -77,6 +77,14 @@ main[data-view] > .view-enter { animation-name: screen-in; animation-duration: v
   animation: view-in var(--base) var(--ease) backwards;
   animation-delay: calc(min(var(--i, 0), 8) * 40ms);
 }
+/* Wallet slips settle on arrival, opacity only (the page's motion
+   contract in wallet-page.md): floored at .4 by screen-in, capped
+   stagger, and never over a just-saved slip, whose own background
+   pulse (wallet.css) owns it alone. */
+.view-enter .wallet-slip:not(.is-new) {
+  animation: screen-in var(--base) var(--ease) backwards;
+  animation-delay: calc(min(var(--i, 0), 8) * 40ms);
+}
 .milestone-hit { animation: badge-soft var(--base) var(--ease) backwards; }
 
 /* A fresh question settles in once, as one piece; the options come with it.

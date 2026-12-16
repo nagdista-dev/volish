@@ -21,7 +21,7 @@ from websockets.sync.client import connect
 
 ROOT = Path(__file__).resolve().parent.parent
 PORT, DBG = 8971, 9371
-WIDTHS = [(360, 740), (390, 844), (768, 1024), (1280, 900), (1600, 900)]
+WIDTHS = [(360, 740), (390, 844), (768, 1024), (1024, 800), (1280, 900), (1600, 900)]
 
 SCREENS = {
     "home": "#/", "today": "#/today", "practice": "#/practice",

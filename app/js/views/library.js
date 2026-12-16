@@ -444,7 +444,7 @@
             <div data-lib-chips>${chips()}</div>
             <div class="lib-summary">
               <p class="lib-count" id="libCount">${countText(words())}</p>
-              <label class="lib-sort-field"><span>Sort</span>
+              <label class="pick lib-sort-field"><span>Sort</span>
                 <select data-filter="sort" aria-label="Sort the list">
                   ${Object.entries(SORT_LABELS).map(([v, l]) => html`<option value="${v}" ${f.sort === v ? VS.raw("selected") : ""}>${VS.t(l)}</option>`)}
                 </select>

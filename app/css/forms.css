@@ -255,3 +255,20 @@
   color: var(--ink-2); pointer-events: none;
 }
 .field-select-chev .icon { width: var(--icon-sm); height: var(--icon-sm); }
+
+/* ── Labelled pick (Library Sort; Wallet Show, Sort and Saves to) ──
+   The words for the setting, then the native select, in one bordered
+   pill at tap height — distinct from .field-select above, which is a
+   full first-run field. The shared wrapper and select reset live
+   here; each view keeps only its label type, padding and select
+   sizing on its modifier class (.lib-sort-field, .wallet-pick). */
+.pick {
+  display: inline-flex; align-items: center; gap: var(--s-15); min-width: 0;
+  min-height: var(--tap); border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--surface); white-space: nowrap;
+}
+.pick:focus-within { border-color: var(--brand); }
+.pick select {
+  border: 0; background: transparent; color: var(--ink);
+  font-weight: 600; line-height: var(--lh-normal); cursor: pointer;
+}

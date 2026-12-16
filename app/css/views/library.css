@@ -125,23 +125,20 @@
   margin: 0; color: var(--ink-2); font-size: var(--text-sm); font-weight: 500;
 }
 .lib-count b { color: var(--ink); font-weight: 700; }
+/* The shared .pick wrapper (forms.css) at this page's label type. */
 .lib-sort-field {
-  display: inline-flex; align-items: center; gap: var(--s-15); min-width: 0;
-  min-height: var(--tap); padding: 0 var(--s-2) 0 var(--s-3);
-  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
-  color: var(--ink-3); font-size: var(--text-xs); font-weight: 600; white-space: nowrap;
+  padding: 0 var(--s-2) 0 var(--s-3);
+  color: var(--ink-3); font-size: var(--text-xs); font-weight: 600;
   transition: border-color var(--fast);
 }
 .lib-sort-field > span { line-height: var(--lh-none); }
 @media (hover: hover) {
   .lib-sort-field:hover { border-color: var(--line-strong); }
 }
-.lib-sort-field:focus-within { border-color: var(--brand); }
 .lib-sort-field:has(select:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
 .lib-sort-field select {
-  min-width: 0; max-width: 12rem; border: 0; border-radius: var(--r-sm); background: transparent;
-  color: var(--ink); font-size: max(16px, var(--text-sm)); font-weight: 600; line-height: var(--lh-normal);
-  cursor: pointer;
+  min-width: 0; max-width: 12rem; border-radius: var(--r-sm);
+  font-size: max(16px, var(--text-sm));
 }
 .lib-sort-field select:focus-visible { outline: none; }
 /* The wrapper is a grid item: without this it refuses to shrink below its

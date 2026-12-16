@@ -54,7 +54,7 @@ pairs) load on demand with their screens.
 | `shell.css` | layout containers, the practice-desk slab, nav rail + dock, `.brand` lockup, `.icon` sizes (`--icon-*`) |
 | `components.css` | buttons, `.card`/`.study-surface`, `.chip`, `.badge`, switches, level picker (card+rail), summary/feedback, word rows, `.tag`, `.step-n`, small parts |
 | `overlays.css` | sheets (incl. the study-reminder sheet), scrims, toasts, confirm, the settings page, sound traps, entrance |
-| `forms.css` | fields, `.field-select`, checkboxes, touch sizing, tap-words; the selection bar (`.sel-bar`, the one `--z-sheet` use) |
+| `forms.css` | fields, `.field-select`, `.pick` (the labelled select both Library and Wallet compose), checkboxes, touch sizing, tap-words; the selection bar (`.sel-bar`, the one `--z-sheet` use) |
 | `word-bits.css` | usage traps, memory marks, stress, frequency labels (the sound-trap base `.traps` lives in overlays.css) |
 | `ai-bits.css` | Fill-it-in-with-AI pieces (provider tiles read `--provider-*`), `.me-chip` level chip |
 | `profile-sheet.css` | Your level & Arabic sheet: tabs, dialect list/search/regions, level bands + description (the rail itself is in components.css) |

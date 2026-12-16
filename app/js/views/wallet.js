@@ -281,14 +281,14 @@
       the tick leads the row and the doors step back, so a tap on the row
       is never a surprise. No index number and no copy button: neither
       helped anyone decide what to do with the word. */
-  function slip(e) {
+  function slip(e, i) {
     const lead = sourceLead(e.kind);
     const from = e.source ? html`${lead} <b ${arNameAttrs(e.source)}>${e.kind === "shared" ? e.source : VS.cap(e.source)}</b>` : "";
     const isArabic = VS.isArabicTyping(e.word);
     const inName = folderName(e.folder);
     const picked = st.selIds.has(e.id);
     return html`
-      <li class="wallet-slip ${isArabic ? "is-arabic" : ""} ${picked ? "is-picked" : ""}" data-id="${e.id}">
+      <li class="wallet-slip ${isArabic ? "is-arabic" : ""} ${picked ? "is-picked" : ""}" data-id="${e.id}" style="--i:${i || 0}">
         ${st.selecting ? html`<label class="wallet-select-label"><input type="checkbox" class="wallet-select" data-id="${e.id}"
           aria-label="${VS.msg("Select “{word}”", { word: e.word })}" ${picked ? VS.raw("checked") : ""}></label>` : ""}
         <div class="wallet-slip-body">
@@ -351,10 +351,11 @@
      clamp is not actually cutting anything at this width/text size, so a
      short sentence never promises a reveal that changes nothing — and a
      sentence clamped at any width always has its way back. Slips hidden
-     by search report zero heights and are left alone (filter() re-runs
-     this after showing them again). */
+     by search are skipped outright, before any measuring (filter()
+     re-runs this after showing them again). */
   function tidySentenceToggles(rootEl) {
     (rootEl || document).querySelectorAll(".wallet-slip").forEach((li) => {
+      if (li.hidden) return;
       const quote = li.querySelector(".wallet-sentence");
       const toggle = li.querySelector(".wallet-sentence-toggle");
       if (!quote || !toggle || li.classList.contains("is-open")) return;
@@ -395,7 +396,10 @@
     root.querySelectorAll("[data-action='wallet-search-clear']").forEach((b) => { b.hidden = !st.q; });
     const count = root.querySelector(".wallet-count");
     if (count) {
-      const folderList = snapshot().list;
+      /* Lengths only, from the map already built above: snapshot() would
+         re-read and purge the store on every keystroke, and render() has
+         already purged (its next snapshot prunes the tick set as usual). */
+      const folderList = Object.values(byId).filter((e) => st.folder === "all" || e.folder === st.folder);
       const denom = st.qf !== "all" ? computeViewList(folderList).length : folderList.length;
       count.textContent = (q || st.qf !== "all") ? VS.msg("{shown} of {total}", { shown, total: denom }) : "";
     }
@@ -416,7 +420,7 @@
     const nSel = st.selIds.size;
     const off = nSel ? "" : VS.raw("disabled");
     return html`
-      <div class="wallet-bulkbar" role="region" aria-label="Selected words">
+      <div class="card wallet-bulkbar" role="region" aria-label="Selected words">
         <p class="wallet-bulk-count" aria-live="polite">${nSel ? html`<b>${nSel}</b> selected` : "Tick the words you want"}</p>
         <div class="wallet-bulk-actions">
           ${VS.autofill.enabled() ? html`<button class="btn btn-tonal" type="button" data-action="wallet-bulk-add" ${off}>${icon("plus", "icon-sm")}<span>Add to words</span></button>` : ""}
@@ -860,7 +864,7 @@
           </header>
 
           <div class="wallet-desk">
-          <form class="wallet-keep" data-form="wallet-keep" autocomplete="off" novalidate>
+          <form class="card wallet-keep" data-form="wallet-keep" autocomplete="off" novalidate>
             <label class="wallet-keep-label" for="walletKeepWord">Keep a word for later</label>
             <div class="wallet-keep-row">
               <span class="field wallet-keep-field">
@@ -873,7 +877,7 @@
               <label class="field wallet-keep-sentence"><span class="sr-only">Where you met it (optional)</span>
                 <textarea name="sentence" rows="2" dir="auto" maxlength="300" placeholder="The sentence where you met it (optional)">${st.draftSentence}</textarea></label>` : ""}
             <div class="wallet-keep-foot">
-              <label class="wallet-dest"><span>Saves to</span>
+              <label class="pick wallet-dest"><span>Saves to</span>
                 <select data-wallet-dest>
                   ${folders().map((f) => html`<option value="${f.id}" dir="auto" ${VS.isArabicTyping(folderName(f.id)) ? VS.raw('lang="ar"') : ""} ${f.id === effDest ? VS.raw("selected") : ""}>${folderName(f.id)}</option>`)}
                 </select></label>
@@ -903,11 +907,11 @@
                     <button class="icon-btn wallet-search-clear" type="button" data-action="wallet-search-clear" aria-label="Clear search" title="Clear search" ${st.q ? "" : VS.raw("hidden")}>${icon("x", "icon-sm")}</button></label>
                 <div class="wallet-tools">
                   <div class="wallet-tools-row">
-                    <label class="wallet-pick"><span class="wallet-pick-label">Show:</span>
+                    <label class="pick wallet-pick"><span class="wallet-pick-label">Show:</span>
                       <select data-wallet-qf>
                         ${QF_DEFS.map(([key, label]) => html`<option value="${key}" ${st.qf === key ? VS.raw("selected") : ""}>${VS.t(label)} (${qCounts[key]})</option>`)}
                       </select></label>
-                    <label class="wallet-pick"><span class="wallet-pick-label">Sort:</span>
+                    <label class="pick wallet-pick"><span class="wallet-pick-label">Sort:</span>
                       <select data-wallet-sort>
                         <option value="new" ${st.sort === "new" ? VS.raw("selected") : ""}>Newest</option>
                         <option value="old" ${st.sort === "old" ? VS.raw("selected") : ""}>Oldest</option>
@@ -921,7 +925,7 @@
                     ${st.selecting && view.length ? html`<button class="link-btn wallet-select-shown" type="button" data-action="wallet-select-shown" aria-pressed="${allViewSel ? "true" : "false"}">${allViewSel ? "Clear selection" : "Select all shown"}</button>` : ""}
                   </div>
                 </div>` : ""}
-              <ol class="wallet-slip-list">${view.map((e) => slip(e))}</ol>
+              <ol class="wallet-slip-list">${view.map((e, i) => slip(e, i))}</ol>
               <div class="wallet-none" ${view.length ? VS.raw("hidden") : ""}>
                 <p class="wallet-none-msg"><span class="wallet-none-termwrap" ${st.q ? "" : VS.raw("hidden")}>${inAll ? VS.t("Nothing in your wallet") : html`Nothing in <b ${arNameAttrs(name)}>${name}</b>`} matches “<b data-wallet-q-term></b>”.</span><span class="wallet-none-filterwrap" ${st.q ? VS.raw("hidden") : ""}>No word here matches what you chose to show.</span></p>
                 <div class="wallet-none-actions"><button class="btn btn-quiet wallet-none-btn" type="button" data-action="wallet-search-clear" ${st.q ? "" : VS.raw("hidden")}>Clear search</button><button class="btn wallet-none-btn" type="button" data-action="wallet-show-all">Show all words</button></div>
@@ -937,9 +941,9 @@
             <section class="wallet-start" aria-labelledby="walletStartTitle">
               <h2 id="walletStartTitle">Three ways a word lands here</h2>
               <ol class="wallet-ways">
-                <li><b>Type it above.</b> A word you heard, read or need, in English or Arabic.</li>
-                <li><b>Keep it while you read.</b> Tap a word in an article, then choose Keep in wallet. Its sentence comes with it.</li>
-                <li><b>Open a friend's link.</b> Words a friend shares with you land in Shared.</li>
+                <li><span class="step-n" aria-hidden="true">1</span><span><b>Type it above.</b> A word you heard, read or need, in English or Arabic.</span></li>
+                <li><span class="step-n" aria-hidden="true">2</span><span><b>Keep it while you read.</b> Tap a word in an article, then choose Keep in wallet. Its sentence comes with it.</span></li>
+                <li><span class="step-n" aria-hidden="true">3</span><span><b>Open a friend's link.</b> Words a friend shares with you land in Shared.</span></li>
               </ol>
               <a class="btn" href="#/articles">${icon("book", "icon-sm")}<span>Read an article</span></a>
             </section>`

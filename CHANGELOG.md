@@ -46,6 +46,16 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- One pick, one card, one numbered marker: Wallet's labelled selects
+  (Show, Sort, Saves to), Library's Sort field, the Wallet keep panel
+  and bulk bar, and the first-time numbered markers now share the same
+  components instead of parallel copies — same measured sizes, kept in
+  one place where they cannot drift apart.
+- Wallet settles in sequence: kept words fade in order on arrival
+  (opacity only, still under reduced motion), the bulk Make-with-AI
+  sits beside the title it acts on at desktop width, the Show and Sort
+  picks share one width, and searching no longer re-reads the whole
+  wallet behind the scenes on every keystroke.
 - Home settles in stages: the stage highlighter now draws itself, today's
   plan marks land in order, the week bars rise from their base and the
   doors and newest words settle once on arrival — all still, under

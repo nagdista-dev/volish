@@ -108,7 +108,9 @@ and an Auto-fill definition paints in when it arrives.
 
 Touch targets are ≥44px (`--tap`); the tick glyphs themselves sit inside
 44px labels / 48px rows. Motion is token durations, opacity/background
-only, and collapses under `prefers-reduced-motion`.
+only (slips settle in on arrival from the .4 floor, capped stagger —
+`.view-enter .wallet-slip` in motion.css), and collapses under
+`prefers-reduced-motion`.
 
 ## Audit findings kept as decisions (2026-12-16)
 
@@ -169,13 +171,15 @@ only, and collapses under `prefers-reduced-motion`.
   the island reset still applies wherever nothing more specific speaks.
   Verified on Wallet plus the neighbouring screens by
   `tools/type_measure.py --check`.
-- **Known debt, deliberately not churned:** `.wallet-keep` parallels
-  `.card`, `.wallet-dest/.wallet-pick` parallel the labelled selects,
-  `.wallet-ways li::before` parallels `.step-n`, and the bulk bar
-  parallels `.sel-bar`. Composing them blind would change rendered
-  padding/look with no seeded screenshot baseline for the composed forms;
-  they are token-clean parallel forms today. Revisit only with a
-  before/after screenshot pass (see Verification below).
+- **Parallel forms composed (2026-12-16 unification):** the keep panel
+  and the bulk bar wear `.card` for their surface (the bulk bar keeps
+  its deeper shadow); the labelled selects share one `.pick` wrapper in
+  `forms.css` — Library's Sort field and Wallet's picks are modifiers
+  keeping their measured label type, padding and select floors; the
+  first-time ways markers are the shared `.step-n` in this page's pill
+  variant. Verified against seeded before/after screenshots (empty
+  page, list, select mode at 390/768/1024/1280) plus the type gate at
+  every width — the composed forms render identically.
 - **Follow-ups (not shipped):** first-folder creation from the
   first-time page (folder nav is hidden at zero words by design);
   a bulk Add route with Auto-fill off; composing the parallel shared

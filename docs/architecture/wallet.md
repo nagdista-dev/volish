@@ -56,7 +56,7 @@ sheet are body-level native dialogs so a re-render behind them does not close
 them; the folder sheet stays open while `VS.confirm` deletes a folder.
 
 **The page (rebuilt 2026-12-13, screen rebuild item 6).** `render()` draws
-the shared page head, the keep line (`.wallet-keep`, no card), the folder
+the shared page head, the keep line (`.card.wallet-keep`), the folder
 `.chip-row`, then `.wallet-slips`: the tools (`.wallet-tools`: search, the
 `data-wallet-qf` Show select, the `data-wallet-sort` Sort select and the
 Select toggle) only when the folder holds two words or more, the ruled

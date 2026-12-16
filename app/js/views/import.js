@@ -572,7 +572,7 @@
               <a class="add-row" href="#/library?q=${encodeURIComponent(w.word)}">
                 <span class="add-row-main">
                   <b class="add-row-word" lang="en">${VS.cap(w.word)}</b>
-                  <small class="add-row-meta">${meta || "Word"}</small>
+                  <small class="add-row-meta">${meta || VS.t("Word")}</small>
                 </span>
                 <span class="badge">${VS.t(state)}</span>
                 <span class="add-row-chev" aria-hidden="true">${icon("chevron-right", "icon-sm")}</span>
@@ -582,7 +582,7 @@
         </ul>
         ${VS.newLeftToday() && VS.store.newWords().length ? html`
           <div class="add-learn-row">
-            <a class="btn btn-tonal" href="#/new/cards">${icon("cards", "icon-sm")} Learn the new ones</a>
+            <a class="btn btn-tonal" href="#/new/cards">${icon("cards", "icon-sm")} ${VS.t("Learn the new ones")}</a>
           </div>` : ""}
       </section>`;
   }

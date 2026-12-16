@@ -149,11 +149,11 @@
       st.ready = true;
       st.error = "";
       paintPreview();
-      setStatus("Preview ready.");
+      setStatus(VS.t("Preview ready."));
     } catch (err) {
       if (s !== st || st.token !== token) return;
       st.ready = false;
-      st.error = (err && err.message) || "The card couldn't be drawn. Reload the app and try again.";
+      st.error = (err && err.message) || VS.t("The card couldn't be drawn. Reload the app and try again.");
       showError();
     }
   }
@@ -215,7 +215,9 @@
     if (size) size.textContent = `${F.w} × ${F.h}`;
     const summary = stageEl("[data-studio-summary]");
     if (summary) {
-      summary.textContent = `${F.label} · ${THEME_NAME[s.theme]} · ${ACCENT_NAME[s.accent]}`;
+      summary.textContent = VS.msg("{format} · {theme} · {accent}", {
+        format: VS.t(F.label), theme: VS.t(THEME_NAME[s.theme]), accent: VS.t(ACCENT_NAME[s.accent]),
+      });
     }
     const frame = stageEl(".studio-frame");
     if (frame) {
@@ -237,10 +239,10 @@
       b.setAttribute("aria-busy", String(!ready && !s.error));
     });
     root.querySelectorAll("[data-studio-download-label]").forEach((el) => {
-      el.textContent = ready || s.error ? "Download PNG" : "Writing the note…";
+      el.textContent = VS.t(ready || s.error ? "Download PNG" : "Writing the note…");
     });
     root.querySelectorAll("[data-studio-share-label]").forEach((el) => {
-      el.textContent = ready || s.error ? "Share image" : "Preparing…";
+      el.textContent = VS.t(ready || s.error ? "Share image" : "Preparing…");
     });
   }
 
@@ -257,8 +259,12 @@
       canvas.classList.add("is-repainting");
     }
     s.painted = true;
-    canvas.setAttribute("aria-label",
-      `Card for “${s.data.word}”, ${VS.wordImageLayout.FORMATS[s.format].label.toLowerCase()}, ${THEME_NAME[s.theme].toLowerCase()} paper, ${ACCENT_NAME[s.accent].toLowerCase()} mark`);
+    canvas.setAttribute("aria-label", VS.msg("Card for “{word}”, {format}, {theme} paper, {accent} mark", {
+      word: s.data.word,
+      format: VS.t(VS.wordImageLayout.FORMATS[s.format].label).toLowerCase(),
+      theme: VS.t(THEME_NAME[s.theme]).toLowerCase(),
+      accent: VS.t(ACCENT_NAME[s.accent]).toLowerCase(),
+    }));
     stage.classList.add("is-ready");
     stage.classList.remove("has-error");
     stage.setAttribute("aria-busy", "false");
@@ -280,7 +286,7 @@
     const page = stage.closest(".studio-page");
     if (page) page.classList.remove("is-ready");
     const text = stageEl("[data-studio-error-text]");
-    if (text) text.textContent = s && s.error ? s.error : "The card couldn't be drawn.";
+    if (text) text.textContent = s && s.error ? s.error : VS.t("The card couldn't be drawn.");
     syncActions();
     syncExportChip();
   }
@@ -328,9 +334,9 @@
     const title = d.querySelector("[data-studio-veil-title]");
     const sub = d.querySelector("[data-studio-veil-sub]");
     if (title) {
-      title.textContent = stage === "encode" ? "Packing the PNG…"
+      title.textContent = VS.t(stage === "encode" ? "Packing the PNG…"
         : stage === "done" ? "Ready."
-        : "Painting the 2× sheet…";
+        : "Painting the 2× sheet…");
     }
     if (sub) sub.textContent = `${F.w * 2} × ${F.h * 2} · PNG`;
   }
@@ -455,7 +461,7 @@
 
   async function download() {
     if (!s || !s.ready || !s.link) {
-      VS.toast("Still writing the note — one moment.");
+      VS.toast(VS.t("Still writing the note — one moment."));
       return;
     }
     const cached = !!(exportBlob && exportKey === currentKey());
@@ -467,7 +473,7 @@
       const out = await exportNow((stage) => setVeilStage(stage));
       if (!out) {
         hideVeil();
-        VS.toast("The file couldn't be made. Try again in a moment.");
+        VS.toast(VS.t("The file couldn't be made. Try again in a moment."));
         return;
       }
       if (!cached) {
@@ -479,13 +485,13 @@
       VS.toast(VS.msg("Saved — {w} × {h} PNG.", { w: VS.wordImageLayout.FORMATS[out.chosen.format].w * 2, h: VS.wordImageLayout.FORMATS[out.chosen.format].h * 2 }));
     } catch (e) {
       hideVeil();
-      VS.toast("The file couldn't be made. Try again in a moment.");
+      VS.toast(VS.t("The file couldn't be made. Try again in a moment."));
     }
   }
 
   async function share() {
     if (!s || !s.ready || !s.link) {
-      VS.toast("Still writing the note — one moment.");
+      VS.toast(VS.t("Still writing the note — one moment."));
       return;
     }
     const cached = !!(exportBlob && exportKey === currentKey());
@@ -500,7 +506,7 @@
       hideVeil();
     }
     if (!out) {
-      VS.toast("The file couldn't be made. Try again in a moment.");
+      VS.toast(VS.t("The file couldn't be made. Try again in a moment."));
       return;
     }
     const name = filename(out.chosen);
@@ -510,7 +516,7 @@
       catch (e) { if (e && e.name === "AbortError") return; }
     }
     save(out.blob, name);
-    VS.toast("Saved — share it from your device.");
+    VS.toast(VS.t("Saved — share it from your device."));
   }
 
   /* ── Markup ─────────────────────────────────────────────────────── */
@@ -519,7 +525,7 @@
     <button class="studio-choice" type="button" data-action="studio-format" data-value="${v}"
       aria-pressed="${s.format === v}">
       <span class="studio-glyph studio-glyph-${v}" aria-hidden="true"><i></i></span>
-      <span class="studio-choice-copy"><b>${title}</b><small>${sub}</small></span>
+      <span class="studio-choice-copy"><b>${VS.t(title)}</b><small>${VS.t(sub)}</small></span>
       <span class="studio-choice-check" aria-hidden="true">${icon("check", "icon-sm")}</span>
     </button>`;
 
@@ -527,7 +533,7 @@
     <button class="studio-choice" type="button" data-action="studio-theme" data-value="${v}"
       aria-pressed="${s.theme === v}">
       <span class="studio-glyph studio-paper-${v}" aria-hidden="true"><i></i></span>
-      <span class="studio-choice-copy"><b>${title}</b><small>${sub}</small></span>
+      <span class="studio-choice-copy"><b>${VS.t(title)}</b><small>${VS.t(sub)}</small></span>
       <span class="studio-choice-check" aria-hidden="true">${icon("check", "icon-sm")}</span>
     </button>`;
 
@@ -535,14 +541,14 @@
     <button class="studio-choice" type="button" data-action="studio-accent" data-value="${v}"
       aria-pressed="${s.accent === v}">
       <span class="studio-marker${v === "ink" ? " is-ink" : ""}" style="--mark:${color}" aria-hidden="true"></span>
-      <span class="studio-choice-copy"><b>${title}</b></span>
+      <span class="studio-choice-copy"><b>${VS.t(title)}</b></span>
       <span class="studio-choice-check" aria-hidden="true">${icon("check", "icon-sm")}</span>
     </button>`;
 
   function block(title, hint, body) {
     return html`
       <section class="studio-block">
-        <div class="studio-block-head"><p class="studio-block-name">${title}</p>${hint ? html`<p>${hint}</p>` : ""}</div>
+        <div class="studio-block-head"><p class="studio-block-name">${VS.t(title)}</p>${hint ? html`<p>${VS.t(hint)}</p>` : ""}</div>
         ${body}
       </section>`;
   }
@@ -583,7 +589,7 @@
             <div class="studio-frame" data-studio-frame
               style="--studio-ratio:${F.ratio};--studio-ar:${F.w / F.h};--studio-w:${F.w};--studio-h:${F.h}">
               <canvas class="studio-canvas" width="${F.w}" height="${F.h}" role="img"
-                aria-label="Card preview for “${w.word}”"></canvas>
+                aria-label="${VS.msg("Card preview for “{word}”", { word: w.word })}"></canvas>
               <div class="studio-loading" data-studio-loading>
                 <div class="studio-loading-inner">
                   <div class="studio-sheet" aria-hidden="true">
@@ -601,13 +607,13 @@
                 <div class="studio-error-card">
                   <span class="studio-error-mark" aria-hidden="true">${icon("image", "icon-lg")}</span>
                   <h3>The card couldn't be drawn</h3>
-                  <p data-studio-error-text>${s.error || "Reload the app and try again."}</p>
+                  <p data-studio-error-text>${s.error || VS.t("Reload the app and try again.")}</p>
                   <button class="btn btn-primary" type="button" data-action="studio-retry">Try again</button>
                 </div>
               </div>
             </div>
             <div class="studio-stage-foot">
-              <span class="studio-summary" data-studio-summary>${F.label} · ${THEME_NAME[s.theme]} · ${ACCENT_NAME[s.accent]}</span>
+              <span class="studio-summary" data-studio-summary>${VS.msg("{format} · {theme} · {accent}", { format: VS.t(F.label), theme: VS.t(THEME_NAME[s.theme]), accent: VS.t(ACCENT_NAME[s.accent]) })}</span>
               <span class="studio-export" data-studio-export data-state="${exportState}">${exportText}</span>
             </div>
           </section>
@@ -634,11 +640,11 @@
             <div class="studio-actions">
               <button class="btn btn-primary btn-lg" type="button" data-action="studio-download"
                 ${s.ready ? "" : "disabled"}>
-                ${icon("download", "icon-sm")} <span data-studio-download-label>${s.ready ? "Download PNG" : "Writing the note…"}</span>
+                ${icon("download", "icon-sm")} <span data-studio-download-label>${VS.t(s.ready ? "Download PNG" : "Writing the note…")}</span>
               </button>
               <button class="btn btn-tonal" type="button" data-action="studio-share"
                 ${s.ready ? "" : "disabled"}>
-                ${icon("share", "icon-sm")} <span data-studio-share-label>${s.ready ? "Share image" : "Preparing…"}</span>
+                ${icon("share", "icon-sm")} <span data-studio-share-label>${VS.t(s.ready ? "Share image" : "Preparing…")}</span>
               </button>
             </div>
 
@@ -666,7 +672,7 @@
           <div class="studio-dock-inner">
             <button class="btn btn-primary" type="button" data-action="studio-download" tabindex="-1"
               ${s.ready ? "" : "disabled"}>
-              ${icon("download", "icon-sm")} <span data-studio-download-label>${s.ready ? "Download PNG" : "Writing the note…"}</span>
+              ${icon("download", "icon-sm")} <span data-studio-download-label>${VS.t(s.ready ? "Download PNG" : "Writing the note…")}</span>
             </button>
             <button class="btn" type="button" data-action="studio-share" tabindex="-1" aria-label="Share image"
               ${s.ready ? "" : "disabled"}>
@@ -722,7 +728,7 @@
       if (veil) veil.addEventListener("cancel", (event) => event.preventDefault());
       if (s && s.ready) {
         paintPreview();
-        setStatus("Preview ready.");
+        setStatus(VS.t("Preview ready."));
       }
       if (s && s.error) showError();
       syncExportChip();

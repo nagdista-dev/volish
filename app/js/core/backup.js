@@ -102,9 +102,9 @@
   }
 
   function errorText(err) {
-    if (err && err.name === "NotAllowedError") return "Couldn't save the backup. Saving was blocked. Try again, or choose a different folder.";
-    if (err && err.name === "QuotaExceededError") return "Couldn't save the backup. There isn't enough space to save the backup.";
-    return "Couldn't save the backup. Try again.";
+    if (err && err.name === "NotAllowedError") return VS.t("Couldn't save the backup. Saving was blocked. Try again, or choose a different folder.");
+    if (err && err.name === "QuotaExceededError") return VS.t("Couldn't save the backup. There isn't enough space to save the backup.");
+    return VS.t("Couldn't save the backup. Try again.");
   }
 
   VS.backup = { save, errorText, fileName, describe };

@@ -109,7 +109,8 @@
     if (none) none.hidden = !(q && shown === 0);
     const live = root && root.querySelector("#noteSearchStatus");
     if (live) {
-      live.textContent = !q ? "" : shown === 0 ? "No notes match" : shown + (shown === 1 ? " note matches" : " notes match");
+      live.textContent = !q ? "" : shown === 0 ? VS.t("No notes match")
+        : VS.msg(shown === 1 ? "{count} matches" : "{count} match", { count: VS.uiCount(shown, "note") });
     }
     const clear = root && root.querySelector(".note-search-clear");
     if (clear) clear.hidden = !q;

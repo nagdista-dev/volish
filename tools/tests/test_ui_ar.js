@@ -126,6 +126,37 @@ assert.equal(VS.t("started words"), "started words");
 assert.equal(VS.t("due today words"), "due today words");
 assert.equal(VS.t("Nothing is due today"), "Nothing is due today");
 assert.equal(VS.t("Today's"), "Today's");
+// Residuals (2026-12-16 lead walk): the Add page footer, the notes search
+// status line, backup error texts and the card-studio chrome — English
+// identity for every key; backup.js errorText composes through VS.t.
+assert.equal(VS.t("Learn the new ones"), "Learn the new ones");
+assert.equal(VS.t("No notes match"), "No notes match");
+assert.equal(VS.msg("{count} matches", { count: VS.uiCount(1, "note") }), "1 note matches");
+assert.equal(VS.msg("{count} match", { count: VS.uiCount(2, "note") }), "2 notes match");
+assert.equal(VS.msg("{count} match", { count: VS.uiCount(5, "note") }), "5 notes match");
+global.VS = VS;
+require(path.join(root, "app/js/core/backup.js"));
+assert.equal(VS.backup.errorText({ name: "NotAllowedError" }), "Couldn't save the backup. Saving was blocked. Try again, or choose a different folder.");
+assert.equal(VS.backup.errorText({ name: "QuotaExceededError" }), "Couldn't save the backup. There isn't enough space to save the backup.");
+assert.equal(VS.backup.errorText(null), "Couldn't save the backup. Try again.");
+assert.equal(VS.backup.errorText(new Error("boom")), "Couldn't save the backup. Try again.");
+for (const k of ["Square", "Story", "Highlighter", "Ink", "Ivory paper", "Dark paper", "1:1 · feed", "9:16 · story",
+  "Scaled for the screen. The file leaves at 2×.", "Writing the note…", "Setting the type and the stamp",
+  "Download PNG", "Preparing…", "Preview ready.", "Painting the 2× sheet…", "Packing the PNG…", "Ready.",
+  "Keep this page open for a moment.", "The card couldn't be drawn.", "Reload the app and try again.",
+  "The card couldn't be drawn. Reload the app and try again.", "That word isn't in your library",
+  "Open one of your words and choose", "to start a card.",
+  "to open this word with its meaning, IPA, level and Arabic."])
+  assert.equal(VS.t(k), k, k);
+assert.equal(
+  VS.msg("{format} · {theme} · {accent}", { format: VS.t("Square"), theme: VS.t("Daylight"), accent: VS.t("Highlighter") }),
+  "Square · Daylight · Highlighter");
+assert.equal(
+  VS.msg("Card for “{word}”, {format}, {theme} paper, {accent} mark", {
+    word: "borrow", format: VS.t("Square").toLowerCase(), theme: VS.t("Daylight").toLowerCase(), accent: VS.t("Highlighter").toLowerCase(),
+  }),
+  "Card for “borrow”, square, daylight paper, highlighter mark");
+assert.equal(VS.msg("Card preview for “{word}”", { word: "borrow" }), "Card preview for “borrow”");
 // Central locale formatters (core/vs.js): English is byte-identical to the
 // en-GB calls they replaced.
 assert.equal(VS.uiLocale(), "en-GB");
@@ -361,6 +392,36 @@ assert.equal(VS.t("started words"), "كلمات بدأت تعلّمها");
 assert.equal(VS.t("due today words"), "كلمات للمراجعة اليوم");
 assert.equal(VS.t("Nothing is due today"), "لا شيء للمراجعة اليوم.");
 assert.equal(VS.t("Today's"), "كلمات اليوم");
+// Residuals in Arabic: Add footer, notes status (n=1/2/5 through uiCount),
+// backup errors and card-studio chrome labels.
+assert.equal(VS.t("Learn the new ones"), "تعلّم الكلمات الجديدة");
+assert.equal(VS.t("No notes match"), "لا توجد ملاحظات مطابقة");
+assert.equal(VS.msg("{count} matches", { count: VS.uiCount(1, "note") }), "1 ملاحظة مطابقة");
+assert.equal(VS.msg("{count} match", { count: VS.uiCount(2, "note") }), "ملاحظتان مطابقة");
+assert.equal(VS.msg("{count} match", { count: VS.uiCount(5, "note") }), "5 ملاحظات مطابقة");
+assert.equal(VS.backup.errorText({ name: "NotAllowedError" }), "تعذّر حفظ النسخة الاحتياطية. حُظر الحفظ. أعد المحاولة أو اختر مجلدًا آخر.");
+assert.equal(VS.backup.errorText({ name: "QuotaExceededError" }), "تعذّر حفظ النسخة الاحتياطية. لا توجد مساحة كافية لحفظها.");
+assert.equal(VS.backup.errorText(null), "تعذّر حفظ النسخة الاحتياطية. أعد المحاولة.");
+assert.equal(VS.t("Square"), "مربع");
+assert.equal(VS.t("Story"), "ستوري");
+assert.equal(VS.t("Highlighter"), "قلم التظليل");
+assert.equal(VS.t("Ink"), "حبر");
+assert.equal(VS.t("Download PNG"), "نزّل PNG");
+assert.equal(VS.t("Writing the note…"), "جارٍ تجهيز البطاقة…");
+assert.equal(VS.t("Preparing…"), "جارٍ التجهيز…");
+assert.equal(VS.t("Preview ready."), "المعاينة جاهزة.");
+assert.equal(VS.t("Painting the 2× sheet…"), "جارٍ رسم الورقة 2×…");
+assert.equal(VS.t("Packing the PNG…"), "جارٍ إنشاء ملف PNG…");
+assert.equal(VS.t("That word isn't in your library"), "هذه الكلمة ليست في مكتبتك");
+assert.equal(
+  VS.msg("{format} · {theme} · {accent}", { format: VS.t("Square"), theme: VS.t("Daylight"), accent: VS.t("Highlighter") }),
+  "مربع · ضوء النهار · قلم التظليل");
+assert.equal(
+  VS.msg("Card for “{word}”, {format}, {theme} paper, {accent} mark", {
+    word: "borrow", format: VS.t("Square").toLowerCase(), theme: VS.t("Daylight").toLowerCase(), accent: VS.t("Highlighter").toLowerCase(),
+  }),
+  "بطاقة «borrow» بتنسيق مربع وورق ضوء النهار وعلامة قلم التظليل");
+assert.equal(VS.msg("Card preview for “{word}”", { word: "borrow" }), "معاينة بطاقة «borrow»");
 // Central locale formatters in Arabic: ar-u-nu-latn (Arabic month/weekday
 // names, Latin digits, grouping per Intl).
 assert.equal(VS.uiLocale(), "ar-u-nu-latn");

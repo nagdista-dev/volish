@@ -305,6 +305,10 @@
 .home-sec-head {
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--s-3); flex-wrap: wrap;
+  /* One head height everywhere: a head carrying the 44px card link
+     otherwise sits taller than a link-less head, pushing its title
+     and the card under it down against the neighbouring column. */
+  min-height: var(--tap);
 }
 .home-sec-head h2 {
   margin: 0; color: var(--ink);
@@ -628,7 +632,9 @@
    1200px it lines up with the side column below the stage. */
 @container (min-width: 680px) {
   .home-stage { grid-template-columns: minmax(0, 1fr) var(--home-rail-w); }
-  .home-stage-main { padding: var(--s-6); }
+  /* Top-aligned with the plan column: the kicker and the plan title
+     share one top edge instead of the main side floating centred. */
+  .home-stage-main { padding: var(--s-6); align-content: start; }
   .home-stage-line { font-size: var(--text-md); }
   .home-today {
     /* Same top padding as the main side, so the kicker and the plan
@@ -689,6 +695,8 @@
    width (--home-rail-w), so the page reads as two clean columns. */
 @media (min-width: 1200px) {
   .home-stage-main { padding: var(--s-7); }
+  /* Matches the main side's top padding, keeping the shared top edge. */
+  .home-today { padding-top: var(--s-7); }
   .home-more {
     grid-template-columns: minmax(0, 1fr) var(--home-rail-w);
     align-items: start; gap: var(--s-6);
@@ -698,7 +706,9 @@
   .home-tools-grid:has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* A lone third door spans the row instead of leaving a hole beside it. */
   .home-tools-grid:has(> :nth-child(3)):not(:has(> :nth-child(4))) > :last-child { grid-column: 1 / -1; }
-  .home-words { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
+  /* 12rem, not 13: at 1280px the main column is 644px and three
+     13rem tracks need 656px, dropping the third card to a 2+1 wrap. */
+  .home-words { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
   .home-word-card { min-height: 196px; padding: calc(var(--s-4) + 3px) var(--s-4) var(--s-3); }
   /* The week report stacks in the side column: number, bars, mastery. */
   .home-week-card { padding: var(--s-5); }

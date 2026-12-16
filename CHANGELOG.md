@@ -46,6 +46,12 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- Home's stage columns now share one top edge: the next step starts at
+  the plan title's line instead of floating centred in the card, the
+  plan column matches the stage's top padding at wide widths, every
+  section head row stands one tap-height tall so neighbouring columns'
+  titles and the cards under them line up, and the newest-words row
+  fits three across at 1280px instead of wrapping two-plus-one.
 - Column tops line up: on Practice the Today card now drops by exactly
   the Focus head's height from 1200px so both cards share one top edge,
   and on Home the plan column's top padding matches the stage's between

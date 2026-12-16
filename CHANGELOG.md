@@ -152,6 +152,14 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Fixed
 
+- The Arabic interface now covers the whole app: the leftover screens
+  the first Arabic pass missed — Wallet and Pairs empty states,
+  Paths, Progress dates and counts, Share steps, Backup & transfer,
+  Votube, the word page, every activity header, toast, button and
+  empty state, the Add-words page, the level-and-dialect sheet, and
+  the offline/404 pages — follow the learner's chosen interface
+  language, with dates, numbers and counts formatted for that
+  language. English mode is unchanged.
 - Slow loads no longer show the page summary under the opening screen: on a
   slow store the splash hands over to the loading card alone, centred,
   instead of the static summary sprawling below it — and a slow first

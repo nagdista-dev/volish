@@ -158,6 +158,12 @@ assert.equal(VS.msg("Hear “{word}”", { word: "borrow" }), "Hear “borrow”
 assert.equal(VS.msg("Hear {word}", { word: "borrow" }), "Hear borrow");
 assert.equal(VS.t("Slower"), "Slower");
 assert.equal(VS.msg("Clear — I heard “{heard}”.", { heard: "borrow" }), "Clear — I heard “borrow”." );
+// Articles + library sort/filter labels: English identity.
+assert.equal(VS.t("World"), "World");
+assert.equal(VS.t("Science & Tech"), "Science & Tech");
+assert.equal(VS.msg("{count} min read", { count: 6 }), "6 min read");
+assert.equal(VS.t("Oldest first"), "Oldest first");
+assert.equal(VS.t("With my notes"), "With my notes");
 // Wallet/pairs sweep: English identity for the flagged literals, the folder
 // defaults and the pairs example-words sentence.
 for (const k of ["English or Arabic", "Add the sentence where you met it", "Saves to", "General", "Shared",
@@ -435,6 +441,14 @@ assert.equal(VS.msg("Hear “{word}”", { word: "borrow" }), "استمع إلى
 assert.equal(VS.msg("Hear {word}", { word: "borrow" }), "استمع إلى borrow");
 assert.equal(VS.t("Slower"), "أبطأ");
 assert.equal(VS.msg("Clear — I heard “{heard}”.", { heard: "borrow" }), "واضح — سمعت «borrow».");
+assert.equal(VS.t("World"), "العالم");
+assert.equal(VS.t("Science & Tech"), "العلوم والتقنية");
+assert.equal(VS.msg("{count} min read", { count: VS.uiCount(6, "minute") }), "قراءة 6 دقائق");
+assert.equal(VS.msg("{count} min read", { count: VS.uiCount(1, "minute") }), "قراءة 1 دقيقة");
+assert.equal(VS.msg("{count} min read", { count: VS.uiCount(2, "minute") }), "قراءة دقيقتان");
+assert.equal(VS.t("Oldest first"), "الأقدم أولًا");
+assert.equal(VS.t("With my notes"), "بملاحظاتي");
+assert.equal(VS.t("Read"), "مقروء");
 assert.equal(VS.msg("Status, place on the ruler, next recall, right and wrong answers, and your notes. {count}.", { count: VS.uiCount(22, "word") }), "الحالة وموقعها على المسطرة والاسترجاع التالي والإجابات الصحيحة والخاطئة وملاحظاتك. 22 كلمة.");
 assert.equal(VS.msg("Word sheets and PDFs to print: {link}.", { link: VS.t("Print & PDF") }), "أوراق كلمات وملفات PDF للطباعة: الطباعة وPDF.");
 // Calques flagged by the PR audit are gone from the touched entries.

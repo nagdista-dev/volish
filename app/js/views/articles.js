@@ -303,7 +303,7 @@
       b.setAttribute("aria-label", label + ": " + (a ? a.title : "article"));
       b.title = label;
       const text = b.querySelector(".article-save-text");
-      if (text) text.textContent = on ? "Saved" : "Save";
+      if (text) text.textContent = VS.t(on ? "Saved" : "Save");
     });
   }
 
@@ -341,7 +341,7 @@
           </button>` : ""}
           ${counts.map((c) => html`
             <button class="articles-topic-option" type="button" data-action="article-topic" data-value="${c.key}" aria-pressed="${topic === c.key}">
-              <span>${c.label}</span><span class="articles-topic-count">${tally[c.key] || 0}</span>
+              <span>${VS.t(c.label)}</span><span class="articles-topic-count">${tally[c.key] || 0}</span>
             </button>`)}
         </div>
       </dialog>`;
@@ -363,7 +363,7 @@
           <div class="articles-rail-list">
             <button class="articles-topic-row" type="button" data-action="article-topic" data-value="all" aria-pressed="${topic === "all"}"><span>All articles</span><span class="articles-topic-count">${all().length}</span></button>
             ${easierList().length ? html`<button class="articles-topic-row" type="button" data-action="article-topic" data-value="easy" aria-pressed="${topic === "easy"}"><span>Easier reads</span><span class="articles-topic-count">${easierList().length}</span></button>` : ""}
-            ${counts.map((c) => html`<button class="articles-topic-row" type="button" data-action="article-topic" data-value="${c.key}" aria-pressed="${topic === c.key}"><span>${c.label}</span><span class="articles-topic-count">${tally[c.key] || 0}</span></button>`)}
+            ${counts.map((c) => html`<button class="articles-topic-row" type="button" data-action="article-topic" data-value="${c.key}" aria-pressed="${topic === c.key}"><span>${VS.t(c.label)}</span><span class="articles-topic-count">${tally[c.key] || 0}</span></button>`)}
           </div>
         </section>
       </aside>`;
@@ -428,8 +428,8 @@
     const level = typeof VS.myLevel === "function" ? VS.myLevel() : "";
     if (!easierCount || topic === "easy" || !EASY_LEVELS.includes(level)) return "";
     return html`
-      <p class="articles-fit">${icon("info", "icon-sm")}<span>Your level is ${level}. Most articles here are harder;
-        <button class="articles-fit-link" type="button" data-action="article-topic" data-value="easy">start with ${VS.plural(easierCount, "easier read")}</button>.</span></p>`;
+      <p class="articles-fit">${icon("info", "icon-sm")}<span>${VS.msg("Your level is {level}. Most articles here are harder;", { level })}
+        <button class="articles-fit-link" type="button" data-action="article-topic" data-value="easy">${VS.msg("start with {reads}", { reads: VS.uiCount(easierCount, "easier read") })}</button>.</span></p>`;
   }
 
   /** Who wrote it, as a signpost: a person for The Conversation, the
@@ -443,7 +443,7 @@
       <p class="article-meta">
         <span class="article-byline">${signpost(a)}</span>
         <span class="article-meta-item">${dated(a)}</span>
-        <span class="article-meta-item">${a.minutes} min read</span>
+        <span class="article-meta-item">${VS.msg("{count} min read", { count: VS.isAr() ? VS.uiCount(a.minutes, "minute") : a.minutes })}</span>
         ${a.level ? VS.ui.levelBadge({ level: a.level }) : ""}
       </p>`;
   }
@@ -456,8 +456,8 @@
     return html`
       <article class="article-slip">
         <div class="article-slip-top">
-          <span class="article-slip-topic">${a.categoryName}</span>
-          ${read ? html`<span class="article-read-state">${icon("check", "icon-sm")} Read</span>` : ""}
+          <span class="article-slip-topic">${VS.t(a.categoryName)}</span>
+          ${read ? html`<span class="article-read-state">${icon("check", "icon-sm")} ${VS.t("Read")}</span>` : ""}
           ${saveButton(a)}
         </div>
         <h2 class="article-slip-title">
@@ -487,8 +487,11 @@
       <div class="articles-source">
         ${icon("read", "icon-sm")}
         <ul class="articles-source-list">
-          ${sources.map((x) => html`<li>Articles from <a href="${x.url}" target="_blank" rel="noopener">${x.name}</a>,
-            republished under <a href="${x.licenseUrl}" target="_blank" rel="noopener">${x.license}</a>. ${note(x)}</li>`)}
+          ${sources.map((x) => html`<li>${VS.raw(VS.msg("Articles from {source}, republished under {license}. {note}", {
+            source: '<a href="' + VS.escape(x.url) + '" target="_blank" rel="noopener">' + VS.escape(x.name) + "</a>",
+            license: '<a href="' + VS.escape(x.licenseUrl) + '" target="_blank" rel="noopener" dir="ltr">' + VS.escape(x.license) + "</a>",
+            note: VS.t(note(x)),
+          }))}</li>`)}
         </ul>
       </div>`;
   }
@@ -562,11 +565,16 @@
       const label = topic === "saved" || topic === "easy" ? "" : (counts.find((c) => c.key === topic) || { label: "" }).label;
       const kept = keptMap();
       const count = filtered.length;
-      const countLine = topic === "saved"
-        ? `${count} saved ${count === 1 ? "article" : "articles"}`
-        : topic === "easy" ? `Easier reads — ${count} ${count === 1 ? "article" : "articles"}`
-        : label ? `${label} — ${count} ${count === 1 ? "article" : "articles"}`
-        : `${count} ${count === 1 ? "article" : "articles"}`;
+      const countLine = VS.isAr()
+        ? (topic === "saved" ? VS.msg("{count} saved", { count: VS.uiCount(count, "article") })
+          : topic === "easy" ? VS.msg("Easier reads — {count}", { count: VS.uiCount(count, "article") })
+          : label ? VS.msg("{label} — {count}", { label: VS.t(label), count: VS.uiCount(count, "article") })
+          : VS.uiCount(count, "article"))
+        : (topic === "saved"
+          ? `${count} saved ${count === 1 ? "article" : "articles"}`
+          : topic === "easy" ? `Easier reads — ${count} ${count === 1 ? "article" : "articles"}`
+          : label ? `${label} — ${count} ${count === 1 ? "article" : "articles"}`
+          : `${count} ${count === 1 ? "article" : "articles"}`);
 
       return html`
         <div class="page articles-page view-enter">
@@ -587,7 +595,7 @@
               ${icon("bookmark", "icon-sm")} Saved${saved.length ? ` (${saved.length})` : ""}
             </button>
             <button class="articles-control articles-topics-btn" type="button" data-action="articles-topics-open" aria-haspopup="dialog" aria-controls="topicsSheet">
-              ${icon("text", "icon-sm")} ${label || "Topics"} ${icon("chevron-down", "icon-sm")}
+              ${icon("text", "icon-sm")} ${label ? VS.t(label) : VS.t("Topics")} ${icon("chevron-down", "icon-sm")}
             </button>
           </div>
 
@@ -860,7 +868,7 @@
       return html`
         <div class="reading view-enter" ${VS.raw(readAttrs(prefs))}>
           <div class="reading-minihead">
-            <a class="reading-back" href="${listHref()}">${icon("arrow-left", "icon-sm")} ${shelfLabel}</a>
+            <a class="reading-back" href="${listHref()}">${icon("arrow-left", "icon-sm")} ${VS.t(shelfLabel)}</a>
             <span class="reading-mini-title">${a.title}</span>
             <div class="reading-tools-right">
               <span class="reading-progress-wrap">
@@ -879,7 +887,7 @@
               <div class="reading-head-top">
                 <span class="reading-topic-tab">${a.categoryName}</span>
                 ${a.level ? VS.ui.levelBadge({ level: a.level }) : ""}
-                ${read ? html`<span class="article-read-state">${icon("check", "icon-sm")} Read</span>` : ""}
+                ${read ? html`<span class="article-read-state">${icon("check", "icon-sm")} ${VS.t("Read")}</span>` : ""}
               </div>
               <h1 class="reading-title">${a.title}</h1>
               ${isSimple(a) ? "" : html`<p class="reading-deck">${a.summary}</p>`}
@@ -888,7 +896,7 @@
               <div class="reading-head-actions">
                 ${saveButton(a, "reader")}
                 ${kept ? html`<span class="reading-kept-chip">${icon("wallet", "icon-sm")} ${VS.uiCount(kept, "word")} kept</span>` : ""}
-                <span class="reading-head-meta">${dated(a)} · ${a.minutes} min read</span>
+                <span class="reading-head-meta">${dated(a)} · ${VS.msg("{count} min read", { count: VS.isAr() ? VS.uiCount(a.minutes, "minute") : a.minutes })}</span>
               </div>
             </header>
             <div class="reading-layout">
@@ -899,18 +907,20 @@
 
           <footer class="reading-foot">
             <section class="reading-end" aria-labelledby="readingEndTitle">
-              <h2 id="readingEndTitle">${read ? "Finished. Keep what you want to remember." : "Keep what you want to remember."}</h2>
+              <h2 id="readingEndTitle">${VS.t(read ? "Finished. Keep what you want to remember." : "Keep what you want to remember.")}</h2>
               ${entries.length ? html`
                 <div class="reading-kept-chips">
                   ${entries.map((e) => html`<button class="reading-kept-chip-btn" type="button" data-action="reading-kept-jump" data-word="${String(e.word || "").toLowerCase()}">${e.word}</button>`)}
                 </div>` : ""}
               <p class="hint">${kept
-                ? `${VS.uiCount(kept, "word")} from this article ${kept === 1 ? "is" : "are"} waiting in your wallet. Add one when you are ready to study it.`
-                : "Tap a word while you read, hear it, then keep it — it waits in your wallet with the sentence you met it in."}</p>
+                ? (VS.isAr()
+                  ? VS.msg("{count} from this article waiting in your wallet. Add one when you are ready to study it.", { count: VS.uiCount(kept, "word") })
+                  : `${VS.uiCount(kept, "word")} from this article ${kept === 1 ? "is" : "are"} waiting in your wallet. Add one when you are ready to study it.`)
+                : VS.t("Tap a word while you read, hear it, then keep it — it waits in your wallet with the sentence you met it in.")}</p>
               <div class="reading-actions">
                 ${kept
                   ? html`<a class="btn btn-primary" href="#/wallet">${icon("wallet", "icon-sm")} Open your wallet (${kept})</a>`
-                  : html`<a class="btn btn-primary" href="${listHref()}">${icon("arrow-left", "icon-sm")} Back to ${shelfLabel}</a>`}
+                  : html`<a class="btn btn-primary" href="${listHref()}">${icon("arrow-left", "icon-sm")} ${VS.msg("Back to {where}", { where: VS.t(shelfLabel) })}</a>`}
                 ${saveButton(a, "end")}
                 ${read ? "" : html`<button class="link-btn reading-mark" type="button" data-action="reading-mark" data-id="${a.id}">Mark as read</button>`}
               </div>
@@ -937,10 +947,10 @@
       const markReadUi = () => {
         const title = root.querySelector("#readingEndTitle");
         if (title && !title.textContent.startsWith("Finished.")) {
-          title.textContent = "Finished. Keep what you want to remember.";
+          title.textContent = VS.t("Finished. Keep what you want to remember.");
         }
         const btn = root.querySelector(".reading-mark");
-        if (btn) btn.outerHTML = String(html`<span class="badge is-known">${icon("check", "icon-sm")} Read</span>`);
+        if (btn) btn.outerHTML = String(html`<span class="badge is-known">${icon("check", "icon-sm")} ${VS.t("Read")}</span>`);
       };
       // On browsers with scroll-driven animation the CSS line does the
       // drawing; this listener still measures progress for "Read" and the
@@ -962,7 +972,7 @@
         if (fill && !nativeScroll) fill.style.transform = "scaleX(" + ratio + ")";
         if (bar) {
           bar.setAttribute("aria-valuenow", String(percent));
-          bar.setAttribute("aria-valuetext", percent + "% read");
+          bar.setAttribute("aria-valuetext", VS.msg("{pct}% read", { pct: percent }));
         }
         if (pct) pct.textContent = percent + "%";
         // The reading place, saved as the learner moves (throttled here,
@@ -1144,7 +1154,7 @@
       },
       "reading-mark"(el) {
         if (!VS.store.articleMarkRead(el.dataset.id)) return;
-        el.outerHTML = String(html`<span class="badge is-known">${icon("check", "icon-sm")} Read</span>`);
+        el.outerHTML = String(html`<span class="badge is-known">${icon("check", "icon-sm")} ${VS.t("Read")}</span>`);
       },
       "reading-prefs-open"() {
         const d = document.getElementById("readingPrefs");

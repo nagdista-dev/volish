@@ -182,6 +182,16 @@ only, and collapses under `prefers-reduced-motion`.
   components above; sheet-anchored `title` fallbacks for ellipsised
   folder names (screen readers already get full names via labels).
 
+## What the static Phase 0 audit missed
+
+Four defects were runtime-only and invisible to the source audit; each
+was found by a later layer, which is why this overhaul ran all of them:
+the leaked `them:many` headcount key (browser gate), the 17px Wallet
+words from the `[lang="en"]` reset (browser gate against clean `main`),
+the ≥1200 tools row overflowing its column by 123px (DOM metrics), and
+the reversed Arabic-word toast (seeded screenshots). A source-only
+audit of this page is not sufficient evidence.
+
 ## Verification record (2026-12-16 overhaul)
 
 - `python3 tools/build.py` — 0 errors; warning ratchet 39 → 38 (the

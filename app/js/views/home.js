@@ -78,7 +78,7 @@
         kicker: "All caught up",
         markup: html`<span class="home-phrase"><mark class="mark">Done</mark></span> <span class="home-phrase">for today.</span>`,
         line: next
-          ? "Next recall: " + VS.uiCount(next.count, "word") + " " + VS.ui.whenText(next.date) + "."
+          ? VS.msg("Next recall: {count} {when}.", { count: VS.uiCount(next.count, "word"), when: VS.ui.whenText(next.date) })
           : "Nothing is waiting. Add a word, or get ahead below.",
       };
     }

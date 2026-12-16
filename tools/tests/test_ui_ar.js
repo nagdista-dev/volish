@@ -146,6 +146,7 @@ for (const k of ["One word held after 60 days.",
 assert.equal(VS.msg("“{word}” held after 60 days.", { word: "borrow" }), "“borrow” held after 60 days.");
 assert.equal(VS.msg("{count} words held after 60 days.", { count: VS.fmtNumber(3) }), "3 words held after 60 days.");
 assert.equal(VS.msg("Perfect round — {count} in a row.", { count: VS.fmtNumber(4) }), "Perfect round — 4 in a row.");
+assert.equal(VS.msg("Next recall: {count} {when}.", { count: VS.uiCount(48, "word"), when: VS.t("tomorrow") }), "Next recall: 48 words tomorrow.");
 // Status labels outside the tabs (library table row, wordRow, word-page
 // meta in views/shared.js; the Library empty-state noun; print source seg):
 // the same tab keys through VS.t, English identity.
@@ -642,6 +643,7 @@ assert.equal(VS.msg("On the ruler: day {day} of 1, 3, 7, 14, 30, 60", { day: 7 }
 assert.equal(VS.msg("“{word}” held after 60 days.", { word: "borrow" }), "«borrow» صمدت بعد 60 يومًا.");
 assert.equal(VS.msg("{count} words held after 60 days.", { count: VS.uiCount(3, "word") }), "صمدت 3 كلمات بعد 60 يومًا.");
 assert.equal(VS.msg("Perfect round — {count} in a row.", { count: VS.fmtNumber(4) }), "جولة مثالية — 4 على التوالي.");
+assert.equal(VS.msg("Next recall: {count} {when}.", { count: VS.uiCount(48, "word"), when: VS.t("tomorrow") }), "الاسترجاع التالي: 48 كلمة غدًا.");
 // The rest page's spaced-days paragraph is a static quasi: markup rewrites it.
 assert.deepEqual(
   chunks(['<p class="hint">Each word you learn comes back on day 1, 3, 7, 14, 30 and 60, just before you would forget it. Remember it and it waits longer; forget it and it comes back tomorrow.</p>']),

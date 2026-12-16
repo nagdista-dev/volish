@@ -61,11 +61,11 @@
     if (!last) return null;
     return Math.max(0, Math.round((new Date(VS.todayKey()) - new Date(last)) / 864e5));
   }
-  const ageText = (days) => (days === 0 ? "Today" : days === 1 ? "Yesterday" : days + " days ago");
+  const ageText = (days) => (days === 0 ? VS.t("Today") : days === 1 ? VS.t("Yesterday") : VS.agoText(days, "day"));
   // From two weeks the copy no longer holds this fortnight's recalls.
   const STALE_DAYS = 14;
 
-  const longDate = (key) => new Date(key + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const longDate = (key) => VS.fmtDate(key, { day: "numeric", month: "long", year: "numeric" });
 
   /* A backup file picked for Restore, read before anything changes:
      { name, text, info } once read, { name, bad: true } when the file is
@@ -100,9 +100,9 @@
     const docs = (VS.store.noteDocs ? VS.store.noteDocs() : []).length;
     const age = backupAge();
     const warn = age === null
-      ? html`<b>No copy yet.</b> If this browser's data is cleared, your words go with it.`
+      ? html`<b>${VS.t("No copy yet.")}</b> ${VS.t("If this browser's data is cleared, your words go with it.")}`
       : age >= STALE_DAYS
-        ? html`<b>Your last copy is ${age} days old.</b> Save a new one so it holds what you've learned since.`
+        ? html`<b>${VS.msg("Your last copy is {count} old.", { count: VS.uiCount(age, "day") })}</b> ${VS.t("Save a new one so it holds what you've learned since.")}`
         : "";
     return html`
       <section class="card data-here" aria-labelledby="data-here-title">
@@ -118,13 +118,15 @@
           <div><dt>Studied</dt><dd>${t.started}</dd></div>
           <div><dt>Notes</dt><dd>${notes}</dd></div>
           <div><dt>Paper notes</dt><dd>${docs}</dd></div>
-          <div><dt>Last backup</dt><dd>${age === null ? "Never" : ageText(age)}</dd></div>
+          <div><dt>Last backup</dt><dd>${age === null ? VS.t("Never") : ageText(age)}</dd></div>
         </dl>
         ${warn ? html`<p class="data-warn">${warn}</p>` : ""}
         <div class="data-save">
           <button class="btn btn-primary" type="button" data-action="data-backup">${icon("download")} <span>Save backup file</span></button>
-          <p class="data-save-file">One file with your words, progress, notes, history and settings:
-            <code class="data-file-name">${VS.backup.fileName()}</code></p>
+          <p class="data-save-file">${VS.raw(VS.msg("{sentence}: {file}", {
+            sentence: VS.t("One file with your words, progress, notes, history and settings"),
+            file: '<code class="data-file-name" dir="ltr">' + VS.escape(VS.backup.fileName()) + "</code>",
+          }))}</p>
         </div>
       </section>`;
   }
@@ -145,9 +147,9 @@
     if (picked) {
       const i = picked.info;
       const facts = [
-        i.exported ? "Saved " + longDate(i.exported) : "",
+        i.exported ? VS.msg("Saved {date}", { date: longDate(i.exported) }) : "",
         VS.uiCount(i.words, "word"),
-        i.studied + " studied",
+        VS.msg("{n} studied", { n: i.studied }),
         VS.uiCount(i.notes, "note"),
         i.docs ? VS.uiCount(i.docs, "paper note") : "",
       ].filter(Boolean).join(" · ");

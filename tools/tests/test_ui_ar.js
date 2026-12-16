@@ -170,6 +170,11 @@ assert.equal(VS.t("What goes"), "What goes");
 assert.equal(VS.msg("{words} · a link of {count} characters", { words: "22 words", count: "2,345" }), "22 words · a link of 2,345 characters");
 assert.equal(VS.msg("{base} · fits a QR code", { base: "22 words · a link of 2,345 characters" }), "22 words · a link of 2,345 characters · fits a QR code");
 assert.equal(VS.msg("{words} — the shortest link; their app fills in the rest.", { words: "<b>Words only</b>" }), "<b>Words only</b> — the shortest link; their app fills in the rest.");
+// Backup/transfer: English identity.
+assert.equal(VS.t("Never"), "Never");
+assert.equal(VS.msg("{sentence}: {file}", { sentence: "One file", file: "volish-backup-2026-12-16.json" }), "One file: volish-backup-2026-12-16.json");
+assert.equal(VS.msg("Shows a moving QR code with your {words} and all your progress.", { words: "22 words" }), "Shows a moving QR code with your 22 words and all your progress.");
+assert.equal(VS.msg("On the one with the words: {send}. On the other: {receive}.", { send: "Send", receive: "Receive" }), "On the one with the words: Send. On the other: Receive.");
 // Library residuals + actions menu: English identity.
 assert.equal(VS.msg("No {noun} yet", { noun: "new words" }), "No new words yet");
 assert.equal(VS.msg("Filters, {n} on", { n: 2 }), "Filters, 2 on");
@@ -356,6 +361,11 @@ assert.equal(VS.t("What goes"), "ما سيُرسل");
 assert.equal(VS.msg("{words} · a link of {count} characters", { words: VS.uiCount(22, "word"), count: VS.fmtNumber(2345) + " حرف" }), "22 كلمة · رابط من 2,345 حرف");
 assert.equal(VS.msg("{words} · a link of {count} characters", { words: VS.uiCount(2, "word"), count: VS.uiCount(5, "character") }), "كلمتان · رابط من 5 أحرف");
 assert.equal(VS.msg("{words} — the shortest link; their app fills in the rest.", { words: "<b>الكلمات فقط</b>" }), "<b>الكلمات فقط</b> — أقصر رابط؛ وسيكمل تطبيقهم الباقي.");
+assert.equal(VS.t("Never"), "أبدًا");
+assert.equal(VS.msg("{sentence}: {file}", { sentence: "ملف واحد", file: "volish-backup-2026-12-16.json" }), "ملف واحد: volish-backup-2026-12-16.json");
+assert.equal(VS.msg("Shows a moving QR code with your {words} and all your progress.", { words: VS.uiCount(22, "word") }), "يعرض رمز QR متحركًا به 22 كلمة وكل تقدّمك.");
+assert.equal(VS.msg("On the one with the words: {send}. On the other: {receive}.", { send: VS.t("Send"), receive: VS.t("Receive") }), "على الجهاز الذي به الكلمات: إرسال. وعلى الآخر: استقبال.");
+assert.equal(VS.agoText(2, "day"), "قبل يومين");
 assert.equal(VS.msg("No {noun} yet", { noun: VS.t("new words") }), "لا توجد كلمات جديدة بعد");
 assert.equal(VS.msg("No {noun} yet", { noun: VS.t("words being learned") }), "لا توجد كلمات قيد التعلّم بعد");
 assert.equal(VS.msg("Filters, {n} on", { n: 2 }), "عوامل تصفية، 2 مفعلة");

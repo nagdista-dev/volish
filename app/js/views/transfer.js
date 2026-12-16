@@ -63,7 +63,7 @@
     const part = partSize(b64.length);
     const n = Math.ceil(b64.length / part);
     const frames = Array.from({ length: n }, (_, i) => `VS1:${id}:${flag}:${i}:${n}:${b64.slice(i * part, (i + 1) * part)}`);
-    try { await VS.loadScript("assets/vendor/qrcode.js", "qrcode"); } catch (e) { s.error = "The QR maker didn't load. Reload the app and try again."; VS.app.render(); return; }
+    try { await VS.loadScript("assets/vendor/qrcode.js", "qrcode"); } catch (e) { s.error = VS.t("The QR maker didn't load. Reload the app and try again."); VS.app.render(); return; }
     s = { mode: "send", frames, index: 0, speed: "normal", paused: false, kb: Math.round(text.length / 1024), words: VS.allWords().length };
     VS.app.render();
   }
@@ -105,10 +105,10 @@
   let stream = null, raf = 0, detector = null, lastScan = 0;
 
   async function startReceive() {
-    s = { mode: "receive", id: "", flag: "", parts: [], got: 0, total: 0, status: "Starting the camera…", ready: null };
+    s = { mode: "receive", id: "", flag: "", parts: [], got: 0, total: 0, status: VS.t("Starting the camera…"), ready: null };
     VS.app.render();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      s.status = ""; s.error = "This browser can't use the camera. Use a backup file instead.";
+      s.status = ""; s.error = VS.t("This browser can't use the camera. Use a backup file instead.");
       VS.app.render(); return;
     }
     try {
@@ -121,11 +121,11 @@
     } catch (e) {
       s.status = "";
       s.error = e && e.name === "NotAllowedError"
-        ? "The camera is blocked. Allow it for this site in your browser, then try again — or use a backup file instead."
-        : "The camera didn't start. Try again, or use a backup file instead.";
+        ? VS.t("The camera is blocked. Allow it for this site in your browser, then try again — or use a backup file instead.")
+        : VS.t("The camera didn't start. Try again, or use a backup file instead.");
       VS.app.render(); return;
     }
-    s.status = "Point the camera at the QR code on the other device.";
+    s.status = VS.t("Point the camera at the QR code on the other device.");
     VS.app.render();
   }
 
@@ -176,7 +176,7 @@
   function gotMarkup() {
     if (!s.total) return html`<p class="hint">Waiting for the first part…</p>`;
     return html`
-      <p class="qr-count"><b>${s.got}</b> of ${s.total} parts</p>
+      <p class="qr-count">${VS.raw(VS.msg("{got} of {total} parts", { got: "<b>" + s.got + "</b>", total: s.total }))}</p>
       <ol class="qr-parts" aria-hidden="true">${Array.from({ length: s.total }, (_, i) => html`<li class="${partClass(i)}"></li>`)}</ol>`;
   }
 
@@ -190,8 +190,8 @@
       s.ready = { text, words: (data.library || []).length, notes: Object.keys(data.notes || {}).length };
     } catch (e) {
       s.error = e.message === "old-browser"
-        ? "This browser is too old to unpack the data. Update it, or use a backup file instead."
-        : "The data didn't come through whole. Try again.";
+        ? VS.t("This browser is too old to unpack the data. Update it, or use a backup file instead.")
+        : VS.t("The data didn't come through whole. Try again.");
     }
     VS.app.render();
   }
@@ -203,7 +203,7 @@
         <button class="transfer-pick" type="button" data-action="qr-send">
           ${icon("qr", "icon-lg")}
           <b>Send from this device</b>
-          <span class="hint">Shows a moving QR code with your ${VS.uiCount(VS.allWords().length, "word")} and all your progress.</span>
+          <span class="hint">${VS.msg("Shows a moving QR code with your {words} and all your progress.", { words: VS.uiCount(VS.allWords().length, "word") })}</span>
         </button>
         <button class="transfer-pick" type="button" data-action="qr-receive">
           ${icon("camera", "icon-lg")}
@@ -213,7 +213,8 @@
       </div>
       <ol class="transfer-steps">
         <li>Open VOLISH on both devices.</li>
-        <li>On the one with the words: <b>Send</b>. On the other: <b>Receive</b>.</li>
+        <li>${VS.raw(VS.msg("On the one with the words: {send}. On the other: {receive}.", {
+          send: "<b>" + VS.escape(VS.t("Send")) + "</b>", receive: "<b>" + VS.escape(VS.t("Receive")) + "</b>" }))}</li>
         <li>Hold the camera over the code until every part is in — seconds for a few hundred words, a minute or two for thousands.</li>
       </ol>
       <p class="hint">Do it both ways and the two devices know the same words. Nothing passes through the internet.</p>`;
@@ -224,10 +225,10 @@
       <div class="transfer-send">
         <div class="qr-frame"><canvas id="qrCanvas" role="img" aria-label="Moving QR code with your data"></canvas></div>
         <p class="qr-count" id="qrPart" aria-live="off">Part 1 of ${s.frames.length}</p>
-        <p class="hint">${VS.uiCount(s.words, "word")} and your progress · ${s.kb} KB in ${VS.uiCount(s.frames.length, "part")}.
-          Keep this screen open until the other device says it has them all.</p>
+        <p class="hint">${VS.msg("{words} and your progress · {kb} KB in {parts}. Keep this screen open until the other device says it has them all.", {
+          words: VS.uiCount(s.words, "word"), kb: s.kb, parts: VS.uiCount(s.frames.length, "part") })}</p>
         <div class="row transfer-controls">
-          <button class="btn" type="button" data-action="qr-speed">${s.speed === "normal" ? "Slower" : "Faster"}</button>
+          <button class="btn" type="button" data-action="qr-speed">${VS.t(s.speed === "normal" ? "Slower" : "Faster")}</button>
           <button class="btn btn-quiet" type="button" data-action="qr-stop">Stop</button>
         </div>
       </div>`;
@@ -238,7 +239,7 @@
       return html`
         <div class="transfer-ready">
           <p class="transfer-done">${icon("check", "icon-lg")}<span><b>Everything came through.</b>
-            <span class="hint">${VS.uiCount(s.ready.words, "word")}${s.ready.notes ? ", " + VS.uiCount(s.ready.notes, "note") : ""} and their progress.</span></span></p>
+            <span class="hint">${VS.msg("{words} and their progress.", { words: VS.uiCount(s.ready.words, "word") + (s.ready.notes ? ", " + VS.uiCount(s.ready.notes, "note") : "") })}</span></span></p>
           <button class="btn btn-primary btn-lg btn-block" type="button" data-action="qr-merge">Merge into this device</button>
           <p class="hint">Keeps the words on both devices. For every word, the stronger memory wins.</p>
           <button class="danger-link" type="button" data-action="qr-replace">Replace this device's data instead</button>

@@ -134,6 +134,7 @@ None. No paid acquisition, anywhere.
 | 2026-12-14 | A 10-day posting gap crashes the rolling 7-day analytics (−98.9%) | Studio last-7d at 2026-12-14 check after Dec 4–12 silence | Cadence | active |
 | 2026-12-14 | "Link in bio" was claimed in captions while no link field existed | Live profile + Edit-profile dialog, 2026-12-14 | TikTok conversion | active |
 | 2026-12-14 | Every TikTok post carries the agreed nature track Fire Crackling [Sound Effect] (Finnolia Sound Effects) at low/platform-default volume, added by exact title+author; automation does not listen-verify (founder waived after spot-listening the preview) | Founder evening ruling 2026-12-14; silent first publish founder-deleted and reposted with sound (post 7719222167195372807) | TikTok sound | active |
+| 2026-12-15 | TikTok posts publish SILENT (no music, no sound track attached); silent supersedes the Dec 14 agreed Fire Crackling track rule (Dec 14-15 posts already published with it stay as-is) | Founder ruling Dec 15 | TikTok sound | active |
 | 2026-12-15 | TikTok posts: no intro/cover slide ever (word cards + outro only); Studio title is a catchy hook separate from description; first comment is an engagement question, not the answer key | Founder rulings 2026-12-15; morning post 7719466030975782150 published accordingly (5 images, catchy title, question comment) | TikTok format | active |
 
 ## Changelog

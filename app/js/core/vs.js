@@ -397,7 +397,7 @@
     const template = VS.t(key);
     if (typeof template !== "string") return template;
     const values = params || {};
-    return template.replace(/\{([a-z]+)\}/g, (_, name) =>
+    return template.replace(/\{([a-zA-Z]+)\}/g, (_, name) =>
       Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : "");
   };
   /* VS.uiCount(n, unit): "unit" is the English singular catalogue stem

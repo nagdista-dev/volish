@@ -521,8 +521,8 @@
           <p class="home-strip-kicker">Roadmap</p>
           <h2 id="homeRoadmapTitle">${rm.title}</h2>
           <p class="home-strip-meta">${finish
-            ? VS.msg("Day {current} of {totalDays} · {count} streak · finish around {finish}", { current: s.dayNumber, totalDays: s.totalDays, count: VS.uiCount(s.streak, "day"), finish })
-            : VS.msg("Day {current} of {totalDays} · {count} streak", { current: s.dayNumber, totalDays: s.totalDays, count: VS.uiCount(s.streak, "day") })}</p>
+            ? VS.msg("Day {current} of {total} · {count} streak · finish around {finish}", { current: s.dayNumber, total: s.totalDays, count: VS.uiCount(s.streak, "day"), finish })
+            : VS.msg("Day {current} of {total} · {count} streak", { current: s.dayNumber, total: s.totalDays, count: VS.uiCount(s.streak, "day") })}</p>
           <div class="home-strip-bar">
             <div class="progress" role="progressbar" aria-label="${VS.msg("Roadmap progress: {now} of {total} days done", { now, total: vmax })}"
                  aria-valuemin="0" aria-valuemax="${vmax}" aria-valuenow="${now}"><i style="--value:${pct}"></i></div>

@@ -171,6 +171,12 @@ assert.equal(VS.msg("Day {day} done — {streak}.", { day: 1, streak: VS.uiCount
 assert.equal(VS.msg("{name} — {note}", { name: "ESL Fast", note: "Short stories to copy and write" }), "ESL Fast — Short stories to copy and write");
 assert.equal(VS.uiCount(1, "task"), "1 task");
 assert.equal(VS.uiCount(4, "task"), "4 tasks");
+// Home roadmap card (2026-12-16 screenshot): {totalDays} leaked literally —
+// VS.msg only matched lowercase placeholder names. The key is renamed to
+// {total}; the engine now accepts camelCase names too (regression below).
+assert.equal(VS.msg("Day {current} of {total} · {count} streak · finish around {finish}", { current: 1, total: 134, count: VS.uiCount(0, "day"), finish: "14 September 2027" }), "Day 1 of 134 · 0 days streak · finish around 14 September 2027");
+assert.equal(VS.msg("Day {current} of {total} · {count} streak", { current: 1, total: 134, count: VS.uiCount(0, "day") }), "Day 1 of 134 · 0 days streak");
+assert.equal(VS.msg("Total {totalDays}", { totalDays: 134 }), "Total 134");
 // Status labels outside the tabs (library table row, wordRow, word-page
 // meta in views/shared.js; the Library empty-state noun; print source seg):
 // the same tab keys through VS.t, English identity.
@@ -693,6 +699,8 @@ assert.equal(VS.msg("Tasks done today: {done} of 4.", { done: 2 }), "المها�
 assert.equal(VS.msg("Day {day} done — {streak}.", { day: 1, streak: VS.uiCount(3, "day") }), "اكتمل اليوم 1 — 3 أيام.");
 assert.equal(VS.msg("{name} — {note}", { name: "ESL Fast", note: "قصص قصيرة لتنسخها وتكتبها" }), "قصص قصيرة لتنسخها وتكتبها — ESL Fast");
 assert.equal(VS.uiCount(2, "task"), "مهمتان");
+assert.equal(VS.msg("Day {current} of {total} · {count} streak · finish around {finish}", { current: 1, total: 134, count: VS.uiCount(0, "day"), finish: "14 سبتمبر 2027" }), "اليوم 1 من 134 · 0 يوم على التوالي · الانتهاء حول 14 سبتمبر 2027");
+assert.equal(VS.msg("Day {current} of {total} · {count} streak", { current: 1, total: 134, count: VS.uiCount(0, "day") }), "اليوم 1 من 134 · 0 يوم على التوالي");
 // The rest page's spaced-days paragraph is a static quasi: markup rewrites it.
 assert.deepEqual(
   chunks(['<p class="hint">Each word you learn comes back on day 1, 3, 7, 14, 30 and 60, just before you would forget it. Remember it and it waits longer; forget it and it comes back tomorrow.</p>']),
@@ -711,7 +719,7 @@ const PRESENTATION = /[\ufb50-\ufbef\ufe70-\ufeff]/;
 const ARABIC_INDIC = /[\u0660-\u0669\u06f0-\u06f9]/;
 for (const [source, localized] of Object.entries(messages)) {
   assert.ok(localized.length, source);
-  assert.deepEqual(localized.match(/\{[a-z]+\}/g)?.sort() || [], source.match(/\{[a-z]+\}/g)?.sort() || [], source);
+  assert.deepEqual(localized.match(/\{[a-zA-Z]+\}/g)?.sort() || [], source.match(/\{[a-zA-Z]+\}/g)?.sort() || [], source);
   assert.ok(!BIDI.test(localized) && !BIDI.test(source), source);
   assert.ok(!PRESENTATION.test(localized), source);
   assert.ok(!ARABIC_INDIC.test(localized), source);

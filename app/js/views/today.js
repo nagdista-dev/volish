@@ -309,7 +309,7 @@
 
       "today-resource"(el) {
         const name = el.dataset.name || "this resource";
-        VS.toast("This resource link is being added. Search \"" + name + "\" to open it free today.");
+        VS.toast(VS.msg("This resource link is being added. Search \"{name}\" to open it free today.", { name }));
       },
 
       "today-finish"() {

@@ -175,6 +175,8 @@ assert.equal(VS.msg("Written for {level} · {dialect}", { level: "Intermediate",
 assert.equal(VS.msg("Delete “{word}”?", { word: "advice" }), "Delete “advice”?");
 assert.equal(VS.msg("Translate “{phrase}”", { phrase: "take off" }), "Translate “take off”");
 assert.equal(VS.t("Write both words first."), "Write both words first.");
+assert.equal(VS.msg("“{word}” added to your words.", { word: "Beethovenian" }), "“Beethovenian” added to your words.");
+assert.equal(VS.msg("This copy keeps its own separate library. Open {url} for your main library.", { url: "https://volish.nagdista.com" }), "This copy keeps its own separate library. Open https://volish.nagdista.com for your main library.");
 assert.equal(VS.t("Egyptian Arabic"), "Egyptian Arabic");
 assert.equal(VS.t("Your level & Arabic"), "Your level & Arabic");
 // Wallet/pairs sweep: English identity for the flagged literals, the folder
@@ -475,6 +477,8 @@ assert.equal(VS.msg("Written for {level} · {dialect}", { level: VS.t("Intermedi
 assert.equal(VS.msg("Delete “{word}”?", { word: "advice" }), "حذف «advice»؟");
 assert.equal(VS.msg("Translate “{phrase}”", { phrase: "take off" }), "ترجم «take off»");
 assert.equal(VS.t("Write both words first."), "اكتب الكلمتين أولًا.");
+assert.equal(VS.msg("“{word}” added to your words.", { word: "Beethovenian" }), "أُضيفت «Beethovenian» إلى كلماتك.");
+assert.equal(VS.msg("This copy keeps its own separate library. Open {url} for your main library.", { url: "https://volish.nagdista.com" }), "هذه النسخة لها مكتبتها المنفصلة. افتح https://volish.nagdista.com لمكتبتك الرئيسية.");
 assert.equal(VS.t("Egyptian Arabic"), "العربية المصرية");
 assert.equal(VS.t("Saudi Arabic"), "السعودية");
 assert.equal(VS.t("Modern Standard Arabic"), "العربية الفصحى");

@@ -77,8 +77,8 @@
     const r = save([clean(Object.assign({}, w, { tags: fields.tags }))]);
     if (!r.added.length) {
       VS.toast(r.needsArabic.length
-        ? `“${w.word}” is already in your library — add the Arabic of this meaning to keep a second word.`
-        : "That word and meaning are already in your library.");
+        ? VS.msg("“{word}” is already in your library — add the Arabic of this meaning to keep a second word.", { word: w.word })
+        : VS.t("That word and meaning are already in your library."));
       return null;
     }
     VS.sfx.play("pop");
@@ -98,13 +98,13 @@
     const twins = VS.words.filter((w) => VS.wordKey(w.word) === VS.wordKey(t));
     if (twins.length) {
       const ar = VS.arKey(arabic);
-      if (!ar) { VS.toast(`“${twins[0].word}” is already in your library. Add the Arabic meaning of this one to keep another meaning.`); return ""; }
+      if (!ar) { VS.toast(VS.msg("“{word}” is already in your library. Add the Arabic meaning of this one to keep another meaning.", { word: twins[0].word })); return ""; }
       // Same meaning, fuzzier than exact: a stem/containment Arabic meaning or a
       // paraphrase of a twin's definition+sense is already here. The
       // definition/type ride along when the caller has them (form/VS.addWord).
       const cand = { word: t, sense: sense || "", arabic: arabic || "", definition: definition || "", type: type || "" };
       const hit = twins.find((w) => typeof VS.meaningTier === "function" ? VS.meaningTier(cand, w) : VS.arKey(w.arabic) === ar);
-      if (hit) { VS.toast(`“${twins[0].word}” with that meaning is already in your library.`); return ""; }
+      if (hit) { VS.toast(VS.msg("“{word}” with that meaning is already in your library.", { word: twins[0].word })); return ""; }
     }
     return t;
   };
@@ -1035,7 +1035,7 @@
         // once their cards are added.
         if (r.added.length && (st.ai.walletIds || []).length) st.ai.walletIds.forEach((id) => VS.store.walletRemove(id));
         if (r.added.length) VS.sfx.play("pop");
-        if (r.needsArabic.length) { VS.toast(`“${r.needsArabic[0].word}” is already in your library — add this meaning's Arabic to keep a second word.`); VS.app.render(); return; }
+        if (r.needsArabic.length) { VS.toast(VS.msg("“{word}” is already in your library — add this meaning's Arabic to keep a second word.", { word: r.needsArabic[0].word })); VS.app.render(); return; }
         else if (!r.added.length) { VS.toast("Those words and meanings are already in your library."); VS.app.render(); return; }
         // Added: every field is empty again, ready for the next words (tags kept on purpose).
         // Only this mode's draft slot goes; the other modes' work stays.
@@ -1047,7 +1047,7 @@
         // A batch from a wallet folder can be studied at once. The tag is
         // whatever is in the field (the folder's name, unless edited).
         if (!r.needsArabic.length && r.added.length && fromFolder && batchTag) {
-          VS.toast(`Added ${VS.uiCount(r.added.length, "word")} with the tag #${batchTag}.`, {
+          VS.toast(VS.msg("Added {words} with the tag #{tag}.", { words: VS.uiCount(r.added.length, "word"), tag: batchTag }), {
             label: "Study",
             run: () => { location.hash = "#/pick/cards?tag=" + encodeURIComponent(batchTag); },
           });

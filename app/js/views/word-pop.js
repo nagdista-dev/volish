@@ -388,7 +388,7 @@
         const keptRes = VS.keepInWallet({ phrase: lk.word, sentence: lk.sentence, source: lk.source, kind: lk.kind });
         const r = keptRes.result;
         if (keptRes.status === "known") {
-          if (VS.toast) VS.toast(`“${lk.word}” is already one of your words.`);
+          if (VS.toast) VS.toast(VS.msg("“{word}” is already one of your words.", { word: lk.word }));
           backFromLookup();
           return;
         }

@@ -649,9 +649,9 @@
     const result = VS.saveWords([fields]);
     if (result.added.length) {
       if (VS.sfx) VS.sfx.play("pop");
-      VS.toast(`“${card.word}” added to your words.`);
+      VS.toast(VS.msg("“{word}” added to your words.", { word: card.word }));
     } else {
-      VS.toast(`“${card.word}” is already in your library.`);
+      VS.toast(VS.msg("“{word}” is already in your library.", { word: card.word }));
     }
     if (VS.app.current() === "home") VS.app.render();
   };
@@ -667,7 +667,7 @@
     const r = VS.store.walletAdd(card.word, card.example || card.definition, "Word of the day", "", "", folder ? folder.id : "");
     if (r.ok && r.entry && folder && r.entry.folder !== folder.id) VS.store.walletSetFolder(r.entry.id, folder.id);
     if (r.inLibrary) {
-      VS.toast(`“${card.word}” is already one of your words.`);
+      VS.toast(VS.msg("“{word}” is already one of your words.", { word: card.word }));
       if (VS.app.current() === "home") VS.app.render();
       return;
     }

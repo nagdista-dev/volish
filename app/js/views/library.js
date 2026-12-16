@@ -565,7 +565,7 @@
           return;
         }
         VS.app.render();
-        VS.toast(`${result.added.length} starter words are ready.`);
+        VS.toast(VS.msg("{count} starter words are ready.", { count: result.added.length }));
       },
       "lib-reset": async () => {
         const ids = words().filter((w) => VS.store.status(w.id) !== "new").map((w) => w.id);

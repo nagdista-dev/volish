@@ -476,7 +476,7 @@
         hideVeil();
       }
       save(out.blob, filename(out.chosen));
-      VS.toast(`Saved — ${VS.wordImageLayout.FORMATS[out.chosen.format].w * 2} × ${VS.wordImageLayout.FORMATS[out.chosen.format].h * 2} PNG.`);
+      VS.toast(VS.msg("Saved — {w} × {h} PNG.", { w: VS.wordImageLayout.FORMATS[out.chosen.format].w * 2, h: VS.wordImageLayout.FORMATS[out.chosen.format].h * 2 }));
     } catch (e) {
       hideVeil();
       VS.toast("The file couldn't be made. Try again in a moment.");

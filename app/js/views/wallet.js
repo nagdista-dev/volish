@@ -228,7 +228,7 @@
     const typedArabic = VS.isArabicTyping(word) ? word : "";
     const r = VS.store.walletAdd(word, f.sentence || "", f.source || "", typedArabic ? "ar" : (f.kind || ""), typedArabic, f.folder || "");
     if (r.inLibrary) {
-      VS.toast(`“${VS.cap(word)}” is already in your words.`);
+      VS.toast(VS.msg("“{word}” is already in your words.", { word: VS.cap(word) }));
       return { ok: false, reason: "library", word };
     }
     if (r.existed) {
@@ -236,12 +236,12 @@
       if (typedArabic) {
         VS.store.walletSetArabic(r.entry.id, typedArabic);     // the store keeps the first Arabic it was given
       }
-      VS.toast(`“${VS.cap(r.entry.word)}” is already saved in your wallet.`);
+      VS.toast(VS.msg("“{word}” is already saved in your wallet.", { word: VS.cap(r.entry.word) }));
       return { ok: false, reason: "wallet", entry: r.entry, word };
     }
     if (!r.ok) return { ok: false, reason: "bad", word };
     VS.sfx.play("pop");
-    VS.toast(`“${VS.cap(r.entry.word)}” saved to your wallet.`, {
+    VS.toast(VS.msg("“{word}” saved to your wallet.", { word: VS.cap(r.entry.word) }), {
       label: "Undo",
       run: () => { VS.store.walletRemove(r.entry.id); VS.app.render(); },
     });
@@ -553,7 +553,7 @@
     qInUrl = "";
     const href = folderHref(r.folder.id);
     if (location.hash === href) VS.app.render(); else location.hash = href;
-    VS.toast(`Folder “${r.folder.name}” created — new words save there.`);
+    VS.toast(VS.msg("Folder “{name}” created — new words save there.", { name: r.folder.name }));
   }
 
   function renameFolder() {
@@ -574,7 +574,7 @@
     st.renameError = "";
     VS.app.render();
     drawFolders(`[data-action="wallet-folder-rename"][data-id="${id}"]`);
-    VS.toast(`Renamed to “${r.folder.name}”.`);
+    VS.toast(VS.msg("Renamed to “{name}”.", { name: r.folder.name }));
   }
 
   /* ── The move sheet: one radio per folder ──────────────────────── */
@@ -669,8 +669,8 @@
     if (multi) { st.selIds.clear(); st.selecting = false; }
     VS.app.render();
     VS.toast(multi
-      ? `${VS.uiCount(froms.length, "word")} moved to “${folderName(picked.value)}”.`
-      : `Moved to “${folderName(picked.value)}”.`, {
+      ? VS.msg("{words} moved to “{folder}”.", { words: VS.uiCount(froms.length, "word"), folder: folderName(picked.value) })
+      : VS.msg("Moved to “{folder}”.", { folder: folderName(picked.value) }), {
         label: "Undo",
         run: () => { froms.forEach((f) => VS.store.walletSetFolder(f.id, f.from)); VS.app.render(); if (single) focusMoveTag(single); },
       });
@@ -1071,8 +1071,8 @@
         VS.app.render();
         drawFolders("[data-new-folder]");
         VS.toast(r.moved
-          ? `“${f.name}” deleted. ${VS.uiCount(r.moved, "word")} moved to ${general}.`
-          : `“${f.name}” deleted.`);
+          ? VS.msg("“{name}” deleted. {words} moved to {folder}.", { name: f.name, words: VS.uiCount(r.moved, "word"), folder: general })
+          : VS.msg("“{name}” deleted.", { name: f.name }));
       },
 
       "wallet-move"(el) { openMove(el.dataset.id); },
@@ -1141,14 +1141,14 @@
         const tag = st.folder === "all" ? "" : folderName(st.folder);
         st.selIds.clear(); st.selecting = false;
         const notes = [];
-        if (capped) notes.push("Only the first 30 selected words go — the rest stay in your wallet.");
+        if (capped) notes.push(VS.t("Only the first 30 selected words go — the rest stay in your wallet."));
         if (!english.length) {
           if (notes.length) VS.toast(notes.join(" "));
           VS.walletDraft = { ar: arabic.map((e) => e.word).join("\n"), items: arabic };
           location.hash = "#/add?tab=ai-ar";
           return;
         }
-        if (arabic.length) notes.push("English slips go to With AI. The Arabic ones wait here for From Arabic.");
+        if (arabic.length) notes.push(VS.t("English slips go to With AI. The Arabic ones wait here for From Arabic."));
         if (notes.length) VS.toast(notes.join(" "));
         VS.walletDraft = { ai: true, items: english, tag };
         location.hash = "#/add?tab=ai";
@@ -1199,7 +1199,7 @@
           if (hadArabic) VS.toast("The Arabic ones wait here for From Arabic.");
           return;
         }
-        VS.toast(`${VS.uiCount(addedIds.length, "word")} added to your words.${hadArabic ? " The Arabic ones wait here for From Arabic." : ""}`, {
+        VS.toast(VS.msg("{words} added to your words.", { words: VS.uiCount(addedIds.length, "word") }) + (hadArabic ? " " + VS.t("The Arabic ones wait here for From Arabic.") : ""), {
           label: "Undo",
           run: () => { VS.store.deleteUserWords(addedIds); VS.store.walletRestore(restored); VS.app.render(); },
         });
@@ -1231,7 +1231,7 @@
         st.selIds.clear(); st.selecting = false;
         VS.app.render();
         if (!gone.length) return;
-        VS.toast(`${VS.uiCount(gone.length, "word")} removed from your wallet.`, {
+        VS.toast(VS.msg("{words} removed from your wallet.", { words: VS.uiCount(gone.length, "word") }), {
           label: "Undo",
           run: () => { VS.store.walletRestore(gone); VS.app.render(); },
         });
@@ -1299,7 +1299,7 @@
         const w = VS.addWord(fields);
         if (!w) return;
         VS.app.render();
-        VS.toast(`“${w.word}” added to your words — its meaning fills in by itself. Edit it any time.`, {
+        VS.toast(VS.msg("“{word}” added to your words — its meaning fills in by itself. Edit it any time.", { word: w.word }), {
           label: "Undo",
           run: () => { VS.store.deleteUserWords([w.id]); VS.store.walletRestore([e]); VS.app.render(); },
         });
@@ -1317,7 +1317,7 @@
         const gone = VS.store.walletRemove(el.dataset.id);
         if (!gone) return;
         VS.app.render();
-        VS.toast(`“${VS.cap(gone.word)}” removed from your wallet.`, {
+        VS.toast(VS.msg("“{word}” removed from your wallet.", { word: VS.cap(gone.word) }), {
           label: "Undo",
           run: () => { VS.store.walletRestore([gone]); VS.app.render(); },
         });
@@ -1338,7 +1338,7 @@
         if (!yes) return;
         const gone = VS.store.walletClear(inAll ? undefined : st.folder);
         VS.app.render();
-        VS.toast(inAll ? "Wallet cleared." : `“${name}” cleared.`, {
+        VS.toast(inAll ? VS.t("Wallet cleared.") : VS.msg("“{name}” cleared.", { name }), {
           label: "Undo",
           run: () => { VS.store.walletRestore(gone); VS.app.render(); },
         });

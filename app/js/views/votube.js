@@ -1392,7 +1392,7 @@
     rerender();
     drawLists('[data-action="votube-list-rename"][data-id="' + escSel(id) + '"]');
     const renamed = (r && r.list && r.list.name) || name;
-    if (VS.toast) VS.toast("Renamed to “" + renamed + "”");
+    if (VS.toast) VS.toast(VS.msg("Renamed to “{name}”", { name: renamed }));
   }
 
   /* ── One channel's lists sheet ────────────────────────────────── */

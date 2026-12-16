@@ -347,7 +347,7 @@
           return;
         }
         VS.app.render();
-        VS.toast(`${result.added.length} starter words are ready.`);
+        VS.toast(VS.msg("{count} starter words are ready.", { count: result.added.length }));
         // The render replaced the button that had focus; land it on
         // the new page's primary action instead of dropping to <body>.
         const first = document.querySelector(".practice-next-btn") || document.querySelector("#practiceTitle");

@@ -272,7 +272,7 @@
         // Keyboard left on Arabic: read the keys pressed, and say so once.
         if (VS.isArabicTyping(s.typed)) {
           s.typed = VS.fromArabicKeys(s.typed);
-          VS.toast("Your keyboard is in Arabic — read as “" + s.typed + "”. Switch it to English next time.");
+          VS.toast(VS.msg("Your keyboard is in Arabic — read as “{typed}”. Switch it to English next time.", { typed: s.typed }));
         }
         s.checked = true;
         const ok = VS.normalise(s.typed) === VS.normalise(VS.spellingOf(w));

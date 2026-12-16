@@ -381,12 +381,12 @@
           return;
         }
         const tail = [
-          dupes ? `${dupes} already here` : "",
-          needAr ? `${needAr} need${needAr === 1 ? "s" : ""} Arabic` : "",
-          bad ? `${bad} skipped` : "",
+          dupes ? VS.msg("{n} already here", { n: dupes }) : "",
+          needAr ? VS.msg(needAr === 1 ? "{n} needs Arabic" : "{n} need Arabic", { n: needAr }) : "",
+          bad ? VS.msg("{n} skipped", { n: bad }) : "",
         ].filter(Boolean);
         VS.sfx.play("done");
-        VS.toast(`Added ${VS.uiCount(added, "word")}${tail.length ? " — " + tail.join(", ") : ""}.`);
+        VS.toast(VS.msg("Added {words}.", { words: VS.uiCount(added, "word") }) + (tail.length ? " — " + tail.join(", ") : ""));
         VS.app.render();
         const pick = VS.$("#importWordsBtn");      // keep the keyboard where the import began
         if (pick) pick.focus({ preventScroll: true });

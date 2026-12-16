@@ -917,12 +917,12 @@
       const kept = VS.store.walletAdd(text, context, source, "shared");
       if (kept.ok) {
         const folder = (kept.entry && kept.entry.folder) || "shared";
-        VS.toast(kept.existed ? `“${text}” is already saved in your wallet.` : `“${text}” saved to your wallet.`);
+        VS.toast(VS.msg(kept.existed ? "“{word}” is already saved in your wallet." : "“{word}” saved to your wallet.", { word: text }));
         VS.replaceAddress(VS.cleanPath() + "#/wallet?folder=" + encodeURIComponent(folder));
         return;
       }
       if (kept.inLibrary) {
-        VS.toast(`“${text}” is already in your words.`);
+        VS.toast(VS.msg("“{word}” is already in your words.", { word: text }));
         VS.replaceAddress(VS.cleanPath() + "#/");
         return;
       }
@@ -1076,12 +1076,12 @@
       bar.className = "update-bar storage-bar";
       bar.setAttribute("role", "status");
       bar.innerHTML = String(memoryMode
-        ? html`<span>This browser couldn't open its database, so words won't be saved after you close this tab. Use Backup & move to keep a copy.</span>`
-        : html`<span>This copy keeps its own separate library. Open <a href="https://volish.nagdista.com">https://volish.nagdista.com</a> for your main library.</span>`);
+        ? html`<span>${VS.t("This browser couldn't open its database, so words won't be saved after you close this tab. Use Backup & move to keep a copy.")}</span>`
+        : html`<span>${VS.raw(VS.msg("This copy keeps its own separate library. Open {url} for your main library.", { url: '<a href="https://volish.nagdista.com" dir="ltr">https://volish.nagdista.com</a>' }))}</span>`);
       const dismiss = document.createElement("button");
       dismiss.type = "button";
       dismiss.className = "btn btn-primary";
-      dismiss.textContent = "Dismiss";
+      dismiss.textContent = VS.t("Dismiss");
       dismiss.addEventListener("click", () => { if (VS.store.hideStorageBar) VS.store.hideStorageBar(); bar.remove(); });
       bar.appendChild(dismiss);
       document.body.appendChild(bar);

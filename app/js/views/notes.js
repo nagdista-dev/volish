@@ -1250,7 +1250,7 @@
         const title = (titleEl() && titleEl().value.trim()) || (doc && doc.title) || "Untitled note";
         const filename = "volish-note-" + slugOf(title) + "-" + VS.todayKey() + ".md";
         downloadText(filename, noteMarkdown(), "text/markdown");
-        VS.toast(filename + " downloaded — opens in any text editor.");
+        VS.toast(VS.msg("{file} downloaded — opens in any text editor.", { file: filename }));
       },
       async "note-delete"() {
         const doc = VS.store.noteDoc(ed.id);

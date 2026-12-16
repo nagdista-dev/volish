@@ -210,10 +210,9 @@
 
   /** A saved day, shown only when it adds something to the first day. */
   function dateLine(p) {
-    const saved = "Saved " + VS.ui.dateText(p.added);
     return p.updated && p.updated !== p.added
-      ? saved + " · updated " + VS.ui.dateText(p.updated)
-      : saved;
+      ? VS.msg("Saved {saved} · updated {updated}", { saved: VS.ui.dateText(p.added), updated: VS.ui.dateText(p.updated) })
+      : VS.msg("Saved {date}", { date: VS.ui.dateText(p.added) });
   }
 
   /** One pair as a slip on the list: two words, the difference, the day.

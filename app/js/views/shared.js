@@ -701,7 +701,7 @@
     // filled fields and Save in one look, instead of a closed drawer over them.
     if (form && filled.length && panel && panel.tagName === "DETAILS") {
       panel.open = false;
-      VS.toast(`${VS.uiCount(filled.length, "field")} filled in — check them, then Save.`);
+      VS.toast(VS.msg("{count} filled in — check them, then Save.", { count: VS.uiCount(filled.length, "field") }));
       const first = form.querySelector(".is-filled");
       if (first) requestAnimationFrame(() => first.focus({ preventScroll: true }));
     }
@@ -749,8 +749,8 @@
     });
     if (!changes.word || !changes.arabic) { VS.toast("The word and its Arabic meaning are needed."); return; }
     const result = VS.store.editUserWord(el.dataset.id, changes);
-    if (result.error === "duplicate") { VS.cardNote("“" + result.word.word + "” with that Arabic meaning is already in your library.") || VS.toast("“" + result.word.word + "” with that Arabic meaning is already in your library."); return; }
-    if (result.error === "needsArabic") { VS.cardNote("“" + result.word.word + "” is already in your library — add this meaning's Arabic to keep a second word.") || VS.toast("“" + result.word.word + "” is already in your library — add this meaning's Arabic to keep a second word."); return; }
+    if (result.error === "duplicate") { VS.cardNote(VS.msg("“{word}” with that Arabic meaning is already in your library.", { word: result.word.word })) || VS.toast(VS.msg("“{word}” with that Arabic meaning is already in your library.", { word: result.word.word })); return; }
+    if (result.error === "needsArabic") { VS.cardNote(VS.msg("“{word}” is already in your library — add this meaning's Arabic to keep a second word.", { word: result.word.word })) || VS.toast(VS.msg("“{word}” is already in your library — add this meaning's Arabic to keep a second word.", { word: result.word.word })); return; }
     if (result.error) { VS.cardNote("That word is no longer in your library.") || VS.toast("That word is no longer in your library."); return; }
     // Saved: the draft goes now, before the reload, so it cannot
     // resurrect these values over the saved word. (On the error paths
@@ -1456,8 +1456,8 @@
   const reopen = (id) => VS.openWordCard(id);
   VS.actions["word-respell"] = (el) => {
     const id = VS.store.respellUserWord(el.dataset.id, el.dataset.fix);
-    if (!id) { VS.toast(`“${el.dataset.fix}” is already in your library.`); return; }
-    VS.toast(`Changed to “${el.dataset.fix}”. Filling in its meaning…`);
+    if (!id) { VS.toast(VS.msg("“{word}” is already in your library.", { word: el.dataset.fix })); return; }
+    VS.toast(VS.msg("Changed to “{word}”. Filling in its meaning…", { word: el.dataset.fix }));
     VS.autofill.fill([id]);
     // No render first: the address still names the old id, so rendering here
     // would flash the gone state. The shim navigates straight to the new id.
@@ -1533,7 +1533,7 @@
     const snap = VS.store.snapshot([id]);
     VS.store.forget(id);
     refreshWord(id);
-    VS.toast(`“${w.word}” reset to new.`, { label: "Undo", run: () => { VS.store.restore(snap); refreshWord(id); } });
+    VS.toast(VS.msg("“{word}” reset to new.", { word: w.word }), { label: "Undo", run: () => { VS.store.restore(snap); refreshWord(id); } });
   };
 
   /* Arabic keyboard left on: the most common "mistake" that isn't one. */

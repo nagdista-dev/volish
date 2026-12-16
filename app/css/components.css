@@ -490,7 +490,11 @@
 }
 @media (min-width: 1200px) {
   .activity:has(> .summary.has-lists) { max-width: var(--content-max); }
+  /* The summary's own 720px cap (the one-column measure above) must lift
+     with it, or the two columns squeeze into 720px and the lists rail
+     starves the word column in every word row. */
   .summary.has-lists {
+    max-width: none;
     grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
     column-gap: var(--s-7); align-items: start; justify-items: stretch;
   }
@@ -629,7 +633,7 @@
   width: fit-content; max-width: 100%; min-width: 0;
   font-size: var(--text-md); font-weight: 700;
   line-height: var(--lh-tight); letter-spacing: var(--track-word); padding-inline: .06em; margin-inline: -.06em;
-  overflow-wrap: anywhere; hyphens: auto;
+  overflow-wrap: break-word; hyphens: auto;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
   border-radius: var(--r-xs);
   background-image: linear-gradient(transparent 55%, var(--mark) 55%, var(--mark) 92%, transparent 92%);

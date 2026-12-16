@@ -1698,7 +1698,12 @@
         shown (D-019): the word card's "In Arabic" field. The other two are
         the lookup page's primary line in views/word-pop.js and the
         exported card image's canvas line in views/word-image-draw.js. */
-    arabicLine: (w) => (w && w.arabic ? html`<p lang="ar" dir="rtl">${w.arabic}</p>` : ""),
+    /* Autofill joins Arabic synonyms with " - "; in the narrow hero column
+       they wrap with a trailing dash hanging at the far edge. An Arabic
+       list takes the Arabic comma — display only, stored text untouched.
+       The comma is a unicode escape: an Arabic-script literal may not
+       live in app code (R2 gate; same pattern as word-image-measure). */
+    arabicLine: (w) => (w && w.arabic ? html`<p lang="ar" dir="rtl">${String(w.arabic).split(" - ").join("\u060C ")}</p>` : ""),
 
     /** Pronunciation tips for Arabic speakers (core/sound-traps.js): P/B, V/F, silent letters… */
     soundTraps(w, cls) {
@@ -2148,12 +2153,12 @@
       const recallBody = html`
         <div class="word-recall-head">
           <span>Recall path</span>
-          <b>${s === "new" ? "Not started" : `Day ${e.box} of 6`}</b>
+          <b>${s === "new" ? "Not started" : VS.msg("Day {box} of 6", { box: e.box })}</b>
         </div>
         ${VS.ui.ruler(e.box)}
         ${s === "new" ? html`<p class="word-band-note word-recall-note">One right answer starts this word's 1 · 3 · 7 · 14 · 30 · 60 path.</p>` : ""}
         <div class="word-recall-foot">
-          <span class="word-recall-score">${answers ? `${e.right} right · ${e.wrong} wrong` : "No answers yet"}</span>
+          <span class="word-recall-score">${answers ? VS.msg("{right} right · {wrong} wrong", { right: e.right, wrong: e.wrong }) : "No answers yet"}</span>
           ${s === "new" ? "" : html`<button class="link-btn word-reset-btn" type="button" data-action="forget" data-id="${w.id}">Reset progress</button>`}
         </div>`;
       const noteBody = html`

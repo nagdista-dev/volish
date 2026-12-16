@@ -322,6 +322,18 @@
   font-size: var(--text-lg); line-height: var(--lh-relaxed); font-weight: 500;
   color: var(--ink); text-wrap: pretty;
 }
+/* In Arabic UI the chapter titles sit at the inline-start (right) edge and
+   the English bodies keep their LTR order (dir=ltr) but flush to that same
+   edge — the library table's English cells align the same way — instead
+   of floating at the far side of their measure, flush against the memory
+   register. English UI is untouched. */
+:root[lang="ar"] .word-definition,
+:root[lang="ar"] .word-example blockquote,
+:root[lang="ar"] .word-sound-line,
+:root[lang="ar"] .word-around-row dd,
+:root[lang="ar"] .word-remember-text,
+:root[lang="ar"] .word-mistake-why,
+:root[lang="ar"] .word-mistake-right { text-align: right; }
 .word-other { margin-top: var(--s-2); min-height: var(--tap); font-size: var(--text-sm); }
 .word-example { display: block; margin: 0; }
 .word-example blockquote {
@@ -673,7 +685,12 @@
     align-items: start;
   }
   .word-reading {
-    padding: var(--s-7) var(--word-reading-gutter) var(--s-8) 0;
+    /* The gutter belongs between the registers (inline-end), not on a
+       physical side: in Arabic the reading column is on the right, so a
+       physical right gutter landed on the page edge and left the text
+       flush against the memory register. */
+    padding-block: var(--s-7) var(--s-8);
+    padding-inline-end: var(--word-reading-gutter); padding-inline-start: 0;
   }
   .word-memory-register {
     display: flex; flex-direction: column;

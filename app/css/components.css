@@ -606,7 +606,7 @@
 .word-row-open {
   display: grid; grid-template-columns: 7px minmax(0, 1fr);
   align-items: start; column-gap: var(--s-2);
-  width: 100%; padding: 9px var(--s-1) 9px var(--s-4);
+  width: 100%; padding-block: 9px; padding-inline-start: var(--s-4); padding-inline-end: var(--s-1);
   font: inherit; color: inherit; text-align: start; cursor: pointer;
 }
 .word-row-open:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; border-radius: var(--r-md); }

@@ -351,6 +351,8 @@
   "Starts with": "تبدأ بـ",
   "Right": "صحيح",
   "Wrong": "خطأ",
+  "{right} right · {wrong} wrong": "{right} صحيحة · {wrong} خاطئة",
+  "Day {box} of 6": "اليوم {box} من 6",
   "Correct": "صحيح",
   "Correct.": "صحيح.",
   "Not a pair.": "هذه ليست المطابقة الصحيحة.",

@@ -152,6 +152,19 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Fixed
 
+- Arabic alignment on the Library table and the word page: table rows
+  no longer sit 12px off their headers in Arabic (the row's physical
+  left padding is logical now, mirroring the header), the word page's
+  English definition, example, forms and sounds flush to the same edge
+  as their Arabic chapter titles instead of floating at the far side of
+  their measure against the memory register, the reading column's
+  gutter sits between the registers in both languages (it was a
+  physical right padding, which in Arabic landed on the page edge),
+  the Arabic meaning's synonyms join with «،» instead of wrapping with
+  trailing dashes at the far edge, and the Recall progress lines
+  («Day 4 of 6», «11 right · 0 wrong») are composed whole through the
+  catalogue so they read and translate correctly in Arabic instead of
+  scrambling. English UI unchanged.
 - The round-finished lists (Moving forward, Words to look at again) now
   get the wide two-column page they were designed for from 1200px: the
   summary's own 720px measure no longer caps the widened page, so the

@@ -341,9 +341,9 @@
       const metaParts = [];
       const levelHtml = VS.ui.levelBadge(w);
       if (levelHtml) metaParts.push(levelHtml);
-      if (w.type) metaParts.push(html`<span>${w.type}</span>`);
+      if (w.type) metaParts.push(html`<span>${VS.t(w.type)}</span>`);
       const band = VS.frequency && VS.frequency.band ? VS.frequency.band(w) : null;
-      if (band && band.label) metaParts.push(html`<span>${band.label}</span>`);
+      if (band && band.label) metaParts.push(html`<span>${VS.t(band.label)}</span>`);
       const live = liveState(w, s.draft);
       // data-no-lookup sits on the page wrapper, not the sheet: lookup and
       // selection suppression walk ancestors (closest), so the mistakes

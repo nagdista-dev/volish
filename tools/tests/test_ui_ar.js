@@ -142,6 +142,8 @@ assert.equal(VS.uiCount(15, "video"), "15 videos");
 assert.equal(VS.uiCount(3, "channel"), "3 channels");
 assert.equal(VS.fmtRelative(-5, "minute"), "5 minutes ago");
 assert.equal(VS.fmtDateTime(new Date(2026, 11, 13, 14, 32), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }), "13 Dec, 14:32");
+assert.equal(VS.t("Meaning trap"), "Meaning trap");
+assert.equal(VS.t("Sounds"), "Sounds");
 // Wallet/pairs sweep: English identity for the flagged literals, the folder
 // defaults and the pairs example-words sentence.
 for (const k of ["English or Arabic", "Add the sentence where you met it", "Saves to", "General", "Shared",
@@ -399,6 +401,9 @@ assert.equal(VS.uiCount(3, "unwatched video"), "3 فيديوهات غير مشا
 assert.ok(VS.fmtRelative(-3, "day").includes("قبل") && VS.fmtRelative(-3, "day").includes("أيام"));
 assert.equal(VS.fmtRelative(-1, "week"), "قبل أسبوع واحد");
 assert.equal(VS.msg("Up next from {channel}", { channel: "Some Channel" }), "التالي من Some Channel");
+assert.equal(VS.t("Meaning trap"), "فخ المعنى");
+assert.equal(VS.t("Sounds"), "الأصوات");
+assert.equal(VS.t("Write another sentence"), "اكتب جملة أخرى");
 assert.equal(VS.msg("Status, place on the ruler, next recall, right and wrong answers, and your notes. {count}.", { count: VS.uiCount(22, "word") }), "الحالة وموقعها على المسطرة والاسترجاع التالي والإجابات الصحيحة والخاطئة وملاحظاتك. 22 كلمة.");
 assert.equal(VS.msg("Word sheets and PDFs to print: {link}.", { link: VS.t("Print & PDF") }), "أوراق كلمات وملفات PDF للطباعة: الطباعة وPDF.");
 // Calques flagged by the PR audit are gone from the touched entries.

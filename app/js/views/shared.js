@@ -1697,7 +1697,7 @@
       const tips = VS.soundTraps(w);
       if (!tips.length) return "";
       return html`<ul class="traps ${cls || ""}" aria-label="Pronunciation tips">
-        ${tips.map((t) => html`<li>${icon("volume", "icon-sm")}<span><b>${t.title}.</b> ${t.text}</span></li>`)}</ul>`;
+        ${tips.map((t) => html`<li>${icon("volume", "icon-sm")}<span dir="ltr" lang="en"><b>${t.title}.</b> ${t.text}</span></li>`)}</ul>`;
     },
 
     /** The example sentence with the word highlighted when we can find it. */
@@ -1825,7 +1825,7 @@
       const b = VS.frequency.band(w);
       if (!b) return "";
       const meter = html`<span class="freq" data-level="${b.level}" title="${b.line}">
-        <span class="freq-label">${b.label}</span></span>`;
+        <span class="freq-label">${VS.t(b.label)}</span></span>`;
       return line ? html`<p class="freq-row">${meter}<span class="hint">${b.line}</span></p>` : meter;
     },
 
@@ -1834,7 +1834,7 @@
       if (!w.ipa) return "";
       const st = VS.stress(w.ipa);
       // Dictionaries write the English r two ways (/ɹ/ and /r/): learners see one.
-      return html`<span class="ipa">${VS.ipaText(w)}</span>${st ? html`
+      return html`<span class="ipa" dir="ltr" lang="en">${VS.ipaText(w)}</span>${st ? html`
         <span class="stress" role="img" title="Say the big one louder and longer"
           aria-label="Stress on syllable ${st.stressed + 1} of ${st.count}">${Array.from({ length: st.count }, (_, i) =>
             html`<i class="${i === st.stressed ? "is-on" : ""}"></i>`)}</span>` : ""}`;
@@ -1858,10 +1858,10 @@
     usageTrap(w, t, showKind) {
       return html`
         <div class="usage-trap">
-          ${showKind === false ? "" : html`<p class="usage-kind">${t.label}</p>`}
-          ${t.wrong ? html`<p class="usage-wrong">${icon("x", "icon-sm")}<span>${t.wrong}</span></p>` : ""}
-          ${t.right ? html`<p class="usage-right">${icon("check", "icon-sm")}<span>${t.right}</span></p>` : ""}
-          ${t.why ? html`<p class="usage-why" dir="${VS.ui.textDir(t.why)}"
+          ${showKind === false ? "" : html`<p class="usage-kind">${VS.t(t.label)}</p>`}
+          ${t.wrong ? html`<p class="usage-wrong" dir="ltr" lang="en">${icon("x", "icon-sm")}<span>${t.wrong}</span></p>` : ""}
+          ${t.right ? html`<p class="usage-right" dir="ltr" lang="en">${icon("check", "icon-sm")}<span>${t.right}</span></p>` : ""}
+          ${t.why ? html`<p class="usage-why" dir="${VS.ui.textDir(t.why)}" lang="en"
             data-sentence="${t.why}" data-source="${w.word}" data-kind="mistake">${VS.ui.mixed(t.why, { tap: true })}</p>` : ""}
         </div>`;
     },
@@ -1915,15 +1915,15 @@
 
     /** The words it goes with ("heavy rain", "subtle difference"): English puts words together its own way. */
     goes: (w, cls) => (w.goes && w.goes.length
-      ? html`<div class="rel ${cls || ""}"><span class="rel-label">Goes with</span><span class="rel-chips">${w.goes.map((g) => html`<span class="rel-chip">${g}</span>`)}</span></div>` : ""),
+      ? html`<div class="rel ${cls || ""}"><span class="rel-label">Goes with</span><span class="rel-chips" dir="ltr" lang="en">${w.goes.map((g) => html`<span class="rel-chip">${g}</span>`)}</span></div>` : ""),
 
     /** Similar words: another way in to the same meaning. */
     similar: (w, cls) => (w.synonyms && w.synonyms.length
-      ? html`<div class="rel ${cls || ""}"><span class="rel-label">Similar</span><span class="rel-chips">${w.synonyms.map((g) => html`<span class="rel-chip">${g}</span>`)}</span></div>` : ""),
+      ? html`<div class="rel ${cls || ""}"><span class="rel-label">Similar</span><span class="rel-chips" dir="ltr" lang="en">${w.synonyms.map((g) => html`<span class="rel-chip">${g}</span>`)}</span></div>` : ""),
 
     /** Opposites: the other end of the same idea, a second hook in memory. */
     opposites: (w, cls) => (w.antonyms && w.antonyms.length
-      ? html`<div class="rel ${cls || ""}"><span class="rel-label">Opposite</span><span class="rel-chips">${w.antonyms.map((g) => html`<span class="rel-chip">${g}</span>`)}</span></div>` : ""),
+      ? html`<div class="rel ${cls || ""}"><span class="rel-label">Opposite</span><span class="rel-chips" dir="ltr" lang="en">${w.antonyms.map((g) => html`<span class="rel-chip">${g}</span>`)}</span></div>` : ""),
 
     /** Your note for a word, editable in place. Saved when you leave the box. */
     noteBox(w) {
@@ -1997,8 +1997,8 @@
             <span class="word-row-meta word-row-facts">
               ${waiting ? html`<span class="word-row-filling">${navigator.onLine ? "Filling in…" : "Fills in when online"}</span>`
                 : html`<span class="word-row-state" data-s="${s}">${state}</span>`}<span class="word-row-sep" aria-hidden="true">·</span>
-              ${w.check && w.check.kind === "spelling" ? "" : html`<span class="word-row-type">${w.type}${w.level ? html`<span class="word-row-sep" aria-hidden="true">·</span><span class="word-row-level ${VS.levelGroup(w.level)}" title="CEFR level"><span class="sr-only">CEFR level </span>${w.level}</span>` : ""}</span>`}
-              ${w.check && w.check.kind === "spelling" ? "" : VS.frequency.band(w) ? html`<span class="word-row-freq"><span class="sr-only">${VS.frequency.band(w).line} </span>${VS.frequency.band(w).label}</span>` : ""}
+              ${w.check && w.check.kind === "spelling" ? "" : html`<span class="word-row-type">${VS.t(w.type)}${w.level ? html`<span class="word-row-sep" aria-hidden="true">·</span><span class="word-row-level ${VS.levelGroup(w.level)}" title="CEFR level"><span class="sr-only">CEFR level </span>${w.level}</span>` : ""}</span>`}
+              ${w.check && w.check.kind === "spelling" ? "" : VS.frequency.band(w) ? html`<span class="word-row-freq"><span class="sr-only">${VS.frequency.band(w).line} </span>${VS.t(VS.frequency.band(w).label)}</span>` : ""}
               ${VS.ui.checkFlag(w)}
               ${VS.store.note(w.id) ? html`<span class="word-row-note" title="You wrote a note on this word">${icon("bulb", "icon-sm")}</span>` : ""}
             </span>
@@ -2032,8 +2032,8 @@
               ${w.example ? html`<span class="lib-ex" dir="auto" title="${w.example}">${w.example}</span>` : ""}
             </span>
             <span class="lib-level">${w.level ? html`<span class="word-row-level ${VS.levelGroup(w.level)}" title="CEFR level"><span class="sr-only">CEFR level </span>${w.level}</span>` : ""}</span>
-            <span class="lib-type">${awaiting ? "" : (w.type || "")}</span>
-            <span class="lib-freq">${awaiting || !band ? "" : html`<span class="sr-only">${band.line} </span>${band.label}`}</span>
+            <span class="lib-type">${awaiting ? "" : VS.t(w.type || "")}</span>
+            <span class="lib-freq">${awaiting || !band ? "" : html`<span class="sr-only">${band.line} </span>${VS.t(band.label)}`}</span>
             <span class="lib-status" data-s="${s}">${waiting ? "Filling in…" : html`<i aria-hidden="true"></i>${state}`}</span>
           </button>
           ${VS.ui.speakButton(w.word, `Hear “${w.word}”`)}
@@ -2104,18 +2104,18 @@
       // One line of facts under the headword: IPA and stress first, then
       // type, level and frequency as plain text (no chips), Tricky last.
       const metaParts = [];
-      if (w.type) metaParts.push(html`<span>${w.type}</span>`);
+      if (w.type) metaParts.push(html`<span>${VS.t(w.type)}</span>`);
       if (w.level) metaParts.push(html`<b class="word-meta-level ${VS.levelGroup(w.level)}">${w.level}</b>`);
-      if (band) metaParts.push(html`<span>${band.label}</span>`);
+      if (band) metaParts.push(html`<span>${VS.t(band.label)}</span>`);
       if (tricky) metaParts.push(html`<span>Tricky</span>`);
       const dot = () => html`<span aria-hidden="true"> · </span>`;
       // Every trap source on one part of the page: AVOID struck through,
       // SAY in ink, the why aligned with the sentences. No icons, no tiles.
       const mistakesBody = html`<div class="word-mistakes">${traps.map((t) => html`
         <div class="word-mistake">
-          ${t.wrong ? html`<b class="word-mistake-lab is-avoid">AVOID</b><span class="pen-wrong">${t.wrong}</span>` : ""}
-          ${t.right ? html`<b class="word-mistake-lab is-say">SAY</b><span class="word-mistake-right">${t.right}</span>` : ""}
-          ${t.why ? html`<p class="word-mistake-why" dir="${VS.ui.textDir(t.why)}" data-sentence="${t.why}" data-source="${w.word}" data-kind="mistake">${VS.ui.mixed(t.why, { tap: true })}</p>` : ""}
+          ${t.wrong ? html`<b class="word-mistake-lab is-avoid">AVOID</b><span class="pen-wrong" dir="ltr" lang="en">${t.wrong}</span>` : ""}
+          ${t.right ? html`<b class="word-mistake-lab is-say">SAY</b><span class="word-mistake-right" dir="ltr" lang="en">${t.right}</span>` : ""}
+          ${t.why ? html`<p class="word-mistake-why" dir="${VS.ui.textDir(t.why)}" lang="en" data-sentence="${t.why}" data-source="${w.word}" data-kind="mistake">${VS.ui.mixed(t.why, { tap: true })}</p>` : ""}
         </div>`)}</div>`;
       // The hook's own headword wears the mark, as in the example and the
       // learner's sentences; the rest stays tappable word by word.
@@ -2126,8 +2126,8 @@
             : VS.ui.mixed(w.memory, { tap: true })}</p>` : "";
       const phraseBtn = (p) => html`<button class="tap-word" type="button" data-action="word-pop" data-word="${p}" data-sentence="${p}" data-source="${w.word}" dir="ltr">${p}</button>`;
       const aroundBody = html`<dl class="word-around">${around.map(([label, list]) => html`
-        <div class="word-around-row"><dt>${label}</dt><dd>${list.map((p, i) => html`${i ? " · " : ""}${phraseBtn(p)}`)}</dd></div>`)}</dl>`;
-      const soundsBody = html`${tips.map((t) => html`<p class="word-sound-line"><b>${t.title}.</b> ${t.text}</p>`)}`;
+        <div class="word-around-row"><dt>${VS.t(label)}</dt><dd dir="ltr" lang="en">${list.map((p, i) => html`${i ? " · " : ""}${phraseBtn(p)}`)}</dd></div>`)}</dl>`;
+      const soundsBody = html`${tips.map((t) => html`<p class="word-sound-line" dir="ltr" lang="en"><b>${t.title}.</b> ${t.text}</p>`)}`;
       const metHit = w.context ? VS.findIn(w, w.context, true) : null;
       const whereBody = w.context ? html`
         <blockquote class="word-met-quote" dir="auto">${metHit ? html`${metHit.before}<mark class="mark">${metHit.answer}</mark>${metHit.after}` : w.context}</blockquote>
@@ -2136,7 +2136,7 @@
           <button class="btn btn-tonal" type="button" data-action="word-edit" data-id="${w.id}">Add where you met it</button>`;
       const mineBody = html`
         ${mine.length ? VS.ui.mine(w, true, false) : html`<p class="word-band-note">No sentences yet — write one and it can come back in Recall.</p>`}
-        <a class="btn btn-tonal word-write" href="#/word/write?id=${encodeURIComponent(w.id)}">${icon("pen", "icon-sm")} ${mine.length ? "Write another sentence" : "Write a sentence"}</a>`;
+        <a class="btn btn-tonal word-write" href="#/word/write?id=${encodeURIComponent(w.id)}">${icon("pen", "icon-sm")} ${VS.t(mine.length ? "Write another sentence" : "Write a sentence")}</a>`;
       const recallBody = html`
         <div class="word-recall-head">
           <span>Recall path</span>
@@ -2187,10 +2187,10 @@
         .concat([["quiz", "Quiz", "Pick the answer", "quiz"], ["cards", "Recall", "Flip and recall", "cards"]]);
       const practiseMenu = (cls, label) => html`
         <details class="word-menu word-practise ${cls}">
-          <summary class="btn btn-primary word-practise-btn" aria-expanded="false" aria-label="Practise this word">${icon("play", "icon-sm")} ${label || "Practise this word"} ${icon("chevron-down", "icon-sm word-chev")}</summary>
+          <summary class="btn btn-primary word-practise-btn" aria-expanded="false" aria-label="${VS.t("Practise this word")}">${icon("play", "icon-sm")} ${VS.t(label || "Practise this word")} ${icon("chevron-down", "icon-sm word-chev")}</summary>
           <div class="word-menu-panel word-practise-panel">
             ${modes.map(([m, l, hint, ico]) => html`<a class="word-menu-item" href="#/word/${m}?id=${encodeURIComponent(w.id)}">
-              <span class="word-menu-ico">${icon(ico, "icon-sm")}</span><span class="word-menu-text"><b>${l}</b><small>${hint}</small></span></a>`)}
+              <span class="word-menu-ico">${icon(ico, "icon-sm")}</span><span class="word-menu-text"><b>${VS.t(l)}</b><small>${VS.t(hint)}</small></span></a>`)}
           </div>
         </details>`;
       /* Words you mix up: a saved pair with this word opens it; otherwise
@@ -2243,12 +2243,12 @@
         </header>`;
       const chapter = (key, title, body) => html`
         <section class="word-chapter" id="word-${key}" data-spy="word-${key}">
-          <h2 class="word-chapter-title">${title}</h2>
+          <h2 class="word-chapter-title">${VS.t(title)}</h2>
           <div class="word-chapter-body">${body}</div>
         </section>`;
       const memSec = (key, title, body) => html`
         <section class="word-mem-sec" id="word-${key}" data-spy="word-memory">
-          <h3 class="word-mem-title">${title}</h3>
+          <h3 class="word-mem-title">${VS.t(title)}</h3>
           <div class="word-mem-body">${body}</div>
         </section>`;
       const chapters = [
@@ -2280,7 +2280,7 @@
               <p class="word-rail-word" lang="en">${VS.cap(w.word)}</p>
               <nav class="word-chapter-nav" aria-label="On this page">
                 <div class="word-chapter-links">
-                  ${chapters.map(([id, label], i) => html`<a class="word-chapter-link${i === 0 ? " is-active" : ""}" href="#${id}" data-spy="${id}"${i === 0 ? VS.raw(' aria-current="location"') : ""}>${label}</a>`)}
+                  ${chapters.map(([id, label], i) => html`<a class="word-chapter-link${i === 0 ? " is-active" : ""}" href="#${id}" data-spy="${id}"${i === 0 ? VS.raw(' aria-current="location"') : ""}>${VS.t(label)}</a>`)}
                 </div>
               </nav>
               <div class="word-rail-tools" aria-hidden="true" inert>
@@ -2300,7 +2300,7 @@
               <aside class="word-memory-register" id="word-memory" data-spy="word-memory" aria-labelledby="wordMemoryTitle">
                 <header class="word-memory-head">
                   <h2 class="word-memory-title" id="wordMemoryTitle">Your memory</h2>
-                  <p class="word-memory-fact">Added ${VS.ui.dateText(w.added)}</p>
+                  <p class="word-memory-fact">${VS.msg("Added {date}", { date: VS.ui.dateText(w.added) })}</p>
                 </header>
                 ${memSec("where", "Where you met it", whereBody)}
                 ${memSec("mine", "Your sentences", mineBody)}

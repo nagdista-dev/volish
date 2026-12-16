@@ -548,6 +548,10 @@
 .home-roadmap .home-strip-bar { max-width: 260px; }
 .home-strip-bar .progress { height: 6px; }
 .home-strip-btn { justify-self: end; padding-inline: var(--s-3); white-space: nowrap; }
+/* The roadmap's Continue rises to its title line (kicker + its gap)
+   instead of floating centred against the whole copy block. */
+.home-roadmap { align-items: start; }
+.home-roadmap .home-strip-btn { margin-top: var(--s-4); }
 .home-backup-btn { justify-self: end; padding-inline: var(--s-3); white-space: nowrap; }
 .home-backup-x { color: var(--ink-3); }
 .home-backup { grid-template-columns: minmax(0, 1fr) auto auto; }
@@ -558,7 +562,7 @@
 /* ── Word of the day: one fetched word, quiet under the stage ──── */
 .home-wotd { display: grid; gap: var(--s-3); min-width: 0; }
 .home-wotd-card {
-  display: grid; gap: var(--s-3); min-width: 0;
+  display: grid; gap: var(--s-3); justify-items: start; min-width: 0;
   padding: var(--s-4);
   background: var(--surface);
   border: 1px solid var(--line); border-radius: var(--r-lg);
@@ -569,11 +573,12 @@
    and example keep one LTR alignment in Arabic UI as well, labels seated
    over their blocks. The action row and source line stay outside it. */
 .home-wotd-main { display: grid; gap: var(--s-3); min-width: 0; }
-/* One measure at the card's reading start, shared with the source line:
-   margin-inline-end:auto hugs the start edge in both languages, so in
-   Arabic the English island sits at the right edge under its actions
-   instead of leaving the eye to land on blank paper first. */
-.home-wotd-main, .home-wotd-source { max-width: 40rem; margin-inline-end: auto; }
+/* One measure at the card's reading start, shared with the source line.
+   The card's justify-items:start (above) seats every row — island,
+   actions, source — on the start edge in both languages, so in Arabic
+   the English island sits at the right edge under its actions as one
+   column instead of hugging the far edge while its buttons sit near. */
+.home-wotd-main, .home-wotd-source { max-width: 40rem; }
 .home-wotd-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); min-width: 0; }
 .home-wotd-word {
   margin: 0; color: var(--ink);

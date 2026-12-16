@@ -46,6 +46,11 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- Word of the day sits in one column: the word, its actions and the
+  source line now share the reading-start edge in both languages (the
+  English island previously hugged the far edge in Arabic while its
+  buttons sat at the near one), and the roadmap's Continue button rises
+  to its title line instead of floating mid-strip.
 - The Library menu scrim now covers the whole screen: the sidebar and
   the dock dim with the page while More actions / Practise is open,
   the menu is the only lit paper, and tapping anywhere outside it —

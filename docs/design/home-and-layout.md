@@ -38,7 +38,8 @@ Under the stage sits the **Word of the day** card (2026-12-15): a quiet
 secondary index card — word, part of speech and pronunciation when known,
 the labelled English definition and example (when a free dictionary has
 one), and a folded source line crediting Wiktionary (CC BY-SA 4.0) and any dictionary
-its IPA or example came from. It shows even with an empty library, never
+its IPA or example came from. The island, its actions and the source
+line share one start-aligned column in both languages. It shows even with an empty library, never
 competes with the stage CTA (the page's one primary action), and carries
 quiet actions: add the word to the library like any word from Add, keep
 it in the wallet for later, or Study now once it is already there. Offline on the day's first open it

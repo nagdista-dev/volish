@@ -540,5 +540,44 @@ h1 {
 })();
 </script>
 <noscript><style>#retryBtn { display: none; }</style></noscript>
+<script>
+/* Interface language (2026-12-16): follow the learner's saved UI language
+   through the same read-only volish-lang mirror the app head reads. The
+   default HTML above stays English (no-JS fallback); when the mirror says
+   Arabic, swap lang/dir and the visible copy, keeping the code pill (the
+   attempted path) as its own LTR island. No storage writes. */
+(function(){try{
+if(localStorage.getItem("volish-lang")!=="ar")return;
+var root=document.documentElement;root.lang="ar";root.dir="rtl";root.dataset.lang="ar";
+var ar={
+title: "الصفحة غير موجودة · VOLISH",
+skip: "انتقل إلى المحتوى",
+brand: "ڤوليش — الرئيسية",
+heading: "ضاعت هذه الصفحة.",
+ledeBefore: "العنوان ",
+ledeAfter: " ليس صفحة في ڤوليش. ربما تغيّر الرابط أو كُتب بشكل خاطئ. كلماتك محفوظة على هذا الجهاز — ولم يُفقد شيء.",
+hint: "يبدو أنك غير متصل أيضًا. اتصل بالإنترنت وأعد المحاولة — ڤوليش مثبّت بالفعل على هذا الجهاز بعد أن فتحته من قبل.",
+library: "انتقل إلى مكتبتك",
+retry: "حاول مجددًا",
+guides: "الأدلة وعن التطبيق",
+guideAr: "الدليل بالعربية",
+guideEn: "الدليل بالإنجليزية",
+about: "عن ڤوليش",
+footer: "VOLISH · مجاني ومفتوح المصدر، بلا حساب — كلماتك على هذا الجهاز. صنعه <a href=\"https://nagdista.com/\" target=\"_blank\" rel=\"noopener\">محمود النجدي <span dir=\"ltr\">@nagdista</span></a>."
+};
+document.title=ar.title;
+var skip=document.querySelector(".skip-link");if(skip)skip.textContent=ar.skip;
+var brand=document.querySelector(".brand-link");if(brand)brand.setAttribute("aria-label",ar.brand);
+var h1=document.querySelector("h1");if(h1)h1.textContent=ar.heading;
+var lede=document.querySelector(".lede");
+if(lede){var nodes=lede.childNodes;if(nodes[0])nodes[0].textContent=ar.ledeBefore;if(nodes[2])nodes[2].textContent=ar.ledeAfter;var code=document.getElementById("lostPath");if(code)code.setAttribute("dir","ltr");}
+var hint=document.getElementById("offlineHint");if(hint)hint.textContent=ar.hint;
+var lib=document.querySelector(".actions .btn-primary");if(lib)lib.textContent=ar.library;
+var retry=document.getElementById("retryBtn");if(retry)retry.textContent=ar.retry;
+var nav=document.querySelector(".quiet-links");if(nav)nav.setAttribute("aria-label",ar.guides);
+if(nav){var links=nav.querySelectorAll("a");if(links[0])links[0].textContent=ar.guideAr;if(links[1])links[1].textContent=ar.guideEn;if(links[2])links[2].textContent=ar.about;}
+var foot=document.querySelector(".footer-inner p");if(foot)foot.innerHTML=ar.footer;
+}catch(e){}})();
+</script>
 </body>
 </html>

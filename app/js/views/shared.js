@@ -13,7 +13,7 @@
     const days = Math.round((new Date(date + "T12:00:00") - new Date(VS.todayKey() + "T12:00:00")) / 864e5);
     if (days <= 0) return VS.t("today");
     if (days === 1) return VS.t("tomorrow");
-    if (days === 2 && VS.isAr()) return VS.t("in 2 days"); // dual takes the genitive after بعد
+    if (days === 2 && VS.isAr()) return VS.t("in 2 days"); // dual takes the genitive case here
     return VS.msg("in {count}", { count: VS.uiCount(days, "day") });
   }
 

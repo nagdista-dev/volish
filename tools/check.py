@@ -635,8 +635,11 @@ def check_storage(errors: list[str]) -> None:
             # Arabic interface). Its own sanction, standing alone — it
             # does not ride on the theme line above: remove the theme
             # read and this line must still pass, and only here. The
-            # write (mirrorLang in core/db.js) is counted below.
-            if f == ROOT / "app" / "page.html" and "volish-lang" in line and "localStorage.getItem" in line:
+            # write (mirrorLang in core/db.js) is counted below. The
+            # same read-only line in app/offline.html + app/404.html
+            # (2026-12-16 sweep) swaps those system pages' copy when the
+            # saved UI language is Arabic — read-only, no writes.
+            if f in (ROOT / "app" / "page.html", ROOT / "app" / "offline.html", ROOT / "app" / "404.html") and "volish-lang" in line and "localStorage.getItem" in line:
                 continue
             # The first-run draft (views/start.js): the two unfinished
             # choices ride in sessionStorage so restoring/duplicating
@@ -960,6 +963,36 @@ ARABIC_R2_ALLOWLIST = [
     {"file": "app/page.html", "needle": 'timeout: "ما زلنا نفتح مكتبتك"'},
     {"file": "app/page.html", "needle": 'failed: "تعذّر فتح مكتبتك"'},
     {"file": "app/page.html", "needle": 'skip: "انتقل إلى المحتوى"'},
+    # Bilingual offline/404 system pages (2026-12-16 sweep): the inline
+    # volish-lang swap copy, one pin per Arabic line in each page's ar
+    # object (default HTML stays English). Any other Arabic in those
+    # files fails closed.
+    {"file": "app/offline.html", "needle": 'title: "أنت غير متصل'},
+    {"file": "app/offline.html", "needle": 'skip: "انتقل إلى المحتوى"'},
+    {"file": "app/offline.html", "needle": 'brand: "ڤوليش — الرئيسية"'},
+    {"file": "app/offline.html", "needle": 'heading: "أنت '},
+    {"file": "app/offline.html", "needle": 'lede: "هذه الصفحة ليست محفوظة'},
+    {"file": "app/offline.html", "needle": 'retry: "حاول مجددًا"'},
+    {"file": "app/offline.html", "needle": 'open: "افتح VOLISH"'},
+    {"file": "app/offline.html", "needle": 'guides: "الأدلة وعن التطبيق"'},
+    {"file": "app/offline.html", "needle": 'guideAr: "الدليل بالعربية"'},
+    {"file": "app/offline.html", "needle": 'guideEn: "الدليل بالإنجليزية"'},
+    {"file": "app/offline.html", "needle": 'about: "عن ڤوليش"'},
+    {"file": "app/offline.html", "needle": 'footer: "VOLISH · مجاني ومفتوح المصدر'},
+    {"file": "app/404.html", "needle": 'title: "الصفحة غير موجودة'},
+    {"file": "app/404.html", "needle": 'skip: "انتقل إلى المحتوى"'},
+    {"file": "app/404.html", "needle": 'brand: "ڤوليش — الرئيسية"'},
+    {"file": "app/404.html", "needle": 'heading: "ضاعت هذه الصفحة."'},
+    {"file": "app/404.html", "needle": 'ledeBefore: "العنوان "'},
+    {"file": "app/404.html", "needle": 'ledeAfter: " ليس صفحة في ڤوليش.'},
+    {"file": "app/404.html", "needle": 'hint: "يبدو أنك غير متصل أيضًا.'},
+    {"file": "app/404.html", "needle": 'library: "انتقل إلى مكتبتك"'},
+    {"file": "app/404.html", "needle": 'retry: "حاول مجددًا"'},
+    {"file": "app/404.html", "needle": 'guides: "الأدلة وعن التطبيق"'},
+    {"file": "app/404.html", "needle": 'guideAr: "الدليل بالعربية"'},
+    {"file": "app/404.html", "needle": 'guideEn: "الدليل بالإنجليزية"'},
+    {"file": "app/404.html", "needle": 'about: "عن ڤوليش"'},
+    {"file": "app/404.html", "needle": 'footer: "VOLISH · مجاني ومفتوح المصدر'},
     # views/import-ai.js parses the learner's own typed text: splitting on
     # the Arabic comma and joining an Arabic receipt back with it. Parsing
     # and echoing the learner's text, not displaying a translation.

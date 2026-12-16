@@ -163,6 +163,23 @@ errors = run_fixture({"app/data/ui-ar.json": '{"Home": "' + AR_WORD + '"}\n'})
 r2 = [e for e in errors if "R2" in e]
 expect("(m) Arabic in ui-ar.json catalogue passes by data exclusion", not r2, "; ".join(r2))
 
+# (p)+(q) The bilingual offline/404 swap copy (2026-12-16 sweep): each
+# Arabic line is needle-pinned in ARABIC_R2_ALLOWLIST (exact key + string),
+# so the shipped lines pass and any further Arabic fails closed.
+# Use a real shipped pin line shape instead of the mock word for (p):
+_real_pin = None
+for _line in (ROOT / "app" / "offline.html").read_text(encoding="utf-8").splitlines():
+    if _line.strip().startswith('title: "') and any("\u0600" <= c <= "\u06ff" for c in _line):
+        _real_pin = _line
+        break
+assert _real_pin is not None, "offline.html ar title line not found"
+errors = run_fixture({"app/offline.html": _real_pin + "\n"})
+r2 = [e for e in errors if "R2" in e]
+expect("(p) pinned offline ar line passes R2", not r2, "; ".join(r2))
+errors = run_fixture({"app/offline.html": _real_pin + "\n" + 'var extra = "' + AR_WORD + '";\n'})
+r2 = [e for e in errors if "R2" in e]
+expect("(q) unpinned Arabic in offline.html fails R2", any("offline.html:2" in e for e in r2), "; ".join(r2))
+
 # (n) the R2 scan now covers app/js/core/*.js: an Arabic literal in
 #     core/nav.js fails; (o) the exact allowlisted autofill detection
 #     line (script-range regex, full-line needle pin) passes.

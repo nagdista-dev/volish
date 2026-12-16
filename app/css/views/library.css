@@ -286,11 +286,11 @@
 .filter-more .lib-panel-grid { margin-top: var(--s-2); }
 
 /* ── Menus ──────────────────────────────────────────────────────
-   A menu is a small focused moment: the page behind it dims, the menu
-   stays the only paper in the light. The dimmer is the details' own
-   ::before, so it exists only while the menu does. It sits under the
-   rail and the dock (--z-bar), so the margin stays one tap away and a
-   menu never traps the learner. */
+   A menu is a small focused moment: everything behind it dims — page,
+   rail and dock alike (--z-scrim over --z-bar) — and the menu stays
+   the only paper in the light. The dimmer is the details' own
+   ::before, so it exists only while the menu does; a tap anywhere
+   outside the menu, margin included, closes it. */
 .lib-more { position: relative; }
 .lib-more[open]::before {
   content: ""; position: fixed; inset: 0;

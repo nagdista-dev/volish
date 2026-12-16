@@ -38,8 +38,9 @@ The website surface (`website/css/{site,about,guide,footer}.css`) is gated like 
   column beside the 300px art would crush), and the two uses sit side by
   side from 600px (≈262px columns — the list's own density at that width).
 
-**Layers (`--z-*`):** base 1 · sticky 10 · scrim 15 (the dimmer behind a
-menu) · bar 20 (the rail and the dock — they stack under sheets) · float 30 · sheet 40 ·
+**Layers (`--z-*`):** base 1 · sticky 10 · bar 20 (the rail and the dock —
+they stack under sheets) · scrim 21 (the dimmer behind a menu, over the
+margin) · float 30 · sheet 40 ·
 toast 50 · dialog 60. No raw z-index numbers anywhere (the gate's one
 confetti allowlist aside). Sheets and dialogs are native `<dialog>`
 elements (`showModal()`), so they live in the top layer and `--z-dialog`

@@ -360,8 +360,8 @@
   /* One stacking order (app/css/system.css). Before v10 there were 16 loose numbers. */
   --z-base: 1;             /* raised bits inside a card */
   --z-sticky: 10;          /* sticky headers and action bars inside a page */
-  --z-scrim: 15;           /* the dimmer behind a menu: above the page, under the margin */
   --z-bar: 20;             /* the navigation rail and the dock */
+  --z-scrim: 21;           /* the dimmer behind a menu: above the margin, under the menu itself */
   --z-float: 30;           /* update bar, install card, break card: above the page, below messages */
   --z-sheet: 40;           /* side sheets that are not modal */
   --z-toast: 50;           /* toasts, the Undo — above every bar */

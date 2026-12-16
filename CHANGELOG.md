@@ -46,6 +46,10 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- The Library menu scrim now covers the whole screen: the sidebar and
+  the dock dim with the page while More actions / Practise is open,
+  the menu is the only lit paper, and tapping anywhere outside it —
+  margin included — closes it.
 - Nothing-to-recall now sits on the pages' measure: as a primary place
   (the Recall nav stop) it spans the wide content column start-aligned
   like Home and Practice, instead of floating in the centred activity

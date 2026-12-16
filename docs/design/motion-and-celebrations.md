@@ -39,7 +39,7 @@ the only blurs are static backdrop tints (the studio veil).
 | Streak of right answers | combo badge pulses |
 | Results | arrive with their screen; the title's highlighter draws and a milestone block pops. A perfect retrieval round of 8-19 gets sound and a block only (tier 1, no rain); rain (tier 2) is only for an exceptional perfect round of 20+, a first completed Learn session, a first mastered word, or mastered 25/50; tier 3 waves for mastered 100+. Match perfects never qualify; a mastery rain can still fire after a Match round because it rewards the mastery, not the Match. |
 | Sheets, menus, opened rows | sheet lifts from the bottom edge, a menu scales from its trigger, a row body fades down |
-| Practise / More actions opens | the page dims behind one scrim while the rail and dock stay live; the menu is the only paper in the light |
+| Practise / More actions opens | the whole page dims behind one scrim, margin included; the menu is the only paper in the light and a tap anywhere outside it closes it |
 | An AI answer arrives | its closed rows cascade 24ms apart; opening one fades its fields down |
 | A word is deleted | the row fades out for 170ms before the list closes the gap |
 | The share sheet | the same bottom-edge arrival as every other sheet |

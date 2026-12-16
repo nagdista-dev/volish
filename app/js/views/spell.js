@@ -182,7 +182,7 @@
               <button class="btn btn-quiet" type="button" data-action="slow">${icon("clock", "icon-sm")} Slower</button>
             </div>
             ${(w.definition || w.sense) ? html`<p class="spell-def" lang="en">${w.definition || w.sense}</p>` : ""}
-            <p class="hint spell-meta">${w.type} · ${answer.length} letters${answer.includes(" ") ? " · more than one word" : ""}</p>
+            <p class="hint spell-meta">${VS.msg("{type} · {count}", { type: VS.t(w.type), count: VS.uiCount(answer.length, "letter") })}${answer.includes(" ") ? " · " + VS.t("more than one word") : ""}</p>
             ${s.hints ? html`<p class="spell-hint">Starts with <b lang="en">${answer.slice(0, s.hints)}</b></p>` : ""}
 
             <form data-form="spell" autocomplete="off">
@@ -195,7 +195,7 @@
 
             ${s.checked
               ? html`<div class="feedback ${ok ? "is-right" : "is-wrong"}" role="status">
-                  <p class="feedback-title">${ok ? "Correct" : "Not quite"}</p>
+                  <p class="feedback-title">${VS.t(ok ? "Correct" : "Not quite")}</p>
                   ${ok
                     ? html`<p class="spell-line"><span class="feedback-word"><span class="mark" lang="en">${VS.cap(answer)}</span></span> <span class="ipa">${VS.ipaText(w)}</span></p>`
                     : html`

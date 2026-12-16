@@ -177,7 +177,7 @@
       const unchecked = !r.unsure && (r.grammarSkipped || !VS.grammar.enabled());
       return html`
         <div class="write-verdict is-pass" role="status">
-          <p class="write-verdict-title">${icon(unchecked ? "bulb" : "check", "icon-sm")}<span>${unchecked ? "Saved — the word is used well; grammar not checked" : r.unsure ? "Kept with the word" : "Kept with the word — no mistakes found"}</span></p>
+          <p class="write-verdict-title">${icon(unchecked ? "bulb" : "check", "icon-sm")}<span>${VS.t(unchecked ? "Saved — the word is used well; grammar not checked" : r.unsure ? "Kept with the word" : "Kept with the word — no mistakes found")}</span></p>
           <p class="write-saved" dir="${VS.ui.textDir(r.clean)}">${VS.ui.mixed(r.clean)}</p>
           ${r.tips.length ? html`<p class="hint">${r.tips.join(" ")} (Fixed in the saved copy.)</p>` : ""}
           <p class="hint">${r.unsure
@@ -211,7 +211,7 @@
     }
     return html`
       <div class="write-verdict is-fail" role="status">
-        <p class="write-verdict-title is-bad">${r.problems.length === 1 ? "Almost. One thing to fix." : "Almost. A few things to fix."}</p>
+        <p class="write-verdict-title is-bad">${VS.t(r.problems.length === 1 ? "Almost. One thing to fix." : "Almost. A few things to fix.")}</p>
         <div>
           <p class="write-caption">You wrote</p>
           <p class="write-sentence-wrote" dir="${VS.ui.textDir(r.clean)}">${wrote}</p>

@@ -244,25 +244,35 @@
   function statusLine() {
     if (s.boardDone) {
       return html`<span class="match-status-icon is-good">${icon("check", "icon-sm")}</span>
-        <span><b>Board finished</b> — all ${s.en.length} pairs matched.</span>`;
+        <span>${VS.raw(VS.msg("{bold} — all {pairs} matched.", {
+          bold: "<b>" + VS.escape(VS.t("Board finished")) + "</b>", pairs: VS.uiCount(s.en.length, "pair") }))}</span>`;
     }
     if (s.wrongPair) {
       const en = VS.byId[s.wrongPair.en], other = VS.byId[s.wrongPair.meaning];
       if (en && other) return html`<span class="match-status-icon is-bad">${icon("x", "icon-sm")}</span>
-        <span><b class="match-status-bad">Not a pair.</b> <b lang="en">${VS.cap(en.word)}</b> — ${shortDef(en.definition)}. You chose <b lang="en">${VS.cap(other.word)}</b> — ${shortDef(other.definition)}.</span>`;
+        <span>${VS.raw(VS.msg("{notpair} {enword} — {endef}. You chose {chosen} — {chosendef}.", {
+          notpair: '<b class="match-status-bad">' + VS.escape(VS.t("Not a pair.")) + "</b>",
+          enword: '<b lang="en">' + VS.escape(VS.cap(en.word)) + "</b>", endef: VS.escape(shortDef(en.definition)),
+          chosen: '<b lang="en">' + VS.escape(VS.cap(other.word)) + "</b>", chosendef: VS.escape(shortDef(other.definition)),
+        }))}</span>`;
     }
     if (s.lastCorrect) {
       const en = VS.byId[s.lastCorrect.en];
       if (en) return html`<span class="match-status-icon is-good">${icon("check", "icon-sm")}</span>
-        <span><b>Correct.</b> <b lang="en">${VS.cap(en.word)}</b> — ${en.definition}</span>`;
+        <span>${VS.raw(VS.msg("{correct} {word} — {def}", {
+          correct: "<b>" + VS.escape(VS.t("Correct.")) + "</b>",
+          word: '<b lang="en">' + VS.escape(VS.cap(en.word)) + "</b>", def: VS.escape(en.definition),
+        }))}</span>`;
     }
     if (s.pick.en) {
       const en = VS.byId[s.pick.en];
-      if (en) return html`<span><b><span lang="en">${VS.cap(en.word)}</span></b> — now tap its meaning.</span>`;
+      if (en) return html`<span>${VS.raw(VS.msg("{word} — now tap its meaning.", {
+        word: '<b><span lang="en">' + VS.escape(VS.cap(en.word)) + "</span></b>" }))}</span>`;
     }
     if (s.pick.meaning) {
       const picked = VS.byId[s.pick.meaning];
-      if (picked) return html`<span><span lang="en">${shortDef(picked.definition)}</span> — now tap its English word.</span>`;
+      if (picked) return html`<span>${VS.raw(VS.msg("{def} — now tap its English word.", {
+        def: '<span lang="en">' + VS.escape(shortDef(picked.definition)) + "</span>" }))}</span>`;
     }
     return html`<span>Tap a word, then its meaning.</span>`;
   }

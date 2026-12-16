@@ -231,18 +231,22 @@
     });
     return html`
       <div class="recall-hint view-enter">
-        <p class="recall-hint-letters" aria-label="Starts with ${word.slice(0, shown)}, ${word.replace(/\s/g, "").length} letters">${letters}</p>
+        <p class="recall-hint-letters" aria-label="${VS.msg("Starts with {first}, {count}", { first: word.slice(0, shown), count: VS.uiCount(word.replace(/\s/g, "").length, "letter") })}">${letters}</p>
         ${VS.ui.similar(w)}
       </div>`;
   }
 
   function verdictMarkup(w) {
     if (!s.verdict) return "";
-    if (s.verdict === "right") return html`<p class="verdict is-right">${icon("check", "icon-sm")} You typed it right.${s.arabicKeys ? html` <span class="hint">(Your keyboard was in Arabic — switch it to English next time.)</span>` : ""}</p>`;
-    if (s.verdict === "form") return html`<p class="verdict is-right">${icon("check", "icon-sm")} Right — “${s.typed}” is a form of “${w.word}”.</p>`;
+    if (s.verdict === "right") return html`<p class="verdict is-right">${icon("check", "icon-sm")} ${VS.t("You typed it right.")}${s.arabicKeys ? html` <span class="hint">(Your keyboard was in Arabic — switch it to English next time.)</span>` : ""}</p>`;
+    if (s.verdict === "form") return html`<p class="verdict is-right">${icon("check", "icon-sm")} ${VS.raw(VS.msg("Right — “{typed}” is a form of “{word}”.", {
+      typed: '<span dir="ltr">' + VS.escape(s.typed) + "</span>", word: '<span dir="ltr">' + VS.escape(w.word) + "</span>" }))}</p>`;
+    const del = '<del class="pen-wrong">' + VS.escape(s.typed) + "</del>";
     return html`
       <div class="verdict is-${s.verdict}">
-        <p>${s.verdict === "almost" ? html`<b>Almost.</b> You typed <del class="pen-wrong">${s.typed}</del> — one slip, marked below.` : html`You typed <del class="pen-wrong">${s.typed}</del>. The letters you missed are marked below.`}</p>
+        <p>${s.verdict === "almost"
+          ? html`<b>${VS.t("Almost.")}</b> ${VS.raw(VS.msg("You typed {typed} — one slip, marked below.", { typed: del }))}`
+          : VS.raw(VS.msg("You typed {typed}. The letters you missed are marked below.", { typed: del }))}</p>
       </div>`;
   }
 
@@ -306,9 +310,9 @@
     const w = s.queue[s.index];
     const when = (grade) => {
       const date = VS.store.dueAfter ? VS.store.dueAfter(w.id, grade) : "";
-      return date ? html`<span class="grade-when">back ${VS.ui.whenText(date)}</span>` : "";
+      return date ? html`<span class="grade-when">${VS.msg("back {when}", { when: VS.ui.whenText(date) })}</span>` : "";
     };
-    const label = (text, key) => html`<span class="grade-main">${text} <kbd>${key}</kbd></span>`;
+    const label = (text, key) => html`<span class="grade-main">${VS.t(text)} <kbd>${key}</kbd></span>`;
     if (s.verdict === "right" || s.verdict === "form") return html`
       <button class="btn btn-lg btn-quiet btn-grade" type="button" data-action="grade" data-grade="again">${label("Actually, I forgot", "1")}${when("again")}</button>
       <button class="btn btn-lg btn-primary btn-grade is-suggested" type="button" data-action="grade" data-grade="good" id="suggestedGrade"><span class="grade-main">${icon("check", "icon-sm")} Continue <kbd>Enter</kbd></span>${when("good")}</button>`;
@@ -508,7 +512,7 @@
                      (e.right || e.wrong) ? `${e.right} right · ${e.wrong} wrong` : ""].filter(Boolean).join(" · ");
       return html`
         <div class="activity pd-desk recall-activity">
-          ${VS.ui.activityHead({ back: s.scope.back, title: s.scope.kind === "quick" ? "5-minute review" : "Recall", sub: s.scope.kind === "quick" ? `Your ${VS.plural(s.base, "most important word")}, in five minutes` : s.scope.title, index: s.index, total: s.base, again: Math.max(0, s.queue.length - Math.max(s.index, s.base)), combo: s.combo, undo: !!s.undo })}
+          ${VS.ui.activityHead({ back: s.scope.back, title: s.scope.kind === "quick" ? "5-minute review" : "Recall", sub: s.scope.kind === "quick" ? VS.msg("Your {words}, in five minutes", { words: VS.isAr() ? VS.uiCount(s.base, "word") : VS.uiCount(s.base, "most important word") }) : s.scope.title, index: s.index, total: s.base, again: Math.max(0, s.queue.length - Math.max(s.index, s.base)), combo: s.combo, undo: !!s.undo })}
           <div class="activity-stage stage-center">
             <p class="sr-only" aria-live="polite" aria-atomic="true" id="recallLive"></p>
             <div class="pd-layout"><div class="pd-main">${prompt(w)}</div><aside class="pd-side"><div class="pd-side-inner"><div class="pd-side-sec" aria-hidden="true"><p class="pd-side-title">Clue</p><div class="pd-ladder">${rungs.map((label, i) => html`<div class="pd-ladder-row${i < rungNow ? ' is-done' : i === rungNow ? ' is-now' : ''}"><i></i><span>${i + 1} · ${label}</span></div>`)}</div></div><div class="pd-side-sec"><p class="pd-side-title">Where this word stands</p>${VS.ui.ruler(e.box || 0)}${facts ? html`<p class="pd-side-facts">${facts}</p>` : ""}</div></div></aside></div>
@@ -518,7 +522,7 @@
               ? gradeBar()
               : html`
                 <button class="btn btn-lg btn-quiet" type="button" data-action="hint" ${s.hints >= MAX_HINTS ? VS.raw("disabled") : ""}>
-                  ${icon("bulb", "icon-sm")} ${s.hints ? "Another letter" : "Hint"} <kbd>H</kbd></button>
+                  ${icon("bulb", "icon-sm")} ${VS.t(s.hints ? "Another letter" : "Hint")} <kbd>H</kbd></button>
                 <button class="btn btn-lg btn-primary" type="button" data-action="reveal">Show the word <kbd>Enter</kbd></button>`}
           </div>
         </div>`;

@@ -144,6 +144,15 @@ assert.equal(VS.fmtRelative(-5, "minute"), "5 minutes ago");
 assert.equal(VS.fmtDateTime(new Date(2026, 11, 13, 14, 32), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }), "13 Dec, 14:32");
 assert.equal(VS.t("Meaning trap"), "Meaning trap");
 assert.equal(VS.t("Sounds"), "Sounds");
+// Recall/activity chrome: English identity.
+assert.equal(VS.t("Forgot"), "Forgot");
+assert.equal(VS.msg("back {when}", { when: "tomorrow" }), "back tomorrow");
+assert.equal(VS.msg("back {when}", { when: "in 14 days" }), "back in 14 days");
+assert.equal(VS.msg("{current} of {total}", { current: 1, total: 20 }), "1 of 20");
+assert.equal(VS.msg("Starts with {first}, {count}", { first: "b", count: "7 letters" }), "Starts with b, 7 letters");
+assert.equal(VS.uiCount(8, "letter"), "8 letters");
+assert.equal(VS.msg("Your {words}, in five minutes", { words: "10 most important words" }), "Your 10 most important words, in five minutes");
+assert.equal(VS.t("Not quite"), "Not quite");
 // Wallet/pairs sweep: English identity for the flagged literals, the folder
 // defaults and the pairs example-words sentence.
 for (const k of ["English or Arabic", "Add the sentence where you met it", "Saves to", "General", "Shared",
@@ -404,6 +413,19 @@ assert.equal(VS.msg("Up next from {channel}", { channel: "Some Channel" }), "ا�
 assert.equal(VS.t("Meaning trap"), "فخ المعنى");
 assert.equal(VS.t("Sounds"), "الأصوات");
 assert.equal(VS.t("Write another sentence"), "اكتب جملة أخرى");
+assert.equal(VS.t("Forgot"), "نسيت");
+assert.equal(VS.t("Got it"), "فهمت");
+assert.equal(VS.msg("back {when}", { when: VS.t("tomorrow") }), "يعود غدًا");
+assert.equal(VS.msg("back {when}", { when: VS.msg("in {count}", { count: VS.uiCount(14, "day") }) }), "يعود بعد 14 يوم");
+assert.equal(VS.msg("back {when}", { when: VS.t("in 2 days") }), "يعود بعد يومين");
+assert.equal(VS.msg("{current} of {total}", { current: 1, total: 20 }), "1 من 20");
+assert.equal(VS.msg("Starts with {first}, {count}", { first: "b", count: VS.uiCount(7, "letter") }), "يبدأ بـ b، 7 أحرف");
+assert.equal(VS.uiCount(1, "letter"), "1 حرف");
+assert.equal(VS.uiCount(2, "letter"), "حرفان");
+assert.equal(VS.uiCount(8, "letter"), "8 أحرف");
+assert.equal(VS.msg("Your {words}, in five minutes", { words: VS.uiCount(10, "word") }), "أهم 10 كلمات لديك، في خمس دقائق");
+assert.equal(VS.t("Not quite"), "ليس تمامًا");
+assert.equal(VS.t("5-minute review"), "مراجعة 5 دقائق");
 assert.equal(VS.msg("Status, place on the ruler, next recall, right and wrong answers, and your notes. {count}.", { count: VS.uiCount(22, "word") }), "الحالة وموقعها على المسطرة والاسترجاع التالي والإجابات الصحيحة والخاطئة وملاحظاتك. 22 كلمة.");
 assert.equal(VS.msg("Word sheets and PDFs to print: {link}.", { link: VS.t("Print & PDF") }), "أوراق كلمات وملفات PDF للطباعة: الطباعة وPDF.");
 // Calques flagged by the PR audit are gone from the touched entries.

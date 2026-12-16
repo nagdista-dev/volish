@@ -245,7 +245,7 @@
     return html`
       <div class="feedback feedback-quiz ${ok ? "is-right" : "is-wrong"} ${s.settled ? "is-settled" : ""}">
         <div class="feedback-quiz-head">
-          <p class="feedback-title">${icon(ok ? "check" : "x", "icon-sm")}<span>${ok ? "Correct" : "Not quite"}</span></p>
+          <p class="feedback-title">${icon(ok ? "check" : "x", "icon-sm")}<span>${VS.t(ok ? "Correct" : "Not quite")}</span></p>
           <div class="row"><b class="feedback-word" lang="en">${VS.cap(w.word)}</b>${VS.ui.speakButton(w.word)}${VS.ui.ipa(w)}</div>
         </div>
         ${w.definition ? html`<p class="feedback-def" dir="ltr" lang="en">${w.definition}</p>` : ""}
@@ -429,10 +429,10 @@
         saveQuiz(true);   // pickedId + counters atomic, before the feedback render: a kill here cannot re-grade
         VS.app.render();
         const o = VS.byId[s.picked];
-        const means = q.w.definition ? " It means: " + VS.ui.shortDef(q.w.definition) : "";
+        const means = q.w.definition ? VS.msg(" It means: {def}", { def: VS.ui.shortDef(q.w.definition) }) : "";
         const message = ok
-          ? "Correct — " + VS.cap(q.w.word) + "." + means
-          : "Not quite — " + VS.cap(q.w.word) + "." + means + " You chose " + (o ? VS.cap(o.word) : "") + ".";
+          ? VS.msg("Correct — {word}.{means}", { word: VS.cap(q.w.word), means })
+          : VS.msg("Not quite — {word}.{means} You chose {chosen}.", { word: VS.cap(q.w.word), means, chosen: o ? VS.cap(o.word) : "" });
         announce(message);
         if (ok) VS.speech.auto(q.w.word);
         /* The pop/shake play once, then the state settles (the Match

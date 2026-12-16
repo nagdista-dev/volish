@@ -89,7 +89,10 @@ exception says so in its own comment where it happens.
   read without grading). The desk rail keeps the clue ladder and ruler.
   Nothing to recall (and the empty 5-minute review) is a page too: the
   results anatomy with the contract's wording, then "How words come
-  back" with the ruler's six days — never a dashed `.empty` box.
+  back" with the ruler's six days — never a dashed `.empty` box. As a
+  primary place it takes the pages' wide measure (`--content-max`,
+  start-aligned like Home and Practice), not the centred activity
+  column a live round uses (`.recall-rest`, activities.css).
 - **Round finished** (screen rebuild 5, 2026-12-13): every activity ends
   through one factory (`VS.ui.summary` / `emptyActivity`); results and
   empty states share one anatomy. Two parts: the main column (blocks,

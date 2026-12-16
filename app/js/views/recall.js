@@ -332,7 +332,7 @@
   function restPage({ title, lead, tally, note, actions }) {
     const rows = (tally || []).filter(Boolean);
     return html`
-      <div class="activity view-enter recall-activity">
+      <div class="activity view-enter recall-activity recall-rest">
         <section class="summary">
           <header class="summary-head">
             <p class="summary-kicker">${VS.t(s.scope && s.scope.kind === "quick" ? "5-minute review" : "Recall")}</p>

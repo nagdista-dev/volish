@@ -46,6 +46,10 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- Nothing-to-recall now sits on the pages' measure: as a primary place
+  (the Recall nav stop) it spans the wide content column start-aligned
+  like Home and Practice, instead of floating in the centred activity
+  column a live round uses. Its title, lead and tally keep their sizes.
 - Home's stage columns now share one top edge: the next step starts at
   the plan title's line instead of floating centred in the card, the
   plan column matches the stage's top padding at wide widths, every

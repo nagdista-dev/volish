@@ -210,7 +210,7 @@
         <p class="home-today-title">Today's plan</p>
         <ol class="home-steps">
           ${rows.map((r, i) => html`
-            <li class="home-step ${r.state ? "is-" + r.state : ""}" ${r.state === "now" ? VS.raw('aria-current="step"') : ""}>
+            <li class="home-step ${r.state ? "is-" + r.state : ""}" style="--i:${i}" ${r.state === "now" ? VS.raw('aria-current="step"') : ""}>
               <span class="home-step-node" aria-hidden="true">${r.state === "done" ? icon("check", "icon-sm") : i + 1}</span>
               <span class="home-step-copy">
                 <span class="home-step-head">
@@ -391,8 +391,8 @@
           <h2 id="homeToolsTitle">Keep going</h2>
         </header>
         <div class="home-tools-grid">
-          ${shown.map((d) => html`
-            <a class="home-tool" href="${d.href}" data-shortcut="${d.key}">
+          ${shown.map((d, i) => html`
+            <a class="home-tool" href="${d.href}" data-shortcut="${d.key}" style="--i:${i}">
               <span class="home-tool-ico" aria-hidden="true">${icon(d.ico)}</span>
               <span class="home-tool-copy">
                 <span class="home-tool-name">${VS.t(d.name)}</span>
@@ -431,7 +431,7 @@
                 : VS.t("Study today and the week starts to fill.")}</p>
             </div>
             <ol class="home-week-days" aria-label="Answers each day this week">
-              ${week.days.map((d) => {
+              ${week.days.map((d, di) => {
                 const n = d.row ? d.row.answered : 0;
                 const dayDate = new Date(d.date + "T12:00:00");
                 const short = VS.isAr() ? VS.fmtWeekday(dayDate, "narrow")
@@ -440,7 +440,7 @@
                 const h = n ? Math.max(8, Math.round((n / max) * 100)) : 0;
                 return html`
                   <li class="${d.today ? "is-today" : ""} ${d.future ? "is-future" : ""}">
-                    <span class="home-week-plot" aria-hidden="true"><i style="--h:${h / 100}"></i></span>
+                    <span class="home-week-plot" aria-hidden="true"><i style="--h:${h / 100};--i:${di}"></i></span>
                     <small aria-hidden="true">${short}</small>
                     <span class="sr-only">${long}: ${VS.uiCount(n, "answer")}${d.today ? ", " + VS.t("today") : ""}</span>
                   </li>`;
@@ -476,12 +476,12 @@
       <section class="home-recent-sec" aria-labelledby="homeRecentTitle">
         ${secHead("homeRecentTitle", "Recently added", "#/library", "Open library")}
         <div class="home-words">
-          ${newest.map((w) => {
+          ${newest.map((w, wi) => {
             const s = VS.store.status(w.id);
             const label = s === "mastered" ? "Mastered" : s === "learning" ? "Learning" : "New";
             const sense = VS.ui.shortDef(w.definition || "") || VS.ui.senseOf(w);
             return html`
-              <article class="home-word-card" data-status="${s}">
+              <article class="home-word-card" data-status="${s}" style="--i:${wi}">
                 <button class="home-word-open" type="button" data-action="word-open" data-id="${w.id}">
                   <span class="home-word-card-word" lang="en">${VS.cap(w.word)}</span>
                   ${sense ? html`<span class="home-word-card-sense" lang="en" dir="ltr" title="${sense}">${sense}</span>` : ""}

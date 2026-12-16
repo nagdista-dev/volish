@@ -87,7 +87,7 @@
   display: inline-flex; align-items: center; gap: var(--s-2);
   margin: 0; color: var(--ink-3);
   font-size: var(--text-xs); font-weight: 600;
-  letter-spacing: .08em; line-height: var(--lh-compact); text-transform: uppercase;
+  letter-spacing: var(--track-caps); line-height: var(--lh-compact); text-transform: uppercase;
 }
 .home-kicker-dot {
   width: 8px; height: 8px; border-radius: var(--r-pill);
@@ -381,7 +381,9 @@
 .home-week-figure { display: grid; gap: var(--s-05); align-content: center; min-width: 0; }
 .home-week-number { display: flex; align-items: baseline; gap: var(--s-2); margin: 0; color: var(--ink); }
 .home-week-number b {
-  font-size: var(--text-3xl); font-weight: 700; line-height: var(--lh-none);
+  /* One tier below the stage headline (--text-3xl): the week's figure
+     reports, it never competes with the day's next step. */
+  font-size: var(--text-2xl); font-weight: 700; line-height: var(--lh-none);
   letter-spacing: 0; font-variant-numeric: tabular-nums;
 }
 .home-week-number span { color: var(--ink-3); font-size: var(--text-sm); font-weight: 600; }
@@ -563,6 +565,11 @@
    and example keep one LTR alignment in Arabic UI as well, labels seated
    over their blocks. The action row and source line stay outside it. */
 .home-wotd-main { display: grid; gap: var(--s-3); min-width: 0; }
+/* One measure at the card's reading start, shared with the source line:
+   margin-inline-end:auto hugs the start edge in both languages, so in
+   Arabic the English island sits at the right edge under its actions
+   instead of leaving the eye to land on blank paper first. */
+.home-wotd-main, .home-wotd-source { max-width: 40rem; margin-inline-end: auto; }
 .home-wotd-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); min-width: 0; }
 .home-wotd-word {
   margin: 0; color: var(--ink);
@@ -687,6 +694,8 @@
   .home-more > .home-side:only-child { grid-column: 2; }
   .home-tools-grid { grid-template-columns: minmax(0, 1fr); }
   .home-tools-grid:has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* A lone third door spans the row instead of leaving a hole beside it. */
+  .home-tools-grid:has(> :nth-child(3)):not(:has(> :nth-child(4))) > :last-child { grid-column: 1 / -1; }
   .home-words { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
   .home-word-card { min-height: 196px; padding: calc(var(--s-4) + 3px) var(--s-4) var(--s-3); }
   /* The week report stacks in the side column: number, bars, mastery. */
@@ -712,7 +721,6 @@
 @media (max-width: 599px) {
   .home-page { gap: var(--s-6); }
   .home-week-card { padding: var(--s-4); }
-  .home-week-number b { font-size: var(--text-2xl); }
   .home-week-plot { height: 62px; padding: 0 var(--s-05); }
   .home-week-days { gap: var(--s-1); }
   .home-strip { gap: var(--s-2); padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4); }

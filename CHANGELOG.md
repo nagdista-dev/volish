@@ -46,6 +46,12 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- Home settles in stages: the stage highlighter now draws itself, today's
+  plan marks land in order, the week bars rise from their base and the
+  doors and newest words settle once on arrival — all still, under
+  reduced motion. The week figure steps below the stage headline, the
+  Word of the day keeps one measure at the reading start in Arabic, and
+  a lone third door spans its row instead of leaving a hole.
 - Typography pass (hierarchy fixed): page titles now clearly outrank
   section titles, which outrank card and word titles, on every screen.
   The Home greeting ("Good evening.") is now the size of a page title;

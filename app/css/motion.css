@@ -25,6 +25,7 @@
 .recall-word .mark,
 .feedback .mark,
 .summary-title .mark,
+.home-stage h1 .mark,
 .system-code .mark {
   animation: mark-draw var(--draw) var(--ease) var(--fast) both;
   background-repeat: no-repeat; background-size: 100% 100%;
@@ -59,6 +60,23 @@ main[data-view] > .view-enter { animation-name: screen-in; animation-duration: v
 [dir="rtl"] .view-enter .wk-track i { transform-origin: right; }
 .home-streak.is-fresh { animation: badge-soft var(--fast) var(--ease) backwards; }
 .home-goal.is-just-done { animation: badge-soft var(--base) var(--ease) backwards; }
+/* The plan's marks land in reading order, the week's bars rise from their
+   base, and the doors and newest cards settle as small blocks do — one
+   container at a time, capped stagger, opacity floored at .4, over in
+   under a second. Nothing loops; re-renders drop .view-enter first. */
+.view-enter .home-step-node {
+  animation: badge-soft var(--base) var(--ease) backwards;
+  animation-delay: calc(min(var(--i, 0), 2) * 40ms);
+}
+.view-enter .home-week-plot i {
+  animation: rise var(--draw) var(--ease) backwards;
+  animation-delay: calc(min(var(--i, 0), 7) * 40ms);
+}
+.view-enter .home-tool,
+.view-enter .home-word-card {
+  animation: view-in var(--base) var(--ease) backwards;
+  animation-delay: calc(min(var(--i, 0), 8) * 40ms);
+}
 .milestone-hit { animation: badge-soft var(--base) var(--ease) backwards; }
 
 /* A fresh question settles in once, as one piece; the options come with it.

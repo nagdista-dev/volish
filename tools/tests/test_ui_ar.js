@@ -147,6 +147,30 @@ assert.equal(VS.msg("“{word}” held after 60 days.", { word: "borrow" }), "�
 assert.equal(VS.msg("{count} words held after 60 days.", { count: VS.fmtNumber(3) }), "3 words held after 60 days.");
 assert.equal(VS.msg("Perfect round — {count} in a row.", { count: VS.fmtNumber(4) }), "Perfect round — 4 in a row.");
 assert.equal(VS.msg("Next recall: {count} {when}.", { count: VS.uiCount(48, "word"), when: VS.t("tomorrow") }), "Next recall: 48 words tomorrow.");
+// Today page (views/today.js, 2026-12-16 screenshot walk): stats, week
+// strip, finish area and task descriptions compose whole through
+// VS.t/VS.msg — English identity for every key; count:task plurals.
+for (const k of ["Keep it going today", "Finish today",
+  "All four tasks done. Finish the day to bank it.",
+  "Finish all 4 tasks to complete today.", "Check-in done. See you tomorrow.",
+  "Pick a roadmap and VOLISH will lay out one day at a time — today's tasks, your streak, and a weekly check-in every Sunday.",
+  "Finish or mark done today's tasks first — a rest day replaces today.",
+  "No rest days left this week.", "No rest days left this week"])
+  assert.equal(VS.t(k), k, k);
+assert.equal(VS.msg("Week {n} · your path", { n: 1 }), "Week 1 · your path");
+assert.equal(VS.msg("Week {n}", { n: 2 }), "Week 2");
+assert.equal(VS.msg("{done} of 6 days done", { done: 0 }), "0 of 6 days done");
+assert.equal(VS.msg("You finished {done} of 6 study days this week.", { done: 3 }), "You finished 3 of 6 study days this week.");
+assert.equal(VS.msg("Finish {n} more task to keep your streak", { n: VS.fmtNumber(1) }), "Finish 1 more task to keep your streak");
+assert.equal(VS.msg("Finish {n} more tasks to keep your streak", { n: VS.fmtNumber(4) }), "Finish 4 more tasks to keep your streak");
+assert.equal(VS.msg("Today · Day {day}", { day: 1 }), "Today · Day 1");
+assert.equal(VS.msg("{done} of {total} min", { done: "<b>0</b>", total: VS.fmtNumber(45) }), "<b>0</b> of 45 min");
+assert.equal(VS.msg("{done} of 4 tasks done", { done: 0 }), "0 of 4 tasks done");
+assert.equal(VS.msg("Tasks done today: {done} of 4.", { done: 2 }), "Tasks done today: 2 of 4.");
+assert.equal(VS.msg("Day {day} done — {streak}.", { day: 1, streak: VS.uiCount(3, "day") }), "Day 1 done — 3 days.");
+assert.equal(VS.msg("{name} — {note}", { name: "ESL Fast", note: "Short stories to copy and write" }), "ESL Fast — Short stories to copy and write");
+assert.equal(VS.uiCount(1, "task"), "1 task");
+assert.equal(VS.uiCount(4, "task"), "4 tasks");
 // Status labels outside the tabs (library table row, wordRow, word-page
 // meta in views/shared.js; the Library empty-state noun; print source seg):
 // the same tab keys through VS.t, English identity.
@@ -644,6 +668,31 @@ assert.equal(VS.msg("“{word}” held after 60 days.", { word: "borrow" }), "«
 assert.equal(VS.msg("{count} words held after 60 days.", { count: VS.uiCount(3, "word") }), "صمدت 3 كلمات بعد 60 يومًا.");
 assert.equal(VS.msg("Perfect round — {count} in a row.", { count: VS.fmtNumber(4) }), "جولة مثالية — 4 على التوالي.");
 assert.equal(VS.msg("Next recall: {count} {when}.", { count: VS.uiCount(48, "word"), when: VS.t("tomorrow") }), "الاسترجاع التالي: 48 كلمة غدًا.");
+for (const [k, v] of [
+  ["Keep it going today", "واصل اليوم"],
+  ["Finish today", "أنهِ اليوم"],
+  ["All four tasks done. Finish the day to bank it.", "اكتملت المهام الأربع. انهِ اليومَ لتثبيته في سجلّك."],
+  ["Finish all 4 tasks to complete today.", "أنهِ المهام الأربع كلها لإكمال اليوم."],
+  ["Check-in done. See you tomorrow.", "اكتملت المتابعة. نراك غدًا."],
+  ["Pick a roadmap and VOLISH will lay out one day at a time — today's tasks, your streak, and a weekly check-in every Sunday.", "اختر مسارًا وسيُجهّز لك ڤوليش يومًا واحدًا في كل مرة: مهام اليوم، وسلسلتك، ومتابعة أسبوعية كل يوم أحد."],
+  ["Finish or mark done today's tasks first — a rest day replaces today.", "أنهِ مهام اليوم أو حدّدها كمكتملة أولاً — يوم الراحة يستبدل اليوم."],
+  ["No rest days left this week.", "لا أيام راحة متبقية هذا الأسبوع."],
+  ["No rest days left this week", "لا أيام راحة متبقية هذا الأسبوع"],
+]) assert.equal(VS.t(k), v, k);
+assert.equal(VS.msg("Week {n} · your path", { n: 1 }), "الأسبوع 1 · مسارك");
+assert.equal(VS.msg("Week {n}", { n: 2 }), "الأسبوع 2");
+assert.equal(VS.msg("{done} of 6 days done", { done: 0 }), "0 من 6 أيام مكتملة");
+assert.equal(VS.msg("You finished {done} of 6 study days this week.", { done: 3 }), "أنهيت 3 من 6 أيام دراسة هذا الأسبوع.");
+assert.equal(VS.msg("Finish {n} more task to keep your streak", { n: VS.uiCount(1, "task") }), "أنهِ 1 مهمة أخرى للحفاظ على سلسلتك");
+assert.equal(VS.msg("Finish {n} more tasks to keep your streak", { n: VS.uiCount(2, "task") }), "أنهِ مهمتان أخرى للحفاظ على سلسلتك");
+assert.equal(VS.msg("Finish {n} more tasks to keep your streak", { n: VS.uiCount(4, "task") }), "أنهِ 4 مهام أخرى للحفاظ على سلسلتك");
+assert.equal(VS.msg("Today · Day {day}", { day: 1 }), "مهام اليوم · اليوم 1");
+assert.equal(VS.msg("{done} of {total} min", { done: "<b>0</b>", total: VS.fmtNumber(45) }), "<b>0</b> من 45 دقيقة");
+assert.equal(VS.msg("{done} of 4 tasks done", { done: 0 }), "0 من 4 مهام مكتملة");
+assert.equal(VS.msg("Tasks done today: {done} of 4.", { done: 2 }), "المهام المكتملة اليوم: 2 من 4.");
+assert.equal(VS.msg("Day {day} done — {streak}.", { day: 1, streak: VS.uiCount(3, "day") }), "اكتمل اليوم 1 — 3 أيام.");
+assert.equal(VS.msg("{name} — {note}", { name: "ESL Fast", note: "قصص قصيرة لتنسخها وتكتبها" }), "قصص قصيرة لتنسخها وتكتبها — ESL Fast");
+assert.equal(VS.uiCount(2, "task"), "مهمتان");
 // The rest page's spaced-days paragraph is a static quasi: markup rewrites it.
 assert.deepEqual(
   chunks(['<p class="hint">Each word you learn comes back on day 1, 3, 7, 14, 30 and 60, just before you would forget it. Remember it and it waits longer; forget it and it comes back tomorrow.</p>']),

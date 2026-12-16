@@ -100,7 +100,7 @@
     }
     return html`
       <section class="card paths-panel paths-week" aria-labelledby="todayWeekTitle">
-        <h2 class="paths-section-title" id="todayWeekTitle">Week ${s.weekNumber} · your path</h2>
+        <h2 class="paths-section-title" id="todayWeekTitle">${VS.msg("Week {n} · your path", { n: s.weekNumber })}</h2>
         <ol class="paths-week-list" aria-label="This week">${cells}</ol>
       </section>`;
   }
@@ -111,7 +111,7 @@
         ? VS.msg("Review {words} in VOLISH", { words: VS.uiCount(due, "due word") })
         : VS.t("No words due — open recall to look.");
     }
-    if (task.resourceName && task.resourceNote) return task.resourceName + " — " + VS.t(task.resourceNote);
+    if (task.resourceName && task.resourceNote) return VS.msg("{name} — {note}", { name: task.resourceName, note: VS.t(task.resourceNote) });
     return task.resourceName || task.resourceNote || "";
   }
 
@@ -186,15 +186,15 @@
         <div class="paths-stats">
           <div class="card paths-panel paths-stat">
             <p class="paths-stat-value">${icon("flame", "icon-sm")} ${VS.msg("{words} streak", { words: VS.uiCount(s.streak, "day") })}</p>
-            <p class="paths-muted paths-stat-sub">${todayDone || entry.finished ? "Done today" : "Keep it going today"}</p>
+            <p class="paths-muted paths-stat-sub">${VS.t(todayDone || entry.finished ? "Done today" : "Keep it going today")}</p>
           </div>
           <div class="card paths-panel paths-stat">
-            <p class="paths-stat-value">Day ${s.dayNumber} of ${s.totalDays}</p>
+            <p class="paths-stat-value">${VS.msg("Day {day} of {total}", { day: s.dayNumber, total: s.totalDays })}</p>
             <p class="paths-muted paths-stat-sub">${rm.badge} · ${phase.name}</p>
           </div>
           <div class="card paths-panel paths-stat">
-            <p class="paths-stat-value">Week ${s.weekNumber}</p>
-            <p class="paths-muted paths-stat-sub">${doneWeek} of 6 days done</p>
+            <p class="paths-stat-value">${VS.msg("Week {n}", { n: s.weekNumber })}</p>
+            <p class="paths-muted paths-stat-sub">${VS.msg("{done} of 6 days done", { done: doneWeek })}</p>
           </div>
         </div>`;
 
@@ -204,14 +204,14 @@
           <section class="card paths-panel paths-checkin" aria-labelledby="todayCheckinTitle">
             <span class="paths-task-ico" aria-hidden="true">${icon("check")}</span>
             <h2 class="paths-section-title" id="todayCheckinTitle" tabindex="-1">Weekly check-in</h2>
-            <p>You finished ${doneWeek} of 6 study days this week.</p>
+            <p>${VS.msg("You finished {done} of 6 study days this week.", { done: doneWeek })}</p>
             <p class="paths-checkin-done" role="status">${icon("check", "icon-sm")} Check-in done. See you tomorrow.</p>
             <a class="link-btn" href="#/progress">See your week</a>
           </section>` : html`
           <section class="card paths-panel paths-checkin" aria-labelledby="todayCheckinTitle">
             <span class="paths-task-ico" aria-hidden="true">${icon("target")}</span>
             <h2 class="paths-section-title" id="todayCheckinTitle" tabindex="-1">Weekly check-in</h2>
-            <p>You finished ${doneWeek} of 6 study days this week.</p>
+            <p>${VS.msg("You finished {done} of 6 study days this week.", { done: doneWeek })}</p>
             <p class="paths-muted">${s.streak ? VS.msg("{words} streak — finish the check-in to close the week.", { words: VS.uiCount(s.streak, "day") }) : VS.t("Finish the check-in to close the week.")}</p>
             <button class="btn btn-primary paths-checkin-btn" type="button" data-action="today-checkin">Finish check-in</button>
           </section>`;
@@ -240,22 +240,22 @@
             <div class="paths-done-panel" role="status">
               <span class="paths-task-ico" aria-hidden="true">${icon("check")}</span>
               <p class="paths-finish-title"><b>Today complete</b></p>
-              <p class="paths-muted">Day ${s.dayNumber} done — ${VS.msg("{words} streak", { words: VS.uiCount(s.streak, "day") })}.</p>
+              <p class="paths-muted">${VS.msg("Day {day} done — {streak}.", { day: s.dayNumber, streak: VS.uiCount(s.streak, "day") })}</p>
               <a class="link-btn" href="#/progress">See your week</a>
             </div>`;
         } else {
           finishArea = html`
             <div class="paths-finish-area">
-              <button class="btn${allDone ? " btn-primary" : ""} paths-finish-btn" type="button" data-action="today-finish" aria-describedby="todayFinishHint"${allDone ? "" : VS.raw(" disabled")}>${allDone ? "Finish today" : "Finish " + remaining + " more " + (remaining === 1 ? "task" : "tasks") + " to keep your streak"}</button>
-              <p class="paths-muted paths-finish-hint" id="todayFinishHint">${allDone ? "All four tasks done. Finish the day to bank it." : "Finish all 4 tasks to complete today."}</p>
+              <button class="btn${allDone ? " btn-primary" : ""} paths-finish-btn" type="button" data-action="today-finish" aria-describedby="todayFinishHint"${allDone ? "" : VS.raw(" disabled")}>${allDone ? VS.t("Finish today") : VS.msg(remaining === 1 ? "Finish {n} more task to keep your streak" : "Finish {n} more tasks to keep your streak", { n: VS.isAr() ? VS.uiCount(remaining, "task") : VS.fmtNumber(remaining) })}</button>
+              <p class="paths-muted paths-finish-hint" id="todayFinishHint">${VS.t(allDone ? "All four tasks done. Finish the day to bank it." : "Finish all 4 tasks to complete today.")}</p>
             </div>`;
         }
 
         const restLeft = VS.paths.weekRestLeft(progress, today);
         const canRest = restLeft > 0 && doneIds.length === 0;
         const restHint = doneIds.length > 0
-          ? "Finish or mark done today's tasks first — a rest day replaces today."
-          : restLeft <= 0 ? "No rest days left this week." : "";
+          ? VS.t("Finish or mark done today's tasks first — a rest day replaces today.")
+          : restLeft <= 0 ? VS.t("No rest days left this week.") : "";
         const restArea = entry.finished === true ? "" : html`
           <div class="paths-rest-area">
             <button class="btn btn-tonal paths-rest-btn" type="button" data-action="today-rest" aria-describedby="todayRestHint"${canRest ? "" : VS.raw(" disabled")}>${restLeft > 0 ? VS.msg("Take a rest day · {days} left this week", { days: VS.uiCount(restLeft, "rest day") }) : VS.t("No rest days left this week")}</button>
@@ -265,12 +265,12 @@
         main = html`
           <section class="card paths-panel paths-tasks" aria-labelledby="todayTasksTitle">
             <div class="paths-tasks-head">
-              <h2 class="paths-section-title" id="todayTasksTitle" tabindex="-1">Today · Day ${s.dayNumber}</h2>
-              <p class="paths-tasks-minutes"><b>${doneMinutes}</b> of ${progress.dailyMinutes} min</p>
+              <h2 class="paths-section-title" id="todayTasksTitle" tabindex="-1">${VS.msg("Today · Day {day}", { day: s.dayNumber })}</h2>
+              <p class="paths-tasks-minutes">${VS.raw(VS.msg("{done} of {total} min", { done: "<b>" + doneMinutes + "</b>", total: VS.fmtNumber(progress.dailyMinutes) }))}</p>
             </div>
             <div class="progress paths-progress" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${doneCount}" aria-label="Tasks done today"><i style="--value:${doneCount / 4}"></i></div>
-            <p class="paths-muted paths-tasks-count">${doneCount} of 4 tasks done</p>
-            <span class="sr-only" role="status" aria-live="polite">Tasks done today: ${doneCount} of 4.</span>
+            <p class="paths-muted paths-tasks-count">${VS.msg("{done} of 4 tasks done", { done: doneCount })}</p>
+            <span class="sr-only" role="status" aria-live="polite">${VS.msg("Tasks done today: {done} of 4.", { done: doneCount })}</span>
             <ul class="paths-task-list">
               ${tasks.map((t) => taskRow(t, doneIds, currentTask ? currentTask.id : "", due))}
             </ul>

@@ -284,7 +284,7 @@
     const missed = [...s.missed].map((id) => VS.byId[id]);
     return VS.ui.summary({
       title: best ? "New best time" : "All pairs matched",
-      message: best ? "Your fastest time yet." : "Your best time: " + VS.formatTime(VS.store.best(key)) + ".",
+      message: best ? VS.t("Your fastest time yet.") : VS.msg("Your best time: {time}.", { time: VS.formatTime(VS.store.best(key)) }),
       stats: [
         { value: VS.formatTime(s.elapsed), label: "time" },
         { value: s.boards.flat().length, label: "pairs", tone: "good" },

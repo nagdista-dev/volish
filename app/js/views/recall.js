@@ -369,11 +369,15 @@
       .sort((a, b) => s.gaps.get(b.id) - s.gaps.get(a.id))[0];
     const gap = star ? s.gaps.get(star.id) : 0;
     const teacher = gap >= 3
-      ? html`<mark class="mark" lang="en">${VS.cap(star.word)}</mark> came back after ${gap} days — ${star.box >= 4 ? "it's yours now." : "it's sticking."}`
+      ? html`${VS.raw(VS.msg("{word} came back after {days} — {tail}", {
+          word: '<mark class="mark" lang="en">' + VS.escape(VS.cap(star.word)) + "</mark>",
+          days: VS.uiCount(gap, "day"),
+          tail: VS.t(star.box >= 4 ? "it's yours now." : "it's sticking."),
+        }))}`
       : "";
     if (s.scope.kind === "quick") return VS.ui.summary({
       title: "Five minutes, well spent",
-      message: due ? html`${VS.uiCount(due, "word")} still due today — finish them when you have more time.` : "Nothing else is due today.",
+      message: due ? VS.msg("{count} still due today — finish them when you have more time.", { count: VS.uiCount(due, "word") }) : "Nothing else is due today.",
       stats: [
         { value: s.results.size, label: "words" },
         { value: counts.good + counts.easy, label: "remembered", tone: "good" },
@@ -390,7 +394,7 @@
     return VS.ui.summary({
       title: counts.again ? "Recall done" : "Every word came back",
       message: next
-        ? html`Next recall: ${VS.uiCount(next.count, "word")} ${VS.ui.whenText(next.date)}.`
+        ? VS.msg("Next recall: {count} {when}.", { count: VS.uiCount(next.count, "word"), when: VS.ui.whenText(next.date) })
         : "Nothing else is scheduled yet.",
       stats: [
         { value: s.results.size, label: "recalled" },
@@ -402,7 +406,7 @@
       teacher,
       score: { right: counts.good + counts.easy, total: s.results.size },
       actions: s.more
-        ? [{ action: "restart", label: "Next " + Math.min(s.more, RECALL_BATCH) + " words", primary: true }, { href: s.scope.back, label: "Stop for now" }]
+        ? [{ action: "restart", label: VS.msg("Next {words}", { words: VS.uiCount(Math.min(s.more, RECALL_BATCH), "word") }), primary: true }, { href: s.scope.back, label: "Stop for now" }]
         : [{ href: s.scope.back, label: "Done", primary: true }, { action: "restart", label: "New round" }],
     });
   }

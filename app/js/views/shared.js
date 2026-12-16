@@ -2558,7 +2558,7 @@
             ${teacher ? html`<p class="summary-teacher">${VS.t(teacher)}</p>` : ""}
             <div class="summary-score">
               <div class="summary-tally">
-                ${stats.map((s) => html`<div class="summary-stat ${s.tone ? "is-" + s.tone : ""}"><b>${s.value}</b><span>${VS.t(s.label)}</span></div>`)}
+                ${stats.map((s) => html`<div class="summary-stat ${s.tone ? "is-" + s.tone : ""}"><b><span dir="ltr">${s.value}</span></b><span>${VS.t(s.label)}</span></div>`)}
               </div>
               ${split}
             </div>

@@ -164,6 +164,9 @@ assert.equal(VS.t("Science & Tech"), "Science & Tech");
 assert.equal(VS.msg("{count} min read", { count: 6 }), "6 min read");
 assert.equal(VS.t("Oldest first"), "Oldest first");
 assert.equal(VS.t("With my notes"), "With my notes");
+assert.equal(VS.t("Round complete"), "Round complete");
+assert.equal(VS.t("Keep going"), "Keep going");
+assert.equal(VS.msg("Next {words}", { words: "10 words" }), "Next 10 words");
 // Add-words page: English identity.
 assert.equal(VS.msg("{count} in your library.", { count: "22 words" }), "22 words in your library.");
 assert.equal(VS.t("Make cards with AI"), "Make cards with AI");
@@ -454,6 +457,10 @@ assert.equal(VS.msg("{count} min read", { count: VS.uiCount(2, "minute") }), "ق
 assert.equal(VS.t("Oldest first"), "الأقدم أولًا");
 assert.equal(VS.t("With my notes"), "بملاحظاتي");
 assert.equal(VS.t("Read"), "مقروء");
+assert.equal(VS.t("Round complete"), "اكتملت الجولة");
+assert.equal(VS.t("Keep going"), "واصل التعلّم");
+assert.equal(VS.msg("Next {words}", { words: VS.uiCount(10, "word") }), "التالي: 10 كلمات");
+assert.equal(VS.t("Meet · first look"), "تعرّف · نظرة أولى");
 assert.equal(VS.msg("{count} in your library.", { count: VS.uiCount(22, "word") }), "22 كلمة في مكتبتك.");
 assert.equal(VS.t("Make cards with AI"), "أنشئ بطاقات بالذكاء الاصطناعي");
 assert.equal(VS.t("e.g. resilient"), "مثال: resilient");

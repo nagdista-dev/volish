@@ -35,7 +35,7 @@
 
   /* ── Shared bits ─────────────────────────────────────────────── */
 
-  const editedText = (d) => "Edited " + VS.ui.dateText(VS.dateKey(new Date(d.updated)));
+  const editedText = (d) => VS.msg("Edited {date}", { date: VS.ui.dateText(VS.dateKey(new Date(d.updated))) });
   /* Untitled notes shelve by their first heading or first words, so
      several of them stay tellable apart; the stored title stays empty. */
   const shownTitle = (d) => {
@@ -312,7 +312,7 @@
     if (head) head.textContent = title;
     /* The printed line carries the note's own edited day, not the
        day it happened to be printed. */
-    if (meta) meta.textContent = "Edited " + VS.ui.dateText(VS.dateKey(new Date((doc && doc.updated) || Date.now()))) + " · VOLISH paper note";
+    if (meta) meta.textContent = VS.msg("Edited {date} · VOLISH paper note", { date: VS.ui.dateText(VS.dateKey(new Date((doc && doc.updated) || Date.now()))) });
   }
 
   async function flushSave(announce) {
@@ -970,9 +970,9 @@
 
           <article class="print-doc note-print-doc" aria-hidden="true">
             <h1 class="note-print-title">${shownTitle(doc)}</h1>
-            <p class="note-print-meta">Edited ${VS.ui.dateText(VS.dateKey(new Date(doc.updated)))} · VOLISH paper note</p>
+            <p class="note-print-meta">${VS.msg("Edited {date} · VOLISH paper note", { date: VS.ui.dateText(VS.dateKey(new Date(doc.updated))) })}</p>
             <div class="note-print-body">${VS.raw(doc.body || "<p></p>")}</div>
-            <p class="note-print-foot">Made with VOLISH · volish.nagdista.com · by ${VS.credit.link()}</p>
+            <p class="note-print-foot">${VS.raw(VS.msg("Made with VOLISH · volish.nagdista.com · by {credit}", { credit: String(VS.credit.link()) }))}</p>
           </article>
         </div>`;
     },

@@ -248,7 +248,7 @@
     VS.$$("[data-share-count]", root).forEach((el) => { el.textContent = VS.uiCount(n, "word"); });
     VS.$$("[data-share-go]", root).forEach((el) => { el.textContent = VS.msg("Share {words}", { words: VS.uiCount(n, "word") }); });
     const count = VS.$(".share-picked", root);
-    if (count) count.textContent = `${num(n)} of ${num(pool().length)} chosen`;
+    if (count) count.textContent = VS.msg("{n} chosen of {total}", { n: VS.fmtNumber(n), total: VS.fmtNumber(pool().length) });
     const ready = !!s.link && n > 0 && n <= VS.share.LIMITS.words;
     VS.$$("[data-needs-link]", root).forEach((b) => { b.disabled = !ready; });
     const qrBtn = VS.$('[data-action="share-qr"]', root);
@@ -306,7 +306,7 @@
     return html`
       <div class="share-sources">
         <div class="seg share-seg" role="group" aria-label="Which words">
-          ${opts.map(([v, l]) => html`<button type="button" data-action="share-source" data-value="${v}" aria-pressed="${s.source === v}">${l}</button>`)}
+          ${opts.map(([v, l]) => html`<button type="button" data-action="share-source" data-value="${v}" aria-pressed="${s.source === v}">${VS.t(l)}</button>`)}
         </div>
         ${tags.length && !["chosen", "list"].includes(s.source) ? html`<label class="share-tag"><span class="sr-only">Tag</span>
           <select data-share-tag>
@@ -354,7 +354,7 @@
           <section class="share-pick" aria-labelledby="sharePickTitle">
             <div class="share-step-head">
               <h2 id="sharePickTitle"><span class="act-n" aria-hidden="true">1</span> Choose the words</h2>
-              <p class="share-picked" aria-live="polite">${num(s.picked.size)} of ${num(pool().length)} chosen</p>
+              <p class="share-picked" aria-live="polite">${VS.msg("{n} chosen of {total}", { n: VS.fmtNumber(s.picked.size), total: VS.fmtNumber(pool().length) })}</p>
             </div>
             ${sourceBar()}
             <div class="share-tools">
@@ -628,7 +628,7 @@
         <section class="share-pick" aria-labelledby="sharedListTitle">
           <h2 class="sr-only" id="sharedListTitle">Choose what to add</h2>
           <div class="share-list-head">
-            <p class="share-picked" aria-live="polite">${num(n)} of ${num(L.words.length - have)} chosen</p>
+            <p class="share-picked" aria-live="polite">${VS.msg("{n} chosen of {total}", { n: VS.fmtNumber(n), total: VS.fmtNumber(L.words.length - have) })}</p>
             <div class="share-tools">
               <button class="btn btn-quiet" type="button" data-action="shared-all" aria-label="Select all words">All</button>
               <button class="btn btn-quiet" type="button" data-action="shared-none" aria-label="Select no words">None</button>
@@ -664,7 +664,7 @@
       el.textContent = VS.msg("Add {words}", { words: VS.uiCount(n, "word") });
     });
     const count = VS.$(".share-picked", root);
-    if (count) count.textContent = `${num(n)} of ${num(r.list.words.length - have)} chosen`;
+    if (count) count.textContent = VS.msg("{n} chosen of {total}", { n: VS.fmtNumber(n), total: VS.fmtNumber(r.list.words.length - have) });
     VS.$$('[data-action="shared-add"], [data-action="shared-later"]').forEach((b) => { b.disabled = !n; });
   }
 

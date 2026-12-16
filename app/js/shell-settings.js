@@ -47,10 +47,10 @@
       "settings-learning": VS.msg("{count} a day · goal {goal}", { count: VS.uiCount(st.newPerDay, "new word"), goal: st.dailyGoal || VS.t("Off") }),
       "settings-sound": VS.msg("{voice} · effects {state}", { voice: VS.t(st.voice === "uk" ? "British" : "American"), state: VS.t(st.effects ? "on" : "off") }),
       "settings-look": `${theme} · ${accent}`,
-      "settings-online": "Auto-fill, grammar, Votube, today's word",
-      "settings-data": "Backup, move, install",
-      "settings-help": "Community, ideas",
-      "settings-reset": "Reset or start over",
+      "settings-online": VS.t("Auto-fill, grammar, Votube, today's word"),
+      "settings-data": VS.t("Backup, move, install"),
+      "settings-help": VS.t("Community, ideas"),
+      "settings-reset": VS.t("Reset or start over"),
     };
   }
 
@@ -93,7 +93,35 @@
     const reminder = VS.store.reminder();
     /* The daily rhythm in one line, under the Learning heading: the
        answer to "what am I set to?" before any control. */
-    const rhythm = html`<b>${st.newPerDay}</b> new words a day · ${st.dailyGoal ? html`goal <b>${st.dailyGoal}</b> answers` : html`<b>no</b> daily goal`} · rounds of <b>${st.roundSize}</b> · ${st.breakEvery ? html`a break every <b>${st.breakEvery} min</b>` : html`<b>no</b> break reminder`}`;
+    /* One whole sentence through VS.msg (bold numbers ride as raw params):
+       fragmented segments reversed in RTL. English stays byte-identical. */
+    const nounPhrase = (n, unit) => {
+      const s = VS.uiCount(n, unit);
+      const num = String(n);
+      return s.startsWith(num + " ") ? s.slice(num.length + 1) : s;
+    };
+    const boldNum = (n, unit) => {
+      const s = VS.uiCount(n, unit);
+      return VS.isAr() && !s.startsWith(String(n) + " ")
+        ? "<b>" + VS.escape(s) + "</b>"
+        : "<b>" + n + "</b> " + VS.escape(nounPhrase(n, unit));
+    };
+    const rhythmParams = {
+      words: boldNum(st.newPerDay, "new word"),
+      answers: st.dailyGoal ? boldNum(st.dailyGoal, "answer") : "",
+      rounds: "<b>" + st.roundSize + "</b>",
+      break: st.breakEvery ? "<b>" + (VS.isAr() ? VS.escape(VS.uiCount(st.breakEvery, "minute")) : st.breakEvery + " min") + "</b>" : "",
+      nogoal: VS.isAr() ? VS.escape(VS.t("no daily goal")) : "<b>no</b> daily goal",
+      nobreak: VS.isAr() ? VS.escape(VS.t("no break reminder")) : "<b>no</b> break reminder",
+    };
+    const rhythmKey = st.dailyGoal
+      ? (st.breakEvery
+          ? "{words} a day · goal {answers} · rounds of {rounds} · a break every {break}"
+          : "{words} a day · goal {answers} · rounds of {rounds} · {nobreak}")
+      : (st.breakEvery
+          ? "{words} a day · {nogoal} · rounds of {rounds} · a break every {break}"
+          : "{words} a day · {nogoal} · rounds of {rounds} · {nobreak}");
+    const rhythm = html`${VS.raw(VS.msg(rhythmKey, rhythmParams))}`;
 
     return html`
       <header class="page-head">
@@ -215,7 +243,7 @@
           </details>
           ${row("About VOLISH", "What it does and why, in Arabic — a page to share with a friend.",
             html`<a class="btn" href="about.html">Read it in Arabic</a>`)}
-          <p class="hint settings-credit">Made by ${VS.credit.link()} — free and open source.</p>
+          <p class="hint settings-credit">${VS.raw(VS.msg("Made by {credit} — free and open source.", { credit: String(VS.credit.link()) }))}</p>
         </div>
       </section>
 

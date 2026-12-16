@@ -117,12 +117,12 @@
         <span class="install-nudge-ico" aria-hidden="true">${VS.brandMark}</span>
         <div class="install-nudge-copy">
           <p class="install-nudge-kicker">VOLISH · free</p>
-          <p class="install-nudge-title" id="installNudgeTitle">${title}</p>
+          <p class="install-nudge-title" id="installNudgeTitle">${VS.t(title)}</p>
         </div>
       </div>
-      <p class="install-nudge-text" id="installNudgeText">${text}</p>
+      <p class="install-nudge-text" id="installNudgeText">${VS.t(text)}</p>
       <div class="install-nudge-actions">
-        <button class="btn btn-primary" type="button" data-action="${native ? "install-now" : "install-got-it"}">${native ? "Install app" : "Got it"}</button>
+        <button class="btn btn-primary" type="button" data-action="${native ? "install-now" : "install-got-it"}">${VS.t(native ? "Install app" : "Got it")}</button>
         <button class="btn btn-quiet" type="button" data-action="install-later">Not now</button>
       </div>`;
   }
@@ -181,9 +181,11 @@
     if (isStandalone()) return html`<p class="hint">${icon("check", "icon-sm")} Installed — you're using the app.</p>`;
     if (installPrompt) return html`<button class="btn btn-primary" type="button" data-action="install">Install VOLISH</button>
       <p class="hint">Opens like an app from your home screen and works offline.</p>`;
-    if (isIOS) return html`<p class="hint">On iPhone/iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>`;
+    if (isIOS) return html`<p class="hint">${VS.raw(VS.msg("On iPhone/iPad: tap {share}, then {add}.", {
+      share: "<b>" + VS.escape(VS.t("Share")) + "</b>", add: "<b>" + VS.escape(VS.t("Add to Home Screen")) + "</b>" }))}</p>`;
     if (location.protocol === "file:") return html`<p class="hint">Open the online version (GitHub Pages) to install it as an app.</p>`;
-    return html`<p class="hint">Use your browser menu → <b>Install app</b> / <b>Add to Home screen</b>.</p>`;
+    return html`<p class="hint">${VS.raw(VS.msg("Use your browser menu → {install} / {add}.", {
+      install: "<b>" + VS.escape(VS.t("Install app")) + "</b>", add: "<b>" + VS.escape(VS.t("Add to Home screen")) + "</b>" }))}</p>`;
   }
 
   VS.installMarkup = installMarkup;

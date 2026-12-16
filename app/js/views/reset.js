@@ -34,10 +34,10 @@
   }
 
   function hintFor(typed) {
-    if (backupSaved && typed) return "Ready. This clears the words, notes, answers and settings on this device.";
-    if (!backupSaved && typed) return "The word matches. Save a backup first to unlock the button.";
-    if (backupSaved) return "Now type RESET to unlock the button.";
-    return "Save a backup first, then type RESET.";
+    if (backupSaved && typed) return VS.t("Ready. This clears the words, notes, answers and settings on this device.");
+    if (!backupSaved && typed) return VS.t("The word matches. Save a backup first to unlock the button.");
+    if (backupSaved) return VS.t("Now type RESET to unlock the button.");
+    return VS.t("Save a backup first, then type RESET.");
   }
 
   VS.views.reset = {

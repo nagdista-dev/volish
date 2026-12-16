@@ -375,7 +375,7 @@
           ${icon("share", "icon-sm")} Share with the apps on this phone</button>` : ""}
         <div class="app-share-grid" role="group" aria-label="Send on another app">
           ${channels.map(([ch, label, ico]) => html`<a class="app-share-channel is-${ch}" data-app-share href="${VS.appShareLink(ch)}"
-            ${ch === "email" || ch === "sms" ? "" : VS.raw('target="_blank" rel="noopener"')}>${icon(ico)}<span>${label}</span></a>`)}
+            ${ch === "email" || ch === "sms" ? "" : VS.raw('target="_blank" rel="noopener"')}>${icon(ico)}<span>${VS.t(label)}</span></a>`)}
         </div>
         <div class="app-share-copy-row">
           <button class="btn btn-tonal" type="button" data-action="app-share-copy">${icon("copy", "icon-sm")} Copy the message</button>

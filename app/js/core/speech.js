@@ -34,24 +34,24 @@
   function reasonFor(code) {
     switch (code) {
       case "not-allowed":
-        return "Your browser blocked the sound. Allow it for this site, then tap the speaker again.";
+        return VS.t("Your browser blocked the sound. Allow it for this site, then tap the speaker again.");
       case "audio-busy":
-        return "Another app is using the speaker. Close it and tap again.";
+        return VS.t("Another app is using the speaker. Close it and tap again.");
       case "audio-hardware":
-        return "The speaker isn't available. Check your sound output and tap again.";
+        return VS.t("The speaker isn't available. Check your sound output and tap again.");
       case "network":
-        return "The voice needs the internet right now. Check your connection and tap again.";
+        return VS.t("The voice needs the internet right now. Check your connection and tap again.");
       case "language-unavailable":
       case "voice-unavailable":
-        return "No English voice is installed. Add one in your system settings, then tap again.";
+        return VS.t("No English voice is installed. Add one in your system settings, then tap again.");
       case "synthesis-unavailable":
       case "synthesis-failed":
-        return "The voice engine stopped. Tap again — if it stays quiet, restart the browser.";
+        return VS.t("The voice engine stopped. Tap again — if it stays quiet, restart the browser.");
       case "text-too-long":
       case "invalid-argument":
-        return "That text can't be spoken. Try a shorter one.";
+        return VS.t("That text can't be spoken. Try a shorter one.");
       default:
-        return "The voice didn't start. Check your volume, then tap again.";
+        return VS.t("The voice didn't start. Check your volume, then tap again.");
     }
   }
 
@@ -115,14 +115,14 @@
     // Some browsers queue a voice and then never start it. Say so, gently,
     // instead of leaving the learner tapping a silent button.
     delayTimer = setTimeout(() => {
-      if (!started && !quiet) notice("The voice is still waking up. Give it a second, then tap again.", null, "delay");
+      if (!started && !quiet) notice(VS.t("The voice is still waking up. Give it a second, then tap again."), null, "delay");
     }, 1500);
     activeSpeech = entry;
     try {
       synth.speak(u);
     } catch (err) {
       done();
-      if (!quiet) notice("The voice engine refused. Tap again — if it stays quiet, restart the browser.");
+      if (!quiet) notice(VS.t("The voice engine refused. Tap again — if it stays quiet, restart the browser."));
     }
   }
 
@@ -155,14 +155,14 @@
     say(text, button, rate, quiet) {
       if (!text) return;
       if (!VS.store.settings().sound) {
-        if (!quiet) notice("Sound is off, so the word stays quiet. Turn it on in Settings to hear words.", settingsAction(), "sound-off");
+        if (!quiet) notice(VS.t("Sound is off, so the word stays quiet. Turn it on in Settings to hear words."), settingsAction(), "sound-off");
         return;
       }
       this.stop();
       const url = recordingFor(text);
       if (url) { play(url, text, button, rate, quiet); return; }
       if (!synth) {
-        if (!quiet) notice("This browser has no voice. Open the app in Chrome, Edge or Safari to hear words.");
+        if (!quiet) notice(VS.t("This browser has no voice. Open the app in Chrome, Edge or Safari to hear words."));
         return;
       }
       speak(text, button, rate, quiet);

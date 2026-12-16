@@ -124,6 +124,15 @@
      carries where it came from and nothing about the learner. */
   VS.credit = {
     url: "https://nagdista.com/?utm_source=volish&utm_medium=app&utm_campaign=credit",
-    link: () => VS.raw('<a class="credit-link" href="https://nagdista.com/?utm_source=volish&amp;utm_medium=app&amp;utm_campaign=credit" target="_blank" rel="noopener" aria-label="Nagdista (opens in a new tab)">Nagdista</a>'),
+    /* Founder naming rule: English "Mahmoud Elnagdy (@nagdista)", Arabic
+       "محمود النجدي (@nagdista)" via the catalogue name; the handle always
+       stays Latin inside its own LTR island. */
+    link: () => {
+      const name = VS.t("Mahmoud Elnagdy");
+      const label = VS.msg("{name} (opens in a new tab)", { name });
+      return VS.raw('<a class="credit-link" href="https://nagdista.com/?utm_source=volish&amp;utm_medium=app&amp;utm_campaign=credit" target="_blank" rel="noopener" aria-label="'
+        + VS.escape(label) + '">' + VS.escape(name)
+        + ' (<span dir="ltr" lang="en">@nagdista</span>)</a>');
+    },
   };
 })();

@@ -537,7 +537,7 @@
             <div class="start-stage-art">${artMarkup()}</div>
             <div class="start-stage-foot">
               <p class="start-stage-note"><strong>One card. Six returns.</strong> Then it stays.</p>
-              <p class="start-stage-credit">Made by ${VS.credit.link()}.</p>
+              <p class="start-stage-credit">${VS.raw(VS.msg("Made by {credit}.", { credit: String(VS.credit.link()) }))}</p>
             </div>
           </div>
 

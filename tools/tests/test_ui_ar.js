@@ -157,6 +157,14 @@ assert.equal(VS.msg("{count} words mastered", { count: "1,000" }), "1,000 words 
 assert.equal(VS.msg("You made {words} stick.", { words: "2 words" }), "You made 2 words stick.");
 assert.equal(VS.msg("{arrow} {count} vs {when}", { arrow: "▲", count: "3", when: "last week" }), "▲ 3 vs last week");
 assert.equal(VS.t("Words you keep missing"), "Words you keep missing");
+// Speech/reset/share/install sweep: English identity.
+assert.equal(VS.t("The voice engine stopped. Tap again — if it stays quiet, restart the browser."), "The voice engine stopped. Tap again — if it stays quiet, restart the browser.");
+assert.equal(VS.msg("{n} chosen of {total}", { n: "3", total: "10" }), "3 chosen of 10");
+assert.equal(VS.msg("Made by {credit} — free and open source.", { credit: "Mahmoud Elnagdy (@nagdista)" }), "Made by Mahmoud Elnagdy (@nagdista) — free and open source.");
+assert.equal(VS.msg("{words} a day · goal {answers} · rounds of {rounds} · a break every {break}",
+  { words: "<b>10</b> new words", answers: "<b>50</b> answers", rounds: "<b>20</b>", break: "<b>50 min</b>" }),
+  "<b>10</b> new words a day · goal <b>50</b> answers · rounds of <b>20</b> · a break every <b>50 min</b>");
+assert.equal(VS.t("Opens like an app from your home screen and works offline."), "Opens like an app from your home screen and works offline.");
 
 /* ── Arabic mode ─────────────────────────────────────────────────────── */
 assert.equal(VS.setLang("ar"), "ar");
@@ -325,6 +333,14 @@ assert.equal(VS.msg("You made {words} stick.", { words: VS.uiCount(2, "word") })
 assert.equal(VS.msg("{arrow} {count} vs {when}", { arrow: "▼", count: VS.fmtNumber(3), when: VS.t("last week so far") }), "▼ 3 مقابل الأسبوع الماضي حتى الآن");
 assert.equal(VS.t("Words you keep missing"), "كلمات تخطئ فيها مرارًا");
 assert.equal(VS.fmtWeekday("2026-12-13", "short"), "الأحد");
+assert.equal(VS.t("The voice engine stopped. Tap again — if it stays quiet, restart the browser."), "توقف محرك الصوت. حاول مجددًا — وإن بقي صامتًا، أعد تشغيل المتصفح.");
+assert.equal(VS.msg("{n} chosen of {total}", { n: VS.fmtNumber(3), total: VS.fmtNumber(10) }), "3 محدّدة من 10");
+assert.equal(VS.t("Mahmoud Elnagdy"), "محمود النجدي");
+assert.equal(VS.msg("Made by {credit} — free and open source.", { credit: VS.t("Mahmoud Elnagdy") + " (@nagdista)" }), "صنعه محمود النجدي (@nagdista) — مجاني ومفتوح المصدر.");
+assert.equal(VS.msg("{words} a day · goal {answers} · rounds of {rounds} · a break every {break}",
+  { words: "<b>10</b> كلمات جديدة", answers: "<b>50</b> إجابة", rounds: "<b>20</b>", break: "<b>50 دقيقة</b>" }),
+  "<b>10</b> كلمات جديدة في اليوم · الهدف <b>50</b> إجابة · جولات من <b>20</b> · استراحة كل <b>50 دقيقة</b>");
+assert.equal(VS.t("Opens like an app from your home screen and works offline."), "يُفتح كتطبيق من شاشتك الرئيسية ويعمل دون اتصال.");
 // Calques flagged by the PR audit are gone from the touched entries.
 assert.equal(messages["All done"], "تم كل شيء");
 assert.ok(!messages["Nothing due"].includes("مستحقة"));

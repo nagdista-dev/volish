@@ -32,6 +32,10 @@
     align-items: start;
   }
   .practice-next { grid-area: next; }
+  /* Today's card carries no section head of its own, so from 1200px it
+     drops by exactly the Focus head's block (its title line plus its
+     margin) and the two columns' cards share one top edge. */
+  .practice-next { margin-top: calc(var(--text-xl) * var(--lh-tight) + var(--s-3)); }
   .practice-ways { grid-area: ways; }
   .practice-focus-section {
     grid-area: focus;

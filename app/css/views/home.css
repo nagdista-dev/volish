@@ -631,7 +631,9 @@
   .home-stage-main { padding: var(--s-6); }
   .home-stage-line { font-size: var(--text-md); }
   .home-today {
-    padding: var(--s-5) var(--s-4);
+    /* Same top padding as the main side, so the kicker and the plan
+       title share one top edge across the two columns. */
+    padding: var(--s-6) var(--s-4);
     border-top: 0; border-inline-start: 1px solid var(--line);
   }
 }

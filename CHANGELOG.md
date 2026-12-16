@@ -46,6 +46,10 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- Column tops line up: on Practice the Today card now drops by exactly
+  the Focus head's height from 1200px so both cards share one top edge,
+  and on Home the plan column's top padding matches the stage's between
+  680px and 1024px, so the kicker and the plan title share one top edge.
 - Lookup page rebuilt as two language zones: from 1200px the Arabic
   translation stands in its own column beside the English meaning
   behind one hairline — both labels on the same top edge — instead of

@@ -250,7 +250,7 @@
      verbatim inside LTR islands within the one catalogue sentence. */
   function howBody(i) {
     if (i !== 0) return VS.t(HOW[i][1]);
-    const isl = (w) => '<span lang="en" dir="ltr">' + w + "</span>";
+    const isl = (w) => '<span class="pairs-how-word" lang="en" dir="ltr">' + w + "</span>";
     return VS.raw(VS.msg("The two you keep confusing, like {a} and {b} or {c} and {d}.", {
       a: isl("affect"), b: isl("effect"), c: isl("borrow"), d: isl("lend"),
     }));
@@ -267,7 +267,7 @@
         <div class="pairs-empty-copy">
           <h2 id="pairsEmptyTitle">No pairs yet</h2>
           <ol class="pairs-how">
-            ${HOW.map(([t], i) => html`<li><span class="step-n" aria-hidden="true">${i + 1}</span><span><b>${VS.t(t)}</b> ${howBody(i)}</span></li>`)}
+            ${HOW.map(([t], i) => html`<li><span class="step-n" aria-hidden="true">${i + 1}</span><span><b>${VS.t(t)}</b> <span class="pairs-how-body">${howBody(i)}</span></span></li>`)}
           </ol>
           <a class="btn btn-primary" href="#/pairs/new">${icon("plus", "icon-sm")} Compare two words</a>
         </div>

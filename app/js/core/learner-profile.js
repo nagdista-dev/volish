@@ -331,23 +331,23 @@
       const id = d[0];
       const meta = VS.DIALECT_META[id] || { note: "" };
       const checked = draftProfile.dialect === id;
-      return html`<button type="button" class="dialect-opt${pinned ? " is-msa pinned-msa" : ""}" role="radio" data-action="dialect-pick" data-dialect="${id}" aria-checked="${checked}" tabindex="${checked ? 0 : -1}">${VS.raw(VS.flagChip(id))}<span class="dialect-text"><span class="dialect-name">${dialectDisplayName(id)}</span>${meta.note ? html`<span class="dialect-sub">${meta.note}</span>` : ""}</span><span class="dialect-check" aria-hidden="true">✓</span></button>`;
+      return html`<button type="button" class="dialect-opt${pinned ? " is-msa pinned-msa" : ""}" role="radio" data-action="dialect-pick" data-dialect="${id}" aria-checked="${checked}" tabindex="${checked ? 0 : -1}">${VS.raw(VS.flagChip(id))}<span class="dialect-text"><span class="dialect-name">${VS.t(dialectDisplayName(id))}</span>${meta.note ? html`<span class="dialect-sub">${VS.t(meta.note)}</span>` : ""}</span><span class="dialect-check" aria-hidden="true">✓</span></button>`;
     };
     const msa = VS.DIALECTS.find((d) => d[0] === "msa");
     return html`
       <div class="profile-grab" aria-hidden="true"></div>
-      <div class="sheet-head"><h2 id="profileTitle">${first ? "Make it yours" : "Your level & Arabic"}</h2>${first ? "" : html`<button class="icon-btn" type="button" data-action="close-profile" aria-label="Close">${icon("x")}</button>`}</div>
-      <p class="profile-intro">${first ? "Two quick choices. The AI uses them for every word it writes for you — you can change them any time in Settings." : "Choose how new words are written for you. Changes apply when you save."}</p>
+      <div class="sheet-head"><h2 id="profileTitle">${VS.t(first ? "Make it yours" : "Your level & Arabic")}</h2>${first ? "" : html`<button class="icon-btn" type="button" data-action="close-profile" aria-label="Close">${icon("x")}</button>`}</div>
+      <p class="profile-intro">${VS.t(first ? "Two quick choices. The AI uses them for every word it writes for you — you can change them any time in Settings." : "Choose how new words are written for you. Changes apply when you save.")}</p>
       <div class="profile-tabs" role="tablist" aria-label="Learning preferences">
-        <button type="button" class="profile-tab" role="tab" id="profile-tab-level" data-action="profile-tab" data-tab="level" aria-controls="profile-panel-level" aria-selected="true" tabindex="0"><span class="profile-tab-label">English level</span><span class="profile-tab-value" id="tabLevelValue">${info.code} · ${info.name}</span></button>
-        <button type="button" class="profile-tab" role="tab" id="profile-tab-dialect" data-action="profile-tab" data-tab="dialect" aria-controls="profile-panel-dialect" aria-selected="false" tabindex="-1"><span class="profile-tab-label">Arabic dialect</span><span class="profile-tab-value" id="tabDialectValue">${VS.raw(VS.flagChip(draftProfile.dialect))}${dialectDisplayName(draftProfile.dialect)}</span></button>
+        <button type="button" class="profile-tab" role="tab" id="profile-tab-level" data-action="profile-tab" data-tab="level" aria-controls="profile-panel-level" aria-selected="true" tabindex="0"><span class="profile-tab-label">English level</span><span class="profile-tab-value" id="tabLevelValue">${VS.msg("{code} · {name}", { code: info.code, name: VS.t(info.name) })}</span></button>
+        <button type="button" class="profile-tab" role="tab" id="profile-tab-dialect" data-action="profile-tab" data-tab="dialect" aria-controls="profile-panel-dialect" aria-selected="false" tabindex="-1"><span class="profile-tab-label">Arabic dialect</span><span class="profile-tab-value" id="tabDialectValue">${VS.raw(VS.flagChip(draftProfile.dialect))}${VS.t(dialectDisplayName(draftProfile.dialect))}</span></button>
       </div>
       <div class="profile-panels">
         <section id="profile-panel-level" data-profile-panel="level" class="profile-panel is-on" role="tabpanel" aria-labelledby="profile-tab-level">
           <fieldset class="profile-set">
             <legend>Your English level</legend>
             ${VS.levelPicker({ name: "profile-level", value: draftProfile.level, variant: "rail" })}
-            <div class="level-bands" aria-hidden="true">${VS.raw(["Beginner", "Intermediate", "Advanced"].map((b, i) => "<span" + (i === bandIndex ? VS.raw(' class="is-on"') : "") + ">" + b + "</span>").join(""))}</div>
+            <div class="level-bands" aria-hidden="true">${VS.raw(["Beginner", "Intermediate", "Advanced"].map((b, i) => "<span" + (i === bandIndex ? VS.raw(' class="is-on"') : "") + ">" + VS.escape(VS.t(b)) + "</span>").join(""))}</div>
             <p class="level-desc" id="levelDesc" aria-live="polite">${info.code} · ${VS.t(info.name)} — ${VS.t(info.desc)}</p>
             <p class="profile-note">Applies to new words. Your saved words and review dates stay as they are.</p>
           </fieldset>
@@ -361,14 +361,14 @@
           </div>
           <div class="dialect-list" id="dialectList">${VS.DIALECTS.filter((d) => d[0] !== "msa").map((d) => dialectOption(d, false))}</div>
           <div class="dialect-empty" id="dialectEmpty" hidden>No dialect matches. Try a country name.</div>
-          <span class="sr-only" id="dialectCount" aria-live="polite">${VS.DIALECTS.length} dialects</span>
+          <span class="sr-only" id="dialectCount" aria-live="polite">${VS.msg("{count} dialects", { count: VS.uiCount(VS.DIALECTS.length, "dialect") })}</span>
         </div>
         </section>
       </div>
       <div class="sheet-foot profile-foot">
-        <div class="profile-now"><span class="profile-now-label">Your choice</span><span id="nowFlag">${VS.raw(VS.flagChip(draftProfile.dialect))}</span><span class="profile-now-text">${draftProfile.level} · ${dialectDisplayName(draftProfile.dialect)}</span></div>
+        <div class="profile-now"><span class="profile-now-label">Your choice</span><span id="nowFlag">${VS.raw(VS.flagChip(draftProfile.dialect))}</span><span class="profile-now-text">${VS.msg("{level} · {dialect}", { level: draftProfile.level, dialect: VS.t(dialectDisplayName(draftProfile.dialect)) })}</span></div>
         <p class="profile-error form-error" id="profileError" role="alert" hidden></p>
-        <button type="button" class="btn btn-primary profile-save" id="profileSave" data-action="profile-save" ${dirty ? "" : VS.raw("disabled")}>${dirty ? "Save changes" : "No changes"}</button>
+        <button type="button" class="btn btn-primary profile-save" id="profileSave" data-action="profile-save" ${dirty ? "" : VS.raw("disabled")}>${VS.t(dirty ? "Save changes" : "No changes")}</button>
         <span class="sr-only" id="profileLive" aria-live="polite"></span>
       </div>`;
   }
@@ -390,7 +390,7 @@
     const tabLevel = dlg.querySelector("#tabLevelValue");
     if (tabLevel) tabLevel.textContent = info.code + " · " + VS.t(info.name);
     const tabDialect = dlg.querySelector("#tabDialectValue");
-    if (tabDialect) tabDialect.innerHTML = VS.flagChip(draftProfile.dialect) + VS.escape(name);
+    if (tabDialect) tabDialect.innerHTML = VS.flagChip(draftProfile.dialect) + VS.escape(VS.t(name));
     const nowFlag = dlg.querySelector("#nowFlag");
     if (nowFlag) nowFlag.innerHTML = VS.flagChip(draftProfile.dialect);
     const nowText = dlg.querySelector(".profile-now-text");

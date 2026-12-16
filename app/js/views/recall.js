@@ -335,14 +335,14 @@
       <div class="activity view-enter recall-activity">
         <section class="summary">
           <header class="summary-head">
-            <p class="summary-kicker">${s.scope && s.scope.kind === "quick" ? "5-minute review" : "Recall"}</p>
-            <h1 class="summary-title"><span class="mark">${title}</span></h1>
-            <p class="summary-lead">${lead}</p>
+            <p class="summary-kicker">${VS.t(s.scope && s.scope.kind === "quick" ? "5-minute review" : "Recall")}</p>
+            <h1 class="summary-title"><span class="mark">${VS.t(title)}</span></h1>
+            <p class="summary-lead">${VS.t(lead)}</p>
           </header>
-          ${rows.length ? html`<div class="summary-tally">${rows.map((r) => html`<div class="summary-stat"><b>${r.value}</b><span>${r.label}</span></div>`)}</div>` : ""}
+          ${rows.length ? html`<div class="summary-tally">${rows.map((r) => html`<div class="summary-stat"><b>${r.value}</b><span>${VS.t(r.label)}</span></div>`)}</div>` : ""}
           ${note ? html`<p class="summary-note">${note}</p>` : ""}
           <div class="summary-actions">
-            ${actions.filter(Boolean).map((a) => html`<a class="btn btn-lg ${a.primary ? "btn-primary" : a.quiet ? "btn-quiet" : ""}" href="${a.href}">${a.icon ? icon(a.icon, "icon-sm") : ""} ${a.label}</a>`)}
+            ${actions.filter(Boolean).map((a) => html`<a class="btn btn-lg ${a.primary ? "btn-primary" : a.quiet ? "btn-quiet" : ""}" href="${a.href}">${a.icon ? icon(a.icon, "icon-sm") : ""} ${VS.t(a.label)}</a>`)}
           </div>
           <div class="recall-days">
             <h2 class="summary-sub">How words come back</h2>
@@ -491,13 +491,13 @@
         return restPage({
           title: "Nothing to recall right now",
           lead: next
-            ? html`Your next recall is <b>${VS.ui.whenText(next.date)}</b>: ${VS.uiCount(next.count, "word")}.`
+            ? VS.raw(VS.msg("Your next recall is <b>{when}</b>: {count}.", { when: VS.escape(VS.ui.whenText(next.date)), count: VS.uiCount(next.count, "word") }))
             : "Add words to your library — they come back here on their recall days.",
           tally: next ? [
             { value: VS.cap(VS.ui.whenText(next.date)), label: "Next recall" },
             { value: Math.max(0, t.started - t.mastered), label: "learning" },
           ] : null,
-          note: html`Want to keep going? ${meet ? "Meet today's new words, or practise" : "Practise"} — the words you've studied keep their recall days.`,
+          note: VS.msg("Want to keep going? {next} — the words you've studied keep their recall days.", { next: VS.t(meet ? "Meet today's new words, or practise" : "Practise") }),
           actions: [
             meet ? learn(true) : null,
             { href: "#/all/quiz", icon: "quiz", label: "Quiz", primary: !meet },

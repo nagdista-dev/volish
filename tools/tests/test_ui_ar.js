@@ -118,6 +118,34 @@ for (const [k, p, v] of [
 // identity for every tab label (the count stays a bare numeral beside it).
 for (const label of ["All", "New", "Learning", "Mastered", "Due today"])
   assert.equal(VS.t(label), label, label);
+// Recall rest page + learn fold (2026-12-16 screenshot walk): the dynamic
+// titles/leads/labels in views/recall.js restPage, the composed lead/note
+// there, the cards.js fold label and the shared ruler label go through
+// VS.t/VS.msg — English identity for every key.
+for (const k of ["Nothing to recall yet", "Nothing to recall right now",
+  "Nothing for a 5-minute review yet",
+  "Words come back here after you learn them. Start with today's new words.",
+  "Words you add and learn come back here on the days you're about to forget them.",
+  "The 5-minute review brings back words you've started learning. Meet a few new words first — it takes about five minutes too.",
+  "Add words to your library — they come back here on their recall days.",
+  "Each word you learn comes back on day 1, 3, 7, 14, 30 and 60, just before you would forget it. Remember it and it waits longer; forget it and it comes back tomorrow.",
+  "Meet today's new words, or practise", "Show the meaning", "Not on the ruler yet", "Saved by you", "Easier"])
+  assert.equal(VS.t(k), k, k);
+assert.equal(VS.msg("Your next recall is <b>{when}</b>: {count}.", { when: "tomorrow", count: VS.uiCount(5, "word") }), "Your next recall is <b>tomorrow</b>: 5 words.");
+assert.equal(VS.msg("Want to keep going? {next} — the words you've studied keep their recall days.", { next: VS.t("Practise") }), "Want to keep going? Practise — the words you've studied keep their recall days.");
+assert.equal(VS.msg("On the ruler: day {day} of 1, 3, 7, 14, 30, 60", { day: 7 }), "On the ruler: day 7 of 1, 3, 7, 14, 30, 60");
+// Summary session banners (shared.js milestone-hit, 2026-12-16 screenshot
+// walk): box6/firstlearn/perfect titles and subs — English identity.
+for (const k of ["One word held after 60 days.",
+  "It came back after two months — it is yours now.",
+  "They came back after two months — they are yours now.",
+  "Your first session is done.",
+  "Tomorrow one of these words comes back on its own — that is the real moment.",
+  "Perfect round.", "Nothing missed. That one goes in today's bank."])
+  assert.equal(VS.t(k), k, k);
+assert.equal(VS.msg("“{word}” held after 60 days.", { word: "borrow" }), "“borrow” held after 60 days.");
+assert.equal(VS.msg("{count} words held after 60 days.", { count: VS.fmtNumber(3) }), "3 words held after 60 days.");
+assert.equal(VS.msg("Perfect round — {count} in a row.", { count: VS.fmtNumber(4) }), "Perfect round — 4 in a row.");
 // Status labels outside the tabs (library table row, wordRow, word-page
 // meta in views/shared.js; the Library empty-state noun; print source seg):
 // the same tab keys through VS.t, English identity.
@@ -583,6 +611,41 @@ assert.equal(messages["All done"], "تم كل شيء");
 assert.ok(!messages["Nothing due"].includes("مستحقة"));
 assert.ok(!messages["due today"].includes("مستحقة"));
 assert.ok(!messages["Nothing is waiting. Add a word, or get ahead below."].includes("مستحقة"));
+// Recall rest page, learn fold, ruler and summary session banners
+// (2026-12-16 screenshot walk): the keys above in Arabic.
+for (const [k, v] of [
+  ["Nothing to recall yet", "لا شيء للاسترجاع بعد"],
+  ["Nothing to recall right now", "لا شيء للاسترجاع الآن"],
+  ["Nothing for a 5-minute review yet", "لا شيء لمراجعة 5 دقائق بعد"],
+  ["Words come back here after you learn them. Start with today's new words.", "تعود الكلمات إلى هنا بعد أن تتعلمها. ابدأ بكلمات اليوم الجديدة."],
+  ["Words you add and learn come back here on the days you're about to forget them.", "الكلمات التي تضيفها وتتعلمها تعود إلى هنا عندما تكون على وشك نسيانها."],
+  ["The 5-minute review brings back words you've started learning. Meet a few new words first — it takes about five minutes too.", "مراجعة 5 دقائق تُعيد الكلمات التي بدأت تعلمها. تعرّف أولًا على كلمات جديدة قليلة — ذلك يستغرق نحو خمس دقائق أيضًا."],
+  ["Add words to your library — they come back here on their recall days.", "أضف كلمات إلى مكتبتك — ستعود إلى هنا في أيام استرجاعها."],
+  ["Each word you learn comes back on day 1, 3, 7, 14, 30 and 60, just before you would forget it. Remember it and it waits longer; forget it and it comes back tomorrow.", "ستعود كل كلمة تتعلمها بعد 1 و3 و7 و14 و30 و60 يومًا، قبل أن تنساها بقليل. إذا تذكرتها طال انتظارها، وإذا نسيتها عادت في اليوم التالي."],
+  ["Meet today's new words, or practise", "تعرّف على كلمات اليوم الجديدة، أو تدرّب"],
+  ["Show the meaning", "اعرض المعنى"],
+  ["Saved by you", "ما حفظته أنت"],
+  ["Easier", "قراءات أسهل"],
+  ["Not on the ruler yet", "ليس على المسطرة بعد"],
+  ["One word held after 60 days.", "صمدت كلمة واحدة بعد 60 يومًا."],
+  ["It came back after two months — it is yours now.", "عادت بعد شهرين — أصبحت لك الآن."],
+  ["They came back after two months — they are yours now.", "عادت الكلمات بعد شهرين — أصبحت لك الآن."],
+  ["Your first session is done.", "أنهيت جلستك الأولى."],
+  ["Tomorrow one of these words comes back on its own — that is the real moment.", "غدًا تعود إحدى هذه الكلمات وحدها — تلك هي اللحظة الحقيقية."],
+  ["Perfect round.", "جولة مثالية."],
+  ["Nothing missed. That one goes in today's bank.", "لم يفُت شيء. تُضاف هذه الكلمة إلى كلمات اليوم."],
+]) assert.equal(VS.t(k), v, k);
+assert.equal(VS.msg("Your next recall is <b>{when}</b>: {count}.", { when: VS.t("tomorrow"), count: VS.uiCount(5, "word") }), "استرجاعك التالي: <b>غدًا</b> — 5 كلمات.");
+assert.equal(VS.msg("Want to keep going? {next} — the words you've studied keep their recall days.", { next: VS.t("Meet today's new words, or practise") }), "هل تريد المتابعة؟ تعرّف على كلمات اليوم الجديدة، أو تدرّب — والكلمات التي درستها تحافظ على أيام استرجاعها.");
+assert.equal(VS.msg("Want to keep going? {next} — the words you've studied keep their recall days.", { next: VS.t("Practise") }), "هل تريد المتابعة؟ تدرّب — والكلمات التي درستها تحافظ على أيام استرجاعها.");
+assert.equal(VS.msg("On the ruler: day {day} of 1, 3, 7, 14, 30, 60", { day: 7 }), "على المسطرة: اليوم 7 من 1 و3 و7 و14 و30 و60");
+assert.equal(VS.msg("“{word}” held after 60 days.", { word: "borrow" }), "«borrow» صمدت بعد 60 يومًا.");
+assert.equal(VS.msg("{count} words held after 60 days.", { count: VS.uiCount(3, "word") }), "صمدت 3 كلمات بعد 60 يومًا.");
+assert.equal(VS.msg("Perfect round — {count} in a row.", { count: VS.fmtNumber(4) }), "جولة مثالية — 4 على التوالي.");
+// The rest page's spaced-days paragraph is a static quasi: markup rewrites it.
+assert.deepEqual(
+  chunks(['<p class="hint">Each word you learn comes back on day 1, 3, 7, 14, 30 and 60, just before you would forget it. Remember it and it waits longer; forget it and it comes back tomorrow.</p>']),
+  ['<p class="hint">ستعود كل كلمة تتعلمها بعد 1 و3 و7 و14 و30 و60 يومًا، قبل أن تنساها بقليل. إذا تذكرتها طال انتظارها، وإذا نسيتها عادت في اليوم التالي.</p>']);
 
 /* ── Switching back to English restores the identity (cache safe). ───── */
 assert.equal(VS.setLang("en"), "en");

@@ -266,9 +266,9 @@
         </div>
         <button class="learn-fold" type="button" data-action="flip"
           aria-expanded="${s.flipped ? "true" : "false"}" aria-controls="learnAnswer"
-          aria-keyshortcuts="Space" title="${meaningFirst ? "Show the word" : "Show the meaning"} (Space)">
+          aria-keyshortcuts="Space" title="${VS.t(meaningFirst ? "Show the word" : "Show the meaning")} (Space)">
           ${icon("chevron-down", "icon-sm")}
-          <span class="learn-fold-text">${meaningFirst ? "Show the word" : "Show the meaning"}</span>
+          <span class="learn-fold-text">${VS.t(meaningFirst ? "Show the word" : "Show the meaning")}</span>
           <kbd class="learn-fold-key" aria-hidden="true">Space</kbd>
         </button>
         <div class="learn-answer" id="learnAnswer" role="region" aria-label="Answer" tabindex="-1">

@@ -152,6 +152,12 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Fixed
 
+- The empty Recall page, the Learn fold («Show the word»), the
+  end-of-round session banners («Your first session is done.») and the
+  Articles rail and filter chips («Saved by you», «Easier») now follow
+  the Arabic interface too, and the spaced-days ruler reads 1 → 60 in
+  both languages. They were missed by the first Arabic pass: their
+  strings are built dynamically, so the catalogue never saw them.
 - The Arabic interface now covers the whole app: the leftover screens
   the first Arabic pass missed — Wallet and Pairs empty states,
   Paths, Progress dates and counts, Share steps, Backup & transfer,

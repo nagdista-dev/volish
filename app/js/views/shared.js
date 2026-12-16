@@ -1661,8 +1661,8 @@
     ruler(box, compact) {
       const days = [1, 3, 7, 14, 30, 60];
       const at = Math.max(0, Math.min(6, box || 0));
-      const label = at ? "On the ruler: day " + days[at - 1] + " of 1, 3, 7, 14, 30, 60" : "Not on the ruler yet";
-      return html`<ol class="ruler-mini ${compact ? "is-compact" : ""}" aria-label="${label}">${days.map((d, i) => {
+      const label = at ? VS.msg("On the ruler: day {day} of 1, 3, 7, 14, 30, 60", { day: days[at - 1] }) : VS.t("Not on the ruler yet");
+      return html`<ol class="ruler-mini ${compact ? "is-compact" : ""}" dir="ltr" aria-label="${label}">${days.map((d, i) => {
         const cls = i + 1 === at ? "is-now" : i + 1 < at ? "is-past" : "";
         return html`<li class="${cls}" aria-hidden="true">${compact ? "" : html`<b>${d}</b>`}</li>`;
       })}</ol>`;
@@ -2502,10 +2502,10 @@
             if (kind === "box6") {
               iconName = "star";
               if (count === 1 && word) {
-                title = html`“${word}” held after 60 days.`;
+                title = VS.msg("“{word}” held after 60 days.", { word });
                 sub = "It came back after two months — it is yours now.";
               } else {
-                title = count === 1 ? "One word held after 60 days." : html`${count} words held after 60 days.`;
+                title = count === 1 ? "One word held after 60 days." : VS.msg("{count} words held after 60 days.", { count: VS.isAr() ? VS.uiCount(count, "word") : VS.fmtNumber(count) });
                 if (count === 1) sub = "It came back after two months — it is yours now.";
                 else sub = "They came back after two months — they are yours now.";
               }
@@ -2515,7 +2515,7 @@
               sub = "Tomorrow one of these words comes back on its own — that is the real moment.";
             } else if (kind === "perfect") {
               iconName = "check";
-              title = count ? html`Perfect round — ${count} in a row.` : "Perfect round.";
+              title = count ? VS.msg("Perfect round — {count} in a row.", { count: VS.fmtNumber(count) }) : "Perfect round.";
               sub = "Nothing missed. That one goes in today's bank.";
             } else {
               return null;
@@ -2523,7 +2523,7 @@
             return html`
               <div class="milestone-hit">
                 ${icon(iconName, "icon-lg")}
-                <p><b>${title}</b>${sub ? html`<span>${sub}</span>` : ""}</p>
+                <p><b>${VS.t(title)}</b>${sub ? html`<span>${VS.t(sub)}</span>` : ""}</p>
               </div>`;
           }).filter(Boolean);
         }

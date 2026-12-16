@@ -512,10 +512,10 @@
       the two words in the boxes. */
   function noteText() {
     const editing = editingPair();
-    if (editing) return "This pair is already saved. Saving updates it and keeps its first day.";
+    if (editing) return VS.t("This pair is already saved. Saving updates it and keeps its first day.");
     const origin = originPair();
-    if (origin) return "These are new words. Saving adds a pair; “" + VS.cap(origin.a) + " / " + VS.cap(origin.b) + "” stays as it is.";
-    return "The pair stays on this device — nothing is sent from here.";
+    if (origin) return VS.msg("These are new words. Saving adds a pair; “{pair}” stays as it is.", { pair: VS.cap(origin.a) + " / " + VS.cap(origin.b) });
+    return VS.t("The pair stays on this device — nothing is sent from here.");
   }
 
   /** Beside the form on wide screens: what the saved page will hold, so
@@ -564,7 +564,7 @@
               </label>
             </div>
             <p class="pairs-error" id="pairsWordsError" data-pair-error="words" role="alert" hidden></p>
-            <p class="pairs-note pairs-words-hint" id="pairsWordsHint" data-pair-words-hint ${issue ? "" : "hidden"}>${issue || ""}</p>
+            <p class="pairs-note pairs-words-hint" id="pairsWordsHint" data-pair-words-hint ${issue ? "" : "hidden"}>${VS.t(issue || "")}</p>
             <p class="pairs-note" data-pair-note ${showNote() ? "" : "hidden"}>${icon("info", "icon-sm")} <span data-pair-note-text>${noteText()}</span></p>
             </div>
           </section>
@@ -611,14 +611,14 @@
     const issue = wordsIssue();
     const editing = editingPair();
     if (issue) return "";
-    if (st.answer.trim().length < 12) return editing ? "Paste the new answer to update this pair." : "Paste the AI's answer first.";
-    if (!editing && VS.store.pairs().length >= VS.store.pairLimit) return "The list is full — remove a pair to make room.";
-    if (!editing && originPair()) return "Saving adds a new pair — the old one stays as it is.";
-    if (!editing) return "Saving the same two words again updates their pair.";
+    if (st.answer.trim().length < 12) return VS.t(editing ? "Paste the new answer to update this pair." : "Paste the AI's answer first.");
+    if (!editing && VS.store.pairs().length >= VS.store.pairLimit) return VS.t("The list is full — remove a pair to make room.");
+    if (!editing && originPair()) return VS.t("Saving adds a new pair — the old one stays as it is.");
+    if (!editing) return VS.t("Saving the same two words again updates their pair.");
     const parsed = parseNow();
-    return parsed.found && parsed.found.length
+    return VS.t(parsed.found && parsed.found.length
       ? "Saving updates the parts this answer names; the rest stay."
-      : "Saving replaces the comparison — the first day stays.";
+      : "Saving replaces the comparison — the first day stays.");
   }
 
   function receiptMarkup() {
@@ -638,7 +638,7 @@
         ? " Saving updates the parts it names; the rest stay as saved."
         : " The full answer is kept as you pasted it.";
     return html`<p class="pairs-receipt-line">${icon("info", "icon-sm")}
-      <span><b>${found.length === 9 ? "All nine sections" : found.length + " of 9 sections"} recognized</b>.${tail}</span></p>`;
+      <span><b>${found.length === 9 ? VS.t("All nine sections") : VS.msg("{n} of 9 sections", { n: found.length })} ${VS.t("recognized")}</b>.${VS.t(tail)}</span></p>`;
   }
 
   /* ── Small live updates ─────────────────────────────────────────
@@ -668,7 +668,7 @@
     error("words", issue && both ? issue : "");
     const hint = rootEl && rootEl.querySelector("[data-pair-words-hint]");
     if (hint) {
-      const text = issue && !both ? issue : "";
+      const text = issue && !both ? VS.t(issue) : "";
       hint.textContent = text;
       hint.hidden = !text;
     }
@@ -707,7 +707,7 @@
   function error(where, message) {
     const el = rootEl && rootEl.querySelector('[data-pair-error="' + where + '"]');
     if (!el) return;
-    el.textContent = message || "";
+    el.textContent = VS.t(message || "");
     el.hidden = !message;
     const fields = !rootEl || (where !== "words" && where !== "answer")
       ? []
@@ -773,7 +773,7 @@
     }
     VS.sfx.play("pop");
     draftClear();
-    VS.toast((r.updated ? "Updated “" : "Saved “") + VS.cap(a) + " / " + VS.cap(b) + "”.");
+    VS.toast(VS.msg(r.updated ? "Updated “{pair}”." : "Saved “{pair}”.", { pair: VS.cap(a) + " / " + VS.cap(b) }));
     // Still on the form? Opening the saved pair is the reward. If the
     // learner navigated away during the save, don't yank them back.
     if (VS.app.current() === "pairs" && VS.app.params() && VS.app.params().mode === "new") {

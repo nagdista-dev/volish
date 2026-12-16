@@ -1283,7 +1283,7 @@
     if (listsSt.renameId === l.id) {
       return html`<li class="votube-list-row is-renaming">
         <form class="votube-rename-form" data-form="votube-list-rename">
-          <label class="form-field"><span>Rename “<bdi dir="auto">${l.name}</bdi>”</span>
+          <label class="form-field"><span>${VS.raw(VS.msg("Rename “{name}”", { name: '<bdi dir="auto">' + VS.escape(l.name) + "</bdi>" }))}</span>
             <input data-rename-input maxlength="40" dir="auto" value="${listsSt.renameName}" autocomplete="off"></label>
           ${listsSt.renameError ? html`<p class="form-error" role="alert">${listsSt.renameError}</p>` : ""}
           <div class="votube-rename-actions">
@@ -1503,7 +1503,7 @@
       const l = lists().find((x) => x.id === el.dataset.id);
       if (!l || typeof VS.confirm !== "function") return;
       const yes = await VS.confirm({
-        title: "Delete the list “" + l.name + "”?",
+        title: VS.msg("Delete the list “{name}”?", { name: l.name }),
         body: "Its channels stay in Votube.",
         confirmLabel: "Delete list",
       });
@@ -1813,14 +1813,14 @@
     const vids = videosOf(ch.id);
     const latest = vids[0] || null;
     const stateWord = checkingChannels.has(ch.id)
-      ? "Checking…"
+      ? VS.t("Checking…")
       : failedChannels.has(ch.id)
-        ? (failedCodes.get(ch.id) === "notfound" ? "Not found" : "Couldn't check")
+        ? VS.t(failedCodes.get(ch.id) === "notfound" ? "Not found" : "Couldn't check")
         : latest
-          ? "Latest " + relDateShort(latest.published)
+          ? VS.msg("Latest {when}", { when: relDateShort(latest.published) })
           : fetchedAtOf(ch)
-            ? "No videos yet"
-            : "Not checked yet";
+            ? VS.t("No videos yet")
+            : VS.t("Not checked yet");
     const listNames = ch.listIds.map(listName).filter(Boolean);
     const metaParts = [];
     if (listNames.length) metaParts.push(listNames.join(", "));
@@ -1829,7 +1829,7 @@
     // just because the rest of the page was checked today.
     const checkedAt = fetchedAtOf(ch);
     if (checkedAt && Date.now() - checkedAt > 24 * 60 * 60 * 1000) {
-      metaParts.push("Checked " + relDateShort(checkedAt));
+      metaParts.push(VS.msg("Checked {when}", { when: relDateShort(checkedAt) }));
     }
     return html`<li class="votube-chan-row${latest ? " has-latest" : ""}">
       ${channelTile(ch, "votube-initials")}
@@ -2424,7 +2424,7 @@
       const chHandle = handleText(channel.handle);
       return html`
         <div class="page votube-page votube-watch-page view-enter">
-          <a class="votube-back" href="${channelHref(channel.id)}">${icon("arrow-left", "icon-sm")}<span>Back to <bdi dir="auto">${chTitle}</bdi></span></a>
+          <a class="votube-back" href="${channelHref(channel.id)}">${icon("arrow-left", "icon-sm")}<span>${VS.raw(VS.msg("Back to {channel}", { channel: '<bdi dir="auto">' + VS.escape(chTitle) + "</bdi>" }))}</span></a>
           <div class="votube-watch">
             <div class="votube-watch-main">
               <div class="votube-stage" data-votube-player>${playerBlock(video)}</div>

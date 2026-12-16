@@ -211,15 +211,15 @@
     if (barKeepState && barKeepState.mode === "known") {
       btnKeepSlot.dataset.bar = "open";
       btnKeepSlot.innerHTML = String(VS.icon("book", "icon-sm"));
-      btnKeepSlot.setAttribute("aria-label", `Open “${phrase}” in your library`);
+      btnKeepSlot.setAttribute("aria-label", VS.msg("Open “{phrase}” in your library", { phrase }));
     } else if (barKeepState && barKeepState.mode === "wallet") {
       btnKeepSlot.dataset.bar = "wallet-open";
       btnKeepSlot.innerHTML = String(VS.icon("check", "icon-sm"));
-      btnKeepSlot.setAttribute("aria-label", `Open “${phrase}” in wallet`);
+      btnKeepSlot.setAttribute("aria-label", VS.msg("Open “{phrase}” in wallet", { phrase }));
     } else {
       btnKeepSlot.dataset.bar = "keep";
       btnKeepSlot.innerHTML = String(VS.icon("wallet", "icon-sm"));
-      btnKeepSlot.setAttribute("aria-label", `Keep “${phrase}” in wallet`);
+      btnKeepSlot.setAttribute("aria-label", VS.msg("Keep “{phrase}” in wallet", { phrase }));
     }
     btnKeepSlot.disabled = false;
   }
@@ -236,9 +236,9 @@
     }
     /* Listen speaks the phrase (full) or the raw selection (compact/field). */
     btnListen.dataset.say = full ? ctx.phrase : String(ctx.rawText || "").trim();
-    btnListen.setAttribute("aria-label", full ? `Hear “${ctx.phrase}”` : "Hear selected text");
-    btnCopy.setAttribute("aria-label", full ? `Copy “${ctx.phrase}”` : "Copy selected text");
-    btnTranslate.setAttribute("aria-label", `Translate “${ctx.phrase}”`);
+    btnListen.setAttribute("aria-label", full ? VS.msg("Hear “{word}”", { word: ctx.phrase }) : VS.t("Hear selected text"));
+    btnCopy.setAttribute("aria-label", full ? VS.msg("Copy “{phrase}”", { phrase: ctx.phrase }) : VS.t("Copy selected text"));
+    btnTranslate.setAttribute("aria-label", VS.msg("Translate “{phrase}”", { phrase: ctx.phrase }));
     /* Keep/Open state computed ONCE per sig transition (memoized in bar
        state); flips after a tap come from the walletAdd result alone. */
     const knownWord = VS.findWord ? VS.findWord(ctx.phrase) : null;
@@ -301,7 +301,7 @@
     barEl = document.createElement("div");
     barEl.className = "sel-bar word-pop-select";
     barEl.setAttribute("role", "group");
-    barEl.setAttribute("aria-label", "Actions for selected text");
+    barEl.setAttribute("aria-label", VS.t("Actions for selected text"));
     barEl.setAttribute("aria-describedby", "selBarHint");
     barEl.innerHTML = String(VS.html`
       <button class="sel-bar-translate" type="button" data-bar="translate">Translate</button>

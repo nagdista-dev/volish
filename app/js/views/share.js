@@ -379,7 +379,7 @@
             <section class="card share-card" aria-labelledby="shareNoteTitle">
               <h2 id="shareNoteTitle"><span class="act-n" aria-hidden="true">2</span> Say what it is <small>optional</small></h2>
               <label class="form-field"><span>Title</span>
-                <input data-share-in="title" value="${s.title}" maxlength="${VS.share.LIMITS.title}" placeholder="IELTS week 3, Friends S1E2…" dir="auto" autocomplete="off"></label>
+                <input data-share-in="title" value="${s.title}" maxlength="${VS.share.LIMITS.title}" placeholder="IELTS week 3, Friends S1E2…" dir="ltr" autocomplete="off"></label>
               <label class="form-field"><span>Your name</span>
                 <input data-share-in="from" value="${s.from}" maxlength="${VS.share.LIMITS.from}" placeholder="So they know who sent it" dir="auto" autocomplete="nickname"></label>
               <label class="form-field"><span>A note</span>

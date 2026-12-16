@@ -41,7 +41,7 @@
   function offerBreak(minutes) {
     VS.sfx.play("bell");
     card(html`
-      <b>You've studied for ${minutes} minutes.</b>
+      <b>${VS.msg("You've studied for {count}.", { count: VS.uiCount(minutes, "minute") })}</b>
       <p>A short break helps the words settle. Look at something far away and stand up for a moment.</p>
       <div class="row">
         <button class="btn btn-primary" type="button" data-break="start">Take a 5-minute break</button>

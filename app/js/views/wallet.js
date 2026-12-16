@@ -432,7 +432,7 @@
     if (st.rename === f.id) {
       return html`<li class="wallet-folder-row is-renaming" data-folder="${f.id}">
         <form class="wallet-folder-rename" data-form="wallet-folder-rename">
-          <label class="form-field"><span>Rename “<span ${arNameAttrs(f.name)}>${f.name}</span>”</span>
+          <label class="form-field"><span>${VS.raw(VS.msg("Rename “{name}”", { name: "<span" + (VS.isArabicTyping(f.name) ? ' lang="ar" dir="rtl"' : "") + ">" + VS.escape(f.name) + "</span>" }))}</span>
             <input name="name" data-rename-input maxlength="40" dir="auto" value="${st.renameName}" autocomplete="off"></label>
           ${st.renameError ? html`<p class="form-error" role="alert">${st.renameError}</p>` : ""}
           <div class="row wallet-folder-row-actions">
@@ -1052,7 +1052,7 @@
         const n = snapshot().counts.by[f.id] || 0;
         const general = folderName("general");
         const yes = await VS.confirm({
-          title: `Delete “${f.name}”?`,
+          title: VS.msg("Delete “{word}”?", { word: f.name }),
           body: n
             ? `${VS.uiCount(n, "word")} in it move to ${general}. Nothing is lost, and your other folders are not touched.`
             : "The folder is empty. Nothing is lost, and your other folders are not touched.",

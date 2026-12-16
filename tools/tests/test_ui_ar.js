@@ -172,6 +172,9 @@ assert.equal(VS.msg("{count} in your library.", { count: "22 words" }), "22 word
 assert.equal(VS.t("Make cards with AI"), "Make cards with AI");
 assert.equal(VS.t("e.g. resilient"), "e.g. resilient");
 assert.equal(VS.msg("Written for {level} · {dialect}", { level: "Intermediate", dialect: "Egyptian Arabic" }), "Written for Intermediate · Egyptian Arabic");
+assert.equal(VS.msg("Delete “{word}”?", { word: "advice" }), "Delete “advice”?");
+assert.equal(VS.msg("Translate “{phrase}”", { phrase: "take off" }), "Translate “take off”");
+assert.equal(VS.t("Write both words first."), "Write both words first.");
 // Wallet/pairs sweep: English identity for the flagged literals, the folder
 // defaults and the pairs example-words sentence.
 for (const k of ["English or Arabic", "Add the sentence where you met it", "Saves to", "General", "Shared",
@@ -466,6 +469,9 @@ assert.equal(VS.t("Make cards with AI"), "أنشئ بطاقات بالذكاء �
 assert.equal(VS.t("e.g. resilient"), "مثال: resilient");
 assert.equal(VS.t("Verb"), "فعل");
 assert.equal(VS.msg("Written for {level} · {dialect}", { level: VS.t("Intermediate"), dialect: "Egyptian Arabic" }), "مكتوب لـ متوسط · Egyptian Arabic");
+assert.equal(VS.msg("Delete “{word}”?", { word: "advice" }), "حذف «advice»؟");
+assert.equal(VS.msg("Translate “{phrase}”", { phrase: "take off" }), "ترجم «take off»");
+assert.equal(VS.t("Write both words first."), "اكتب الكلمتين أولًا.");
 assert.equal(VS.msg("Status, place on the ruler, next recall, right and wrong answers, and your notes. {count}.", { count: VS.uiCount(22, "word") }), "الحالة وموقعها على المسطرة والاسترجاع التالي والإجابات الصحيحة والخاطئة وملاحظاتك. 22 كلمة.");
 assert.equal(VS.msg("Word sheets and PDFs to print: {link}.", { link: VS.t("Print & PDF") }), "أوراق كلمات وملفات PDF للطباعة: الطباعة وPDF.");
 // Calques flagged by the PR audit are gone from the touched entries.

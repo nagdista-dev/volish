@@ -922,7 +922,7 @@
     const box = el.parentElement.querySelector(".sense-list");
     if (!w || !box) return;
     el.disabled = true;
-    box.innerHTML = String(html`<p class="hint">Looking up “${w.word}”…</p>`);
+    box.innerHTML = String(html`<p class="hint">${VS.msg("Looking up “{word}”…", { word: w.word })}</p>`);
     try { senses = await VS.autofill.senses(w.word); } catch (e) { senses = []; }
     el.disabled = false;
     box.innerHTML = String(senses.length
@@ -932,7 +932,7 @@
             <b>${m.definition || "(no definition)"}</b>
             ${m.example ? html`<i>“${m.example}”</i>` : ""}
           </button></li>`)}</ol>`
-      : html`<p class="hint">${navigator.onLine ? "No other meanings found." : "You're offline — try again when you're online."}</p>`);
+      : html`<p class="hint">${VS.t(navigator.onLine ? "No other meanings found." : "You're offline — try again when you're online.")}</p>`);
   };
   VS.actions["word-sense-pick"] = async (el) => {
     const m = senses[Number(el.dataset.index)];
@@ -977,12 +977,12 @@
     const opener = el.classList.contains("word-other") ? el : null;
     if (box.dataset.open === "1") {                                                        // a second tap closes it
       box.innerHTML = ""; box.dataset.open = "";
-      if (opener) { opener.setAttribute("aria-expanded", "false"); opener.textContent = w.definition ? "Other meanings" : "Find a meaning"; }
+      if (opener) { opener.setAttribute("aria-expanded", "false"); opener.textContent = VS.t(w.definition ? "Other meanings" : "Find a meaning"); }
       return;
     }
     box.dataset.open = "1";
-    if (opener) { opener.setAttribute("aria-expanded", "true"); opener.textContent = "Hide meanings"; }
-    box.innerHTML = String(html`<p class="hint">Looking up “${w.word}”…</p>`);
+    if (opener) { opener.setAttribute("aria-expanded", "true"); opener.textContent = VS.t("Hide meanings"); }
+    box.innerHTML = String(html`<p class="hint">${VS.msg("Looking up “{word}”…", { word: w.word })}</p>`);
     let list = [];
     try { list = await VS.autofill.senses(w.word, w.context); } catch (e) { list = []; }
     // The same meaning can come from two dictionaries: keep the first of each definition.
@@ -994,29 +994,29 @@
     meaningLists[w.id] = list;
     // Only the meaning already shown: say so, instead of listing it again.
     if (list.length === 1 && same(list[0].definition, w.definition)) {
-      box.innerHTML = String(html`<p class="hint">That's the only meaning we found for “${w.word}”.</p>`);
+      box.innerHTML = String(html`<p class="hint">${VS.msg("That's the only meaning we found for “{word}”.", { word: w.word })}</p>`);
       return;
     }
     box.innerHTML = String(list.length
-      ? html`<ol class="meaning-list" aria-label="Meanings of “${w.word}”">${list.map((m, i) => {
+      ? html`<ol class="meaning-list" aria-label="${VS.msg("Meanings of “{word}”", { word: w.word })}">${list.map((m, i) => {
           const current = same(m.definition, w.definition);
           const firstFromDictionary = !m.trusted && i > 0 && list[i - 1].trusted;
           return html`${firstFromDictionary ? html`<li class="meaning-group" aria-hidden="true">From the dictionary</li>` : ""}<li class="meaning-item ${current ? "is-current" : ""}">
             <span class="meaning-n" aria-hidden="true">${i + 1}</span>
             <div class="meaning-body">
               <div class="meaning-head">
-                ${m.type ? html`<span class="meaning-type">${m.type}</span>` : ""}
+                ${m.type ? html`<span class="meaning-type">${VS.t(m.type)}</span>` : ""}
               </div>
               <p class="meaning-def" dir="ltr" lang="en">${m.definition}</p>
               ${m.example ? html`<p class="meaning-ex" dir="ltr" lang="en">“${m.example}”</p>` : ""}
               <div class="meaning-foot">${current
                 ? html`<span class="meaning-this">${icon("check", "icon-sm")} In use</span>`
                 : html`<button class="btn btn-tonal meaning-use" type="button" data-action="meaning-use" data-id="${w.id}" data-index="${i}"
-                    aria-label="Use this meaning: ${m.definition}">Use this meaning</button>`}</div>
+                    aria-label="${VS.msg("Use this meaning: {definition}", { definition: m.definition })}">${VS.t("Use this meaning")}</button>`}</div>
             </div>
           </li>`;
         })}</ol>`
-      : html`<p class="hint">${navigator.onLine ? "No other meanings found." : "You're offline — try again when you're online."}</p>`);
+      : html`<p class="hint">${VS.t(navigator.onLine ? "No other meanings found." : "You're offline — try again when you're online.")}</p>`);
   };
   VS.actions["meaning-use"] = async (el) => {
     const id = el.dataset.id;
@@ -1488,7 +1488,7 @@
     // Always asked first (the learner's rule: nothing is deleted without a yes);
     // Undo still brings it all back right after.
     const yes = await VS.confirm({
-      title: `Delete “${w.word}”?`,
+      title: VS.msg("Delete “{word}”?", { word: w.word }),
       body: "Its progress, note and your sentences go too. You can undo it right after.",
       confirmLabel: "Delete",
     });
@@ -1516,7 +1516,7 @@
       VS.app.render();
       focusView();
     }
-    VS.toast(`“${w.word}” deleted, with its progress and notes.`, { label: "Undo", run: () => { VS.store.restore(snap); VS.app.render(); VS.openWordCard(w.id); } });
+    VS.toast(VS.msg("“{word}” deleted, with its progress and notes.", { word: w.word }), { label: "Undo", run: () => { VS.store.restore(snap); VS.app.render(); VS.openWordCard(w.id); } });
   };
   /* "Reset to new" on one word: its schedule starts again; Undo gives it back. ("Start over" is
      only the whole app's, #/reset.) */
@@ -2173,7 +2173,7 @@
           ? html`<p class="word-definition" dir="ltr" lang="en">${VS.ui.defTap(w)}</p>`
           : html`<p class="word-band-note">No definition yet.
               <button class="link-btn" type="button" data-action="word-edit" data-id="${w.id}">Add a definition</button></p>`}
-        ${VS.autofill.enabled() ? html`<button class="link-btn word-other" type="button" data-action="meaning-list" data-id="${w.id}" aria-expanded="false">${w.definition ? "Other meanings" : "Find a meaning"}</button>` : ""}
+        ${VS.autofill.enabled() ? html`<button class="link-btn word-other" type="button" data-action="meaning-list" data-id="${w.id}" aria-expanded="false">${VS.t(w.definition ? "Other meanings" : "Find a meaning")}</button>` : ""}
         <div class="meanings" aria-live="polite"></div>`;
       const example = w.example
         ? html`
@@ -2206,7 +2206,7 @@
       const mixPair = VS.store.pairs ? VS.store.pairs().find((p) => VS.wordKey(p.a) === VS.wordKey(w.word) || VS.wordKey(p.b) === VS.wordKey(w.word)) : null;
       const mixOther = mixPair ? (VS.wordKey(mixPair.a) === VS.wordKey(w.word) ? mixPair.b : mixPair.a) : "";
       const mixDoor = mixPair
-        ? html`<a class="btn btn-quiet word-menu-item" href="#/pairs/${encodeURIComponent(mixPair.id)}"><span class="word-menu-ico">${icon("swap", "icon-sm")}</span><span class="word-menu-text">Compare with “${mixOther}”</span></a>`
+        ? html`<a class="btn btn-quiet word-menu-item" href="#/pairs/${encodeURIComponent(mixPair.id)}"><span class="word-menu-ico">${icon("swap", "icon-sm")}</span><span class="word-menu-text">${VS.msg("Compare with “{word}”", { word: mixOther })}</span></a>`
         : html`<a class="btn btn-quiet word-menu-item" href="#/pairs/new?one=${encodeURIComponent(w.word)}"><span class="word-menu-ico">${icon("swap", "icon-sm")}</span><span class="word-menu-text">Compare with a word you mix up</span></a>`;
       const moreMenu = html`
         <details class="word-menu word-more">
@@ -2594,7 +2594,7 @@
           <div class="empty">
             <h1>Nothing to practise here yet</h1>
             <p>${text}</p>
-            <a class="btn btn-primary" href="${back}">${label || "Go back"}</a>
+            <a class="btn btn-primary" href="${back}">${VS.t(label || "Go back")}</a>
           </div>
         </div>`;
     },

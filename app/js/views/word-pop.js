@@ -275,7 +275,7 @@
   }
 
   function footMarkup(known, kept, word) {
-    if (known) return html`<p class="word-pop-state">${icon("check", "icon-sm")} Already one of your words <a class="link-btn word-pop-open-known" href="#/word?id=${encodeURIComponent(known.id)}" aria-label="Open “${word}” in your library">Open</a></p>`;
+    if (known) return html`<p class="word-pop-state">${icon("check", "icon-sm")} Already one of your words <a class="link-btn word-pop-open-known" href="#/word?id=${encodeURIComponent(known.id)}" aria-label="${VS.msg("Open “{phrase}” in your library", { phrase: word })}">Open</a></p>`;
     if (kept) return html`<p class="word-pop-state">${icon("wallet", "icon-sm")} In your wallet · <a href="#/wallet?folder=${encodeURIComponent(kept.folder)}">Open</a></p>`;
     return html`<button class="btn btn-tonal word-pop-keep" type="button" data-action="lookup-keep">${icon("wallet", "icon-sm")} Keep in wallet</button>`;
   }
@@ -334,7 +334,7 @@
             </div>
             <div class="word-pop-head-actions">
               ${speak}
-              <button class="icon-btn word-pop-copy" type="button" data-action="lookup-copy" aria-label="Copy “${word}”">${icon("copy", "icon-sm")}</button>
+              <button class="icon-btn word-pop-copy" type="button" data-action="lookup-copy" aria-label="${VS.msg("Copy “{phrase}”", { phrase: word })}">${icon("copy", "icon-sm")}</button>
               <span class="word-pop-copy-status"></span>
             </div>
           </div>

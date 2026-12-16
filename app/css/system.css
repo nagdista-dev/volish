@@ -127,7 +127,7 @@ html[data-modality="pointer"] .votube-card:has(> .votube-card-link:focus-visible
     forced-color-adjust: none; background: Highlight;
   }
   .home-mastery-track i.is-learning { background: CanvasText; }
-  .chip[aria-pressed="true"], .seg button[aria-pressed="true"] {
+  .chip[aria-pressed="true"], .chip[aria-current="true"], .seg button[aria-pressed="true"] {
     forced-color-adjust: none; background: Highlight; color: HighlightText;
   }
 }

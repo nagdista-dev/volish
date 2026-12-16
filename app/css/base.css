@@ -66,8 +66,11 @@ a { color: var(--brand); text-underline-offset: 3px; }
 html[lang="ar"] body { font-family: var(--font-arabic); letter-spacing: 0; }
 /* English islands inside Arabic UI (and Arabic islands' English runs):
    the Latin voice at the local size, never the Arabic scale. Component
-   classes in later files still override size/tracking where they must. */
-[lang="en"] {
+   classes in later files still override size/tracking where they must.
+   :where() keeps this reset below the h1–h3 element roles: an attribute
+   selector would beat them and shrink a lang="en" heading that takes
+   its size from its element role (Wallet words are that heading). */
+:where([lang="en"]) {
   font-family: var(--font-body);
   font-size: 1em;
   direction: ltr;

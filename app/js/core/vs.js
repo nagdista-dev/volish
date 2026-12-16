@@ -925,7 +925,11 @@
 
     const copy = document.createElement("div");
     copy.className = "toast-copy";
-    copy.setAttribute("dir", "auto");
+    /* Paragraph direction follows the interface language, not the first
+       strong character: a chrome message that opens with a quoted learner
+       word in the other script ("“<Arabic>” removed …") would otherwise
+       become an RTL paragraph in English UI and reverse its word order. */
+    copy.setAttribute("dir", (document.documentElement && document.documentElement.getAttribute("dir")) || "ltr");
     /* Head row: glyph + flexible title + dismiss. Body sits BELOW the head
        at full card width (Gate 1: no dismiss reserve squeezed over the body). */
     const head = document.createElement("div");

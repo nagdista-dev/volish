@@ -79,6 +79,20 @@ runCase("catalogue", () => {
   eq("channel id stored", course.channelId, "UCHrD4qdeQc1BbpG6EPqDBcA");
 });
 
+runCase("second course", () => {
+  const ph = C.byId("phonetics-level-1");
+  ok("phonetics course found", !!ph);
+  eq("two courses in the catalog", C.all().length, 2);
+  eq("fourteen lessons", ph.lessons.length, 14);
+  eq("phonetics first lesson", ph.lessons[0].id, "804e5iDYzSc");
+  eq("phonetics total seconds", C.totalSeconds(ph), 13772);
+  eq("phonetics clock total", C.formatClock(C.totalSeconds(ph)), "3:49:32");
+  eq("phonetics language", ph.language, "Arabic");
+  eq("phonetics playlist url", C.playlistUrl(ph), "https://www.youtube.com/playlist?list=PLp22-4PivYmIiXGqtQMrfE_tzmqE6r7Tc");
+  const sum = C.summary(ph, { done: {}, last: "" });
+  eq("phonetics next is first", sum.next && sum.next.id, "804e5iDYzSc");
+});
+
 runCase("clock", () => {
   eq("11:10", C.formatClock(670), "11:10");
   eq("17:44", C.formatClock(1064), "17:44");

@@ -15,8 +15,10 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   course shows its lessons, total time and your progress — watched
   lessons, percent, time left and where to continue. Videos play in
   place only when you press play (or open on YouTube), and your progress
-  stays on this device, in your backup too. The first course is
-  ZAmericanEnglish's English conversation course, level one (9 lessons).
+  stays on this device, in your backup too. The first courses are
+  ZAmericanEnglish's English conversation course, level one (9 lessons)
+  and its phonetics course: English sounds and correct pronunciation of
+  the letters, from zero (14 lessons).
   See [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-17).
 - Arabic interface: VOLISH can now speak Arabic for its own words —
   buttons, headings, help and first-run screens — in Modern Standard

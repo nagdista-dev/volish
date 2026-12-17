@@ -82,7 +82,7 @@ runCase("catalogue", () => {
 runCase("second course", () => {
   const ph = C.byId("phonetics-level-1");
   ok("phonetics course found", !!ph);
-  eq("four courses in the catalog", C.all().length, 4);
+  eq("five courses in the catalog", C.all().length, 5);
   eq("fourteen lessons", ph.lessons.length, 14);
   eq("phonetics first lesson", ph.lessons[0].id, "804e5iDYzSc");
   eq("phonetics total seconds", C.totalSeconds(ph), 13772);
@@ -133,6 +133,19 @@ runCase("fourth course (BBC series)", () => {
   const beyond = C.withDone({}, b.id, b.lessons[20].id, "2026-12-17");
   eq("a mark beyond the preview does not count here",
     C.summary(b, C.progressFor(beyond, b.id)).done, 0);
+});
+
+runCase("fifth course (BBC workplace series)", () => {
+  const w = C.byId("english-at-work");
+  ok("workplace course found", !!w);
+  eq("67 lessons", w.lessons.length, 67);
+  eq("workplace first lesson", w.lessons[0].id, "Aj-EnsvU5Q0");
+  eq("workplace last lesson", w.lessons[66].id, "_48gP7OPnjU");
+  eq("workplace total seconds", C.totalSeconds(w), 20195);
+  eq("workplace clock total", C.formatClock(C.totalSeconds(w)), "5:36:35");
+  eq("workplace taught in English", w.language, "English");
+  eq("workplace playlist url", C.playlistUrl(w), "https://www.youtube.com/playlist?list=PLcetZ6gSk969oGvAI0e4_PgVnlGbm64bp");
+  eq("workplace preview is capped too", C.displayedLessons(w).length, 20);
 });
 
 runCase("clock", () => {

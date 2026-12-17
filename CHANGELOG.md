@@ -21,7 +21,9 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   the letters, from zero (14 lessons) — plus, taught in English,
   English with Alex's Learn English Grammar series (102 lessons, all
   levels), and BBC Learning English's 6 Minute English: six-minute
-  vocabulary and listening discussions (471 available lessons).
+  vocabulary and listening discussions (471 available lessons), and
+  the BBC's English at Work: workplace language for interviews,
+  meetings and emails (67 lessons).
   Browse by skill or by the language a course is taught in. A course
   longer than 20 lessons shows its first 20 here and sends you to the
   full playlist on YouTube for the rest, so big courses stay light.

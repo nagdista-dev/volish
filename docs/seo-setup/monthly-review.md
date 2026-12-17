@@ -64,6 +64,13 @@ learn English`) when a browser/AI surface is available.
   Generic EN → EN hub absent from returned set today (present Dec 15 —
   n=1 variance, not a rate). AI assistants still not probed (no direct
   surface here).
+- 2026-12-17 (websearch surface + GSC recheck via Brave, connected at
+  run start): indexed pages 6→9 (hubs pending priority queue from
+  2026-12-14 requests — do not re-request daily); total clicks 1.
+  Arabic brand query → /ar/ hub #1 returned with refreshed snippet.
+  Generic EN → EN hub absent from returned set today (present Dec 15,
+  absent Dec 16 — n=1 variance, not a rate). AI assistants not probed
+  2026-12-17 (no direct surface here).
 
 ### Content
 
@@ -103,8 +110,7 @@ Wallet; VoTube own-channels feed; wallet (sentence kept, folders); 112
 usage traps for Arabic speakers; quiz/spelling/matching/writing/speaking;
 progress charts + weekly report; print/PDF layouts and card images; JSON
 backup, CSV export, QR transfer. Honest limits: English learning content
-everywhere; English-default interface with opt-in Arabic MSA chrome, chosen
-at first run or in Settings — Arabic meaning shown only in the Library word
+everywhere; Modern Standard Arabic pre-selected at first run for a new learner, English available there and in Settings (existing learners stay English until they switch) — Arabic meaning shown only in the Library word
 card's "In Arabic" field, the lookup page, and the card image exported from
 a word; no ready-made word list or complete A1-C2 course.
 
@@ -187,3 +193,7 @@ AI-assistant probes still have no direct surface here.
 retry before the report; GSC recheck performed — still 6 indexed pages,
 total clicks 1 (hub indexing requests already queued 2026-12-14; do not
 re-request daily). AI-assistant probes still have no direct surface here.
+2026-12-17: Brave connected at run start; GSC recheck performed — indexed
+pages 6→9, total clicks 1 (hub indexing requests already queued
+2026-12-14; do not re-request daily). AI-assistant probes still have no
+direct surface here.

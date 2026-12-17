@@ -11,7 +11,7 @@
 .courses-muted { color: var(--ink-3); }
 .courses-section-title { margin: 0; font-size: var(--text-xl); font-weight: 600; line-height: var(--lh-tight); }
 
-/* A neutral property/state tag (Free, Next, Finished): ink on the quiet
+/* A neutral state tag (Next, Finished): ink on the quiet
    note fill, never green or yellow — it describes, it does not reward. */
 .courses-tag {
   display: inline-flex; align-items: center;
@@ -59,20 +59,31 @@
 }
 .courses-featured-link:focus-visible { outline-color: var(--hero-focus); }
 
-.courses-search { display: block; margin-top: var(--s-4); max-width: var(--form-narrow); }
-/* One labelled row per filter kind, so Skill and Language never read
-   as one long strip. Stacked on phones (the chip row keeps its
-   edge-to-edge scroll); side by side from 600px, label at the start. */
-.courses-filter-row { margin-top: var(--s-3); }
-.courses-filter-label {
-  display: block; margin-bottom: var(--s-2);
-  color: var(--ink-2); font-size: var(--text-xs); font-weight: 600; line-height: var(--lh-tight);
+/* One toolbar for finding a course: a full-width search over a single
+   filter line (Skill … | Language), so the eye reads one control, not
+   three stacked bars. On phones the groups stack full-width and the
+   chip rows keep their sideways scroll inside the panel. */
+.courses-toolbar {
+  margin-top: var(--s-4); padding: var(--s-4);
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: var(--surface); box-shadow: var(--shadow-1);
 }
-.courses-filter-row .courses-filters { margin-top: 0; }
-@media (min-width: 600px) {
-  .courses-filter-row { display: flex; align-items: center; gap: var(--s-3); }
-  .courses-filter-label { flex: none; margin-bottom: 0; }
-  .courses-filter-row .courses-filters { flex: 1; min-width: 0; }
+.courses-search { display: block; }
+.courses-filter-line {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: var(--s-3) var(--s-4); margin-top: var(--s-4);
+}
+.courses-filter-group { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; min-width: 0; }
+.courses-filter-label {
+  flex: none; color: var(--ink-2);
+  font-size: var(--text-xs); font-weight: 600; line-height: var(--lh-tight); white-space: nowrap;
+}
+.courses-filter-chips { min-width: 0; }
+.courses-filter-divider { width: 1px; align-self: stretch; background: var(--line); }
+@media (max-width: 599px) {
+  .courses-filter-divider { display: none; }
+  .courses-filter-group { width: 100%; }
+  .courses-toolbar .chip-row { margin-inline: calc(var(--s-05) * -1); padding-inline: var(--s-05); }
 }
 .courses-grid {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3);

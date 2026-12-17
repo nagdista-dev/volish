@@ -177,9 +177,10 @@
       : watchHref(course, (sum.next || course.lessons[0] || {}).id || "");
     /* The card states the whole course (every lesson, the full time);
        progress under it counts inside the displayed preview only. The
-       channel lives once, in the footer; Free/Finished is the footer's
-       one state tag, so the badge row never wraps a lone tag onto a
-       second line. The clock is its own LTR island: in an Arabic
+       channel lives once, in the footer, and the footer's only tag is
+       Finished (every course here is free, so saying so on every card
+       would be noise); the badge row never wraps a lone tag onto a
+       second line either way. The clock is its own LTR island: in an Arabic
        sentence the lesson count and the time keep their order. */
     const meta = VS.raw(VS.msg("{lessons} · {time}", {
       lessons: VS.uiCount(course.lessons.length, "lesson"),
@@ -203,7 +204,7 @@
         <footer class="courses-card-foot">
           <span class="courses-muted courses-card-channel">${bdi(course.channel || "")}</span>
           <span class="courses-card-foot-end">
-            <span class="courses-tag">${VS.t(sum.finished ? "Finished" : "Free")}</span>
+            ${sum.finished ? html`<span class="courses-tag">${VS.t("Finished")}</span>` : ""}
             <a class="courses-card-cta" href="${ctaHref}" aria-label="${VS.msg("{action}: {title}", { action: VS.t(cta), title: course.title || "" })}"><span>${VS.t(cta)}</span>${icon("chevron-right", "icon-sm")}</a>
           </span>
         </footer>
@@ -235,10 +236,9 @@
       const rest = shown.filter((c) => !stageCourse || c.id !== stageCourse.id);
       const totalLessons = courses.reduce((n, c) => n + (c.lessons ? c.lessons.length : 0), 0);
       const live = courses.length
-        ? VS.msg("{courses} · {lessons} · {free}", {
+        ? VS.msg("{courses} · {lessons}", {
             courses: VS.uiCount(courses.length, "course"),
             lessons: VS.uiCount(totalLessons, "lesson"),
-            free: VS.t("Free"),
           })
         : "";
       return html`
@@ -251,26 +251,32 @@
           </header>
           ${stageCourse ? continueStage(stageCourse, C().summary(stageCourse, entryFor(stageCourse, progress)), entryFor(stageCourse, progress)) : ""}
           ${courses.length > 1 ? html`
-            <label class="form-field courses-search">
-              <input type="search" dir="auto" data-courses-search value="${query}"
-                placeholder="${VS.t("Search courses")}" aria-label="${VS.t("Search courses")}"
-                autocomplete="off" spellcheck="false">
-            </label>` : ""}
-          ${skills.length > 1 ? html`
-            <div class="courses-filter-row">
-              <span class="courses-filter-label" id="coursesSkillLabel">${VS.t("Skill")}</span>
-              <div class="chip-row courses-filters" role="group" aria-labelledby="coursesSkillLabel">
-                ${["all", ...skills].map((s) => html`
-                  <button class="chip" type="button" data-action="courses-filter" data-kind="skill" data-filter="${s}" aria-pressed="${filter === s}">${s === "all" ? VS.t("All") : VS.t(s)}</button>`)}
-              </div>
-            </div>` : ""}
-          ${languages.length > 1 ? html`
-            <div class="courses-filter-row">
-              <span class="courses-filter-label" id="coursesLangLabel">${VS.t("Language")}</span>
-              <div class="chip-row courses-filters" role="group" aria-labelledby="coursesLangLabel">
-                ${["all", ...languages].map((l) => html`
-                  <button class="chip" type="button" data-action="courses-filter" data-kind="language" data-filter="${l}" aria-pressed="${langFilter === l}">${l === "all" ? VS.t("All") : VS.t(l)}</button>`)}
-              </div>
+            <div class="courses-toolbar">
+              <label class="form-field courses-search">
+                <input type="search" dir="auto" data-courses-search value="${query}"
+                  placeholder="${VS.t("Search courses")}" aria-label="${VS.t("Search courses")}"
+                  autocomplete="off" spellcheck="false">
+              </label>
+              ${skills.length > 1 || languages.length > 1 ? html`
+              <div class="courses-filter-line">
+                ${skills.length > 1 ? html`
+                <div class="courses-filter-group">
+                  <span class="courses-filter-label" id="coursesSkillLabel">${VS.t("Skill")}</span>
+                  <span class="chip-row courses-filter-chips" role="group" aria-labelledby="coursesSkillLabel">
+                    ${["all", ...skills].map((s) => html`
+                      <button class="chip" type="button" data-action="courses-filter" data-kind="skill" data-filter="${s}" aria-pressed="${filter === s}">${s === "all" ? VS.t("All") : VS.t(s)}</button>`)}
+                  </span>
+                </div>` : ""}
+                ${skills.length > 1 && languages.length > 1 ? html`<span class="courses-filter-divider" aria-hidden="true"></span>` : ""}
+                ${languages.length > 1 ? html`
+                <div class="courses-filter-group">
+                  <span class="courses-filter-label" id="coursesLangLabel">${VS.t("Language")}</span>
+                  <span class="chip-row courses-filter-chips" role="group" aria-labelledby="coursesLangLabel">
+                    ${["all", ...languages].map((l) => html`
+                      <button class="chip" type="button" data-action="courses-filter" data-kind="language" data-filter="${l}" aria-pressed="${langFilter === l}">${l === "all" ? VS.t("All") : VS.t(l)}</button>`)}
+                  </span>
+                </div>` : ""}
+              </div>` : ""}
             </div>` : ""}
           ${!shown.length ? html`
             <div class="empty system-state courses-empty">
@@ -451,7 +457,6 @@
                 ${course.level ? html`<span class="badge">${VS.t(course.level)}</span>` : ""}
                 ${(course.skills || []).map((s) => html`<span class="badge">${VS.t(s)}</span>`)}
                 ${course.language ? html`<span class="badge">${VS.t(course.language)}</span>` : ""}
-                <span class="courses-tag">${VS.t("Free")}</span>
               </p>
               <h1 class="courses-detail-title">${bdi(course.title)}</h1>
               <p class="courses-channel-line">${VS.raw(VS.msg("By {channel} · {lessons} · {time}", {

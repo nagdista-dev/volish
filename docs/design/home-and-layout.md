@@ -14,7 +14,13 @@ stage's white side: the kicker, the next action as a complete sentence
 with the highlighter under its count ("**5 new words** are waiting." —
 breaks authored between phrase segments, never an orphan word), a quiet
 method line, and one blue CTA tile carrying the step's count and
-estimate. That tile is the page's one primary action.
+estimate. That tile is the page's one primary action. The stage's
+main column is capped at the card's width (`minmax(0, 1fr)`) so no
+child can widen it, and a phrase holding a whole counted sentence
+may wrap inside itself when the sentence is wider than its column
+(a phone stage, the main column beside the plan margin at tablet
+widths — in Arabic above all); the headline's balance keeps those
+lines even instead of orphaned.
 
 The stage's cream `--paper-card` side is **Today's plan**: a short ruled
 list of the day's stages (Recall, Learn when there are new words,

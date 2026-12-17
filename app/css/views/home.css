@@ -79,7 +79,8 @@
   box-shadow: var(--shadow-1);
 }
 .home-stage-main {
-  display: grid; justify-items: start; align-content: center;
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  justify-items: start; align-content: center;
   gap: var(--s-3); min-width: 0;
   padding: var(--s-5) var(--s-4) var(--s-5);
 }
@@ -103,8 +104,14 @@
 }
 .home-stage h1:focus { outline: none; }
 .home-stage h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: var(--r-xs); }
-/* Breaks are authored between phrase segments, never inside one. */
-.home-phrase { white-space: nowrap; }
+/* Phrase segments are separate inline spans, so a line can break
+   between them; a segment that is a whole counted sentence may also
+   break inside itself — such a sentence is wider than the stage
+   column on a phone, and wider than the main column beside the plan
+   margin at tablet widths, above all in Arabic, and clipped at the
+   card edge before (widening the CTA with it). The h1's balance and
+   19ch cap keep those lines even instead of orphaned. */
+.home-phrase { white-space: normal; }
 .home-stage h1 .mark {
   background: var(--mark); color: var(--on-mark);
   padding: 0 .12em; border-radius: var(--r-xs);

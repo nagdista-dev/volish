@@ -461,11 +461,14 @@
       async "course-reset"() {
         const course = C().byId(currentCourseId);
         if (!course) return;
+        /* The confirm sheet writes its body as plain text (VS.confirm
+           sets textContent), so the course name goes in as text, never
+           as markup — a <bdi> here would print as raw tags. */
         const yes = await VS.confirm({
           title: VS.t("Reset your progress on this course?"),
-          body: VS.raw(VS.msg("Your watched marks on {name} will clear. The videos stay on YouTube.", {
-            name: '<bdi dir="auto">' + VS.escape(course.title || "") + "</bdi>",
-          })),
+          body: VS.msg("Your watched marks on {name} will clear. The videos stay on YouTube.", {
+            name: course.title || "",
+          }),
           confirmLabel: VS.t("Reset progress"),
           cancelLabel: VS.t("Keep my progress"),
           tone: "reset", icon: "refresh",

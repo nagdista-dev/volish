@@ -783,6 +783,19 @@ def check_paths(errors: list[str]) -> None:
         errors.extend(fails or ["test_paths.js crashed: " + ((run.stderr or run.stdout).strip().splitlines() or ["?"])[-1]])
 
 
+def check_confirm_bodies(errors: list[str]) -> None:
+    """VS.confirm writes title, body and labels with textContent (core/vs.js),
+    so markup in a confirm body prints as raw tags. A VS.raw(...) confirm
+    body is always that bug; bodies stay plain text (names included)."""
+    for path in sorted((ROOT / "app" / "js").rglob("*.js")):
+        rel = path.relative_to(ROOT).as_posix()
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if re.search(r"\bbody:\s*VS\.raw\(", line):
+                errors.append(
+                    f"{rel}:{n}: confirm body is written with textContent — "
+                    "VS.raw(...) markup would print as raw tags; pass plain text")
+
+
 def check_courses(errors: list[str]) -> None:
     """Courses (catalogue, progress math, sanitizing) as pinned."""
     test = ROOT / "tools" / "tests" / "test_courses.js"
@@ -2399,6 +2412,7 @@ def main(argv: list[str]) -> int:
     check_celebrate(errors)
     check_paths(errors)
     check_courses(errors)
+    check_confirm_bodies(errors)
     check_notify(errors)
     check_i18n(errors)
     check_styles(errors)

@@ -82,7 +82,7 @@ runCase("catalogue", () => {
 runCase("second course", () => {
   const ph = C.byId("phonetics-level-1");
   ok("phonetics course found", !!ph);
-  eq("three courses in the catalog", C.all().length, 3);
+  eq("four courses in the catalog", C.all().length, 4);
   eq("fourteen lessons", ph.lessons.length, 14);
   eq("phonetics first lesson", ph.lessons[0].id, "804e5iDYzSc");
   eq("phonetics total seconds", C.totalSeconds(ph), 13772);
@@ -104,6 +104,22 @@ runCase("third course (English-taught)", () => {
   eq("grammar taught in English", g.language, "English");
   eq("grammar channel", g.channel, "English with Alex · engVid");
   eq("grammar playlist url", C.playlistUrl(g), "https://www.youtube.com/playlist?list=PLrPhmmx5j5b-fI9Ygpc2fPVD8f3aUMwPB");
+});
+
+runCase("fourth course (BBC series)", () => {
+  const b = C.byId("6-minute-english");
+  ok("BBC course found", !!b);
+  /* 473 playlist entries minus 2 unavailable videos (no title/duration). */
+  eq("471 available lessons", b.lessons.length, 471);
+  eq("BBC first lesson", b.lessons[0].id, "Xeo5bOP7PFc");
+  eq("BBC last lesson", b.lessons[b.lessons.length - 1].id, "CcMhB1DD-Gg");
+  eq("BBC total seconds", C.totalSeconds(b), 179855);
+  eq("BBC clock total", C.formatClock(C.totalSeconds(b)), "49:57:35");
+  eq("BBC taught in English", b.language, "English");
+  eq("BBC channel", b.channel, "BBC Learning English");
+  eq("BBC playlist url", C.playlistUrl(b), "https://www.youtube.com/playlist?list=PLcetZ6gSk96-FECmH9l7Vlx5VDigvgZpt");
+  ok("every lesson has an id, a title and seconds",
+    b.lessons.every((l) => C.validVideoId(l.id) && !!l.title && l.seconds > 0));
 });
 
 runCase("clock", () => {

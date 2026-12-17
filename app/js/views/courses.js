@@ -501,11 +501,14 @@
     const idx = C().lessonIndex(course, les.id);
     const sum = C().summary(course, entry);
     /* Playlist order starting after this lesson, wrapping to the
-       earlier ones — the course reads as one loop from here. */
+       earlier ones — the course reads as one loop from here. The rail
+       shows the next stretch only (15): a series can hold hundreds of
+       lessons, and the full order already lives on the course page. */
     const ordered = course.lessons.map((l, i) => ({ l, i }))
       .filter((x) => x.l.id !== les.id)
       .sort((a, b) => (((a.i - idx - 1) % course.lessons.length) + course.lessons.length) % course.lessons.length
-        - (((b.i - idx - 1) % course.lessons.length) + course.lessons.length) % course.lessons.length);
+        - (((b.i - idx - 1) % course.lessons.length) + course.lessons.length) % course.lessons.length)
+      .slice(0, 15);
     if (!ordered.length) return "";
     return html`
       <aside class="courses-upnext" aria-labelledby="courseUpNextTitle">

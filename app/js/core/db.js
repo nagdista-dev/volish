@@ -78,7 +78,7 @@
     "settings", "streak", "today", "done", "best",
     "readArticles", "savedArticles", "votube",
     "lastBackup", "backupNudgeIgnored", "communityHiddenAt", "storageBarHiddenAt",
-    "reminder", "weekSeen", "milestone", "celebrated", "pathProgress", "wotd",
+    "reminder", "weekSeen", "milestone", "celebrated", "pathProgress", "wotd", "courseProgress",
   ];
 
   /* The unordered identity of a pair (effect/affect = affect/effect).

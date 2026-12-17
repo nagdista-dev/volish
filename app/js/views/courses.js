@@ -1,0 +1,587 @@
+/* views/courses.js — Courses: free YouTube playlists, watched in place.
+   ------------------------------------------------------------------
+   Three screens share this file, on the Paths/Votube patterns:
+
+     #/courses                             browse every course, with a
+                                           continue stage for the one in
+                                           progress and skill filters
+     #/courses/<id>                        one course: its details, your
+                                           progress, and every lesson in
+                                           playlist order
+     #/courses/<id>/watch/<video id>       one lesson behind a play
+                                           facade, mark-watched, previous
+                                           and next, and the rest of the
+                                           course beside it
+
+   Courses are an Explore satellite like Articles and Votube: no dock
+   stop, You owns the current state below the rail. The catalogue is
+   app/data/courses.js (VS_COURSES); progress math is core/courses.js
+   (VS.courses), persisted as the store's courseProgress map — the
+   same _state/_save surface views/paths.js uses for pathProgress.
+   Nothing plays and nothing is fetched until the learner presses
+   play: the facade is typographic, the embed (VS.votube's nocookie
+   builder, the one home for YouTube URLs) loads on that press, and
+   "Watch on YouTube" is always beside it. Course and lesson titles
+   are the creator's own strings, so every one sits in <bdi dir="auto">
+   like a Votube title. Toggling watched updates the button, the
+   progress line and the rail in place — a re-render would restart a
+   playing embed.
+   ------------------------------------------------------------------ */
+(function () {
+  "use strict";
+  const { html, icon } = VS;
+
+  const C = () => VS.courses;
+  let filter = "all";
+  let currentCourseId = "";
+  let currentVideoId = "";
+  let playerState = "idle";      // idle | playing
+  let focusPlayerAfter = false;  // the press that swapped the facade for the embed
+  let navToken = 0;              // guards mount-time saves after leaving
+
+  /* ── Stored progress ───────────────────────────────────────────── */
+
+  function readProgress() {
+    try {
+      const st = VS.store && typeof VS.store._state === "function" ? VS.store._state() : null;
+      return C().sanitizeProgress(st ? st.courseProgress : null);
+    } catch (e) { return {}; }
+  }
+
+  function saveProgress(next) {
+    try {
+      VS.store._state().courseProgress = C().sanitizeProgress(next);
+      VS.store._save();
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function entryFor(course, progress) {
+    return C().sanitizeProgress(progress)[course.id] || { done: {}, last: "" };
+  }
+
+  function todayKey() {
+    return VS.paths && typeof VS.paths.todayKey === "function" ? VS.paths.todayKey() : "";
+  }
+
+  /* ── Shared fragments ──────────────────────────────────────────── */
+
+  const bdi = (s) => VS.raw('<bdi dir="auto">' + VS.escape(String(s == null ? "" : s)) + "</bdi>");
+  const lessonsHref = (course) => "#/courses/" + encodeURIComponent(course.id);
+  const watchHref = (course, videoId) => lessonsHref(course) + "/watch/" + encodeURIComponent(videoId);
+  const playlistUrl = (course) =>
+    course && /^PL[0-9A-Za-z_-]+$/.test(course.playlistId || "")
+      ? "https://www.youtube.com/playlist?list=" + course.playlistId : "";
+  const watchUrl = (videoId) => {
+    const u = VS.votube && typeof VS.votube.watchUrl === "function" ? VS.votube.watchUrl(videoId) : "";
+    return u || (C().validVideoId(videoId) ? "https://www.youtube.com/watch?v=" + videoId : "");
+  };
+  const embedUrl = (videoId) =>
+    VS.votube && typeof VS.votube.embedUrl === "function" ? String(VS.votube.embedUrl(videoId) || "") : "";
+  const clock = (seconds) => C().formatClock(seconds);
+
+  function skillsOf(courses) {
+    const seen = [];
+    courses.forEach((c) => (c.skills || []).forEach((s) => { if (!seen.includes(s)) seen.push(s); }));
+    return seen;
+  }
+
+  function progressBar(course, sum, label) {
+    return html`
+      <div class="progress courses-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+        aria-valuenow="${sum.percent}" aria-label="${label}"><i style="--value:${sum.percent / 100}"></i></div>`;
+  }
+
+  function watchedText() {
+    return html`<span class="courses-watched">${icon("check", "icon-sm")}<span>${VS.t("Watched")}</span></span>`;
+  }
+
+  /* One lesson, not a box: a node (its number, or a check once watched),
+     the title link, and quiet meta under it. The title link is the row's
+     one tap target; watched is words plus a check, never colour alone. */
+  function lessonRow(course, les, i, entry, nextId) {
+    const done = !!entry.done[les.id];
+    const isNext = !done && les.id === nextId;
+    return html`
+      <li class="courses-lesson${done ? " is-watched" : ""}">
+        <span class="courses-lesson-node${done ? " is-done" : ""}" aria-hidden="true">${done ? icon("check", "icon-sm") : i + 1}</span>
+        <div class="courses-lesson-copy">
+          <p class="courses-lesson-name"><a class="courses-lesson-link" href="${watchHref(course, les.id)}">${bdi(les.title)}</a></p>
+          <p class="courses-lesson-meta">
+            <span dir="ltr">${clock(les.seconds)}</span>
+            ${done ? watchedText() : isNext ? html`<span class="courses-tag">${VS.t("Next")}</span>` : ""}
+          </p>
+        </div>
+      </li>`;
+  }
+
+  /* ── Browse (#/courses) ────────────────────────────────────────── */
+
+  function continueStage(course, sum, entry) {
+    const next = sum.next || course.lessons[0];
+    return html`
+      <section class="courses-featured" aria-labelledby="coursesFeaturedTitle">
+        <p class="courses-featured-top"><span class="badge courses-featured-badge">${VS.msg("Lesson {current} of {total}", { current: C().lessonIndex(course, next.id) + 1, total: sum.total })}</span></p>
+        <h2 class="courses-featured-title" id="coursesFeaturedTitle">${bdi(course.title)}</h2>
+        <p class="courses-featured-line">${VS.msg("{done} of {total} watched · {left} left", { done: sum.done, total: sum.total, left: VS.uiCount(sum.leftCount, "lesson") })}</p>
+        <div class="courses-featured-bar">${progressBar(course, sum, VS.t("Course progress"))}</div>
+        <div class="courses-featured-actions">
+          <a class="btn courses-featured-btn" href="${watchHref(course, next.id)}">${icon("play", "icon-sm")}<span>${VS.t("Continue")}</span></a>
+          <a class="courses-featured-link" href="${lessonsHref(course)}">${VS.t("See the course")}</a>
+        </div>
+      </section>`;
+  }
+
+  function courseCard(course, progress) {
+    const entry = entryFor(course, progress);
+    const sum = C().summary(course, entry);
+    const cta = sum.finished ? "Review course" : sum.started ? "Continue" : "Start course";
+    const ctaHref = sum.finished ? lessonsHref(course)
+      : watchHref(course, (sum.next || course.lessons[0] || {}).id || "");
+    const meta = VS.msg("{lessons} · {time}", {
+      lessons: VS.uiCount(sum.total, "lesson"), time: clock(C().totalSeconds(course)),
+    });
+    return html`
+      <article class="courses-card card">
+        <p class="courses-card-badges">
+          ${course.level ? html`<span class="badge">${VS.t(course.level)}</span>` : ""}
+          ${(course.skills || []).map((s) => html`<span class="badge">${VS.t(s)}</span>`)}
+          <span class="courses-tag">${VS.t("Free")}</span>
+          ${sum.finished ? html`<span class="courses-tag">${VS.t("Finished")}</span>` : ""}
+        </p>
+        <h3 class="courses-card-title"><a class="courses-card-link" href="${lessonsHref(course)}">${bdi(course.title)}</a></h3>
+        <p class="courses-card-blurb">${VS.t(course.blurb || "")}</p>
+        <p class="courses-muted courses-card-meta">${meta} · ${bdi(course.channel || "")}</p>
+        ${sum.started ? html`
+          <div class="courses-card-progress">
+            ${progressBar(course, sum, VS.t("Course progress"))}
+            <p class="courses-card-progress-line"><span>${VS.msg("{done} of {total} watched", { done: sum.done, total: sum.total })}</span><span class="courses-card-pct">${sum.percent}%</span></p>
+          </div>` : ""}
+        <footer class="courses-card-foot">
+          <span class="courses-muted courses-card-channel">${bdi(course.channel || "")}</span>
+          <a class="courses-card-cta" href="${ctaHref}" aria-label="${VS.msg("{action}: {title}", { action: VS.t(cta), title: course.title || "" })}"><span>${VS.t(cta)}</span>${icon("chevron-right", "icon-sm")}</a>
+        </footer>
+      </article>`;
+  }
+
+  VS.views.courses = {
+    title: () => "Courses",
+
+    start() {
+      filter = "all";
+    },
+
+    render() {
+      const courses = C().all();
+      const progress = readProgress();
+      const skills = skillsOf(courses);
+      const shown = filter === "all" ? courses
+        : courses.filter((c) => (c.skills || []).includes(filter));
+      /* The stage: the first course in progress (not finished), so
+         Continue is one tap from the shelf. It leaves the grid, so no
+         course appears twice — the Paths browse pattern. */
+      const stageCourse = courses.find((c) => {
+        if (filter !== "all" && !(c.skills || []).includes(filter)) return false;
+        const s = C().summary(c, entryFor(c, progress));
+        return s.started && !s.finished;
+      }) || null;
+      const rest = shown.filter((c) => !stageCourse || c.id !== stageCourse.id);
+      const totalLessons = courses.reduce((n, c) => n + (c.lessons ? c.lessons.length : 0), 0);
+      const live = courses.length
+        ? VS.msg("{courses} · {lessons} · {free}", {
+            courses: VS.uiCount(courses.length, "course"),
+            lessons: VS.uiCount(totalLessons, "lesson"),
+            free: VS.t("Free"),
+          })
+        : "";
+      return html`
+        <div class="page view-enter">
+          <header class="page-head">
+            <div class="page-head-copy">
+              <h1>${VS.t("Courses")}</h1>
+              ${live ? html`<p class="page-desc">${live}</p>` : ""}
+            </div>
+          </header>
+          ${stageCourse ? continueStage(stageCourse, C().summary(stageCourse, entryFor(stageCourse, progress)), entryFor(stageCourse, progress)) : ""}
+          ${skills.length > 1 ? html`
+            <div class="chip-row courses-filters" role="group" aria-label="${VS.t("Filter courses")}">
+              ${["all", ...skills].map((s) => html`
+                <button class="chip" type="button" data-action="courses-filter" data-filter="${s}" aria-pressed="${filter === s}">${s === "all" ? VS.t("All") : VS.t(s)}</button>`)}
+            </div>` : ""}
+          ${!shown.length ? html`
+            <div class="empty system-state courses-empty">
+              <h2>${VS.t("No courses here")}</h2>
+              <p>${VS.t("Nothing matches this filter yet.")}</p>
+              <div class="empty-actions">
+                <button class="btn" type="button" data-action="courses-filter" data-filter="all">${VS.t("Show all courses")}</button>
+              </div>
+            </div>` : html`
+            <div class="courses-grid">
+              ${rest.map((c) => courseCard(c, progress))}
+            </div>`}
+        </div>`;
+    },
+
+    actions: {
+      "courses-filter"(el) {
+        filter = el.dataset.filter || "all";
+        VS.app.render();
+      },
+    },
+  };
+
+  /* ── Detail (#/courses/<id>) ───────────────────────────────────── */
+
+  function progressCard(course, entry) {
+    const sum = C().summary(course, entry);
+    const primary = sum.finished
+      ? html`<a class="btn btn-primary courses-plan-btn" href="${watchHref(course, (course.lessons[0] || {}).id || "")}">${VS.t("Watch from the start")}</a>`
+      : sum.started
+        ? html`<a class="btn btn-primary courses-plan-btn" href="${watchHref(course, (sum.next || {}).id || "")}">${icon("play", "icon-sm")}<span>${VS.t("Continue")}</span></a>`
+        : html`<a class="btn btn-primary courses-plan-btn" href="${watchHref(course, (course.lessons[0] || {}).id || "")}">${icon("play", "icon-sm")}<span>${VS.t("Start course")}</span></a>`;
+    const pl = playlistUrl(course);
+    return html`
+      <aside class="card courses-plan" aria-labelledby="coursePlanTitle">
+        <h2 class="courses-plan-title" id="coursePlanTitle">${VS.t("Your progress")}</h2>
+        <p class="courses-plan-pct">${sum.percent}<span>%</span></p>
+        ${progressBar(course, sum, VS.t("Course progress"))}
+        <p class="courses-plan-line">${sum.finished
+          ? VS.t("Course finished — every lesson watched.")
+          : VS.msg("{done} of {total} watched · {left} left", { done: sum.done, total: sum.total, left: VS.uiCount(sum.leftCount, "lesson") })}</p>
+        <p class="courses-muted courses-plan-time">${VS.msg("{time} left", { time: clock(sum.leftSeconds) })}</p>
+        ${primary}
+        ${pl ? html`<a class="link-btn courses-plan-playlist" href="${pl}" target="_blank" rel="noopener"><span>${VS.t("Open playlist on YouTube")}</span>${icon("external", "icon-sm")}<span class="sr-only"> (${VS.t("opens in a new tab")})</span></a>` : ""}
+        ${sum.started ? html`<button class="btn btn-quiet courses-plan-reset" type="button" data-action="course-reset">${VS.t("Reset progress")}</button>` : ""}
+        <p class="courses-muted courses-plan-note">${VS.t("Your progress stays on this device.")}</p>
+      </aside>`;
+  }
+
+  function detailBody(course, entry) {
+    const sum = C().summary(course, entry);
+    const paras = String(course.description || "").split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
+    return html`
+      <section class="card courses-section" aria-labelledby="courseLessonsTitle">
+        <div class="courses-section-head">
+          <h2 class="courses-section-title" id="courseLessonsTitle">${VS.t("Lessons")}</h2>
+          <span class="courses-muted courses-section-count">${VS.uiCount(sum.total, "lesson")}</span>
+        </div>
+        <ol class="courses-lessons">
+          ${course.lessons.map((les, i) => lessonRow(course, les, i, entry, sum.next ? sum.next.id : ""))}
+        </ol>
+      </section>
+      ${course.description ? html`
+      <section class="card courses-section" aria-labelledby="courseAboutTitle">
+        <h2 class="courses-section-title" id="courseAboutTitle">${VS.t("About this course")}</h2>
+        ${paras.map((p) => html`<p class="courses-about" dir="auto">${p}</p>`)}
+        <p class="courses-muted courses-section-note">${VS.t("Videos play on YouTube. Your progress stays on this device.")}</p>
+      </section>` : ""}`;
+  }
+
+  VS.views.course = {
+    contentTitle(params) {
+      const c = params ? C().byId(params.id) : null;
+      return c ? c.title : "";
+    },
+
+    title(params) {
+      const c = params ? C().byId(params.id) : null;
+      return c ? "Course" : "Course not found";
+    },
+
+    start(params) {
+      currentCourseId = (params && params.id) || "";
+    },
+
+    render(params) {
+      const course = C().byId((params && params.id) || currentCourseId);
+      if (!course) {
+        return html`
+          <div class="page view-enter">
+            <div class="empty system-state">
+              <h1>${VS.t("Course not found")}</h1>
+              <p>${VS.t("That course is not in VOLISH. Your words are safe on this device.")}</p>
+              <div class="empty-actions">
+                <a class="btn btn-primary" href="#/courses">${VS.t("Browse courses")}</a>
+              </div>
+            </div>
+          </div>`;
+      }
+      const entry = entryFor(course, readProgress());
+      return html`
+        <div class="page view-enter">
+          <a class="link-btn courses-back" href="#/courses">${icon("arrow-left", "icon-sm")}<span>${VS.t("Courses")}</span></a>
+          <header class="page-head courses-detail-head">
+            <div>
+              <p class="courses-badge-row">
+                ${course.level ? html`<span class="badge">${VS.t(course.level)}</span>` : ""}
+                ${(course.skills || []).map((s) => html`<span class="badge">${VS.t(s)}</span>`)}
+                <span class="courses-tag">${VS.t("Free")}</span>
+              </p>
+              <h1 class="courses-detail-title">${bdi(course.title)}</h1>
+              <p class="courses-channel-line">${VS.raw(VS.msg("By {channel} · {lessons} · {time}", {
+                channel: '<bdi dir="auto">' + VS.escape(course.channel || "") + "</bdi>",
+                lessons: VS.uiCount(course.lessons.length, "lesson"),
+                time: clock(C().totalSeconds(course)),
+              }))}</p>
+              ${course.blurb ? html`<p class="courses-blurb">${VS.t(course.blurb)}</p>` : ""}
+            </div>
+          </header>
+          <div class="courses-detail">
+            ${progressCard(course, entry)}
+            <div class="courses-detail-main">${detailBody(course, entry)}</div>
+          </div>
+        </div>`;
+    },
+
+    actions: {
+      async "course-reset"() {
+        const course = C().byId(currentCourseId);
+        if (!course) return;
+        const yes = await VS.confirm({
+          title: VS.t("Reset your progress on this course?"),
+          body: VS.raw(VS.msg("Your watched marks on {name} will clear. The videos stay on YouTube.", {
+            name: '<bdi dir="auto">' + VS.escape(course.title || "") + "</bdi>",
+          })),
+          confirmLabel: VS.t("Reset progress"),
+          cancelLabel: VS.t("Keep my progress"),
+          tone: "reset", icon: "refresh",
+        });
+        if (!yes) return;
+        if (saveProgress(C().withoutCourse(readProgress(), course.id))) VS.app.render();
+      },
+    },
+  };
+
+  /* ── Watch (#/courses/<id>/watch/<video id>) ───────────────────── */
+
+  function facadeMarkup(course, les) {
+    return html`
+      <button type="button" class="courses-player" data-action="course-play">
+        <span class="courses-player-placeholder" aria-hidden="true">${icon("screen")}</span>
+        <span class="courses-play-tile" aria-hidden="true">${icon("play")}</span>
+        <span class="courses-player-dur" aria-hidden="true" dir="ltr">${clock(les.seconds)}</span>
+        <span class="sr-only">${VS.msg("Play: {title}", { title: les.title || "" })}</span>
+      </button>`;
+  }
+
+  function iframeMarkup(les) {
+    const base = embedUrl(les.id);
+    if (!base) {
+      return html`
+        <div class="courses-player-off">
+          <p>${VS.t("This lesson can't play here.")}</p>
+          <a class="btn btn-primary" href="${watchUrl(les.id)}" target="_blank" rel="noopener">${icon("external", "icon-sm")}<span>${VS.t("Watch on YouTube")}</span></a>
+        </div>`;
+    }
+    const src = base + (base.includes("?") ? "&" : "?") + "autoplay=1";
+    return html`
+      <div class="courses-player-box">
+        <iframe class="courses-embed" src="${src}" title="${VS.msg("Video player: {title}", { title: les.title || "" })}"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>`;
+  }
+
+  function stageMarkup(course, les) {
+    return playerState === "playing" ? iframeMarkup(les) : facadeMarkup(course, les);
+  }
+
+  function toggleMarkup(watched) {
+    return watched
+      ? html`${icon("check", "icon-sm")}<span>${VS.t("Watched")}</span>`
+      : html`<span>${VS.t("Mark watched")}</span>`;
+  }
+
+  function upNext(course, entry, les) {
+    const idx = C().lessonIndex(course, les.id);
+    const sum = C().summary(course, entry);
+    /* Playlist order starting after this lesson, wrapping to the
+       earlier ones — the course reads as one loop from here. */
+    const ordered = course.lessons.map((l, i) => ({ l, i }))
+      .filter((x) => x.l.id !== les.id)
+      .sort((a, b) => (((a.i - idx - 1) % course.lessons.length) + course.lessons.length) % course.lessons.length
+        - (((b.i - idx - 1) % course.lessons.length) + course.lessons.length) % course.lessons.length);
+    if (!ordered.length) return "";
+    return html`
+      <aside class="courses-upnext" aria-labelledby="courseUpNextTitle">
+        <h2 class="courses-upnext-title" id="courseUpNextTitle">${VS.t("Up next")}</h2>
+        <ol class="courses-upnext-list">
+          ${ordered.map(({ l, i }) => {
+            const done = !!entry.done[l.id];
+            const isNext = sum.next && l.id === sum.next.id;
+            return html`
+            <li>
+              <a class="courses-upnext-row" href="${watchHref(course, l.id)}">
+                ${lessonRowBits(l, i, done, isNext)}
+              </a>
+            </li>`;
+          })}
+        </ol>
+      </aside>`;
+  }
+
+  /* The row body shared by the Up next rail: number, title, meta. The
+     detail page's lessonRow wraps the same facts in an <li> of its own. */
+  function lessonRowBits(les, i, done, isNext) {
+    return html`
+      <span class="courses-lesson-node${done ? " is-done" : ""}" aria-hidden="true">${done ? icon("check", "icon-sm") : i + 1}</span>
+      <span class="courses-upnext-copy">
+        <span class="courses-upnext-name">${bdi(les.title)}</span>
+        <span class="courses-lesson-meta">
+          <span dir="ltr">${clock(les.seconds)}</span>
+          <span data-state-for="${les.id}">${done ? watchedText() : isNext ? html`<span class="courses-tag">${VS.t("Next")}</span>` : ""}</span>
+        </span>
+      </span>`;
+  }
+
+  function watchProgressLine(course, entry) {
+    const sum = C().summary(course, entry);
+    return html`
+      <div class="courses-watch-progress">
+        ${progressBar(course, sum, VS.t("Course progress"))}
+        <p class="courses-watch-progress-line" data-course-progress-line>${VS.msg("{done} of {total} watched · {percent}%", { done: sum.done, total: sum.total, percent: sum.percent })}</p>
+      </div>`;
+  }
+
+  VS.views.courseWatch = {
+    contentTitle(params) {
+      const course = params ? C().byId(params.id) : null;
+      const les = course && params ? C().lesson(course, params.video) : null;
+      return les ? les.title : "";
+    },
+
+    title() { return "Watch"; },
+
+    start(params) {
+      navToken += 1;
+      currentCourseId = (params && params.id) || "";
+      currentVideoId = (params && params.video) || "";
+      playerState = "idle";
+      focusPlayerAfter = false;
+    },
+
+    render(params) {
+      const course = C().byId((params && params.id) || currentCourseId);
+      const les = course ? C().lesson(course, (params && params.video) || currentVideoId) : null;
+      if (!course || !les) {
+        return html`
+          <div class="page view-enter">
+            <div class="empty system-state">
+              <h1>${VS.t("Lesson not found")}</h1>
+              <p>${VS.t("That lesson is not in this course. Your words are safe on this device.")}</p>
+              <div class="empty-actions">
+                <a class="btn btn-primary" href="#/courses">${VS.t("Browse courses")}</a>
+                ${course ? html`<a class="btn btn-tonal" href="${lessonsHref(course)}">${VS.t("Back to the course")}</a>` : ""}
+              </div>
+            </div>
+          </div>`;
+      }
+      currentCourseId = course.id;
+      currentVideoId = les.id;
+      const entry = entryFor(course, readProgress());
+      const watched = !!entry.done[les.id];
+      const idx = C().lessonIndex(course, les.id);
+      const prev = idx > 0 ? course.lessons[idx - 1] : null;
+      const next = idx >= 0 && idx < course.lessons.length - 1 ? course.lessons[idx + 1] : null;
+      return html`
+        <div class="page view-enter">
+          <a class="link-btn courses-back" href="${lessonsHref(course)}">${icon("arrow-left", "icon-sm")}<span>${VS.raw(VS.msg("Back to {course}", { course: '<bdi dir="auto">' + VS.escape(course.title || "") + "</bdi>" }))}</span></a>
+          <div class="courses-watch">
+            <div class="courses-watch-main">
+              <div class="courses-stage" data-course-player>${stageMarkup(course, les)}</div>
+              <h1 class="courses-watch-title">${bdi(les.title)}</h1>
+              <p class="courses-watch-meta">${VS.msg("Lesson {current} of {total} · {time}", { current: idx + 1, total: course.lessons.length, time: clock(les.seconds) })}</p>
+              <p class="courses-watch-course"><a href="${lessonsHref(course)}">${bdi(course.title)}</a></p>
+              ${watchProgressLine(course, entry)}
+              <div class="courses-watch-actions">
+                <button class="btn btn-quiet courses-watch-toggle" type="button" data-action="course-toggle-watched" data-id="${les.id}" aria-pressed="${watched}">${toggleMarkup(watched)}</button>
+                <a class="btn btn-quiet" href="${watchUrl(les.id)}" target="_blank" rel="noopener">${icon("external", "icon-sm")}<span>${VS.t("Watch on YouTube")}</span><span class="sr-only"> (${VS.t("opens in a new tab")})</span></a>
+              </div>
+              <nav class="courses-prevnext" aria-label="${VS.t("Lessons")}">
+                ${prev
+                  ? html`<a class="btn btn-tonal" href="${watchHref(course, prev.id)}">${icon("arrow-left", "icon-sm")}<span>${VS.t("Previous lesson")}</span></a>`
+                  : html`<button class="btn btn-tonal" type="button" disabled>${VS.t("Previous lesson")}</button>`}
+                ${next
+                  ? html`<a class="btn btn-primary" href="${watchHref(course, next.id)}"><span>${VS.t("Next lesson")}</span>${icon("arrow-right", "icon-sm")}</a>`
+                  : html`<a class="btn btn-primary" href="${lessonsHref(course)}"><span>${VS.t("Back to the course")}</span></a>`}
+              </nav>
+            </div>
+            ${upNext(course, entry, les)}
+          </div>
+        </div>`;
+    },
+
+    mount(root) {
+      /* Opening a lesson remembers it as the stopping point, without
+         marking it watched. Saved quietly; a same-value save skips. */
+      const course = C().byId(currentCourseId);
+      const les = course ? C().lesson(course, currentVideoId) : null;
+      if (course && les) {
+        const progress = readProgress();
+        const entry = entryFor(course, progress);
+        if (entry.last !== les.id) saveProgress(C().withLast(progress, course.id, les.id));
+      }
+      if (focusPlayerAfter && root) {
+        focusPlayerAfter = false;
+        const embed = root.querySelector("iframe.courses-embed");
+        if (embed) embed.focus();
+      }
+    },
+
+    leave() {
+      navToken += 1;
+      playerState = "idle";
+      focusPlayerAfter = false;
+    },
+
+    actions: {
+      /* The press that starts playback: swap the facade for the embed
+         in place (no re-render, focus moves to the player). Autoplay
+         joins the URL only here, never on load. */
+      "course-play"() {
+        const course = C().byId(currentCourseId);
+        const les = course ? C().lesson(course, currentVideoId) : null;
+        if (!course || !les || playerState === "playing") return;
+        playerState = "playing";
+        focusPlayerAfter = true;
+        const stage = document.querySelector("[data-course-player]");
+        if (stage) {
+          stage.innerHTML = String(iframeMarkup(les));
+          const embed = stage.querySelector("iframe.courses-embed");
+          if (embed) embed.focus();
+          focusPlayerAfter = false;
+        } else {
+          VS.app.render();
+        }
+      },
+
+      /* Mark watched, updated in place: the toggle, the progress line
+         and this lesson's rail mark change without a re-render, so a
+         playing video never restarts. */
+      "course-toggle-watched"(el) {
+        const course = C().byId(currentCourseId);
+        const les = course ? C().lesson(course, currentVideoId) : null;
+        if (!course || !les) return;
+        const next = C().withDone(readProgress(), course.id, les.id, todayKey());
+        if (!saveProgress(next)) return;
+        const entry = entryFor(course, next);
+        const watched = !!entry.done[les.id];
+        const sum = C().summary(course, entry);
+        el.setAttribute("aria-pressed", String(watched));
+        el.innerHTML = String(toggleMarkup(watched));
+        const scope = document;
+        const line = scope.querySelector("[data-course-progress-line]");
+        if (line) line.textContent = VS.msg("{done} of {total} watched · {percent}%", { done: sum.done, total: sum.total, percent: sum.percent });
+        const bar = scope.querySelector(".courses-watch-progress .progress");
+        if (bar) {
+          bar.setAttribute("aria-valuenow", String(sum.percent));
+          const fill = bar.querySelector("i");
+          if (fill) fill.style.setProperty("--value", String(sum.percent / 100));
+        }
+        scope.querySelectorAll('[data-state-for="' + les.id + '"]').forEach((node) => {
+          node.innerHTML = String(watched ? watchedText() : "");
+        });
+      },
+    },
+  };
+})();

@@ -31,6 +31,8 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `app/data/starters.js` | `VS_STARTERS` — five complete cards for every CEFR level, bundled so the first run needs no network |
 | `core/learner-profile.js` | `VS.myLevel()` / `VS.myDialect()` / `VS.levelProfile()` / `VS.levelPick()` — the learner's chosen level and Arabic dialect (the picker and level chip display English names only; the dialect still anchors AI prompts for the stored Arabic meaning) |
 | `core/paths.js` | `VS.paths` — the guided-roadmap catalog (7 roadmaps) and pure progress math: local date keys, study days from estimated hours, deterministic daily tasks, streaks, one rest day a week and the Sunday check-in; stores nothing (see Paths below) |
+| `app/data/courses.js` | `VS_COURSES` — the Courses catalog: chosen free YouTube playlists copied once with their lessons in playlist order (the Paths catalog pattern; titles are the creators' own words) |
+| `core/courses.js` | `VS.courses` — Courses catalog reads and pure progress math: durations, progress sanitizing (known courses/lessons and real day keys only), per-course summary (watched count, %, time left, next lesson) and the immutable withDone/withLast/withoutCourse writes for the `courseProgress` map; stores nothing |
 | `core/ai-prompt.js` | `VS.aiPrompt*` / `VS.parseAiWord(s)` / `VS.senseFrom` — AI prompt builders and answer parsers (the copy/paste UI stays in `views/shared.js`) |
 | `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard; the word page (`VS.ui.wordCard`, `VS.views.word`) |
 | `views/word-image.js` | the Card studio (`#/image?id=…`): renders a word as a social-ready square/story PNG (Canvas 2D, Daylight/Lamplight, one focus colour), 1× preview and 2× export, download/share, QR carrying the whole dictionary entry as a one-word `#/shared` link; dictionary fields only, never learner notes/sentences |
@@ -42,6 +44,7 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `views/library.js` | `VS.views.library` — the word list (`#/library`): counts, actions, status tabs, filters and the table; old `#/words` links land here |
 | `views/start.js` | `VS.views.start`, `VS.seedStarters(level)` — four steps (interface language, country, level, ready) beside a live first-word preview, save five starter cards |
 | `views/votube.js` | `VS.views.votube` (feed), `VS.views.votubeChannels` (every channel), `VS.views.votubeChannel` (one channel), `VS.views.votubeWatch` (full-page watch, read mode) — façade player, nothing plays until play is pressed |
+| `views/courses.js` | `VS.views.courses` (browse, `#/courses`), `VS.views.course` (one course, `#/courses/<id>`), `VS.views.courseWatch` (one lesson, `#/courses/<id>/watch/<video id>`, read mode) — typographic façade player (the embed loads only on play, through `VS.votube`'s nocookie builder), mark-watched updated in place, progress written through the store's `courseProgress` |
 | `views/*.js` | one screen each: home, library, cards, recall, quiz, spell, match, speak, write (Use it), stats, week, print, import, data, transfer, wallet, more |
 | `app.js` | router, the navigation margin (rail and dock), settings, click + keyboard handling, focus keeping, boot |
 ## Routes
@@ -72,6 +75,9 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `#/votube/channels` | your channels: search, states, retry/remove | saved channels |
 | `#/votube/channel/<UC id>` | one channel's videos in Votube | that channel |
 | `#/votube/watch/<video id>` | one video in Votube: façade player, no autoplay; thumbnails and a play check load when it opens, the video stream only when play is pressed | that video |
+| `#/courses` | Courses browse: a continue stage for the course in progress, skill filter chips, one card per course (lessons, total time, channel, progress) | the static catalog in `app/data/courses.js` (read-only) |
+| `#/courses/<id>` | one course: Your progress (%, watched/left, time left, continue, playlist link, reset), every lesson in playlist order with watched marks, About | the course's slice of `courseProgress` (read here, written on watch/reset) |
+| `#/courses/<id>/watch/<video id>` | one lesson: façade player (embed only on play, always a Watch-on-YouTube way out), mark watched, previous/next, Up next rail | that lesson's watched stamp and the course's last-opened lesson |
 | `#/add[?tab=text\|ai\|ai-topic\|ai-ar]` | add words: one word, from text, or with AI | — |
 | `index.html?share-text=…` | a word or short phrase shared to the app → Wallet; longer text → `VS.capture` → Add words | — |
 | `#/backup[?section=keep\|restore\|move\|sheet]` | Backup & move: backup, restore and export, with the Move-to-another-device QR section embedded (the `views/data.js` view; QR component from `views/transfer.js`) | — |

@@ -55,6 +55,7 @@ STYLES = [
     "app/css/views/notes.css",   # Paper notes: the shelf and the sheet (#/notes, #/notes/<id>)
     "app/css/views/more.css",      # You (#/more): identity, numbers and grouped places
     "app/css/views/votube.css",   # Votube feed, channel and watch pages
+    "app/css/views/courses.css",  # Courses browse, one course and the lesson watch page
     "app/css/views/reset.css",
     "app/css/views/lookup.css",     # the word lookup page (#/lookup)
     "app/css/word-card.css",     # the word page (#/word?id=…, a page of its own)
@@ -101,6 +102,8 @@ SCRIPTS = [
     "app/js/core/share.js",         # words in a link: the Share with page (docs/SHARE.md)
     "app/js/core/learner-profile.js", # the learner's level + dialect (AI prompts read them)
     "app/js/core/paths.js",         # guided roadmaps: catalog + pure progress math (VS.paths)
+    "app/data/courses.js",          # the Courses catalogue: chosen playlists + lessons (VS_COURSES)
+    "app/js/core/courses.js",       # Courses: catalogue reads + pure progress math (VS.courses)
     "app/js/core/nav.js",             # the one nav list: rail, dock and You read it
     "app/js/core/ai-prompt.js",        # AI prompt builders + answer parsers (split from views/shared.js)
     "app/js/views/shared.js",
@@ -129,6 +132,7 @@ SCRIPTS = [
     "app/js/views/wallet.js",
     "app/js/views/notes.js",     # Paper notes: list + editor (#/notes, #/notes/<id>)
     "app/js/views/votube.js",     # Votube feed, channel and watch pages
+    "app/js/views/courses.js",    # Courses browse, one course and the lesson watch page
     "app/js/views/data.js",
     "app/js/views/more.js",        # You (#/more): profile, numbers and every other place
     "app/js/views/reset.js",

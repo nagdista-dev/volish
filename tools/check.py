@@ -783,6 +783,25 @@ def check_paths(errors: list[str]) -> None:
         errors.extend(fails or ["test_paths.js crashed: " + ((run.stderr or run.stdout).strip().splitlines() or ["?"])[-1]])
 
 
+def check_courses(errors: list[str]) -> None:
+    """Courses (catalogue, progress math, sanitizing) as pinned."""
+    test = ROOT / "tools" / "tests" / "test_courses.js"
+    if not test.exists():
+        errors.append("tools/tests/test_courses.js is missing")
+        return
+    node = shutil.which("node")
+    if not node:
+        return
+    run = subprocess.run([node, str(test)], capture_output=True, text=True)
+    if run.returncode:
+        fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
+        if fails:
+            errors.extend(fails)
+        else:
+            detail = (run.stderr or run.stdout).strip().splitlines()
+            errors.append("test_courses.js crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
+
+
 def check_notify(errors: list[str]) -> None:
     """Toast/notify behaviour (queue, freeze, seam, durations) as pinned."""
     test = ROOT / "tools" / "tests" / "test_notify.js"
@@ -1387,6 +1406,11 @@ TYPE_TABULAR_OK = {  # (file, selector needle) — enumerated 2026-12-15 (72 sit
     ("app/css/views/library.css", ".lib-tab-n"),
     ("app/css/views/more.css", ".you-stat-value"), ("app/css/views/more.css", ".you-row-count"),
     ("app/css/views/pairs.css", ".pairs-page .step-n"),
+    # Courses (2026-12-17): percent stats, lesson numbers and lesson clocks.
+    ("app/css/views/courses.css", ".courses-card-pct"), ("app/css/views/courses.css", ".courses-plan-pct"),
+    ("app/css/views/courses.css", ".courses-plan-time"), ("app/css/views/courses.css", ".courses-lesson-node"),
+    ("app/css/views/courses.css", ".courses-lesson-meta"), ("app/css/views/courses.css", ".courses-player-dur"),
+    ("app/css/views/courses.css", ".courses-watch-progress-line"),
     ("app/css/views/paths.css", ".paths-plan-weeks b"), ("app/css/views/paths.css", ".paths-phase-node"),
     ("app/css/views/paths.css", ".paths-skill-pct"),
     ("app/css/views/practice.css", ".practice-sec-count"), ("app/css/views/practice.css", ".practice-stage-node"),
@@ -2374,6 +2398,7 @@ def main(argv: list[str]) -> int:
     check_boot(errors)
     check_celebrate(errors)
     check_paths(errors)
+    check_courses(errors)
     check_notify(errors)
     check_i18n(errors)
     check_styles(errors)

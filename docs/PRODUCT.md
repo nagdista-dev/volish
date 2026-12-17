@@ -88,7 +88,9 @@ pitched at Arabic speakers (see The problem it solves and The promise).
   Quick 5, plus the usage and sound traps Arabic speakers actually make.
 - **Read and listen.** Articles with tap-to-lookup words kept to the
   Wallet, and VoTube: your own chosen YouTube channels in a local watch
-  place.
+  place. **Courses**: chosen free YouTube course playlists, browsed as
+  courses with their lessons in order, watched in place, with watched
+  marks and progress kept on the device.
 - **Plan and track.** Home's plan for today, guided Paths roadmaps and
   Today, and Progress: your week, charts, streaks and milestones.
 - **Own it and move it.** Backup and restore, CSV import/export, print and
@@ -190,8 +192,10 @@ anywhere in this record.
   not the app.
 
 ## Out of scope (for now)
-Built-in word lists or course content (beyond the 30 starter cards and the
-Paths plans that link to free external resources; the word of the day is
+Built-in word lists or course content (beyond the 30 starter cards, the
+Paths plans that link to free external resources, and Courses — chosen free
+YouTube playlists copied once into `app/data/courses.js` with lessons in
+order, videos hosted and played on YouTube, never by VOLISH; the word of the day is
 fetched live each day, never bundled, and joins the library only when the
 learner adds it), guessed CEFR levels (the
 learner chooses their own; the app never infers one), a standalone in-app

@@ -342,6 +342,7 @@
   --home-side-w: 196px;   /* the Home hero's cream goal margin: 600–1023px */
   --print-side-w: 340px;
   --votube-rail-w: 320px;
+  --courses-rail-w: 320px; /* the Courses watch page's lesson rail (views/courses.css) */
   --practice-rail-w: 300px; /* the Practice page's Focus rail (≥1200px two-column layout) */
   --pairs-rail-w: 300px;    /* Words you mix up: the other-pairs / what-you-keep rail (≥1200px) */
   --share-rail-w: 300px;    /* Received words: the add margin (≥1200px) */
@@ -387,6 +388,7 @@
     --home-side-w: 232px;
     --print-side-w: 300px;
     --votube-rail-w: 300px;
+    --courses-rail-w: 300px;
   }
 }
 

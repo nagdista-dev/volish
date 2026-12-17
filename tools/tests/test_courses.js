@@ -1,0 +1,162 @@
+#!/usr/bin/env node
+/* tools/tests/test_courses.js — VS.courses (core/courses.js):
+   catalogue reads over app/data/courses.js, duration formatting,
+   progress sanitizing, summary math and the pure progress writes.
+   ------------------------------------------------------------------
+        node tools/tests/test_courses.js        (no dependencies)
+
+   Expected values are literals from the shipped catalogue (9 lessons,
+   7924 seconds total), not recomputed by the formulas under test. */
+"use strict";
+const path = require("path");
+const fs = require("fs");
+
+/* Minimal browser globals for core/vs.js at load time (as test_paths.js). */
+const stubEl = () => ({ style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {} }, appendChild() {}, remove() {} });
+global.window = {
+  addEventListener() {},
+  matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+};
+global.matchMedia = global.window.matchMedia;
+global.document = {
+  addEventListener() {},
+  getElementById: () => null,
+  querySelector: () => null,
+  querySelectorAll: () => [],
+  createElement: stubEl,
+  body: { classList: { add() {}, remove() {}, toggle() {} }, appendChild() {} },
+  head: { appendChild() {} },
+  activeElement: null,
+};
+require(path.join(__dirname, "..", "..", "app", "js", "core", "vs.js"));
+global.VS = global.window.VS;
+const VS = global.window.VS;
+
+/* The catalogue data file, then the module under test. */
+require(path.join(__dirname, "..", "..", "app", "data", "courses.js"));
+require(path.join(__dirname, "..", "..", "app", "js", "core", "courses.js"));
+const C = VS.courses;
+if (!C) {
+  console.log("  FAIL  courses module loaded but VS.courses is undefined");
+  console.log("courses FAILED: 1/1 (no VS.courses export)");
+  process.exit(1);
+}
+
+/* ── Harness (as test_paths.js) ──────────────────────────────────── */
+let failed = 0, cases = 0;
+const fail = (m) => { failed++; console.log("  FAIL  " + m); };
+const ok = (name, cond) => { cases++; if (!cond) fail(name); };
+const eq = (name, got, want) => {
+  cases++;
+  if (JSON.stringify(got) !== JSON.stringify(want)) fail(name + ": got " + JSON.stringify(got) + ", expected " + JSON.stringify(want));
+};
+const runCase = (label, fn) => {
+  try { fn(); } catch (e) { cases++; fail(label + " threw: " + ((e && e.message) || e)); }
+};
+
+const course = C.byId("conversation-level-1");
+const FIRST = "82a1udwePtk";
+const SECOND = "v7S1q845FMk";
+
+runCase("catalogue", () => {
+  ok("catalogue file exists", fs.existsSync(path.join(__dirname, "..", "..", "app", "data", "courses.js")));
+  ok("all() is an array", Array.isArray(C.all()));
+  ok("first course found", !!course);
+  eq("nine lessons", course.lessons.length, 9);
+  eq("first lesson id", course.lessons[0].id, FIRST);
+  eq("byId unknown is null", C.byId("nope"), null);
+  eq("byId empty is null", C.byId(""), null);
+  eq("lessonIndex first", C.lessonIndex(course, FIRST), 0);
+  eq("lessonIndex last", C.lessonIndex(course, "zTSv5DIKhB8"), 8);
+  eq("lessonIndex unknown", C.lessonIndex(course, "nope-nope"), -1);
+  eq("lesson unknown is null", C.lesson(course, "nope-nope"), null);
+  eq("total seconds", C.totalSeconds(course), 7924);
+});
+
+runCase("clock", () => {
+  eq("11:10", C.formatClock(670), "11:10");
+  eq("17:44", C.formatClock(1064), "17:44");
+  eq("2:12:04", C.formatClock(7924), "2:12:04");
+  eq("zero is empty", C.formatClock(0), "");
+  eq("junk is empty", C.formatClock("x"), "");
+  eq("valid id", C.validVideoId(FIRST), true);
+  eq("invalid id", C.validVideoId("short"), false);
+});
+
+runCase("day keys", () => {
+  eq("real day", C.isValidDayKey("2026-12-17"), true);
+  eq("leap day", C.isValidDayKey("2024-02-29"), true);
+  eq("fake leap day", C.isValidDayKey("2026-02-29"), false);
+  eq("month 13", C.isValidDayKey("2026-13-01"), false);
+  eq("not a string", C.isValidDayKey(20261217), false);
+});
+
+runCase("summary", () => {
+  const fresh = C.summary(course, { done: {}, last: "" });
+  eq("fresh done", fresh.done, 0);
+  eq("fresh percent", fresh.percent, 0);
+  eq("fresh next is first", fresh.next && fresh.next.id, FIRST);
+  eq("fresh left seconds", fresh.leftSeconds, 7924);
+  eq("fresh started", fresh.started, false);
+  eq("fresh finished", fresh.finished, false);
+
+  const one = C.summary(course, { done: { [FIRST]: "2026-12-17" }, last: FIRST });
+  eq("one done", one.done, 1);
+  eq("one percent is 11", one.percent, 11);
+  eq("one next is second", one.next && one.next.id, SECOND);
+  eq("one left count", one.leftCount, 8);
+  eq("one left seconds", one.leftSeconds, 7254);
+  eq("one started", one.started, true);
+
+  const outOfOrder = C.summary(course, { done: { "zTSv5DIKhB8": "2026-12-17" }, last: "" });
+  eq("next is first unwatched in order", outOfOrder.next && outOfOrder.next.id, FIRST);
+});
+
+runCase("progress writes", () => {
+  const p0 = {};
+  const p1 = C.withDone(p0, course.id, FIRST, "2026-12-17");
+  eq("input untouched", p0, {});
+  eq("mark stamps the day", p1[course.id].done[FIRST], "2026-12-17");
+  eq("mark sets last", p1[course.id].last, FIRST);
+  const sum1 = C.summary(course, C.progressFor(p1, course.id));
+  eq("after mark done=1", sum1.done, 1);
+
+  const p2 = C.withDone(p1, course.id, FIRST, "2026-12-18");
+  eq("unmark removes the stamp", C.progressFor(p2, course.id).done[FIRST], undefined);
+  eq("unmark keeps last", C.progressFor(p2, course.id).last, FIRST);
+
+  const bogus = C.withDone(p0, course.id, "bogus-bogus", "2026-12-17");
+  eq("bogus lesson changes nothing", bogus, {});
+  const bogusCourse = C.withDone(p0, "no-such-course", FIRST, "2026-12-17");
+  eq("bogus course changes nothing", bogusCourse, {});
+  const badDay = C.withDone(p0, course.id, FIRST, "17/12/2026");
+  eq("bad day key does not stamp", C.progressFor(badDay, course.id).done[FIRST], undefined);
+
+  const p3 = C.withLast(p1, course.id, SECOND);
+  eq("withLast moves last", C.progressFor(p3, course.id).last, SECOND);
+  eq("withLast keeps marks", C.progressFor(p3, course.id).done[FIRST], "2026-12-17");
+
+  eq("withoutCourse clears", C.withoutCourse(p1, course.id), {});
+});
+
+runCase("sanitize", () => {
+  eq("null progress", C.sanitizeProgress(null), {});
+  eq("array progress", C.sanitizeProgress([]), {});
+  const dirty = {
+    "conversation-level-1": {
+      done: { [FIRST]: "2026-12-17", bogus: "2026-12-17", [SECOND]: "not-a-day" },
+      last: "bogus",
+    },
+    "ghost-course": { done: { [FIRST]: "2026-12-17" }, last: FIRST },
+  };
+  const clean = C.sanitizeProgress(dirty);
+  eq("unknown course dropped", clean["ghost-course"], undefined);
+  eq("real mark kept", clean[course.id].done[FIRST], "2026-12-17");
+  eq("bogus lesson dropped", clean[course.id].done.bogus, undefined);
+  eq("bad day dropped", clean[course.id].done[SECOND], undefined);
+  eq("bogus last dropped", clean[course.id].last, "");
+  eq("progressFor unknown course", C.progressFor(dirty, "ghost-course"), { done: {}, last: "" });
+});
+
+console.log("courses: " + (cases - failed) + "/" + cases + " passed");
+if (failed) { console.log("courses FAILED: " + failed + "/" + cases); process.exit(1); }

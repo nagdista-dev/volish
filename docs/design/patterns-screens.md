@@ -27,6 +27,14 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 Moved to [articles-page.md](articles-page.md) when the Articles pages and
 their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
 
+### Courses (`#/courses`)
+
+- Browse, one course and the lesson watch page (2026-12-17): an Explore
+  satellite on the Paths/Votube patterns — continue stage, course cards,
+  a progress rail beside the lessons, and a typographic 16:9 façade
+  player with an Up next rail. No remote thumbnails; the embed loads
+  only on play.
+
 ### Votube (`#/votube`)
 
 - The feed, every channel, one channel and the watch page are specified

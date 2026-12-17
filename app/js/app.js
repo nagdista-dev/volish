@@ -27,6 +27,9 @@
      #/votube/channels       every channel you added: search, states, retry or remove
      #/votube/channel/<id>   one channel's videos in Votube
      #/votube/watch/<id>     one video in Votube: nothing plays until you press play
+     #/courses               Courses: free YouTube playlists to watch in a course
+     #/courses/<id>          one course: details, your progress and its lessons
+     #/courses/<id>/watch/<video id>  one lesson: façade player, mark watched, next lesson
      #/settings              settings: level, sound, look and your data, as a page (not a sheet)
      #/word?id=…             one word's page (#/word/cards?id=… stays the word-scoped activity)
      #/lookup                the word/selection lookup page
@@ -114,6 +117,12 @@
       if (parts[1] === "channel" && parts[2]) return { view: "votubeChannel", id: parts[2], query };
       if (parts[1] === "watch" && parts[2]) return { view: "votubeWatch", id: parts[2], query };
       return { view: "votube", query };
+    }
+    // Courses: the shelf (#/courses), one course (#/courses/<id>), or one
+    // lesson watched (#/courses/<id>/watch/<video id>).
+    if (parts[0] === "courses") {
+      if (parts[1] && parts[2] === "watch" && parts[3]) return { view: "courseWatch", id: parts[1], video: parts[3], query };
+      return parts[1] ? { view: "course", id: parts[1], query } : { view: "courses", query };
     }
     if (parts[0] === "share") return { view: "share", query };          // Share with: send words (docs/SHARE.md)
     if (parts[0] === "shared") return { view: "shared", query };        // …and open words a friend sent
@@ -595,7 +604,7 @@
     const you = VS.navItem("you");
     /* The dock has no Articles or Votube stop: like Settings and Progress,
        those pages live inside You, so You is their parent tab. */
-    const youOn = ownCurrent && (VS.navOn(you) || VS.navOn("articles") || VS.navOn("votube"));
+    const youOn = ownCurrent && (VS.navOn(you) || VS.navOn("articles") || VS.navOn("votube") || VS.navOn("courses"));
     items.push(html`<a class="dock-link" data-nav-id="${you.id}" href="${VS.navHref(you)}" ${youOn ? VS.raw('aria-current="page"') : ""} aria-label="${VS.navAriaLabel(you)}"><span class="dock-ico" aria-hidden="true">${icon(you.icon)}</span><span class="dock-label">${VS.t(you.label)}</span></a>`);
     return html`${items}`;
   }
@@ -625,7 +634,7 @@
     // dock again, so no screen is a dead end.
     const resting = viewRoot.querySelector(".activity > .empty, .activity > .summary");
     document.body.dataset.mode = current.name === "start" ? "start"
-      : current.name === "article" || current.name === "votubeWatch" ? "read"
+      : current.name === "article" || current.name === "votubeWatch" || current.name === "courseWatch" ? "read"
       : ACTIVITIES.includes(current.name) && !resting ? "activity" : "browse";
     const dockNav = VS.$("#dockNav"), railNav = VS.$("#railNav");
     const modeNow = document.body.dataset.mode;
@@ -638,7 +647,7 @@
     const railFocusKey = railNav ? focusKey(railNav) : null;
     const searchValue = current.name === "library" ? (new URLSearchParams(current.params.query || "").get("q") || "") : "";
     const lastDoors = [lastHref("library", ""), lastHref("wallet", ""), lastHref("progress", ""),
-      lastHref("articles", ""), lastHref("votube", "")].join("|");
+      lastHref("articles", ""), lastHref("votube", ""), lastHref("courses", "")].join("|");
     const baseSig = [current.name, current.params.scope || "", due, totals.words, totals.streak || 0, modeNow,
       (window.VS_ARTICLES || []).length, VS.navCount("learn"), searchValue, lastDoors].join("|");
     const level = (VS.myLevel && VS.myLevel()) || "";

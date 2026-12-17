@@ -74,6 +74,7 @@
     milestone: 0,                                  // the highest mastered-words milestone celebrated
     celebrated: { v: 1, streak: 0, goalDate: "", smallDate: "", smallCount: 0, mediumDate: "", firstLearn: false, box6Date: "", lastSeen: "" },
     pathProgress: null,                            // chosen roadmap progress singleton (core/paths.js)
+    courseProgress: {},                            // course id → { done: {video id → day}, last } (core/courses.js)
     wotd: null,                                    // today's word-of-the-day card cache (core/wotd.js)
     best: {},                                      // "match" → best time in ms
     settings: { sound: true, rate: 0.9, textScale: 1, roundSize: 20, breakEvery: 50, dailyGoal: 50, effects: true, celebrations: true,
@@ -122,6 +123,13 @@
         st.pathProgress = null;
       }
       if (!validWotdCard(st.wotd)) st.wotd = null;
+      // Course progress is a plain map the Courses screens create; anything
+      // else (a hand-made backup) has no progress to keep. The deep clean
+      // (known courses/lessons only) is core/courses.js sanitizeProgress,
+      // applied on every read there.
+      if (!st.courseProgress || typeof st.courseProgress !== "object" || Array.isArray(st.courseProgress)) {
+        st.courseProgress = {};
+      }
       // Daily goal choices are 20 / 50 / 100 / 200 now: an old 150, 300 or 600 moves to the nearest one.
       // Light for everyone unless they chose Night or Auto themselves: an "auto" saved
       // as the old default (before anyone picked it) goes back to light.

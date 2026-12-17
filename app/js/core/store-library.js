@@ -224,6 +224,10 @@
       if (typeof VS.store._validWotdCard === "function" && !VS.store._validWotdCard(VS.store._state().wotd)) {
         VS.store._state().wotd = null;
       }
+      // Same course-progress shape guard as normalizeSaved (core/store.js).
+      if (!VS.store._state().courseProgress || typeof VS.store._state().courseProgress !== "object" || Array.isArray(VS.store._state().courseProgress)) {
+        VS.store._state().courseProgress = {};
+      }
       // Same accent guard as normalizeSaved (core/store.js): a restored backup
       // carrying a removed accent falls back to Ink blue at once, not on reload.
       if (!VS.store._ACCENTS.includes(VS.store._state().settings.accent)) VS.store._state().settings.accent = "blue";

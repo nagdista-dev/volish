@@ -10,6 +10,14 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Added
 
+- Courses: free YouTube course playlists to browse and watch in order,
+  inside VOLISH (You page and the desktop rail, under Explore). Each
+  course shows its lessons, total time and your progress — watched
+  lessons, percent, time left and where to continue. Videos play in
+  place only when you press play (or open on YouTube), and your progress
+  stays on this device, in your backup too. The first course is
+  ZAmericanEnglish's English conversation course, level one (9 lessons).
+  See [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-17).
 - Arabic interface: VOLISH can now speak Arabic for its own words —
   buttons, headings, help and first-run screens — in Modern Standard
   Arabic. A new learner starts from Arabic at the very first step and

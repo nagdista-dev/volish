@@ -82,7 +82,7 @@ runCase("catalogue", () => {
 runCase("second course", () => {
   const ph = C.byId("phonetics-level-1");
   ok("phonetics course found", !!ph);
-  eq("five courses in the catalog", C.all().length, 5);
+  eq("six courses in the catalog", C.all().length, 6);
   eq("fourteen lessons", ph.lessons.length, 14);
   eq("phonetics first lesson", ph.lessons[0].id, "804e5iDYzSc");
   eq("phonetics total seconds", C.totalSeconds(ph), 13772);
@@ -146,6 +146,20 @@ runCase("fifth course (BBC workplace series)", () => {
   eq("workplace taught in English", w.language, "English");
   eq("workplace playlist url", C.playlistUrl(w), "https://www.youtube.com/playlist?list=PLcetZ6gSk969oGvAI0e4_PgVnlGbm64bp");
   eq("workplace preview is capped too", C.displayedLessons(w).length, 20);
+});
+
+runCase("sixth course (shadowing series)", () => {
+  const s = C.byId("shadowing-repeat-after-me");
+  ok("shadowing course found", !!s);
+  eq("92 lessons", s.lessons.length, 92);
+  eq("shadowing first lesson", s.lessons[0].id, "ymuuj_5QUk8");
+  eq("shadowing last lesson", s.lessons[91].id, "IBRNuymHd6M");
+  eq("shadowing total seconds", C.totalSeconds(s), 74365);
+  eq("shadowing clock total", C.formatClock(C.totalSeconds(s)), "20:39:25");
+  eq("shadowing taught in English", s.language, "English");
+  eq("shadowing channel", s.channel, "English Coach Chad");
+  eq("shadowing playlist url", C.playlistUrl(s), "https://www.youtube.com/playlist?list=PL7D-yPomwvWYugk2-JE8WrGcPh3t72RbP");
+  eq("shadowing preview is capped too", C.displayedLessons(s).length, 20);
 });
 
 runCase("clock", () => {

@@ -190,7 +190,7 @@
           </div>
           <div class="card paths-panel paths-stat">
             <p class="paths-stat-value">${VS.msg("Day {day} of {total}", { day: s.dayNumber, total: s.totalDays })}</p>
-            <p class="paths-muted paths-stat-sub">${rm.badge} · ${phase.name}</p>
+            <p class="paths-muted paths-stat-sub"><span dir="ltr">${rm.badge}</span> · ${VS.t(phase.name)}</p>
           </div>
           <div class="card paths-panel paths-stat">
             <p class="paths-stat-value">${VS.msg("Week {n}", { n: s.weekNumber })}</p>
@@ -284,7 +284,7 @@
           <header class="page-head">
             <div>
               <h1>Today</h1>
-              <p class="hint">${rm.badge} · ${rm.title}</p>
+              <p class="hint"><span dir="ltr">${rm.badge}</span> · ${VS.t(rm.title)}</p>
             </div>
           </header>
           ${stats}

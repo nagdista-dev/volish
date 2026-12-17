@@ -249,7 +249,7 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   Articles rail and filter chips («Saved by you», «Easier») and Home's
   caught-up line («Next recall: …»), the Today page and the Home
   roadmap card, the word edit form, the reset-word confirm and the
-  Use it screen now follow
+  Use it screen and roadmap names now follow
   the Arabic interface too, and the spaced-days ruler reads 1 → 60 in
   both languages. They were missed by the first Arabic pass: their
   strings are built dynamically, so the catalogue never saw them.

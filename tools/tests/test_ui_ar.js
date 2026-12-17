@@ -186,6 +186,12 @@ for (const k of ["Sense (to tell two meanings apart)", "IPA", "Similar words",
   "Nothing changes until you press Save.", "— optional; the AI often writes one"])
   assert.equal(VS.t(k), k, k);
 assert.equal(VS.msg("Reset “{word}” to new?", { word: "copacetic" }), "Reset “copacetic” to new?");
+// Roadmap names on Home/Today (2026-12-16 screenshot): core/paths.js data
+// values keyed by their exact English source — English identity.
+for (const k of ["Elementary", "Intermediate", "Upper-intermediate", "Advanced",
+  "Proficient", "IELTS Boost", "Work English", "Sounds & First Sentences",
+  "Confident A2", "Independent Mastery", "Publishable Writing", "Timed Simulation"])
+  assert.equal(VS.t(k), k, k);
 // Use it screen (views/write.js, 2026-12-16 screenshot): prompt line,
 // live checks, traps summary, feedback hints and action buttons.
 for (const k of ["Try it with", "See results",
@@ -741,6 +747,20 @@ for (const [k, v] of [
   ["— optional; the AI often writes one", "— اختياري؛ الذكاء الاصطناعي يكتبه غالبًا"],
 ]) assert.equal(VS.t(k), v, k);
 assert.equal(VS.msg("Reset “{word}” to new?", { word: "copacetic" }), "إعادة ضبط «copacetic» إلى جديد؟");
+for (const [k, v] of [
+  ["Elementary", "أساسي"],
+  ["Intermediate", "متوسط"],
+  ["Upper-intermediate", "فوق المتوسط"],
+  ["Advanced", "متقدّم"],
+  ["Proficient", "متمكّن"],
+  ["IELTS Boost", "تعزيز IELTS"],
+  ["Work English", "إنجليزية العمل"],
+  ["Sounds & First Sentences", "الأصوات والجمل الأولى"],
+  ["Confident A2", "ثقة في مستوى A2"],
+  ["Independent Mastery", "إتقان مستقل"],
+  ["Publishable Writing", "كتابة جاهزة للنشر"],
+  ["Timed Simulation", "محاكاة بالتوقيت"],
+]) assert.equal(VS.t(k), v, k);
 for (const [k, v] of [
   ["Try it with", "جرّبه مع"],
   ["See results", "اعرض النتائج"],

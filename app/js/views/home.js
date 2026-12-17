@@ -519,7 +519,7 @@
         <span class="home-strip-ico" aria-hidden="true">${icon("book-open")}</span>
         <div class="home-strip-copy">
           <p class="home-strip-kicker">Roadmap</p>
-          <h2 id="homeRoadmapTitle">${rm.title}</h2>
+          <h2 id="homeRoadmapTitle">${VS.t(rm.title)}</h2>
           <p class="home-strip-meta">${finish
             ? VS.msg("Day {current} of {total} · {count} streak · finish around {finish}", { current: s.dayNumber, total: s.totalDays, count: VS.uiCount(s.streak, "day"), finish })
             : VS.msg("Day {current} of {total} · {count} streak", { current: s.dayNumber, total: s.totalDays, count: VS.uiCount(s.streak, "day") })}</p>

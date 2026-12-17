@@ -227,9 +227,13 @@
       const languages = languagesOf(courses);
       const shown = courses.filter(matchesBrowse);
       /* The stage: the first course in progress (not finished), so
-         Continue is one tap from the shelf. It leaves the grid, so no
-         course appears twice — the Paths browse pattern. */
-      const stageCourse = shown.find((c) => {
+         Continue is one tap from the shelf. It leaves the grid when
+         the grid shows it, so no course appears twice — the Paths
+         browse pattern. It ignores the browse filters and the search
+         on purpose: it is the learner's own place, not catalog
+         results, and hiding it when a filter excludes its course made
+         the page jump and the course vanish entirely. */
+      const stageCourse = courses.find((c) => {
         const s = C().summary(c, entryFor(c, progress));
         return s.started && !s.finished;
       }) || null;

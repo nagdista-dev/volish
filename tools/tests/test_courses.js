@@ -104,6 +104,8 @@ runCase("third course (English-taught)", () => {
   eq("grammar taught in English", g.language, "English");
   eq("grammar channel", g.channel, "English with Alex · engVid");
   eq("grammar playlist url", C.playlistUrl(g), "https://www.youtube.com/playlist?list=PLrPhmmx5j5b-fI9Ygpc2fPVD8f3aUMwPB");
+  eq("grammar preview is capped too", C.displayedLessons(g).length, 20);
+  eq("grammar summary counts the preview", C.summary(g, { done: {}, last: "" }).total, 20);
 });
 
 runCase("fourth course (BBC series)", () => {
@@ -120,6 +122,17 @@ runCase("fourth course (BBC series)", () => {
   eq("BBC playlist url", C.playlistUrl(b), "https://www.youtube.com/playlist?list=PLcetZ6gSk96-FECmH9l7Vlx5VDigvgZpt");
   ok("every lesson has an id, a title and seconds",
     b.lessons.every((l) => C.validVideoId(l.id) && !!l.title && l.seconds > 0));
+  /* The in-app preview: only the first 20 lessons are shown here. */
+  eq("preview limit", C.PREVIEW_LIMIT, 20);
+  eq("displayed slice is 20", C.displayedLessons(b).length, 20);
+  eq("displayed slice starts at the first lesson", C.displayedLessons(b)[0].id, "Xeo5bOP7PFc");
+  eq("displayed slice ends at lesson 20", C.displayedLessons(b)[19].id, b.lessons[19].id);
+  const sum = C.summary(b, { done: {}, last: "" });
+  eq("summary counts the preview only", sum.total, 20);
+  eq("summary next is the first lesson", sum.next && sum.next.id, "Xeo5bOP7PFc");
+  const beyond = C.withDone({}, b.id, b.lessons[20].id, "2026-12-17");
+  eq("a mark beyond the preview does not count here",
+    C.summary(b, C.progressFor(beyond, b.id)).done, 0);
 });
 
 runCase("clock", () => {

@@ -22,7 +22,9 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   English with Alex's Learn English Grammar series (102 lessons, all
   levels), and BBC Learning English's 6 Minute English: six-minute
   vocabulary and listening discussions (471 available lessons).
-  Browse by skill or by the language a course is taught in.
+  Browse by skill or by the language a course is taught in. A course
+  longer than 20 lessons shows its first 20 here and sends you to the
+  full playlist on YouTube for the rest, so big courses stay light.
   See [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-17).
 - Arabic interface: VOLISH can now speak Arabic for its own words —
   buttons, headings, help and first-run screens — in Modern Standard

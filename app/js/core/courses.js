@@ -18,6 +18,7 @@
    VS.paths.todayKey()), never built here from a shifting conversion.
 
      VS.courses.all / byId / lesson / lessonIndex   → catalogue reads
+     VS.courses.PREVIEW_LIMIT / displayedLessons    → the in-app preview slice
      VS.courses.playlistUrl                         → the playlist's YouTube address
      VS.courses.totalSeconds / formatClock          → durations
      VS.courses.isValidDayKey                       → day-key check
@@ -56,6 +57,18 @@
   function lesson(course, videoId) {
     if (!course || !Array.isArray(course.lessons)) return null;
     return course.lessons.find((l) => l && l.id === videoId) || null;
+  }
+
+  /* The in-app preview: VOLISH shows only the first PREVIEW_LIMIT
+     lessons of a long course (the full playlist stays one tap away on
+     YouTube), so a series of hundreds never weighs the page down.
+     Progress counts inside this slice; the catalogue totals (lessons,
+     seconds) always describe the whole course. */
+  const PREVIEW_LIMIT = 20;
+
+  function displayedLessons(course) {
+    if (!course || !Array.isArray(course.lessons)) return [];
+    return course.lessons.slice(0, PREVIEW_LIMIT);
   }
 
   function lessonIndex(course, videoId) {
@@ -144,8 +157,11 @@
 
   /* ── Summary ───────────────────────────────────────────────────── */
 
+  /* Counts inside the displayed slice by default: a long course is
+     "finished" here when its preview is watched, and the rest of it
+     continues on YouTube (the views say so where it matters). */
   function summary(course, entry) {
-    const lessons = course && Array.isArray(course.lessons) ? course.lessons : [];
+    const lessons = displayedLessons(course);
     const doneMap = entry && entry.done && typeof entry.done === "object" ? entry.done : {};
     const total = lessons.length;
     let done = 0, leftSeconds = 0, next = null;
@@ -211,6 +227,8 @@
   const validVideoId = (id) => VIDEO_RE.test(typeof id === "string" ? id : "");
 
   VS.courses = {
+    PREVIEW_LIMIT,
+    displayedLessons,
     all,
     byId,
     lesson,

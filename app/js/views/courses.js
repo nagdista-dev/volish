@@ -175,8 +175,10 @@
     const cta = sum.finished ? "Review course" : sum.started ? "Continue" : "Start course";
     const ctaHref = sum.finished ? lessonsHref(course)
       : watchHref(course, (sum.next || course.lessons[0] || {}).id || "");
+    /* The card states the whole course (every lesson, the full time);
+       progress under it counts inside the displayed preview only. */
     const meta = VS.msg("{lessons} · {time}", {
-      lessons: VS.uiCount(sum.total, "lesson"), time: clock(C().totalSeconds(course)),
+      lessons: VS.uiCount(course.lessons.length, "lesson"), time: clock(C().totalSeconds(course)),
     });
     return html`
       <article class="courses-card card">
@@ -359,8 +361,24 @@
       </section>`;
   }
 
+  /* Shown when a long course is previewed: VOLISH is the door to the
+     course, the rest of it lives on the original playlist. */
+  function moreOnYouTube(course, shownCount) {
+    const pl = C().playlistUrl(course);
+    return html`
+      <div class="courses-more">
+        <p class="courses-more-title">${VS.t("Continue the rest on YouTube")}</p>
+        <p class="courses-more-text">${VS.msg("{shown} of {total} lessons shown here. Big courses stay light in VOLISH; the rest lives on the original playlist.", {
+          shown: shownCount, total: course.lessons.length,
+        })}</p>
+        ${pl ? html`<a class="btn btn-primary" href="${pl}" target="_blank" rel="noopener">${icon("external", "icon-sm")}<span>${VS.t("Open playlist on YouTube")}</span><span class="sr-only"> (${VS.t("opens in a new tab")})</span></a>` : ""}
+      </div>`;
+  }
+
   function detailBody(course, entry) {
     const sum = C().summary(course, entry);
+    const shown = C().displayedLessons(course);
+    const hasMore = course.lessons.length > shown.length;
     const paras = String(course.description || "").split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
     return html`
       <section class="card courses-section" aria-labelledby="courseLessonsTitle">
@@ -369,8 +387,9 @@
           <span class="courses-muted courses-section-count">${VS.uiCount(sum.total, "lesson")}</span>
         </div>
         <ol class="courses-lessons">
-          ${course.lessons.map((les, i) => lessonRow(course, les, i, entry, sum.next ? sum.next.id : ""))}
+          ${shown.map((les, i) => lessonRow(course, les, i, entry, sum.next ? sum.next.id : ""))}
         </ol>
+        ${hasMore ? moreOnYouTube(course, shown.length) : ""}
       </section>
       ${course.description ? html`
       <section class="card courses-section" aria-labelledby="courseAboutTitle">
@@ -497,17 +516,19 @@
       : html`<span>${VS.t("Mark watched")}</span>`;
   }
 
-  function upNext(course, entry, les) {
-    const idx = C().lessonIndex(course, les.id);
+  function upNext(course, entry, les, list) {
+    const lessons = list && list.length ? list : C().displayedLessons(course);
+    const idx = lessons.findIndex((l) => l.id === les.id);
     const sum = C().summary(course, entry);
     /* Playlist order starting after this lesson, wrapping to the
        earlier ones — the course reads as one loop from here. The rail
-       shows the next stretch only (15): a series can hold hundreds of
-       lessons, and the full order already lives on the course page. */
-    const ordered = course.lessons.map((l, i) => ({ l, i }))
+       shows the next stretch only (15) of the displayed preview: a
+       series can hold hundreds of lessons, and the rest continues on
+       the original playlist (the course page says where). */
+    const ordered = lessons.map((l, i) => ({ l, i }))
       .filter((x) => x.l.id !== les.id)
-      .sort((a, b) => (((a.i - idx - 1) % course.lessons.length) + course.lessons.length) % course.lessons.length
-        - (((b.i - idx - 1) % course.lessons.length) + course.lessons.length) % course.lessons.length)
+      .sort((a, b) => (((a.i - idx - 1) % lessons.length) + lessons.length) % lessons.length
+        - (((b.i - idx - 1) % lessons.length) + lessons.length) % lessons.length)
       .slice(0, 15);
     if (!ordered.length) return "";
     return html`
@@ -554,7 +575,8 @@
   VS.views.courseWatch = {
     contentTitle(params) {
       const course = params ? C().byId(params.id) : null;
-      const les = course && params ? C().lesson(course, params.video) : null;
+      const les = course && params
+        ? (C().displayedLessons(course).find((l) => l.id === params.video) || null) : null;
       return les ? les.title : "";
     },
 
@@ -570,7 +592,28 @@
 
     render(params) {
       const course = C().byId((params && params.id) || currentCourseId);
-      const les = course ? C().lesson(course, (params && params.video) || currentVideoId) : null;
+      const requested = (params && params.video) || currentVideoId;
+      /* Only the displayed preview watches here; a lesson further on
+         in a long course is a real lesson with its own state below. */
+      const shown = course ? C().displayedLessons(course) : [];
+      const les = course ? (shown.find((l) => l.id === requested) || null) : null;
+      if (course && !les && C().lesson(course, requested)) {
+        const pl = C().playlistUrl(course);
+        return html`
+          <div class="page view-enter">
+            <div class="empty system-state">
+              <h1>${VS.t("Continue on YouTube")}</h1>
+              <p>${VS.msg("{shown} of {total} lessons shown here. Big courses stay light in VOLISH; the rest lives on the original playlist.", {
+                shown: shown.length, total: course.lessons.length,
+              })}</p>
+              <div class="empty-actions">
+                ${pl ? html`<a class="btn btn-primary" href="${pl}" target="_blank" rel="noopener">${icon("external", "icon-sm")}<span>${VS.t("Open playlist on YouTube")}</span><span class="sr-only"> (${VS.t("opens in a new tab")})</span></a>` : ""}
+                <a class="btn btn-tonal" href="${lessonsHref(course)}">${VS.t("Back to the course")}</a>
+                <a class="btn btn-quiet" href="#/courses">${VS.t("Browse courses")}</a>
+              </div>
+            </div>
+          </div>`;
+      }
       if (!course || !les) {
         return html`
           <div class="page view-enter">
@@ -588,9 +631,11 @@
       currentVideoId = les.id;
       const entry = entryFor(course, readProgress());
       const watched = !!entry.done[les.id];
-      const idx = C().lessonIndex(course, les.id);
-      const prev = idx > 0 ? course.lessons[idx - 1] : null;
-      const next = idx >= 0 && idx < course.lessons.length - 1 ? course.lessons[idx + 1] : null;
+      const idx = shown.findIndex((l) => l.id === les.id);
+      const prev = idx > 0 ? shown[idx - 1] : null;
+      const next = idx >= 0 && idx < shown.length - 1 ? shown[idx + 1] : null;
+      const hasMore = course.lessons.length > shown.length;
+      const playlist = C().playlistUrl(course);
       return html`
         <div class="page view-enter">
           <a class="link-btn courses-back" href="${lessonsHref(course)}">${icon("arrow-left", "icon-sm")}<span>${VS.raw(VS.msg("Back to {course}", { course: '<bdi dir="auto">' + VS.escape(course.title || "") + "</bdi>" }))}</span></a>
@@ -598,7 +643,7 @@
             <div class="courses-watch-main">
               <div class="courses-stage" data-course-player>${stageMarkup(course, les)}</div>
               <h1 class="courses-watch-title">${bdi(les.title)}</h1>
-              <p class="courses-watch-meta">${VS.msg("Lesson {current} of {total} · {time}", { current: idx + 1, total: course.lessons.length, time: clock(les.seconds) })}</p>
+              <p class="courses-watch-meta">${VS.msg("Lesson {current} of {total} · {time}", { current: idx + 1, total: shown.length, time: clock(les.seconds) })}</p>
               <p class="courses-watch-course"><a href="${lessonsHref(course)}">${bdi(course.title)}</a></p>
               ${watchProgressLine(course, entry)}
               <div class="courses-watch-actions">
@@ -611,10 +656,12 @@
                   : html`<button class="btn btn-tonal" type="button" disabled>${VS.t("Previous lesson")}</button>`}
                 ${next
                   ? html`<a class="btn btn-primary" href="${watchHref(course, next.id)}"><span>${VS.t("Next lesson")}</span>${icon("arrow-right", "icon-sm")}</a>`
-                  : html`<a class="btn btn-primary" href="${lessonsHref(course)}"><span>${VS.t("Back to the course")}</span></a>`}
+                  : hasMore && playlist
+                    ? html`<a class="btn btn-primary" href="${playlist}" target="_blank" rel="noopener"><span>${VS.t("Continue on YouTube")}</span>${icon("external", "icon-sm")}<span class="sr-only"> (${VS.t("opens in a new tab")})</span></a>`
+                    : html`<a class="btn btn-primary" href="${lessonsHref(course)}"><span>${VS.t("Back to the course")}</span></a>`}
               </nav>
             </div>
-            ${upNext(course, entry, les)}
+            ${upNext(course, entry, les, shown)}
           </div>
         </div>`;
     },
@@ -623,7 +670,8 @@
       /* Opening a lesson remembers it as the stopping point, without
          marking it watched. Saved quietly; a same-value save skips. */
       const course = C().byId(currentCourseId);
-      const les = course ? C().lesson(course, currentVideoId) : null;
+      const les = course
+        ? (C().displayedLessons(course).find((l) => l.id === currentVideoId) || null) : null;
       if (course && les) {
         const progress = readProgress();
         const entry = entryFor(course, progress);

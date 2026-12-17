@@ -158,6 +158,16 @@
 .courses-section-note { margin: var(--s-3) 0 0; font-size: var(--text-xs); line-height: var(--lh-compact); }
 .courses-about { margin: 0 0 var(--s-3); color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-relaxed); overflow-wrap: anywhere; }
 
+/* The preview's edge on a long course: where VOLISH stops and the
+   original playlist takes over, said plainly with the way out. */
+.courses-more {
+  display: grid; gap: var(--s-2); justify-items: start;
+  margin-top: var(--s-4); padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+}
+.courses-more-title { margin: 0; font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-tight); }
+.courses-more-text { margin: 0; max-width: 60ch; color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal); }
+
 /* Course info: label/value facts (channel, playlist address, counts). */
 .courses-info-title { margin-bottom: var(--s-4); }
 .courses-info { display: grid; gap: var(--s-3); margin: 0; }

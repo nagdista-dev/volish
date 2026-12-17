@@ -18,7 +18,9 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   stays on this device, in your backup too. The first courses are
   ZAmericanEnglish's English conversation course, level one (9 lessons)
   and its phonetics course: English sounds and correct pronunciation of
-  the letters, from zero (14 lessons).
+  the letters, from zero (14 lessons) — plus, taught in English,
+  English with Alex's Learn English Grammar series (102 lessons, all
+  levels). Browse by skill or by the language a course is taught in.
   See [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-17).
 - Arabic interface: VOLISH can now speak Arabic for its own words —
   buttons, headings, help and first-run screens — in Modern Standard
@@ -219,6 +221,14 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Fixed
 
+- Home's stage headline no longer spills past its card on narrow
+  screens: a counted sentence ("5 new words are waiting.") in one
+  phrase was wider than the stage column on a phone — and wider than
+  the main column beside Today's plan at tablet widths, in Arabic
+  above all — so it clipped at the card edge and pushed the blue
+  action tile past the card with it. The headline now wraps balanced
+  inside such a phrase, and the stage column is capped at the card's
+  width so nothing inside it can widen the card again.
 - Home's Arabic alignment: the Keep-going doors' physical padding is
   logical now, so the icon tile sits at the same start-edge distance as
   in English (it was 4px further out in Arabic), and the hover arrows

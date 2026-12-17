@@ -82,7 +82,7 @@ runCase("catalogue", () => {
 runCase("second course", () => {
   const ph = C.byId("phonetics-level-1");
   ok("phonetics course found", !!ph);
-  eq("two courses in the catalog", C.all().length, 2);
+  eq("three courses in the catalog", C.all().length, 3);
   eq("fourteen lessons", ph.lessons.length, 14);
   eq("phonetics first lesson", ph.lessons[0].id, "804e5iDYzSc");
   eq("phonetics total seconds", C.totalSeconds(ph), 13772);
@@ -91,6 +91,19 @@ runCase("second course", () => {
   eq("phonetics playlist url", C.playlistUrl(ph), "https://www.youtube.com/playlist?list=PLp22-4PivYmIiXGqtQMrfE_tzmqE6r7Tc");
   const sum = C.summary(ph, { done: {}, last: "" });
   eq("phonetics next is first", sum.next && sum.next.id, "804e5iDYzSc");
+});
+
+runCase("third course (English-taught)", () => {
+  const g = C.byId("learn-english-grammar");
+  ok("grammar course found", !!g);
+  eq("102 lessons", g.lessons.length, 102);
+  eq("grammar first lesson", g.lessons[0].id, "xwlaamKgK0s");
+  eq("grammar last lesson", g.lessons[101].id, "jLX9UqIo_kw");
+  eq("grammar total seconds", C.totalSeconds(g), 55863);
+  eq("grammar clock total", C.formatClock(C.totalSeconds(g)), "15:31:03");
+  eq("grammar taught in English", g.language, "English");
+  eq("grammar channel", g.channel, "English with Alex · engVid");
+  eq("grammar playlist url", C.playlistUrl(g), "https://www.youtube.com/playlist?list=PLrPhmmx5j5b-fI9Ygpc2fPVD8f3aUMwPB");
 });
 
 runCase("clock", () => {

@@ -67,6 +67,12 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- About page rewritten in Arabic: VOLISH now opens as the free,
+  open-source English-learning workspace it is — not a flashcard app —
+  with a short hero and the full feature catalogue up front (wallet,
+  library, recall and practice, reading, VoTube, Courses, Paths, paper
+  notes, print/PDF, card images, sharing, progress, backup and themes),
+  and the FAQ and structured data kept in step.
 - Word of the day paints into its own card now, instead of redrawing
   the whole home page when the fetch lands — one less full-page repaint
   (and focus/scroll churn) on the first open of the day; a burst of

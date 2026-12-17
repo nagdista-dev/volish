@@ -82,7 +82,7 @@ runCase("catalogue", () => {
 runCase("second course", () => {
   const ph = C.byId("phonetics-level-1");
   ok("phonetics course found", !!ph);
-  eq("six courses in the catalog", C.all().length, 6);
+  eq("seven courses in the catalog", C.all().length, 7);
   eq("fourteen lessons", ph.lessons.length, 14);
   eq("phonetics first lesson", ph.lessons[0].id, "804e5iDYzSc");
   eq("phonetics total seconds", C.totalSeconds(ph), 13772);
@@ -160,6 +160,20 @@ runCase("sixth course (shadowing series)", () => {
   eq("shadowing channel", s.channel, "English Coach Chad");
   eq("shadowing playlist url", C.playlistUrl(s), "https://www.youtube.com/playlist?list=PL7D-yPomwvWYugk2-JE8WrGcPh3t72RbP");
   eq("shadowing preview is capped too", C.displayedLessons(s).length, 20);
+});
+
+runCase("seventh course (Arabic templates series)", () => {
+  const t = C.byId("templates-series");
+  ok("templates course found", !!t);
+  eq("17 lessons", t.lessons.length, 17);
+  eq("templates first lesson", t.lessons[0].id, "NhxrlFAiDPw");
+  eq("templates last lesson", t.lessons[16].id, "f42BTDaWgeU");
+  eq("templates total seconds", C.totalSeconds(t), 13653);
+  eq("templates clock total", C.formatClock(C.totalSeconds(t)), "3:47:33");
+  eq("templates taught in Arabic", t.language, "Arabic");
+  eq("templates channel", t.channel, "انجليزي شوارع مع samex");
+  eq("templates playlist url", C.playlistUrl(t), "https://www.youtube.com/playlist?list=PLOgkvt09hGcbeyO0hoaU1IwntVc_sZhwG");
+  eq("under the preview limit, everything shows", C.displayedLessons(t).length, 17);
 });
 
 runCase("clock", () => {

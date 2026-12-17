@@ -24,7 +24,9 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   vocabulary and listening discussions (471 available lessons), and
   the BBC's English at Work: workplace language for interviews,
   meetings and emails (67 lessons) — and English Coach Chad's
-  shadowing and repeat-after-me speaking practice (92 lessons).
+  shadowing and repeat-after-me speaking practice (92 lessons) — and,
+  taught in Arabic, انجليزي شوارع مع samex's sentence-templates series
+  (سلسلة القوالب, 17 lessons).
   Browse by skill or by the language a course is taught in. A course
   longer than 20 lessons shows its first 20 here and sends you to the
   full playlist on YouTube for the rest, so big courses stay light.

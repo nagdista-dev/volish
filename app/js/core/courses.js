@@ -18,6 +18,7 @@
    VS.paths.todayKey()), never built here from a shifting conversion.
 
      VS.courses.all / byId / lesson / lessonIndex   → catalogue reads
+     VS.courses.playlistUrl                         → the playlist's YouTube address
      VS.courses.totalSeconds / formatClock          → durations
      VS.courses.isValidDayKey                       → day-key check
      VS.courses.sanitizeProgress / progressFor      → saved-state reads
@@ -60,6 +61,13 @@
   function lessonIndex(course, videoId) {
     if (!course || !Array.isArray(course.lessons)) return -1;
     return course.lessons.findIndex((l) => l && l.id === videoId);
+  }
+
+  /* The playlist's own YouTube address, only for a real playlist id:
+     a malformed catalogue entry builds nothing, never a guessed link. */
+  function playlistUrl(course) {
+    const id = course && typeof course.playlistId === "string" ? course.playlistId : "";
+    return /^PL[0-9A-Za-z_-]+$/.test(id) ? "https://www.youtube.com/playlist?list=" + id : "";
   }
 
   function totalSeconds(course) {
@@ -207,6 +215,7 @@
     byId,
     lesson,
     lessonIndex,
+    playlistUrl,
     totalSeconds,
     formatClock,
     isValidDayKey,

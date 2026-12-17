@@ -4,7 +4,9 @@
 
      #/courses                             browse every course, with a
                                            continue stage for the one in
-                                           progress and skill filters
+                                           progress, skill and language
+                                           filters, and search once the
+                                           shelf holds more than one
      #/courses/<id>                        one course: its details, your
                                            progress, and every lesson in
                                            playlist order
@@ -33,6 +35,8 @@
 
   const C = () => VS.courses;
   let filter = "all";
+  let langFilter = "all";
+  let query = "";
   let currentCourseId = "";
   let currentVideoId = "";
   let playerState = "idle";      // idle | playing
@@ -69,9 +73,24 @@
   const bdi = (s) => VS.raw('<bdi dir="auto">' + VS.escape(String(s == null ? "" : s)) + "</bdi>");
   const lessonsHref = (course) => "#/courses/" + encodeURIComponent(course.id);
   const watchHref = (course, videoId) => lessonsHref(course) + "/watch/" + encodeURIComponent(videoId);
-  const playlistUrl = (course) =>
-    course && /^PL[0-9A-Za-z_-]+$/.test(course.playlistId || "")
-      ? "https://www.youtube.com/playlist?list=" + course.playlistId : "";
+  /* The channel's own YouTube page, through VS.votube's builder (the one
+     home for channel URLs); a catalogue channel without a usable UC id
+     builds nothing and its name stays plain text. */
+  const channelUrl = (course) => {
+    if (!course || !course.channelId) return "";
+    const u = VS.votube && typeof VS.votube.channelUrl === "function"
+      ? VS.votube.channelUrl({ id: course.channelId, title: course.channel || "" }) : "";
+    if (u) return String(u);
+    return /^UC[0-9A-Za-z_-]+$/.test(course.channelId)
+      ? "https://www.youtube.com/channel/" + course.channelId : "";
+  };
+  const channelLink = (course) => {
+    const url = channelUrl(course);
+    const name = bdi(course.channel || "");
+    return url
+      ? html`<a class="courses-channel-link" href="${url}" target="_blank" rel="noopener">${name}${icon("external", "icon-sm")}<span class="sr-only"> (${VS.t("opens in a new tab")})</span></a>`
+      : name;
+  };
   const watchUrl = (videoId) => {
     const u = VS.votube && typeof VS.votube.watchUrl === "function" ? VS.votube.watchUrl(videoId) : "";
     return u || (C().validVideoId(videoId) ? "https://www.youtube.com/watch?v=" + videoId : "");
@@ -84,6 +103,24 @@
     const seen = [];
     courses.forEach((c) => (c.skills || []).forEach((s) => { if (!seen.includes(s)) seen.push(s); }));
     return seen;
+  }
+
+  /* The languages the catalogue is taught in, in catalogue order: the
+     browse filter row appears only when there is more than one. */
+  function languagesOf(courses) {
+    const seen = [];
+    courses.forEach((c) => { if (c.language && !seen.includes(c.language)) seen.push(c.language); });
+    return seen;
+  }
+
+  function matchesBrowse(c) {
+    if (filter !== "all" && !(c.skills || []).includes(filter)) return false;
+    if (langFilter !== "all" && c.language !== langFilter) return false;
+    const q = query.trim().toLowerCase();
+    if (!q) return true;
+    const hay = [c.title, c.channel, c.blurb, c.level, c.language]
+      .concat(c.skills || []).join(" ").toLowerCase();
+    return hay.includes(q);
   }
 
   function progressBar(course, sum, label) {
@@ -146,6 +183,7 @@
         <p class="courses-card-badges">
           ${course.level ? html`<span class="badge">${VS.t(course.level)}</span>` : ""}
           ${(course.skills || []).map((s) => html`<span class="badge">${VS.t(s)}</span>`)}
+          ${course.language ? html`<span class="badge">${VS.t(course.language)}</span>` : ""}
           <span class="courses-tag">${VS.t("Free")}</span>
           ${sum.finished ? html`<span class="courses-tag">${VS.t("Finished")}</span>` : ""}
         </p>
@@ -169,19 +207,20 @@
 
     start() {
       filter = "all";
+      langFilter = "all";
+      query = "";
     },
 
     render() {
       const courses = C().all();
       const progress = readProgress();
       const skills = skillsOf(courses);
-      const shown = filter === "all" ? courses
-        : courses.filter((c) => (c.skills || []).includes(filter));
+      const languages = languagesOf(courses);
+      const shown = courses.filter(matchesBrowse);
       /* The stage: the first course in progress (not finished), so
          Continue is one tap from the shelf. It leaves the grid, so no
          course appears twice — the Paths browse pattern. */
-      const stageCourse = courses.find((c) => {
-        if (filter !== "all" && !(c.skills || []).includes(filter)) return false;
+      const stageCourse = shown.find((c) => {
         const s = C().summary(c, entryFor(c, progress));
         return s.started && !s.finished;
       }) || null;
@@ -203,17 +242,28 @@
             </div>
           </header>
           ${stageCourse ? continueStage(stageCourse, C().summary(stageCourse, entryFor(stageCourse, progress)), entryFor(stageCourse, progress)) : ""}
+          ${courses.length > 1 ? html`
+            <label class="form-field courses-search">
+              <input type="search" dir="auto" data-courses-search value="${query}"
+                placeholder="${VS.t("Search courses")}" aria-label="${VS.t("Search courses")}"
+                autocomplete="off" spellcheck="false">
+            </label>` : ""}
           ${skills.length > 1 ? html`
             <div class="chip-row courses-filters" role="group" aria-label="${VS.t("Filter courses")}">
               ${["all", ...skills].map((s) => html`
-                <button class="chip" type="button" data-action="courses-filter" data-filter="${s}" aria-pressed="${filter === s}">${s === "all" ? VS.t("All") : VS.t(s)}</button>`)}
+                <button class="chip" type="button" data-action="courses-filter" data-kind="skill" data-filter="${s}" aria-pressed="${filter === s}">${s === "all" ? VS.t("All") : VS.t(s)}</button>`)}
+            </div>` : ""}
+          ${languages.length > 1 ? html`
+            <div class="chip-row courses-filters" role="group" aria-label="${VS.t("Filter by language")}">
+              ${["all", ...languages].map((l) => html`
+                <button class="chip" type="button" data-action="courses-filter" data-kind="language" data-filter="${l}" aria-pressed="${langFilter === l}">${l === "all" ? VS.t("All") : VS.t(l)}</button>`)}
             </div>` : ""}
           ${!shown.length ? html`
             <div class="empty system-state courses-empty">
               <h2>${VS.t("No courses here")}</h2>
               <p>${VS.t("Nothing matches this filter yet.")}</p>
               <div class="empty-actions">
-                <button class="btn" type="button" data-action="courses-filter" data-filter="all">${VS.t("Show all courses")}</button>
+                <button class="btn" type="button" data-action="courses-filter" data-kind="all" data-filter="all">${VS.t("Show all courses")}</button>
               </div>
             </div>` : html`
             <div class="courses-grid">
@@ -222,9 +272,38 @@
         </div>`;
     },
 
+    mount(root) {
+      const input = root && root.querySelector ? root.querySelector("[data-courses-search]") : null;
+      if (!input) return;
+      let timer = null;
+      input.addEventListener("input", () => {
+        const value = input.value;
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => {
+          query = value;
+          VS.app.render();
+          const again = document.querySelector("[data-courses-search]");
+          if (again) {
+            again.focus();
+            const end = again.value.length;
+            if (again.setSelectionRange) again.setSelectionRange(end, end);
+          }
+        }, 250);
+      });
+    },
+
     actions: {
       "courses-filter"(el) {
-        filter = el.dataset.filter || "all";
+        const kind = el.dataset.kind || "skill";
+        if (kind === "all") {
+          filter = "all";
+          langFilter = "all";
+          query = "";
+        } else if (kind === "language") {
+          langFilter = el.dataset.filter || "all";
+        } else {
+          filter = el.dataset.filter || "all";
+        }
         VS.app.render();
       },
     },
@@ -239,7 +318,7 @@
       : sum.started
         ? html`<a class="btn btn-primary courses-plan-btn" href="${watchHref(course, (sum.next || {}).id || "")}">${icon("play", "icon-sm")}<span>${VS.t("Continue")}</span></a>`
         : html`<a class="btn btn-primary courses-plan-btn" href="${watchHref(course, (course.lessons[0] || {}).id || "")}">${icon("play", "icon-sm")}<span>${VS.t("Start course")}</span></a>`;
-    const pl = playlistUrl(course);
+    const pl = C().playlistUrl(course);
     return html`
       <aside class="card courses-plan" aria-labelledby="coursePlanTitle">
         <h2 class="courses-plan-title" id="coursePlanTitle">${VS.t("Your progress")}</h2>
@@ -254,6 +333,30 @@
         ${sum.started ? html`<button class="btn btn-quiet courses-plan-reset" type="button" data-action="course-reset">${VS.t("Reset progress")}</button>` : ""}
         <p class="courses-muted courses-plan-note">${VS.t("Your progress stays on this device.")}</p>
       </aside>`;
+  }
+
+  /* The course's own facts, in one place: who made it (linked to their
+     channel), where the playlist lives on YouTube (the address itself),
+     and the two counts the head already promised, stated plainly. */
+  function infoCard(course) {
+    const pl = C().playlistUrl(course);
+    const row = (term, value) => html`
+      <div class="courses-info-row">
+        <dt class="courses-info-term">${VS.t(term)}</dt>
+        <dd class="courses-info-value">${value}</dd>
+      </div>`;
+    return html`
+      <section class="card courses-section" aria-labelledby="courseInfoTitle">
+        <h2 class="courses-section-title courses-info-title" id="courseInfoTitle">${VS.t("Course info")}</h2>
+        <dl class="courses-info">
+          ${row("Channel", channelLink(course))}
+          ${pl ? row("YouTube playlist", html`<a class="courses-info-url" dir="ltr" href="${pl}" target="_blank" rel="noopener">${pl}${icon("external", "icon-sm")}<span class="sr-only"> (${VS.t("opens in a new tab")})</span></a>`) : ""}
+          ${course.language ? row("Language", VS.t(course.language)) : ""}
+          ${row("Lessons", VS.uiCount(course.lessons.length, "lesson"))}
+          ${row("Total time", html`<span dir="ltr">${clock(C().totalSeconds(course))}</span>`)}
+          ${course.level ? row("Level", VS.t(course.level)) : ""}
+        </dl>
+      </section>`;
   }
 
   function detailBody(course, entry) {
@@ -274,7 +377,8 @@
         <h2 class="courses-section-title" id="courseAboutTitle">${VS.t("About this course")}</h2>
         ${paras.map((p) => html`<p class="courses-about" dir="auto">${p}</p>`)}
         <p class="courses-muted courses-section-note">${VS.t("Videos play on YouTube. Your progress stays on this device.")}</p>
-      </section>` : ""}`;
+      </section>` : ""}
+      ${infoCard(course)}`;
   }
 
   VS.views.course = {
@@ -315,11 +419,12 @@
               <p class="courses-badge-row">
                 ${course.level ? html`<span class="badge">${VS.t(course.level)}</span>` : ""}
                 ${(course.skills || []).map((s) => html`<span class="badge">${VS.t(s)}</span>`)}
+                ${course.language ? html`<span class="badge">${VS.t(course.language)}</span>` : ""}
                 <span class="courses-tag">${VS.t("Free")}</span>
               </p>
               <h1 class="courses-detail-title">${bdi(course.title)}</h1>
               <p class="courses-channel-line">${VS.raw(VS.msg("By {channel} · {lessons} · {time}", {
-                channel: '<bdi dir="auto">' + VS.escape(course.channel || "") + "</bdi>",
+                channel: String(channelLink(course)),
                 lessons: VS.uiCount(course.lessons.length, "lesson"),
                 time: clock(C().totalSeconds(course)),
               }))}</p>

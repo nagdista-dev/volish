@@ -60,6 +60,7 @@
 .courses-featured-link:focus-visible { outline-color: var(--hero-focus); }
 
 .courses-filters { margin-top: var(--s-4); }
+.courses-search { display: block; margin-top: var(--s-4); max-width: var(--card-max); }
 .courses-grid {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3);
   margin-top: var(--s-4);
@@ -156,6 +157,26 @@
 .courses-section-count { font-size: var(--text-xs); font-weight: 600; white-space: nowrap; }
 .courses-section-note { margin: var(--s-3) 0 0; font-size: var(--text-xs); line-height: var(--lh-compact); }
 .courses-about { margin: 0 0 var(--s-3); color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-relaxed); overflow-wrap: anywhere; }
+
+/* Course info: label/value facts (channel, playlist address, counts). */
+.courses-info-title { margin-bottom: var(--s-4); }
+.courses-info { display: grid; gap: var(--s-3); margin: 0; }
+.courses-info-row { display: grid; gap: var(--s-05); min-width: 0; }
+.courses-info-term { color: var(--ink-2); font-size: var(--text-xs); font-weight: 600; line-height: var(--lh-tight); }
+.courses-info-value { margin: 0; color: var(--ink); font-size: var(--text-sm); font-weight: 500; line-height: var(--lh-normal); overflow-wrap: anywhere; }
+.courses-info-url { overflow-wrap: anywhere; }
+.courses-channel-link {
+  display: inline-flex; align-items: center; gap: var(--s-1);
+  color: var(--brand); font-weight: 600; text-decoration: none;
+}
+.courses-channel-link .icon { width: var(--icon-xs); height: var(--icon-xs); flex: none; }
+.courses-info-value a {
+  color: var(--brand); font-weight: 600; text-decoration: none;
+}
+@media (hover: hover) {
+  .courses-info-value a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .courses-channel-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
 
 .courses-lessons { display: grid; margin: 0; padding: 0; list-style: none; }
 .courses-lesson {

@@ -11,8 +11,11 @@
    Adding a course (the founder sends a playlist link):
      yt-dlp --flat-playlist -J "<playlist url>"
    then copy id/title/seconds per entry into a new course object below
-   (seconds is the entry duration), set the playlist id, channel and
-   skills, and give the course one honest `blurb` line in English.
+   (seconds is the entry duration), set the playlist id, channel,
+   skills and `language` (the language the course is taught in —
+   "Arabic" or "English" so far; it is a badge, an info row and,
+   once courses in more than one language exist, a browse filter),
+   and give the course one honest `blurb` line in English.
    Lesson ids are the 11-character YouTube video ids; order here is
    the order a learner meets them. Check the built page afterwards:
    python3 tools/build.py, then the Courses screens in screenshots. */
@@ -24,6 +27,7 @@ window.VS_COURSES = [
     channel: "ZAmericanEnglish",
     channelId: "UCHrD4qdeQc1BbpG6EPqDBcA",
     skills: ["Speaking", "Listening"],
+    language: "Arabic",
     level: "Beginner",
     blurb: "Short everyday English conversations — at the airport, on the plane, shopping, the weather, the museum and saying goodbye.",
     description: "كورس المحادثات الانجليزية. كورس تعليم المحادثة باللغة الإنجليزية. كورس المحادثة الانجليزية. تعلم المحادثة باللغة الإنجليزية. كورسات تعليم المحادثة. محادثات إنجليزية مترجمة",

@@ -2601,6 +2601,11 @@
   "count:lesson": "درس",
   "count:lesson:few": "دروس",
   "count:lesson:two": "درسان",
+  "Filter by language": "تصفية حسب اللغة",
+  "Search courses": "ابحث في الكورسات",
+  "Course info": "معلومات الكورس",
+  "YouTube playlist": "قائمة يوتيوب",
+  "Total time": "الوقت الإجمالي",
   "Browse courses": "تصفّح الكورسات",
   "{action}: {title}": "{action}: {title}"
 }

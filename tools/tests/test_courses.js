@@ -71,6 +71,12 @@ runCase("catalogue", () => {
   eq("lessonIndex unknown", C.lessonIndex(course, "nope-nope"), -1);
   eq("lesson unknown is null", C.lesson(course, "nope-nope"), null);
   eq("total seconds", C.totalSeconds(course), 7924);
+  eq("playlist url", C.playlistUrl(course), "https://www.youtube.com/playlist?list=PLp22-4PivYmKp2aC7PI7K0POsf812xLBN");
+  eq("playlist url of a tampered id", C.playlistUrl({ playlistId: "PL x" }), "");
+  eq("playlist url of nothing", C.playlistUrl(null), "");
+  eq("language of instruction stored", course.language, "Arabic");
+  eq("channel stored", course.channel, "ZAmericanEnglish");
+  eq("channel id stored", course.channelId, "UCHrD4qdeQc1BbpG6EPqDBcA");
 });
 
 runCase("clock", () => {

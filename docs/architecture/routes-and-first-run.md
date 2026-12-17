@@ -75,8 +75,8 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `#/votube/channels` | your channels: search, states, retry/remove | saved channels |
 | `#/votube/channel/<UC id>` | one channel's videos in Votube | that channel |
 | `#/votube/watch/<video id>` | one video in Votube: façade player, no autoplay; thumbnails and a play check load when it opens, the video stream only when play is pressed | that video |
-| `#/courses` | Courses browse: a continue stage for the course in progress, skill filter chips, one card per course (lessons, total time, channel, progress) | the static catalog in `app/data/courses.js` (read-only) |
-| `#/courses/<id>` | one course: Your progress (%, watched/left, time left, continue, playlist link, reset), every lesson in playlist order with watched marks, About | the course's slice of `courseProgress` (read here, written on watch/reset) |
+| `#/courses` | Courses browse: a continue stage for the course in progress, search (once the shelf holds more than one course), skill and language-of-instruction filter chips (each only when the catalog spans values), one card per course (lessons, total time, channel, language, progress) | the static catalog in `app/data/courses.js` (read-only) |
+| `#/courses/<id>` | one course: Your progress (%, watched/left, time left, continue, playlist link, reset), every lesson in playlist order with watched marks, About, Course info (channel linked to its YouTube page, the playlist's own address, language, lessons, total time, level) | the course's slice of `courseProgress` (read here, written on watch/reset) |
 | `#/courses/<id>/watch/<video id>` | one lesson: façade player (embed only on play, always a Watch-on-YouTube way out), mark watched, previous/next, Up next rail | that lesson's watched stamp and the course's last-opened lesson |
 | `#/add[?tab=text\|ai\|ai-topic\|ai-ar]` | add words: one word, from text, or with AI | — |
 | `index.html?share-text=…` | a word or short phrase shared to the app → Wallet; longer text → `VS.capture` → Add words | — |

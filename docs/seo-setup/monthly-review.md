@@ -243,3 +243,9 @@ performed — indexed pages 9 (unchanged), total clicks 1 (hub indexing
 requests already queued 2026-12-14; do not re-request daily).
 AI-assistant generic probe performed (Perplexity web, n=1): VOLISH
 absent — Anki/anaFluent recommended (see AI visibility log above).
+2026-12-19 evening addendum: GSC Pages reason for the 6 not-indexed
+pages is "Crawled - currently not indexed" (Google systems, validation
+not started) — crawled but not indexed, no technical exclusion found.
+Brave Search URL-submission endpoint returned 404 on the single attempt
+today (founder submitted /, /about.html, /en/, /ar/ on 2026-12-14);
+remaining guides rely on sitemap/IndexNow/GSC priority queue.

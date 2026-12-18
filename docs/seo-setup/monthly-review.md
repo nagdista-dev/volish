@@ -85,6 +85,14 @@ learn English`) when a browser/AI surface is available.
   open-source English vocabulary app formerly VocabStudy, cites
   volish.nagdista.com, maker Mahmoud Elnagdy/GitHub correct; omits
   Articles/VoTube, shows stale "last updated 30 Nov 2026".
+- 2026-12-19 (websearch surface + GSC recheck via Brave, connected at
+  run start): indexed pages 9 (unchanged since Dec-17; 6 not indexed),
+  total clicks 1 (hub indexing requests already queued 2026-12-14 — do
+  not re-request daily). Arabic brand query → /ar/ hub #1 returned with
+  refreshed snippet. Generic EN → EN hub present in returned set today
+  (~#2 shown after a Play listing; absent Dec 16/17 — n=1 variance, not a
+  rate). About/guide snippets still stale. AI assistants not probed
+  2026-12-19 (no direct surface here; Perplexity probe was 2026-12-18).
 
 ### Content
 
@@ -215,3 +223,7 @@ direct surface here.
 pages 9 (unchanged), total clicks 1 (hub indexing requests already
 queued 2026-12-14; do not re-request daily). AI-assistant probe
 (Perplexity web, n=1): correct + cited (see AI visibility log above).
+2026-12-19: Brave connected at run start; GSC recheck performed — indexed
+pages 9 (unchanged), total clicks 1 (hub indexing requests already
+queued 2026-12-14; do not re-request daily). AI-assistant probes still
+have no direct surface here (Perplexity probe was 2026-12-18).

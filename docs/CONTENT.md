@@ -42,7 +42,7 @@ fix the SEO line when those files are reviewed.
 
 - Use the glossary terms exactly ([design/system.md](design/system.md) → Words we use):
   Learn, Recall, Quiz, Spell, Match, Speak, Use it, Due, New / Learning /
-  Mastered, Your words, Wallet, Articles, Votube, Where you met it,
+  Mastered, Your words, Wallet, Articles, VoTube, Where you met it,
   Backup & move. Never Cards/Flashcards, Review/Test, Deck, Saved/Inbox,
   Overdue, Box 3, Data/Transfer as place names.
 - One primary action per screen, named as a complete next step where the

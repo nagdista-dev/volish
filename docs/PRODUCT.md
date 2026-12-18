@@ -107,7 +107,7 @@ live shortcuts, recently added, and the week and mastery card.
 and one row per word. Navigation is one list (`VS.NAV`) drawn as a labelled
 rail from 1024px and a five-stop dock below it, with the You page holding
 every place the dock cannot. Around them sit the activities, Wallet,
-Progress, Paths, and the Explore satellites Articles and Votube.
+Progress, Paths, and the Explore satellites Articles and VoTube.
 
 ## Operating Context
 
@@ -173,7 +173,7 @@ anywhere in this record.
 - **Local-first, stated honestly.** Words, progress and notes live in
   IndexedDB on the device. A few optional features call free services when
   the learner uses them: dictionary auto-fill, grammar check, "More
-  examples", the Votube feed reader, the word of the day (one English word
+  examples", the VoTube feed reader, the word of the day (one English word
   a day from Wiktionary, with pronunciation and examples from free
   dictionaries), and the browser's own speech recognition. Each is
   optional, needs no account or key, and sends only what the feature needs

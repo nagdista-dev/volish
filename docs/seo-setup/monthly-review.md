@@ -71,6 +71,20 @@ learn English`) when a browser/AI surface is available.
   Generic EN → EN hub absent from returned set today (present Dec 15,
   absent Dec 16 — n=1 variance, not a rate). AI assistants not probed
   2026-12-17 (no direct surface here).
+- 2026-12-18 (websearch surface + Perplexity web probe + GSC recheck via
+  Brave, connected at run start): indexed pages 9 (6 on Dec-15/16, 9 on
+  Dec-17 — unchanged today; not indexed 6; https 5 valid, Breadcrumbs 3
+  valid), total clicks 1 (hub indexing requests already queued
+  2026-12-14 — do not re-request daily). Arabic brand query → /ar/ hub #1
+  returned with refreshed snippet (date still 14 Dec in snippet).
+  Generic EN → EN hub present in returned set today (~#2 shown after a
+  Play listing; present Dec 15, absent Dec 16/17 — n=1 variance, not a
+  rate). About/guide snippets still stale. AI-assistant probe
+  (Perplexity web, n=1, query "What is the VOLISH app
+  volish.nagdista.com"): correct + cited — defines VOLISH as a free
+  open-source English vocabulary app formerly VocabStudy, cites
+  volish.nagdista.com, maker Mahmoud Elnagdy/GitHub correct; omits
+  Articles/VoTube, shows stale "last updated 30 Nov 2026".
 
 ### Content
 
@@ -197,3 +211,7 @@ re-request daily). AI-assistant probes still have no direct surface here.
 pages 6→9, total clicks 1 (hub indexing requests already queued
 2026-12-14; do not re-request daily). AI-assistant probes still have no
 direct surface here.
+2026-12-18: Brave connected at run start; GSC recheck performed — indexed
+pages 9 (unchanged), total clicks 1 (hub indexing requests already
+queued 2026-12-14; do not re-request daily). AI-assistant probe
+(Perplexity web, n=1): correct + cited (see AI visibility log above).

@@ -758,7 +758,7 @@ def render(page: dict) -> str:
 def build_sitemap(out_dir: Path) -> None:
     entries: list[tuple[str, str, list[tuple[str, str]] | None]] = [
         (SITE + "/", "2026-12-14", [("en", SITE + "/"), ("x-default", SITE + "/")]),
-        (SITE + "/about.html", "2026-12-17", [("ar", SITE + "/about.html"), ("x-default", SITE + "/about.html")]),
+        (SITE + "/about.html", "2026-12-19", [("ar", SITE + "/about.html"), ("x-default", SITE + "/about.html")]),
     ]
     for page in PAGES:
         url = canonical(page)

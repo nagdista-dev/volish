@@ -93,6 +93,17 @@ learn English`) when a browser/AI surface is available.
   (~#2 shown after a Play listing; absent Dec 16/17 — n=1 variance, not a
   rate). About/guide snippets still stale. AI assistants not probed
   2026-12-19 (no direct surface here; Perplexity probe was 2026-12-18).
+- 2026-12-19 evening (Google AI response screenshot supplied by founder
+  + Perplexity generic probe, n=1 each): Google AI answer denies a
+  well-known VOLISH app exists on official stores and suggests
+  Lovish/Velish/Voloco/Volish Echo (vape) instead — wrong-entity misread
+  recurring since the Dec-14 audit. Perplexity generic probe
+  ("Recommend an app for an Arabic speaker who wants to learn English
+  vocabulary", n=1): VOLISH absent — Anki recommended first, anaFluent
+  second. Brand probe remains Dec-18 correct+cited. Fix shipped today:
+  explicit Lovish/Velish/Voloco/Echo disambiguation + "web app, no store
+  listing by design" sentences on homepage static summary/noscript,
+  about FAQ (visible+schema), and llms.txt header.
 
 ### Content
 
@@ -227,3 +238,8 @@ queued 2026-12-14; do not re-request daily). AI-assistant probe
 pages 9 (unchanged), total clicks 1 (hub indexing requests already
 queued 2026-12-14; do not re-request daily). AI-assistant probes still
 have no direct surface here (Perplexity probe was 2026-12-18).
+2026-12-19 evening run: Brave connected at run start; GSC recheck
+performed — indexed pages 9 (unchanged), total clicks 1 (hub indexing
+requests already queued 2026-12-14; do not re-request daily).
+AI-assistant generic probe performed (Perplexity web, n=1): VOLISH
+absent — Anki/anaFluent recommended (see AI visibility log above).

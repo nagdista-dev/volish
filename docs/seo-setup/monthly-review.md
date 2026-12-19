@@ -181,6 +181,21 @@ learn English`) when a browser/AI surface is available.
   the index snapshot that predates today's identity sentences. The
   remaining lever after this crawl cycle is off-site authority
   (Waiting On drafts A–C), not more on-page name lists.
+- 2026-12-19 follow-up 6 (founder screenshot, Google EG, bare query
+  `ڤوليش`, n=1) — CORRECTION to the lead's same-day report: the claim
+  "Arabic brand #1" conflated the qualified websearch query
+  `ڤوليش تطبيق` with the bare brand query. On Google EG for bare
+  `ڤوليش`, page 1 is Volkswagen Egypt/Middle East, veloche coffee,
+  Veilish fashion, V-licious Food and Wikipedia `فولكيش`; VOLISH is
+  absent from page 1 entirely, and the AI Overview lists Veilish
+  (Egyptian fashion), the Polish Volish vape brand, Vioshe and
+  V-licious — the app is not mentioned. Reading: bare `ڤوليش` collides
+  phonetically with فولكس/Volkswagen in the EG locale plus older
+  commerce entities; qualified queries (`ڤوليش تطبيق`,
+  `VOLISH English app`) are won, the bare query is not. The AR hub
+  title already starts with ڤوليش, so the remaining lever is external
+  authority — founder approved the directory listing and TikTok
+  publishing channel on 2026-12-19 (see Drafts A/B updates below).
 
 ### Content
 
@@ -199,7 +214,7 @@ photo carousels (no video, no voiceover), so do not execute its script. A
 separate brand-correct idioms photo post was published 2026-12-13; it is not
 Draft B. Drafts A and C are unchanged.
 
-#### Draft A — App-directory listing (target: a directory accepting web/PWA listings; founder chooses + owns the account)
+#### Draft A — App-directory listing (target: AlternativeTo, chosen 2026-12-19 with founder approval; account founder-owned)
 
 Name: VOLISH ڤوليش · Tagline: Your words, remembered for good — taught the
 way a good Arab teacher would. · Category: Education · Price: Free (MIT, no
@@ -213,7 +228,8 @@ speakers (A2–C1). Add words you meet, get the Arabic meaning, an English
 definition, an example and pronunciation, then recall them on days 1, 3, 7,
 14, 30 and 60. Includes Articles, a reading room with tap-to-lookup, and
 VoTube for your own YouTube channels. No account, no ads; offline after the
-first visit; installable PWA.
+first visit; installable PWA. Not Lovish, Velish, Voloco, Volish Echo or the
+Polish Volish vaping brand — unrelated products with similar names.
 
 Features: vocabulary core with spaced recall; Articles tap-to-lookup to
 Wallet; VoTube own-channels feed; wallet (sentence kept, folders); 112
@@ -224,8 +240,12 @@ everywhere; Modern Standard Arabic pre-selected at first run for a new learner, 
 card's "In Arabic" field, the lookup page, and the card image exported from
 a word; no ready-made word list or complete A1-C2 course.
 
-Needs founder: choose directory, create/own the account, approve
-icon/screenshots, handle verification mail.
+Needs founder (single remaining action): create/sign in to the
+AlternativeTo account and submit this package — icon is ready in-repo
+(`app/icons/icon-512.png`) plus screenshots (Articles/lookup/Wallet
+captures still needed), and handle verification mail. The SEO automation
+cannot create accounts (hard limit), so the submission click itself is
+the founder's; the package text above is final as of 2026-12-19.
 
 #### Draft B — TikTok photo carousel (silent), Articles tap-to-lookup (DRAFT-NOT-SUBMITTED)
 
@@ -235,7 +255,7 @@ scheduled). Format: silent faceless photo carousel, 7 photos, no video, no
 voiceover. Every slide carries the footer: «الشرح بالعربي للبوست ده بس. جوه
 ڤوليش التعريف والمثال بالإنجليزي.»
 Needs founder: real screen captures (slides 1–3), upload as photo carousel
-from own account, paste caption verbatim, publish silent — attach no track (founder ruling 2026-12-15) — before posting. Do not execute the superseded narrated script.
+from own account, paste caption verbatim, publish silent — attach no track (founder ruling 2026-12-15) — before posting. Do not execute the superseded narrated script. (Founder confirmed 2026-12-19 that the TikTok channel exists and publishing runs through the separate TikTok automation; this SEO automation prepares the draft only and never posts to the account. Remaining single asset: the three screen captures.)
 
 Hook (use A): «بتقرا مقال بالإنجليزي، ووقفت عند كلمة؟ دوس عليها.»
 Alternative B: «الكلمة اللي قابلتها في المقال مش لازم تضيع منك.»

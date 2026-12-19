@@ -10,6 +10,16 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Added
 
+- Word lookup page, widened and made a proper translation page: a tapped
+  word's page now uses the same page width as every other screen (it was
+  capped at a narrow dialog width), the Arabic meaning reads larger, and
+  the not-found / offline messages sit as one clear block with a proper
+  Try again button instead of scattered lines. It also shows a few other
+  meanings with their Arabic glosses, the word's own example sentence,
+  synonyms you can tap through to, the sentence you met the word in, and
+  more example sentences on tap; part-of-speech labels follow the
+  interface language. See [docs/DECISIONS.md](docs/DECISIONS.md)
+  (2026-12-19).
 - Level check at first run: if you do not know your English level, setup
   now offers 12 quick questions (about a minute, in English, with "I
   don't know" always available). Your answers suggest a starting level —

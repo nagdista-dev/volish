@@ -135,7 +135,7 @@
     /* Selections inside the lookup page are suppressed (the page is the
        answer, not a new question); navigation chrome is covered by this
        rule too. */
-    if (closestOf(el, ".word-pop, .lookup-page")) return true;
+    if (closestOf(el, ".word-pop")) return true;
     if (closestOf(el, ".nav-rail, .nav-dock, nav")) return true;
     if (closestOf(el, "dialog.sheet")) return true;
     if (userSelectNone(el)) return true;

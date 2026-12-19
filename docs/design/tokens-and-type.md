@@ -25,7 +25,7 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 | `--surface-3` | `#eaeef5` (night `#2d3038`) | raised panels: the night toast and update bar |
 | `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding; inside the desk clamp the stage track takes priority at this width and grows past it once the rail sits at its 240px floor; the desk itself caps at `--content-max` from a 1360px viewport |
 | `--activity-wide` / `--narrow-max` / `--start-panel-max` | `860px` / `700px` / `560px` | Match + Pairs / reset + first-run tablet page / the first-run panel's measure beside the stage |
-| `--word-dialog-max` / `--print-max` / `--form-narrow` / `--state-max` | `760px` / `1320px` / `440px` / `560px` | the word + lookup pages / print controls + sheet / the Spell form / system states |
+| `--print-max` / `--form-narrow` / `--state-max` | `1320px` / `440px` / `560px` | print controls + sheet / the Spell form / system states (the lookup page rides `--content-max` like every screen; the old 760px dialog measure was retired 2026-12-19) |
 | `--pairs-rail-w` | `300px` | Words you mix up: the other-pairs and What you keep rail (≥1200px two-column layout) |
 | `--practice-rail-w` | `300px` | the Practice page's Focus rail (≥1200px two-column layout); the practice desk rail (all five practice views; floor `--rail-w` 240px via clamp) |
 | `--word-page-max` / `--word-pad` / `--word-ar-w` | `1120px` / `40px` (20px ≤599px) / `240px` | the word page canvas, the phone's side padding (the page is full-bleed there), and the hero's Arabic column from 1200px |

@@ -198,6 +198,7 @@ const copies = [], sheets = [], keeps = [], walletDefCalls = [], sayCalls = [], 
   let sensesCalls = 0;
 if (typeof VS.openWordPop === "function") {
   VS.words = [];
+  VS.isAr = () => true;   // the lookup checks below are Arabic-UI checks (POS follows UI language since 2026-12-19; the EN branch flips this stub)
   VS.autofill = {
     enabled: () => true,
     senses: async (w, c) => { sensesCalls++; sensesArgs.push([w, c]); return [{ definition: "A small animal.", arabic: MOCK_ARABIC, type: "noun" }]; },
@@ -262,6 +263,21 @@ if (typeof VS.openWordPop === "function") {
     check("lookup Translation zone is RTL, Meaning zone is LTR", meaningHtml.includes('word-pop-sec-translation" dir="rtl"') && meaningHtml.includes('word-pop-sec-meaning" dir="ltr"'), meaningHtml);
     check("lookup has no Translate reveal button", !meaningHtml.includes("Translate to Arabic"), meaningHtml);
     check("lookup G1: senses context threaded from the page params", sensesArgs.length && sensesArgs[0][0] === "cat" && sensesArgs[0][1] === "A cat sat down.", JSON.stringify(sensesArgs[0]));
+    check("lookup context sentence renders under Where you met it", r.htmlOut.includes("Where you met it") && r.htmlOut.includes("A cat sat down."), r.htmlOut);
+    // Fuller card (2026-12-19): other meanings, main example, synonyms.
+    const richSenses = VS.autofill.senses;
+    VS.autofill.senses = async () => [
+      { type: "noun", definition: "A small animal.", arabic: MOCK_ARABIC, pos: "noun", example: "The cat sat on the mat.", synonyms: ["feline", "kitty cat"] },
+      { type: "verb", definition: "To throw up.", arabic: "يتقيأ", pos: "verb" },
+      { type: "noun", definition: "A small animal.", arabic: "dup", pos: "noun" },
+    ];
+    const richR = await openLookup(qs({ word: "cat", raw: "cat", via: "tap" }));
+    check("lookup richer card: other meaning gloss+def, duplicate dropped", richR.box._html.includes("يتقيأ") && richR.box._html.includes("To throw up.") && !richR.box._html.includes(">dup<"), richR.box._html);
+    check("lookup richer card: main example quoted", richR.box._html.includes("The cat sat on the mat."), richR.box._html);
+    check("lookup richer card: one-word synonym chip links to its lookup", richR.box._html.includes('href="#/lookup?word=feline&raw=feline"') && !richR.box._html.includes("kitty cat"), richR.box._html);
+    check("lookup richer card: More examples affordance present", richR.box._html.includes('data-action="lookup-examples"'), richR.box._html);
+    VS.autofill.senses = richSenses;
+    await new Promise((r2) => setTimeout(r2, 200));
 
     // Copy through the page action: saved raw text via VS.copyText.
     const statusEl = stubEl("span");
@@ -340,7 +356,7 @@ if (typeof VS.openWordPop === "function") {
     // Offline: existing message kept, no Arabic line; Retry refills when back.
     ctx.navigator.onLine = false;
     r = await openLookup("word=cat");
-    check("lookup offline C2 exact + help line, no Translation", r.box._html.includes("No internet now. The meaning will show when you are online.") && r.box._html.includes('class="word-pop-help"') && r.box._html.includes(">Meaning<") && !r.box._html.includes("Translation"), r.box._html);
+    check("lookup offline C2 exact + help line, label-less message block, no Translation", r.box._html.includes("No internet now. The meaning will show when you are online.") && r.box._html.includes('class="word-pop-help"') && r.box._html.includes("word-pop-sec-msg") && !r.box._html.includes(">Meaning<") && !r.box._html.includes("Translation"), r.box._html);
     check("lookup offline still offers Retry, Listen and Keep", r.box._html.includes('data-action="lookup-retry"') && r.htmlOut.includes('data-action="speak"') && r.htmlOut.includes("word-pop-keep"), r.box._html);
     ctx.navigator.onLine = true;
     doc.querySelector = (sel) => sel === ".word-pop-meaning" ? r.box : origDocQuery(sel);
@@ -353,7 +369,7 @@ if (typeof VS.openWordPop === "function") {
     const emptySenses = VS.autofill.senses;
     VS.autofill.senses = async () => [];
     r = await openLookup("word=cat");
-    check("lookup not-found C3 exact + help + Retry in Meaning", r.box._html.includes("know this word. Check the spelling and try again.") && r.box._html.includes('class="word-pop-help"') && r.box._html.includes('data-action="lookup-retry"') && r.box._html.includes(">Meaning<"), r.box._html);
+    check("lookup not-found C3 exact + help + Retry in message block", r.box._html.includes("know this word. Check the spelling and try again.") && r.box._html.includes('class="word-pop-help"') && r.box._html.includes("word-pop-sec-msg") && r.box._html.includes('btn btn-tonal word-pop-retry') && r.box._html.includes('data-action="lookup-retry"') && !r.box._html.includes(">Meaning<"), r.box._html);
     check("lookup not-found still offers Listen and Keep", r.htmlOut.includes('data-action="speak"') && r.htmlOut.includes("word-pop-keep"));
     VS.autofill.senses = emptySenses;
     await new Promise((r2) => setTimeout(r2, 200));
@@ -367,16 +383,17 @@ if (typeof VS.openWordPop === "function") {
     VS.autofill.senses = realSenses;
     await new Promise((r2) => setTimeout(r2, 200));
 
-    // Simplified page: main sense only — alt senses/examples never render.
+    // Fuller card (2026-12-19): alt senses render under Other meanings
+    // with their glosses; the main sense's example shows.
     VS.autofill.senses = async () => [
-      { type: "Interjection", definition: "A short sound that shows feeling.", arabic: MOCK_PHRASE_ARABIC, example: "Example should hide." },
+      { type: "Interjection", definition: "A short sound that shows feeling.", arabic: MOCK_PHRASE_ARABIC, example: "Wow, that was loud." },
       { type: "Adverb", definition: "In a sudden way.", arabic: "بشكل مفاجئ" },
       { type: "Noun", definition: "A short cry.", arabic: "صرخة" },
     ];
     r = await openLookup(qs({ word: "wow", raw: "wow", via: "select", sentence: "Wow, look at that." }));
     check("lookup interjection gloss labelled in Arabic", r.box._html.includes('dir="rtl">أداة تعجب</span>') && r.box._html.includes(MOCK_PHRASE_ARABIC), r.box._html);
-    check("simplified page: alt senses absent, no English POS anywhere", !r.box._html.includes("In a sudden way.") && !r.box._html.includes("بشكل مفاجئ") && !r.box._html.includes("A short cry.") && !r.box._html.includes("Example should hide") && !/>noun<|>verb<|>adverb<|>interjection<|>also</i.test(r.box._html), r.box._html);
-    check("simplified page: exactly one gloss element (main)", (r.box._html.match(/class="word-pop-arabic"/g) || []).length === 1, r.box._html);
+    check("fuller card: alt senses render with glosses, main example shows, no English POS in Arabic UI", r.box._html.includes("In a sudden way.") && r.box._html.includes("بشكل مفاجئ") && r.box._html.includes("A short cry.") && r.box._html.includes("Wow, that was loud.") && !/>noun<|>verb<|>adverb<|>interjection</i.test(r.box._html), r.box._html);
+    check("fuller card: exactly one primary gloss element in Translation (alts ride alt rows)", ((r.box._html.split("word-pop-sec-translation")[1] || "").split("word-pop-sec-meaning")[0].match(/class="word-pop-arabic"/g) || []).length === 1, r.box._html);
     VS.autofill.senses = realSenses;
     await new Promise((r2) => setTimeout(r2, 200));
 
@@ -387,7 +404,7 @@ if (typeof VS.openWordPop === "function") {
     ];
     r = await openLookup(qs({ word: "cat", raw: "cat", via: "select" }));
     check("lookup unknown external type omitted from Translation label", r.box._html.includes('dir="ltr">Translation</span></p>') && r.box._html.includes(MOCK_ARABIC) && !r.box._html.includes("Xyzzy"), r.box._html);
-    check("simplified page: unknown/also alt absent, never أخرى/also rendered", !r.box._html.includes("أخرى") && !/>also</.test(r.box._html) && !r.box._html.includes("Another sense entirely."), r.box._html);
+    check("fuller card: unknown type omitted, alt sense listed without gloss", !r.box._html.includes("أخرى") && !/>also</.test(r.box._html) && r.box._html.includes("Another sense entirely."), r.box._html);
     VS.autofill.senses = realSenses;
     await new Promise((r2) => setTimeout(r2, 200));
 
@@ -401,6 +418,13 @@ if (typeof VS.openWordPop === "function") {
       r = await openLookup(qs({ word: "cat", raw: "cat", via: "select" }));
       check("POS value " + type + " -> " + ar, r.box._html.includes('dir="rtl">' + ar + "</span>"), type);
     }
+    // POS follows the interface language (2026-12-19): English UI takes
+    // the English term; the Arabic gloss itself stays (D-019 lookup home).
+    VS.isAr = () => false;
+    VS.autofill.senses = async () => [{ type: "noun", definition: "A small animal.", arabic: MOCK_ARABIC }];
+    r = await openLookup(qs({ word: "cat", raw: "cat", via: "select" }));
+    check("lookup POS follows UI language (EN: Noun, no Arabic term)", r.box._html.includes('lang="en" dir="ltr">Noun</span>') && !r.box._html.includes(">اسم</span>"), r.box._html);
+    VS.isAr = () => true;
     VS.autofill.senses = realSenses;
     await new Promise((r2) => setTimeout(r2, 200));
 

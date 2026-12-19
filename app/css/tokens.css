@@ -269,7 +269,6 @@
   --card-pad: clamp(20px, 4vw, 36px); /* one padding for every study face */
   --narrow-max: 700px;     /* reset, first-run tablet page, empty library */
   --start-panel-max: 560px; /* the first-run panel's measure beside the stage */
-  --word-dialog-max: 760px;
   /* The word page (docs/DESIGN.md → The word page): one measure for the
      page canvas and one for the hero's Arabic column. --word-pad is the
      phone's side padding (the page is full-bleed there); from 600px the

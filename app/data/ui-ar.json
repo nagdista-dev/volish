@@ -2636,5 +2636,10 @@
   "Use {level} level": "استخدم مستوى {level}",
   "Choose a different level": "اختر مستوى آخر",
   "Take it again": "أعده مرة أخرى",
-  "Press 1 to 4 to answer, or 5 for “I don't know.”": "اضغط من 1 إلى 4 للإجابة، أو 5 لاختيار «لا أعرف»."
+  "Press 1 to 4 to answer, or 5 for “I don't know.”": "اضغط من 1 إلى 4 للإجابة، أو 5 لاختيار «لا أعرف».",
+  "Also": "أيضًا",
+  "Other examples": "أمثلة أخرى",
+  "Finding sentences with “{word}”…": "نبحث عن جُمَل فيها «{word}»…",
+  "No more sentences found for “{word}”.": "لا توجد جُمَل أخرى فيها «{word}».",
+  "The sentence library didn't answer. Try again in a moment.": "لم ترد مكتبة الجمل. حاول مرة أخرى بعد لحظة."
 }

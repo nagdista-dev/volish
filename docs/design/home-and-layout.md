@@ -83,7 +83,7 @@ Add words is the door, and the one-line word field (`.add-line`,
   (`--activity-max`) — one task, centred. The study card and its answer bar
   cap at 660px (`--card-max`) so the activity header, the card and the bar
   share one edge. Every other width is a named token in `tokens.css`
-  (`--activity-wide`, `--narrow-max`, `--word-dialog-max`,
+  (`--activity-wide`, `--narrow-max`,
   `--print-max`, `--form-narrow`, `--state-max`); a literal width in a view
   stylesheet is a bug.
 - 4px spacing grid (`--s-1` … `--s-8`).

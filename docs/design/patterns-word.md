@@ -91,16 +91,36 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   hairlines — no nested panel. **Translation** carries the Arabic gloss
   as the primary line (`lang="ar"`, RTL, `--font-arabic` at
   `--arabic-scale`, letter-spacing 0), from the same sense whose
-  definition shows below, so the gloss matches its part of speech; when
+  definition shows below (at `--text-xl` × `--arabic-scale`, the page's
+  one large line), so the gloss matches its part of speech; when
   that sense carries a type the label is POS-aware — the type renders
-  in Arabic ("Translation · اسم"), never as English grammar jargon;
+  in the interface language ("Translation · اسم" in Arabic UI,
+  "Translation · Noun" in English UI; founder decision 2026-12-19 —
+  the gloss itself stays Arabic-primary in both: D-019's lookup home);
   an unmapped type omits the suffix (plain "Translation"). Opening the
-  lookup is the request, so no second tap hides it. **Meaning**
-  follows with the English definition secondary (primary when there
-  is no gloss) — main sense only: alt senses and example aids are
-  not rendered (founder simplification; learning lives in
-  wallet → library); loading and error states sit flat inside Meaning.
-  The page arrives with the shared `.view-enter` lift. One alignment
+  lookup is the request, so no second tap hides it. The sentence the
+  word was tapped in, when one arrived, sits under the headword as
+  **Where you met it**. **Meaning** follows with the English definition
+  secondary (primary when there is no gloss): the main sense's own
+  example when the sense carries one, up to four **Other meanings**
+  (each with its own Arabic gloss when one was found — still this
+  page, still D-019's home), one-word synonyms as links to their own
+  lookups, and lazy Tatoeba **More examples** on tap (the word page's
+  pattern; only the English word is sent, only when tapped). This
+  fuller card reverses the earlier founder simplification (main sense
+  only) at the founder's 2026-12-19 request for a real translation
+  page; learning still lives in wallet → library, and Keep still
+  stores the English word (+ where you met it) only. The definition
+  steps back by colour and weight at
+  `--text-md` when a gloss exists, and rises to `--text-lg` as the
+  primary answer when none does. Loading and error states are not
+  meanings: they render as one label-less message block in the meaning
+  box — English line, Arabic help under it at the same edge, tonal Try
+  again — so no "Meaning" label ever heads a non-meaning (2026-12-19).
+  The page rides the shell's `--content-max` measure like every other
+  screen (its old 760px dialog cap retired the same day; from 1200px
+  the Translation and Meaning zones stand side by side in the full
+  width). The page arrives with the shared `.view-enter` lift. One alignment
   system: every section shares the page's `var(--s-3)` inset, each hairline
   sits `var(--s-3)` from the content above and below, and alignment is
   language-zoned — Translation is an RTL zone (label and gloss
@@ -110,8 +130,8 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   where you met it) only: gloss and definition are lookup display,
   filled later at Add-to-library time.
   When a lookup cannot complete — or no gloss exists — the lookup page
-  shows a short Arabic help line under the simple English message (inside
-  Meaning, box-announced; the success announcer stays silent there).
+  shows a short Arabic help line under the simple English message (in
+  the message block, box-announced; the success announcer stays silent there).
 - Selection is two-step: a persistent bar (`selection-pop.js`, one
   singleton row anchored to the selection — below it on touch, where the
   OS selection toolbar owns the space above, lifted clear of that native

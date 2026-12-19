@@ -390,3 +390,15 @@ accounts Signed out (one attempt via the in-app browser; no credential
 entered). Last verified GSC state stands (2026-12-19: indexed 9, clicks
 1; hub indexing requests queued 2026-12-14 — do not re-request). Recheck
 when the browser account is signed in again (weekly cadence, ~2026-12-21).
+2026-12-19 follow-up (Brave rerun, founder instruction): GSC accessed via
+Brave `browse` tools (signed in) — the signed-out blocker above applies
+only to the in-app browser. Indexed 9 (unchanged); not indexed 6 = ALL
+Arabic URLs (/ar/ hub + all 5 AR guides), "Crawled - currently not
+indexed", last crawled Dec 14, 2026 — i.e. before the Dec-15/16/19 AR
+revisions. URL Inspection (/ar/): discovered via sitemap.xml, referring
+page /en/, Googlebot smartphone, fetch Successful, crawl + indexing
+allowed, self-canonical — no technical blocker; Google deferred the
+Dec-14 crawl. Request indexing clicked twice in-session with no
+confirmation dialog observed (queueing unverified — do not claim it
+landed). Performance (data to Dec 17): clicks 1, impressions 35 (was
+16 on Dec 14), avg position 7.5, top query `volish` (5 impressions).

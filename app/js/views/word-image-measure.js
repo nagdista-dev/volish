@@ -13,7 +13,7 @@
       w: 1080, h: 1080, ratio: "1 / 1", label: "Square", large: false,
       desk: 44, pad: 62,
       headerMark: 36, headerName: 23, headerGap: 11,
-      noteSize: 28, ruleGap: 14, heroGap: 32,
+      noteSize: 31, ruleGap: 14, heroGap: 32,
       wordMax: 142, wordMin: 54, wordLines: 3, wordLh: 1.1,
       accentGap: 12, accentMin: 180, accentMax: 880,
       metaSize: 18, metaGap: 16, ipaSize: 24, metaDot: 8,
@@ -29,7 +29,7 @@
          ever lowers it. The spare paper stays spare. */
       bodyMax: { 1: 1, 2: 1, 3: 1 },
       footerH: 194, stamp: 194, qr: 172,
-      ctaSize: 46, subSize: 20, domainSize: 18,
+      ctaSize: 46, subSize: 20, domainSize: 20,
       ctaGap: 7, subGap: 6, footerTextGap: 32,
       postmark: 46,
     },
@@ -37,7 +37,7 @@
       w: 1080, h: 1920, ratio: "9 / 16", label: "Story", large: true,
       desk: 52, pad: 80,
       headerMark: 46, headerName: 29, headerGap: 13,
-      noteSize: 36, ruleGap: 18, heroGap: 48,
+      noteSize: 40, ruleGap: 18, heroGap: 48,
       wordMax: 250, wordMin: 74, wordLines: 4, wordLh: 1.1,
       accentGap: 16, accentMin: 280, accentMax: 960,
       metaSize: 23, metaGap: 20, ipaSize: 31, metaDot: 10,
@@ -58,7 +58,7 @@
          inset is already ~10% on every side. */
       footLift: 76,
       footerH: 290, stamp: 290, qr: 232,
-      ctaSize: 60, subSize: 24, domainSize: 21,
+      ctaSize: 60, subSize: 24, domainSize: 23,
       ctaGap: 9, subGap: 8, footerTextGap: 48,
       postmark: 68,
     },
@@ -544,8 +544,18 @@
     const single = !/\s/.test(mainText) && Array.from(mainText).length <= 5;
     const mainSize = single ? size * 1.25 : size;
     const altSize = altText ? Math.round(size * 0.8) : 0;
+    /* Further translations join with the Arabic comma, whatever
+       separator the stored gloss used (round 4): a spaced dash
+       further along the gloss becomes one, never printed as a dash.
+       The painter adds the comma after the main meaning (draw.js),
+       so its width is reserved here. */
+    if (altText) {
+      altText = altText.replace(/\s[-\u2013\u2014]\s/g, " " + String.fromCharCode(0x060c) + " ");
+    }
+    const commaW = altText ? Math.round(mainSize * 0.3) : 0;
 
-    const measureBlock = (t, sz, linesMax) => {
+    const measureBlock = (t, sz, linesMax, blockMaxW) => {
+      const limit = blockMaxW || maxW;
       const font = `400 ${sz}px ${FACE.arabic}`;
       ctx.save();
       ctx.direction = "rtl";
@@ -553,9 +563,9 @@
       ctx.font = font;
       ctx.letterSpacing = "0px";
       ctx.wordSpacing = "0px";
-      const raw = wrap(ctx, t, maxW);
+      const raw = wrap(ctx, t, limit);
       const w = raw.reduce((m, l) => Math.max(m, ctx.measureText(l).width), 0);
-      const cut = clampArabic(ctx, raw, linesMax, maxW);
+      const cut = clampArabic(ctx, raw, linesMax, limit);
       /* One line needs no second-line leading: a tighter box keeps
          the ascenders clear of the line above without buying height
          nothing uses. */
@@ -568,7 +578,7 @@
       };
     };
 
-    const main = measureBlock(mainText, mainSize, maxLines);
+    const main = measureBlock(mainText, mainSize, maxLines, altText ? maxW - commaW : maxW);
     const alt = altText ? measureBlock(altText, altSize, 1) : null;
     const altGap = alt ? Math.round(mainSize * 0.3) : 0;
     /* Beside the main line when both fit on one: the smaller setting
@@ -578,9 +588,9 @@
     let altOffset = 0;
     if (alt && main.lines.length === 1 && alt.lines.length === 1) {
       const gapX = Math.round(mainSize * 0.35);
-      if (main.w + gapX + alt.w <= maxW) {
+      if (main.w + commaW + gapX + alt.w <= maxW) {
         altInline = true;
-        altOffset = main.w + gapX;
+        altOffset = main.w + commaW + gapX;
       }
     }
     return {

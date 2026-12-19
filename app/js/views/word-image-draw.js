@@ -6,6 +6,10 @@
 (function () {
   "use strict";
   const { html, icon } = VS;
+  /* The Arabic comma by code point (an Arabic-script literal in app
+     JS would trip the R2 gate): the separator printed between the
+     main Arabic meaning and any further translations. */
+  const AR_COMMA = String.fromCharCode(0x060c);
 
   /* ── Drawing ───────────────────────────────────────────────────── */
 
@@ -565,9 +569,9 @@
       );
     } else {
       drawMarker(
-        ctx, box.x - word.size * 0.04,
+        ctx, box.x - word.size * 0.02,
         lineTop + word.baseline - word.size * 0.365,
-        Math.min(F.accentMax, lastW + word.size * 0.08),
+        Math.min(F.accentMax, lastW + word.size * 0.065),
         word.size * 0.46,
         C.accent, 17, false, C.accentName === "ink",
       );
@@ -604,7 +608,13 @@
       ctx.direction = "rtl";
       ctx.textAlign = "right";
       ctx.textBaseline = "alphabetic";
-      a.lines.forEach((line, i) => ctx.fillText(line, box.right, h.arabicTextTop + a.baseline + i * a.lh));
+      /* The main meaning carries the Arabic comma when more
+         translations follow — beside them on its line, or at the end
+         of its last line when they stack below. */
+      a.lines.forEach((line, i) => ctx.fillText(
+        a.altLines && i === a.lines.length - 1 ? line + AR_COMMA : line,
+        box.right, h.arabicTextTop + a.baseline + i * a.lh,
+      ));
       /* Secondary translations follow smaller and lighter: beside the
          main line on its baseline when they fit, under it when not. */
       if (a.altLines) {
@@ -811,18 +821,21 @@
      QR module. */
   function drawStampArrow(ctx, C, f) {
     const { pmX, pmY, pmR, sx, sy } = f;
-    const x0 = pmX - pmR * 0.3;
-    const y0 = pmY - pmR * 1.18;
+    /* Starts on the postmark's own ring, so the stroke visibly comes
+       from the seal; drawn dark and thick enough to survive being
+       seen at 300px wide. */
+    const x0 = pmX + pmR * 0.5;
+    const y0 = pmY - pmR * 0.85;
     const x1 = sx + pmR * 0.9;
     const y1 = sy + pmR * 0.34;
-    const cx = (x0 + x1) / 2 - pmR * 0.15;
-    const cy = Math.min(y0, y1) - pmR * 0.5;
+    const cx = (x0 + x1) / 2 - pmR * 0.1;
+    const cy = Math.min(y0, y1) - pmR * 0.45;
     ctx.save();
-    ctx.globalAlpha = C.night ? 0.75 : 0.8;
-    ctx.strokeStyle = C.ink2;
+    ctx.globalAlpha = C.night ? 0.8 : 0.88;
+    ctx.strokeStyle = C.ink;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.lineWidth = Math.max(2.2, pmR * 0.055);
+    ctx.lineWidth = Math.max(3.2, pmR * 0.09);
     ctx.beginPath();
     ctx.moveTo(x0, y0);
     ctx.quadraticCurveTo(cx, cy, x1, y1);

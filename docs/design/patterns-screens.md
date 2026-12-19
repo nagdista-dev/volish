@@ -46,12 +46,13 @@ their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
   Square or story, Daylight or Lamplight, editorial typography, branding,
   and a QR that opens the whole entry ready to add. Canvas faces are
   Fraunces Bold 700 (the headword: single word tracked −2%, phrases
-  −1% with .15em word spacing — the 2026-12-19 serif hero; see
-  DECISIONS), Atkinson Hyperlegible Next
-  (sense, labels, meaning, example, display and postmark), Aref Ruqaa
-  (the learner's Arabic meaning: the first translation full-size, any
-  rest smaller and lighter beside it or below it, joined by the
-  Arabic comma whatever separator the stored gloss used; a lone
+  −1% with word spacing by phrase length (0.08em / 0.12em) — the
+  2026-12-19 serif hero; see DECISIONS), Atkinson Hyperlegible Next
+  (sense, labels, meaning, example, display and postmark), Amiri Bold
+  (the learner's Arabic meaning: the first translation Bold
+  full-size, any rest Regular smaller and lighter beside it or below
+  it, joined by the Arabic comma whatever separator the stored gloss
+  used; Aref Ruqaa hand only for glosses of one or two words, a lone
   short word set ×1.25),
   IBM Plex Sans Arabic (Arabic inside an
   English field), Newsreader italic (the example, set as a quotation
@@ -63,7 +64,7 @@ their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
   format, and the example surrenders lines (never drops out whole)
   before the body would ever reach the closing; spare paper
   stays spare (a story sticker's room). The story's closing (stamp,
-  postmark, lines) lifts 76px off the sheet's bottom edge so platform
+  postmark, lines) lifts 104px off the sheet's bottom edge so platform
   caption bars cannot cover it, the QR stamp is sized to stay
   scannable downsized on a phone, and the sienna postmark (tilted
   −8°) overlaps the stamp's edge so seal and code read as one thing
@@ -75,7 +76,8 @@ their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
   (manual line breaks kept), marked line by line like the headword
   when the writer wants the marker; an optional source line sits
   under it smaller and lighter; the writer's Arabic translation
-  follows smaller still (Aref Ruqaa, same main/rest hierarchy); the
+  follows smaller still (Playpen Sans Arabic, same main/rest
+  hierarchy); the
   writer's signature — their name or username — signs the foot of
   the sheet in dark tilted handwriting with a flourish stroke, and
   the header corner keeps "a word for you" only when no signature

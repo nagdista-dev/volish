@@ -130,9 +130,14 @@
      will actually shape. */
   function arabicReady(data) {
     if (!data || !data.arabic) return Promise.resolve();
-    return document.fonts
-      .load("400 100px 'Aref Ruqaa'", data.arabic)
-      .catch(() => null);
+    /* Amiri carries most glosses now (main meaning bold, the rest
+       regular); Ruqaa still loads for the one-to-two-word gloss it
+       sets by hand. Both are loaded for the learner's own text. */
+    return Promise.all([
+      document.fonts.load("400 100px 'Aref Ruqaa'", data.arabic).catch(() => null),
+      document.fonts.load("700 100px 'Amiri'", data.arabic).catch(() => null),
+      document.fonts.load("400 100px 'Amiri'", data.arabic).catch(() => null),
+    ]);
   }
 
   async function prepare() {
@@ -459,11 +464,23 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
+  /* A phrase whose IPA covers only its first word is a content
+     error worth flagging before the sheet leaves: warn, never block. */
+  function warnShortIpa() {
+    if (!s || !s.data) return;
+    const words = String(s.data.word || "").trim().split(/\s+/).filter(Boolean);
+    const ipa = String(s.data.ipa || "").replace(/^[/\[]|[/\]]+$/g, "").trim().split(/\s+/).filter(Boolean);
+    if (words.length >= 2 && ipa.length && ipa.length < words.length) {
+      VS.toast(VS.t("The pronunciation looks shorter than the phrase — check the IPA field."));
+    }
+  }
+
   async function download() {
     if (!s || !s.ready || !s.link) {
       VS.toast(VS.t("Still writing the note — one moment."));
       return;
     }
+    warnShortIpa();
     const cached = !!(exportBlob && exportKey === currentKey());
     if (!cached) {
       showVeil();
@@ -494,6 +511,7 @@
       VS.toast(VS.t("Still writing the note — one moment."));
       return;
     }
+    warnShortIpa();
     const cached = !!(exportBlob && exportKey === currentKey());
     if (!cached) {
       showVeil();

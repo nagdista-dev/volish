@@ -101,7 +101,11 @@
       document.fonts.load("400 100px 'Atkinson Hyperlegible Next'", "volish.nagdista.com"),
     ];
     if (data.arabic) {
-      loads.push(document.fonts.load("400 100px 'Aref Ruqaa'", data.arabic.slice(0, 120)));
+      loads.push(document.fonts.load("600 100px 'Playpen Sans Arabic'", data.arabic.slice(0, 120)));
+      loads.push(document.fonts.load("400 100px 'Playpen Sans Arabic'", data.arabic.slice(0, 120)));
+    }
+    if (data.signature) {
+      loads.push(document.fonts.load("600 100px 'IBM Plex Sans Arabic'", data.signature.slice(0, 40)));
     }
     return Promise.all(loads.map((p) => p.catch(() => null)));
   }

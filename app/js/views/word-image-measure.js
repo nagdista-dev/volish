@@ -18,13 +18,16 @@
       accentGap: 12, accentMin: 180, accentMax: 880,
       metaSize: 18, metaGap: 16, ipaSize: 24, metaDot: 8,
       levelSize: 18, levelW: 64, levelH: 42,
-      senseSize: 40, senseLh: 1.3, senseLines: 2, senseGap: 12,
+      senseSize: 40, senseLh: 1.3, senseLines: 2, senseGap: 14,
       arabicSize: 54, arabicLh: 1.8, arabicLines: 2, arabicGap: 16,
       heroBodyGap: 34,
       /* Quote image (#/quote): the sentence is handwriting, sized by
          fit (largest setting whose lines fit the band), the Arabic
-         translation smaller beneath it. */
+         translation smaller beneath it. quoteMark/quoteName are the
+         quote sheet's larger header lockup (paintQuote applies
+         them; the word card keeps headerMark/headerName). */
       quoteMax: 106, quoteMin: 46, quoteLines: 6, quoteArabicSize: 48, quoteGap: 36,
+      quoteMark: 50, quoteName: 32,
       defSize: 40, defLines: 4, defLh: 1.4, defLabelSize: 22,
       exSize: 36, exLines: 3, exLh: 1.4, exLabelSize: 22, exQuote: 46,
       bodyGapDef: 22, bodyScaleMin: 0.62,
@@ -39,29 +42,30 @@
     },
     story: {
       w: 1080, h: 1920, ratio: "9 / 16", label: "Story", large: true,
-      desk: 52, pad: 80,
+      desk: 52, pad: 100,
       headerMark: 46, headerName: 29, headerGap: 13,
       noteSize: 40, ruleGap: 18, heroGap: 48,
       wordMax: 250, wordMin: 74, wordLines: 4, wordLh: 1.1,
       accentGap: 16, accentMin: 280, accentMax: 960,
       metaSize: 23, metaGap: 20, ipaSize: 31, metaDot: 10,
       levelSize: 22, levelW: 76, levelH: 50,
-      senseSize: 60, senseLh: 1.26, senseLines: 2, senseGap: 14,
+      senseSize: 60, senseLh: 1.26, senseLines: 2, senseGap: 16,
       arabicSize: 80, arabicLh: 1.8, arabicLines: 3, arabicGap: 22,
       heroBodyGap: 42,
       quoteMax: 150, quoteMin: 62, quoteLines: 9, quoteArabicSize: 68, quoteGap: 48,
+      quoteMark: 64, quoteName: 40,
       defSize: 52, defLines: 6, defLh: 1.4, defLabelSize: 28,
       exSize: 48, exLines: 4, exLh: 1.4, exLabelSize: 28, exQuote: 58,
       bodyGapDef: 34, bodyScaleMin: 0.64,
       /* Fixed body size, as on Square (2026-12-19 round 2): the story
          no longer grows its text to fill the page. */
       bodyMax: { 1: 1, 2: 1, 3: 1 },
-      /* The story's closing sits 76px above the content edge: TikTok and
+      /* The story's closing sits 104px above the content edge: TikTok and
          Reels lay their caption bar over the bottom of a 9:16 frame, so
          the stamp, postmark and closing lines keep a ~10% bottom margin
          instead of riding the sheet's edge. Square keeps the edge: its
          inset is already ~10% on every side. */
-      footLift: 76,
+      footLift: 104,
       footerH: 290, stamp: 290, qr: 232,
       ctaSize: 60, subSize: 24, domainSize: 23,
       ctaGap: 9, subGap: 8, footerTextGap: 48,
@@ -160,7 +164,10 @@
     body: "'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif",
     quote: "'Newsreader', 'Noto Serif', Georgia, serif",
     hand: "'Caveat', 'Instrument Serif', 'Noto Serif', cursive",
-    arabic: "'Aref Ruqaa', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif",
+    arabic: "'Amiri', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, serif",
+    arabicHand: "'Aref Ruqaa', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif",
+    quoteArabic: "'Playpen Sans Arabic', 'Aref Ruqaa', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif",
+    quoteHand: "'Caveat', 'IBM Plex Sans Arabic', 'Instrument Serif', 'Noto Serif', cursive",
     arabicReading: "'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif",
     label: "'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif",
     ipa: "'Noto Serif', 'Doulos SIL', Georgia, serif",
@@ -170,23 +177,28 @@
 
   const headFont = (size) => `700 ${size}px ${FACE.head}`;
 
-  /* Headword spacing, canvas only (2026-12-19 round 2): a single
+  /* Headword spacing, canvas only (2026-12-19 rounds 2/11): a single
      word is tracked −2% so the large serif reads as one held word;
-     a phrase is tracked only −1% and gains .15em of word spacing, so
-     its words stay visibly separate ("address a god" never collapses
-     to one blob) while the phrase still holds together. This is the
+     a phrase is tracked only −1% and gains word spacing by length
+     (0.08em for two words, 0.12em for three or more), so its words
+     stay visibly separate ("address a god" never collapses to one
+     blob) while the phrase still holds together. This is the
      exported artifact's display exception — the app UI keeps the
      no-negative-tracking rule (docs/design/tokens-and-type.md) — and
      measurement and painting share this one function. */
   const HEAD_TRACK_SINGLE = -0.02;
   const HEAD_TRACK_PHRASE = -0.01;
-  const HEAD_WORD_SPACING = 0.15;
   function headSpacing(text, size) {
     const words = String(text || "").trim().split(/\s+/).filter(Boolean).length;
-    const phrase = words >= 2;
+    const trackEm = words >= 2 ? HEAD_TRACK_PHRASE : HEAD_TRACK_SINGLE;
+    /* Word spacing by phrase length: a two-word phrase needs only a
+       breath more air (0.08em); longer phrases open to 0.12em so
+       they never read as one word — without going so wide the
+       phrase falls apart. */
+    const wsEm = words >= 3 ? 0.12 : words === 2 ? 0.08 : 0;
     return {
-      track: px((phrase ? HEAD_TRACK_PHRASE : HEAD_TRACK_SINGLE) * size),
-      wordSpacing: phrase ? px(HEAD_WORD_SPACING * size) : 0,
+      track: px(trackEm * size),
+      wordSpacing: px(wsEm * size),
     };
   }
 
@@ -504,9 +516,10 @@
   }
 
   /* The learner's Arabic meaning is its own block, never a Latin field
-     that happens to carry Arabic: forced RTL, Aref Ruqaa 400,
-     letter-spacing 0, and 1.8 leading so its long ascenders, dots,
-     maddas and harakat never touch the line above.
+     that happens to carry Arabic: forced RTL, letter-spacing 0
+     always (tracking breaks the joining), and 1.8 leading so its
+     long ascenders, dots, maddas and harakat never touch the line
+     above. Faces per round 11 below.
      Round 2 (2026-12-19): when the gloss carries more than one
      translation, the first is the main meaning at full size and the
      rest follow smaller and lighter, so the eye lands on one Arabic
@@ -516,7 +529,7 @@
      when it must. A lone short word (no spaces, at most five
      letters) is set a quarter again as large: one small word should
      not whisper under a large English headword. */
-  function measureArabic(ctx, text, maxW, size, lh, maxLines) {
+  function measureArabic(ctx, text, maxW, size, lh, maxLines, opts) {
     if (!text) return null;
     const rawText = String(text).trim();
     /* The Arabic comma by code point: an escape or a literal here
@@ -559,9 +572,26 @@
     }
     const commaW = altText ? Math.round(mainSize * 0.3) : 0;
 
-    const measureBlock = (t, sz, linesMax, blockMaxW) => {
+    /* Faces (round 11): the word card's main meaning is Amiri Bold
+       (Naskh: dictionary-clear even downsized, and it carries
+       tanwin without crowding), falling back to Ruqaa only for a
+       gloss of one or two words, where its hand character matters
+       more than its cramped joins. The quote sheet passes its own
+       face (Playpen Sans Arabic) and weights. Arabic is never
+       letter-tracked here — that is what breaks its joining. */
+    const mainWords = mainText.split(/\s+/).filter(Boolean).length;
+    const face = (opts && opts.face) || (mainWords <= 2 ? FACE.arabicHand : FACE.arabic);
+    const mainWeight = (opts && opts.mainWeight != null) ? opts.mainWeight : (face === FACE.arabicHand ? 400 : 700);
+    const altWeight = (opts && opts.altWeight != null) ? opts.altWeight : 400;
+    const singleLh = (opts && opts.singleLh != null) ? opts.singleLh : (face === FACE.arabic ? 1.5 : 1.35);
+    /* At most two translations share a line: with three or more the
+       rest stack under the main meaning instead of riding beside it. */
+    const manyAlt = !!altText && (altText.includes(",") || altText.includes(String.fromCharCode(0x060c)));
+    const altLinesMax = manyAlt ? 2 : 1;
+
+    const measureBlock = (t, sz, linesMax, blockMaxW, weight) => {
       const limit = blockMaxW || maxW;
-      const font = `400 ${sz}px ${FACE.arabic}`;
+      const font = `${weight} ${sz}px ${face}`;
       ctx.save();
       ctx.direction = "rtl";
       ctx.textAlign = "right";
@@ -574,7 +604,7 @@
       /* One line needs no second-line leading: a tighter box keeps
          the ascenders clear of the line above without buying height
          nothing uses. */
-      const lhPx = sz * (raw.length === 1 ? 1.35 : lh);
+      const lhPx = sz * (raw.length === 1 ? singleLh : lh);
       const base = baseline(ctx, sz, lhPx, raw[0] || t);
       ctx.restore();
       return {
@@ -583,15 +613,15 @@
       };
     };
 
-    const main = measureBlock(mainText, mainSize, maxLines, altText ? maxW - commaW : maxW);
-    const alt = altText ? measureBlock(altText, altSize, 1) : null;
+    const main = measureBlock(mainText, mainSize, maxLines, altText ? maxW - commaW : maxW, mainWeight);
+    const alt = altText ? measureBlock(altText, altSize, altLinesMax, maxW, altWeight) : null;
     const altGap = alt ? Math.round(mainSize * 0.3) : 0;
     /* Beside the main line when both fit on one: the smaller setting
        shares the main baseline, to its left (RTL order preserved),
        and costs the sheet no height at all. */
     let altInline = false;
     let altOffset = 0;
-    if (alt && main.lines.length === 1 && alt.lines.length === 1) {
+    if (alt && !manyAlt && main.lines.length === 1 && alt.lines.length === 1) {
       const gapX = Math.round(mainSize * 0.35);
       if (main.w + commaW + gapX + alt.w <= maxW) {
         altInline = true;
@@ -942,17 +972,19 @@
     const topBand = header.heroY;
     const bottomBand = footer.top - (F.large ? 40 : 28);
     const arabic = data.arabic
-      ? measureArabic(ctx, data.arabic, box.w, F.quoteArabicSize, F.arabicLh, F.arabicLines)
+      ? measureArabic(ctx, data.arabic, box.w, F.quoteArabicSize, F.arabicLh, F.arabicLines, {
+        face: FACE.quoteArabic, mainWeight: 600, altWeight: 400, singleLh: 1.35,
+      })
       : null;
     /* Manual line breaks survive (a verse, a lyric, a sentence the
        writer broke where it breathes); the rest wraps as needed. */
     const sentence = String(data.sentence || "").replace(/\r\n?/g, "\n").trim();
     const sourceText = clip(data.source, 80);
-    const srcGap = Math.round(F.quoteGap * 0.55);
+    const srcGap = Math.round(F.quoteGap * 0.72);
     const srcHFor = (size) => (sourceText ? srcGap + Math.round(size * 0.52) * 1.3 : 0);
 
     const trySize = (size) => {
-      const font = `600 ${size}px ${FACE.hand}`;
+      const font = `600 ${size}px ${FACE.quoteHand}`;
       ctx.font = font;
       ctx.letterSpacing = "0px";
       ctx.wordSpacing = "0px";
@@ -963,7 +995,7 @@
           else rawLines.push(...wrap(ctx, seg.trim(), box.w));
         });
       }
-      const lh = size * 1.42;
+      const lh = size * 1.34;
       const widths = rawLines.map((l) => ctx.measureText(l).width);
       const sample = rawLines.find((l) => l.trim()) || sentence || "Hxgy";
       return {
@@ -999,7 +1031,7 @@
     if (sourceText) {
       const srcSize = Math.max(24, Math.round(chosen.size * 0.52));
       const srcLh = srcSize * 1.3;
-      const srcFont = `500 ${srcSize}px ${FACE.hand}`;
+      const srcFont = `500 ${srcSize}px ${FACE.quoteHand}`;
       ctx.font = srcFont;
       ctx.letterSpacing = "0px";
       ctx.wordSpacing = "0px";
@@ -1019,7 +1051,7 @@
     if (sigText) {
       let sigSize = F.large ? 84 : 58;
       const availW = Math.max(120, footer.pmX - footer.pmR - 24 - box.x);
-      const sigFontFor = (sz) => `600 ${sz}px ${FACE.hand}`;
+      const sigFontFor = (sz) => `600 ${sz}px ${FACE.quoteHand}`;
       ctx.font = sigFontFor(sigSize);
       ctx.letterSpacing = "0px";
       ctx.wordSpacing = "0px";
@@ -1035,12 +1067,16 @@
       };
     }
 
-    const arabicGap = Math.round(F.quoteGap * 0.7);
+    const arabicGap = F.quoteGap;
     const total = chosen.h
       + (source ? srcGap + source.h : 0)
       + (arabic ? (source ? arabicGap : F.quoteGap) + arabic.h : 0);
     const free = Math.max(0, bottomBand - topBand - total);
-    const startY = topBand + free * 0.38;
+    /* With an Arabic translation the block sits high (the eye lands
+       on the sentence first); with none, the sentence alone centers
+       between header and signature instead of stranding a void. */
+    const frac = arabic ? 0.38 : source ? 0.44 : 0.5;
+    const startY = topBand + free * frac;
     const sourceY = source ? startY + chosen.h + srcGap : 0;
     const arabicY = arabic
       ? startY + chosen.h + (source ? srcGap + source.h + arabicGap : F.quoteGap)

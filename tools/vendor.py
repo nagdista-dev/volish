@@ -40,6 +40,8 @@ GOOGLE = ("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:w
           "&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400"
           "&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700"
           "&family=Fraunces:opsz,wght@9..144,700"
+          "&family=Amiri:wght@400;700"
+          "&family=Playpen+Sans+Arabic:wght@400;600;700"
           "&family=Instrument+Serif:ital@0;1&display=swap")
 PDF_LIB = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
 QR_LIBS = {
@@ -55,6 +57,8 @@ SUBSETS_BY_FAMILY: dict[str, set[str]] = {
     "Caveat": {"latin", "latin-ext"},
     "Newsreader": {"latin", "latin-ext"},
     "Fraunces": {"latin", "latin-ext"},
+    "Amiri": {"arabic", "latin", "latin-ext"},
+    "Playpen Sans Arabic": {"arabic", "latin", "latin-ext"},
     "Instrument Serif": {"latin", "latin-ext"},
     "IBM Plex Sans Arabic": {"arabic"},
     "Aref Ruqaa": {"arabic"},

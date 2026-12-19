@@ -756,25 +756,6 @@
     drawQr(ctx, link, x + (s - qr) / 2, y + (s - qr) / 2, qr, C);
   }
 
-  function arcText(ctx, text, radius, center, size) {
-    const chars = Array.from(text);
-    const gap = size * 0.14;
-    const widths = chars.map((ch) => ctx.measureText(ch).width + gap);
-    const total = widths.reduce((n, w) => n + w, 0);
-    let angle = center - total / (2 * radius);
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    chars.forEach((ch, i) => {
-      angle += widths[i] / (2 * radius);
-      ctx.save();
-      ctx.rotate(angle);
-      ctx.translate(0, -radius);
-      ctx.fillText(ch, 0, 0);
-      ctx.restore();
-      angle += widths[i] / (2 * radius);
-    });
-  }
-
   /* A rubber postmark, set by hand a little off the square: the ring
      names what the card is for, the middle carries the day it was
      sent. It gives the stamp a partner and the footer a date. */
@@ -803,10 +784,6 @@
     ctx.stroke();
     ctx.globalAlpha = 1;
 
-    ctx.font = `600 ${Math.round(r * 0.16)}px ${VS.wordImageLayout.FACE.mark}`;
-    ctx.letterSpacing = `${VS.wordImageLayout.px(r * 0.01)}px`;
-    arcText(ctx, "VOLISH", r * 0.90, -Math.PI / 2, r * 0.16);
-
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = `600 ${Math.round(r * 0.34)}px ${VS.wordImageLayout.FACE.mark}`;
@@ -818,10 +795,13 @@
     ctx.letterSpacing = `${VS.wordImageLayout.px(0.08 * r * 0.24)}px`;
     ctx.fillText(year, 0, r * 0.26);
 
-    ctx.globalAlpha = 0.82;
-    ctx.font = `600 ${Math.round(r * 0.115)}px ${VS.wordImageLayout.FACE.mark}`;
-    ctx.letterSpacing = `${VS.wordImageLayout.px(0.1 * r * 0.115)}px`;
-    ctx.fillText("PASS IT ON", 0, r * 0.52);
+    /* The name sits in the middle of the stamp, large enough to read
+       at feed size — the arc lettering and "PASS IT ON" it replaced
+       vanished below 600px. */
+    ctx.globalAlpha = 0.88;
+    ctx.font = `600 ${Math.round(r * 0.2)}px ${VS.wordImageLayout.FACE.mark}`;
+    ctx.letterSpacing = `${VS.wordImageLayout.px(0.12 * r * 0.2)}px`;
+    ctx.fillText("VOLISH", 0, r * 0.56);
 
     ctx.globalAlpha = 1;
     ctx.letterSpacing = "0px";
@@ -988,6 +968,11 @@
   function paintQuote(canvas, data, format, theme, accent, scale) {
     const base = VS.wordImageLayout.FORMATS[format] || VS.wordImageLayout.FORMATS.square;
     const F = Object.assign({}, base, { scale: scale || 1 });
+    /* The quote sheet's header lockup is larger than the word card's:
+     * on a shared sheet the mark is the marketing channel, so it
+     * earns ~40% more width (quoteMark/quoteName in FORMATS). */
+    if (base.quoteMark) F.headerMark = base.quoteMark;
+    if (base.quoteName) F.headerName = base.quoteName;
     const C = VS.wordImageLayout.themeColors(theme, accent);
     canvas.width = Math.round(F.w * F.scale);
     canvas.height = Math.round(F.h * F.scale);

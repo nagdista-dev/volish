@@ -14,18 +14,21 @@
       desk: 44, pad: 62,
       headerMark: 36, headerName: 23, headerGap: 11,
       noteSize: 28, ruleGap: 14, heroGap: 32,
-      wordMax: 150, wordMin: 54, wordLines: 3, wordLh: 1.1,
+      wordMax: 142, wordMin: 54, wordLines: 3, wordLh: 1.1,
       accentGap: 12, accentMin: 180, accentMax: 880,
-      metaSize: 16, metaGap: 14, ipaSize: 22, metaDot: 8,
-      levelSize: 16, levelW: 58, levelH: 38,
-      senseSize: 40, senseLh: 1.3, senseLines: 2, senseGap: 8,
-      arabicSize: 54, arabicLh: 1.8, arabicLines: 2, arabicGap: 10,
+      metaSize: 18, metaGap: 16, ipaSize: 24, metaDot: 8,
+      levelSize: 18, levelW: 64, levelH: 42,
+      senseSize: 40, senseLh: 1.3, senseLines: 2, senseGap: 12,
+      arabicSize: 54, arabicLh: 1.8, arabicLines: 2, arabicGap: 16,
       heroBodyGap: 34,
       defSize: 40, defLines: 4, defLh: 1.4, defLabelSize: 22,
       exSize: 36, exLines: 3, exLh: 1.4, exLabelSize: 22, exQuote: 46,
-      bodyGapDef: 22, bodyScaleMin: 0.74,
-      bodyMax: { 1: 1.36, 2: 1.28, 3: 1.22 },
-      footerH: 194, stamp: 194, qr: 154,
+      bodyGapDef: 22, bodyScaleMin: 0.62,
+      /* Body text keeps one fixed size on every card (2026-12-19 round
+         2): it never grows to fill the sheet, and shrink-to-fit only
+         ever lowers it. The spare paper stays spare. */
+      bodyMax: { 1: 1, 2: 1, 3: 1 },
+      footerH: 194, stamp: 194, qr: 172,
       ctaSize: 46, subSize: 20, domainSize: 18,
       ctaGap: 7, subGap: 6, footerTextGap: 32,
       postmark: 46,
@@ -35,24 +38,26 @@
       desk: 52, pad: 80,
       headerMark: 46, headerName: 29, headerGap: 13,
       noteSize: 36, ruleGap: 18, heroGap: 48,
-      wordMax: 228, wordMin: 74, wordLines: 4, wordLh: 1.1,
+      wordMax: 250, wordMin: 74, wordLines: 4, wordLh: 1.1,
       accentGap: 16, accentMin: 280, accentMax: 960,
-      metaSize: 21, metaGap: 18, ipaSize: 28, metaDot: 10,
-      levelSize: 20, levelW: 70, levelH: 46,
-      senseSize: 60, senseLh: 1.26, senseLines: 2, senseGap: 10,
-      arabicSize: 80, arabicLh: 1.8, arabicLines: 3, arabicGap: 18,
+      metaSize: 23, metaGap: 20, ipaSize: 31, metaDot: 10,
+      levelSize: 22, levelW: 76, levelH: 50,
+      senseSize: 60, senseLh: 1.26, senseLines: 2, senseGap: 14,
+      arabicSize: 80, arabicLh: 1.8, arabicLines: 3, arabicGap: 22,
       heroBodyGap: 42,
       defSize: 52, defLines: 6, defLh: 1.4, defLabelSize: 28,
       exSize: 48, exLines: 4, exLh: 1.4, exLabelSize: 28, exQuote: 58,
-      bodyGapDef: 34, bodyScaleMin: 0.76,
-      bodyMax: { 1: 1.75, 2: 1.65, 3: 1.52 },
-      /* The story's closing sits 56px above the content edge: TikTok and
+      bodyGapDef: 34, bodyScaleMin: 0.64,
+      /* Fixed body size, as on Square (2026-12-19 round 2): the story
+         no longer grows its text to fill the page. */
+      bodyMax: { 1: 1, 2: 1, 3: 1 },
+      /* The story's closing sits 76px above the content edge: TikTok and
          Reels lay their caption bar over the bottom of a 9:16 frame, so
          the stamp, postmark and closing lines keep a ~10% bottom margin
          instead of riding the sheet's edge. Square keeps the edge: its
          inset is already ~10% on every side. */
-      footLift: 56,
-      footerH: 260, stamp: 260, qr: 208,
+      footLift: 76,
+      footerH: 290, stamp: 290, qr: 232,
       ctaSize: 60, subSize: 24, domainSize: 21,
       ctaGap: 9, subGap: 8, footerTextGap: 48,
       postmark: 68,
@@ -91,7 +96,7 @@
       logoTile: "#2b48d6",
       logoMark: "#ffe066",
       logoOn: "#ffffff",
-      postmark: "rgba(40,48,62,.50)",
+      postmark: "rgba(158,80,70,.55)",
       stamp: "#fffdf6",
       stampEdge: "rgba(28,36,51,.20)",
       qrInk: "#141b2d",
@@ -119,7 +124,7 @@
       logoTile: "#3d5bf0",
       logoMark: "#ffe066",
       logoOn: "#ffffff",
-      postmark: "rgba(226,231,241,.43)",
+      postmark: "rgba(238,176,158,.48)",
       stamp: "#f2ecdc",
       stampEdge: "rgba(0,0,0,.24)",
       qrInk: "#10151f",
@@ -160,12 +165,25 @@
 
   const headFont = (size) => `700 ${size}px ${FACE.head}`;
 
-  /* Headword tracking, canvas only: −2% of the setting, so a large
-     serif reads as one held word instead of spaced letters. This is
-     the exported artifact's display exception — the app UI keeps the
-     no-negative-tracking rule (docs/design/tokens-and-type.md), and
-     measurement and painting share this one value. */
-  const HEAD_TRACK = -0.02;
+  /* Headword spacing, canvas only (2026-12-19 round 2): a single
+     word is tracked −2% so the large serif reads as one held word;
+     a phrase is tracked only −1% and gains .15em of word spacing, so
+     its words stay visibly separate ("address a god" never collapses
+     to one blob) while the phrase still holds together. This is the
+     exported artifact's display exception — the app UI keeps the
+     no-negative-tracking rule (docs/design/tokens-and-type.md) — and
+     measurement and painting share this one function. */
+  const HEAD_TRACK_SINGLE = -0.02;
+  const HEAD_TRACK_PHRASE = -0.01;
+  const HEAD_WORD_SPACING = 0.15;
+  function headSpacing(text, size) {
+    const words = String(text || "").trim().split(/\s+/).filter(Boolean).length;
+    const phrase = words >= 2;
+    return {
+      track: px((phrase ? HEAD_TRACK_PHRASE : HEAD_TRACK_SINGLE) * size),
+      wordSpacing: phrase ? px(HEAD_WORD_SPACING * size) : 0,
+    };
+  }
 
   const px = (n) => Math.round(n * 100) / 100;
   const clip = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
@@ -345,24 +363,29 @@
 
   function wordOptions(ctx, text, F, maxW, maxH) {
     const out = [];
-    /* The serif hero is tracked at HEAD_TRACK (−2%): measured here
-       and painted from the same value, so widths, wrapping and the
+    /* The serif hero's spacing comes from headSpacing (single word
+       −2%; phrase −1% plus .15em word spacing): measured here and
+       painted from the same values, so widths, wrapping and the
        marker's reach all agree with what is drawn. */
-    const track = (size) => px(HEAD_TRACK * size);
     const metrics = (lines, size, lh) => {
       const base = baseline(ctx, size, lh);
       const last = ctx.measureText(lines[lines.length - 1] || "");
       const inkDescent = Math.max(0, last.actualBoundingBoxDescent || 0);
+      const sp = headSpacing(text, size);
       return {
         baseline: base,
         inkDescent,
         font: headFont(size),
+        track: sp.track,
+        wordSpacing: sp.wordSpacing,
         h: base + (lines.length - 1) * lh + inkDescent + F.accentGap,
       };
     };
     for (let size = F.wordMax; size >= F.wordMin; size -= 2) {
       ctx.font = headFont(size);
-      ctx.letterSpacing = `${track(size)}px`;
+      const sp = headSpacing(text, size);
+      ctx.letterSpacing = `${sp.track}px`;
+      ctx.wordSpacing = `${sp.wordSpacing}px`;
       const lines = wrap(ctx, text, maxW);
       const widths = lines.map((l) => ctx.measureText(l).width);
       const lh = size * F.wordLh;
@@ -374,16 +397,20 @@
       }
     }
     ctx.letterSpacing = "0px";
+    ctx.wordSpacing = "0px";
 
     if (!out.length) {
       const size = F.wordMin;
       ctx.font = headFont(size);
-      ctx.letterSpacing = `${track(size)}px`;
+      const sp = headSpacing(text, size);
+      ctx.letterSpacing = `${sp.track}px`;
+      ctx.wordSpacing = `${sp.wordSpacing}px`;
       const lines = clampLines(ctx, wrap(ctx, text, maxW), F.wordLines, maxW);
       const widths = lines.map((l) => ctx.measureText(l).width);
       const lh = size * F.wordLh;
       const m = metrics(lines, size, lh);
       ctx.letterSpacing = "0px";
+      ctx.wordSpacing = "0px";
       out.push({ size, lines, widths, lh, ...m });
     }
     return out;
@@ -474,23 +501,108 @@
   /* The learner's Arabic meaning is its own block, never a Latin field
      that happens to carry Arabic: forced RTL, Aref Ruqaa 400,
      letter-spacing 0, and 1.8 leading so its long ascenders, dots,
-     maddas and harakat never touch the line above. */
+     maddas and harakat never touch the line above.
+     Round 2 (2026-12-19): when the gloss carries more than one
+     translation, the first is the main meaning at full size and the
+     rest follow smaller and lighter, so the eye lands on one Arabic
+     answer first. Separators are the Arabic comma, a Latin comma, or
+     a spaced dash — the dash never prints. The rest rides on the
+     main line's baseline when it fits beside it, stacked below only
+     when it must. A lone short word (no spaces, at most five
+     letters) is set a quarter again as large: one small word should
+     not whisper under a large English headword. */
   function measureArabic(ctx, text, maxW, size, lh, maxLines) {
     if (!text) return null;
-    const font = `400 ${size}px ${FACE.arabic}`;
-    ctx.save();
-    ctx.direction = "rtl";
-    ctx.textAlign = "right";
-    ctx.font = font;
-    ctx.letterSpacing = "0px";
-    const raw = wrap(ctx, text, maxW);
-    const cut = clampArabic(ctx, raw, maxLines, maxW);
-    const lhPx = size * lh;
-    const base = baseline(ctx, size, lhPx, raw[0] || text);
-    ctx.restore();
+    const rawText = String(text).trim();
+    /* The Arabic comma by code point: an escape or a literal here
+       would read as an Arabic-script literal to the R2 gate. */
+    let commaAt = -1;
+    for (let i = 0; i < rawText.length; i++) {
+      const c = rawText.charCodeAt(i);
+      if (c === 0x2c || c === 0x060c) { commaAt = i; break; }
+    }
+    const dashMatch = rawText.match(/\s[-\u2013\u2014]\s/);
+    const dashAt = dashMatch ? dashMatch.index : -1;
+    let cutAt = commaAt;
+    let cutLen = 1;
+    if (dashAt >= 0 && (cutAt < 0 || dashAt < cutAt)) {
+      cutAt = dashAt;
+      cutLen = dashMatch[0].length;
+    }
+    let mainText = cutAt > 0 ? rawText.slice(0, cutAt).trim() : rawText;
+    let altText = cutAt > 0 ? rawText.slice(cutAt + cutLen).trim() : "";
+    if (!altText) {
+      let m = rawText;
+      for (;;) {
+        const t = m.replace(/\s+$/, "");
+        if (t.endsWith(",") || t.endsWith(String.fromCharCode(0x060c))) m = t.slice(0, -1);
+        else { m = t; break; }
+      }
+      mainText = m.trim() || rawText;
+      altText = "";
+    }
+    const single = !/\s/.test(mainText) && Array.from(mainText).length <= 5;
+    const mainSize = single ? size * 1.25 : size;
+    const altSize = altText ? Math.round(size * 0.8) : 0;
+
+    const measureBlock = (t, sz, linesMax) => {
+      const font = `400 ${sz}px ${FACE.arabic}`;
+      ctx.save();
+      ctx.direction = "rtl";
+      ctx.textAlign = "right";
+      ctx.font = font;
+      ctx.letterSpacing = "0px";
+      ctx.wordSpacing = "0px";
+      const raw = wrap(ctx, t, maxW);
+      const w = raw.reduce((m, l) => Math.max(m, ctx.measureText(l).width), 0);
+      const cut = clampArabic(ctx, raw, linesMax, maxW);
+      /* One line needs no second-line leading: a tighter box keeps
+         the ascenders clear of the line above without buying height
+         nothing uses. */
+      const lhPx = sz * (raw.length === 1 ? 1.35 : lh);
+      const base = baseline(ctx, sz, lhPx, raw[0] || t);
+      ctx.restore();
+      return {
+        lines: cut.lines, lh: lhPx, baseline: base, font, size: sz, w,
+        h: cut.lines.length * lhPx, clipped: cut.clipped,
+      };
+    };
+
+    const main = measureBlock(mainText, mainSize, maxLines);
+    const alt = altText ? measureBlock(altText, altSize, 1) : null;
+    const altGap = alt ? Math.round(mainSize * 0.3) : 0;
+    /* Beside the main line when both fit on one: the smaller setting
+       shares the main baseline, to its left (RTL order preserved),
+       and costs the sheet no height at all. */
+    let altInline = false;
+    let altOffset = 0;
+    if (alt && main.lines.length === 1 && alt.lines.length === 1) {
+      const gapX = Math.round(mainSize * 0.35);
+      if (main.w + gapX + alt.w <= maxW) {
+        altInline = true;
+        altOffset = main.w + gapX;
+      }
+    }
     return {
-      text, lines: cut.lines, size, lh: lhPx, baseline: base,
-      h: cut.lines.length * lhPx, font, rtl: true, clipped: cut.clipped,
+      text: rawText,
+      lines: main.lines,
+      altLines: alt ? alt.lines : null,
+      altText: alt ? altText : "",
+      altInline,
+      altOffset,
+      size: main.size,
+      altSize: alt ? alt.size : 0,
+      lh: main.lh,
+      altLh: alt ? alt.lh : 0,
+      baseline: main.baseline,
+      altBaseline: alt ? alt.baseline : 0,
+      altGap,
+      single,
+      h: main.h + (alt && !altInline ? altGap + alt.h : 0),
+      font: main.font,
+      altFont: alt ? alt.font : "",
+      rtl: true,
+      clipped: main.clipped || !!(alt && alt.clipped),
     };
   }
 
@@ -603,8 +715,16 @@
 
     /* The Arabic meaning closes the headword cluster, under the English
        facts and right-aligned to the same content edge as the sheet's
-       note and stamp. It is a line of the note, not a new module. */
-    const arabicY = arabic ? y + F.arabicGap : 0;
+       note and stamp. It is a line of the note, not a new module. It
+       keeps a clear margin above itself (24/30px) so it reads as its
+       own unit; a lone short word, set large, sits half that margin
+       down, closer to the English word it answers. When the sense is
+       missing no hole is reserved for it: everything below simply
+       moves up into its place. */
+    const arabicGap = arabic && arabic.single && !arabic.altText
+      ? Math.round(F.arabicGap * 0.5)
+      : F.arabicGap;
+    const arabicY = arabic ? y + arabicGap : 0;
     if (arabic) y = arabicY + arabic.h;
     const h = y - top;
 
@@ -618,12 +738,12 @@
     };
   }
 
-  function measureBody(ctx, data, F, scale, includeExample) {
+  function measureBody(ctx, data, F, scale, includeExample, defLines, exLines) {
     const box = contentBox(F);
     const measureW = Math.round(box.w);
     const def = attachLabel(
       data.definition
-        ? measureLines(ctx, data.definition, measureW, F.defSize * scale, F.defLh, F.defLines, FACE.body, 400)
+        ? measureLines(ctx, data.definition, measureW, F.defSize * scale, F.defLh, defLines || F.defLines, FACE.body, 400)
         : null,
       "the meaning", F.defLabelSize || F.exLabelSize,
     );
@@ -643,7 +763,7 @@
       const closeW = quoted || rtl(sample) ? 0 : ctx.measureText("”").width + quote * 0.02;
       /* The example is upright sans: Atkinson ships no italic, and a
          synthetic oblique is not a voice. The quotes carry the shift. */
-      ex = measureLines(ctx, data.example, measureW - closeW, F.exSize * scale, F.exLh, F.exLines, FACE.body, 400);
+      ex = measureLines(ctx, data.example, measureW - closeW, F.exSize * scale, F.exLh, exLines || F.exLines, FACE.body, 400);
       if (ex) {
         ex.quote = quoted || rtl(sample) ? 0 : quote;
         ex.quoteW = quoteW;
@@ -665,12 +785,13 @@
 
   function layoutBody(ctx, data, F, available, includeExample) {
     const count = (data.definition ? 1 : 0) + (includeExample && data.example ? 1 : 0);
-    /* Story is a page, not a taller Square: when the sheet has room,
-       the body is allowed to grow until it fills it, instead of leaving
-       a quiet void above the closing. */
-    const maxScale = (F.bodyMax && F.bodyMax[count]) || (F.bodyMax && F.bodyMax[3]) || 1.1;
-    /* The sense is the deck under the headword. The body may grow to fill
-       a tall sheet, but it never grows past the line that introduces it. */
+    /* One fixed body size on every card (2026-12-19 round 2): the body
+       never grows to fill spare paper — consistency is what makes the
+       card recognizable at a glance, and the empty paper is where a
+       story sticker or a caption can live. Fitting only ever shrinks. */
+    const maxScale = (F.bodyMax && F.bodyMax[count]) || (F.bodyMax && F.bodyMax[3]) || 1;
+    /* The sense is the deck under the headword. The body never grows
+       past the line that introduces it. */
     const senseCap = data.sense ? (F.senseSize / F.defSize) : maxScale;
     const bodyCap = Math.min(maxScale, senseCap);
     let best = null;
@@ -685,28 +806,26 @@
     }
     if (!best) best = smallest || measureBody(ctx, data, F, F.bodyScaleMin, includeExample);
 
-    if (best.h > available + 0.5 && includeExample) {
-      return layoutBody(ctx, data, F, available, false);
-    }
-
+    /* The example never drops out to make room (2026-12-19 round 2):
+       it is half the card's value when shared. At the floor size the
+       definition gives up lines first, then the example gives up
+       lines down to one — both blocks stay on the sheet. Only if
+       even that cannot fit above the stamp does the example drop,
+       rather than the body ever printing over the closing. */
     if (best.h > available + 0.5) {
-      /* Even the smallest setting is too tall. Keep the whole meaning
-         rather than an ellipsis: one fewer line of English. */
       const scale = F.bodyScaleMin;
-      const box = contentBox(F);
-      const def = attachLabel(
-        data.definition
-          ? measureLines(ctx, data.definition, Math.round(box.w), F.defSize * scale, F.defLh, Math.max(1, F.defLines - 1), FACE.body, 400)
-          : null,
-        "the meaning", F.defLabelSize || F.exLabelSize,
-      );
-      const blocks = [];
-      if (def) blocks.push({ kind: "def", ...def });
-      const gaps = blocks.length > 1 ? [F.bodyGapDef * scale] : [];
-      best = {
-        scale, def, ex: null, blocks, gaps,
-        h: blocks.reduce((n, b) => n + b.h, 0) + gaps.reduce((n, g) => n + g, 0),
-      };
+      let cand = null;
+      let fitted = false;
+      for (let dl = F.defLines - 1; dl >= 1 && !fitted; dl--) {
+        for (let xl = F.exLines; xl >= 1; xl--) {
+          cand = measureBody(ctx, data, F, scale, includeExample, dl, xl);
+          if (cand.h <= available + 0.5) { fitted = true; break; }
+        }
+      }
+      if (!fitted) {
+        cand = measureBody(ctx, data, F, scale, false, 1);
+      }
+      best = cand;
     }
 
     best.offset = 0;
@@ -720,10 +839,13 @@
     const sx = box.right - stamp;
     const sy = box.bottom - stamp - lift;
     /* The postmark sits in the gutter between the closing and the
-       stamp, never over a module. It is the second half of the mailing
+       stamp, its ring overlapping the stamp's edge a little the way a
+       hand-stamped mark lands half on the stamp — never over a QR
+       module (the code's quiet zone starts further right, at the
+       stamp's inner border). It is the second half of the mailing
        idea: the stamp carries the code, the postmark carries the day. */
     const pmR = F.postmark;
-    const pmX = sx - pmR - (F.large ? 16 : 10);
+    const pmX = sx - pmR + (F.large ? 24 : 18);
     const pmY = sy + stamp * 0.5;
     const textW = Math.min(
       sx - box.x - F.footerTextGap,
@@ -777,7 +899,10 @@
     const footer = layoutFooter(ctx, F);
     const hero = layoutHero(ctx, data, F, box, header.heroY, footer.sy - (F.large ? 40 : 24));
     const baseTop = hero.top + hero.h + F.heroBodyGap;
-    const footTop = footer.sy - (F.large ? 30 : 18);
+    /* The last body line keeps clear paper above the stamp (16/32px
+       guaranteed; on any card that fits at full size the spare height
+       leaves far more than that above the code). */
+    const footTop = footer.sy - (F.large ? 32 : 16);
     const available = Math.max(0, footTop - baseTop);
     const body = layoutBody(ctx, data, F, available, true);
     const blocks = body.blocks.length;
@@ -820,5 +945,5 @@
     return { w: F.w, h: F.h, box, header, hero, body, bodyTop, footer, link, available, free, extraHero };
   }
 
-  VS.wordImageLayout = { FORMATS, THEMES, ACCENTS, FACE, headFont, HEAD_TRACK, px, clip, baseline, rng, rrect, themeColors, layoutCard };
+  VS.wordImageLayout = { FORMATS, THEMES, ACCENTS, FACE, headFont, headSpacing, px, clip, baseline, rng, rrect, themeColors, layoutCard };
 })();

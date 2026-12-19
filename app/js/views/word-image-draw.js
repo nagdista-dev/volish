@@ -262,7 +262,7 @@
     if (night) {
       const midY = y + h * 0.86;
       const half = Math.max(2.1, h * 0.13);
-      const slope = (r() - 0.5) * Math.min(14, width * 0.05);
+      const slope = -width * 0.0262;
       const n = 20;
       const top = [];
       const bot = [];
@@ -364,22 +364,22 @@
     }
 
     /* On paper the marker deepens what is already there: three passes
-       with a hand's lean (about −1.5°, seeded per word). No pass
-       covers the word by the same amount — lengths, tilts and the
-       landing/lift-off tapers all differ, so the band never reads as
-       a printed rectangle behind the letters. */
-    const strength = { first: 0.54, second: 0.2, third: 0.08 };
+       at one fixed lean (−1.5° on every card, so the mark is part of
+       the template's fingerprint), spanning the word from its first
+       letter to its last. Roughness lives in the edges — tapers,
+       pressure and jitter — not in the angle or the reach. */
+    const strength = { first: 0.78, second: 0.22, third: 0.08 };
     ctx.globalCompositeOperation = "multiply";
     ctx.fillStyle = color;
     const cx = x + width * 0.5;
     const cy = y + h * 0.5;
     ctx.translate(cx, cy);
-    ctx.rotate(-(0.02 + r() * 0.012));
+    ctx.rotate(-0.0262);
     ctx.translate(-cx, -cy);
     const passes = [
-      { dx: 0, dy: 0, len: 1 + r() * 0.05, alpha: strength.first, scale: 1, tilt: (r() - 0.5) * Math.min(15, width * 0.06) },
-      { dx: width * 0.028, dy: 1.8, len: 0.9 + r() * 0.08, alpha: strength.second, scale: 0.94, tilt: (r() - 0.5) * Math.min(11, width * 0.045) },
-      { dx: -width * 0.014, dy: -2.2, len: 0.94 + r() * 0.05, alpha: strength.third, scale: 0.52, tilt: (r() - 0.5) * Math.min(7, width * 0.03) },
+      { dx: 0, dy: 0, len: 1, alpha: strength.first, scale: 1, tilt: (r() - 0.5) * Math.min(6, width * 0.025) },
+      { dx: width * 0.01, dy: 1.8, len: 0.98, alpha: strength.second, scale: 0.94, tilt: (r() - 0.5) * Math.min(5, width * 0.02) },
+      { dx: -width * 0.006, dy: -2.2, len: 0.95, alpha: strength.third, scale: 0.52, tilt: (r() - 0.5) * Math.min(4, width * 0.016) },
     ];
     passes.forEach((p) => {
       const x0 = x + p.dx + (r() - 0.5) * 1.2;
@@ -565,9 +565,9 @@
       );
     } else {
       drawMarker(
-        ctx, box.x - word.size * 0.025,
+        ctx, box.x - word.size * 0.04,
         lineTop + word.baseline - word.size * 0.365,
-        Math.min(F.accentMax, lastW + word.size * 0.10),
+        Math.min(F.accentMax, lastW + word.size * 0.08),
         word.size * 0.46,
         C.accent, 17, false, C.accentName === "ink",
       );
@@ -578,12 +578,15 @@
     ctx.direction = "ltr";
     ctx.fillStyle = C.ink;
     ctx.font = word.font || VS.wordImageLayout.headFont(word.size);
-    /* The serif hero is held together at HEAD_TRACK (−2%): the same
-       value wordOptions measured with, so the painted word, its
-       marker reach and its line breaks all agree. */
-    ctx.letterSpacing = `${VS.wordImageLayout.px(VS.wordImageLayout.HEAD_TRACK * word.size)}px`;
+    /* The serif hero's spacing (single word −2%; phrase −1% plus
+       .15em word spacing) is the value wordOptions measured with,
+       stored on the chosen word, so the painted word, its marker
+       reach and its line breaks all agree. */
+    ctx.letterSpacing = `${VS.wordImageLayout.px(word.track || 0)}px`;
+    ctx.wordSpacing = `${VS.wordImageLayout.px(word.wordSpacing || 0)}px`;
     word.lines.forEach((line, i) => ctx.fillText(line, box.x, h.wordY + word.baseline + i * word.lh));
     ctx.letterSpacing = "0px";
+    ctx.wordSpacing = "0px";
 
     if (h.sense) {
       drawText(ctx, { ...h.sense, y: h.senseY }, box.x, box.w, C.ink2);
@@ -602,6 +605,20 @@
       ctx.textAlign = "right";
       ctx.textBaseline = "alphabetic";
       a.lines.forEach((line, i) => ctx.fillText(line, box.right, h.arabicTextTop + a.baseline + i * a.lh));
+      /* Secondary translations follow smaller and lighter: beside the
+         main line on its baseline when they fit, under it when not. */
+      if (a.altLines) {
+        ctx.font = a.altFont;
+        ctx.fillStyle = C.ink2;
+        ctx.globalAlpha = C.night ? 0.8 : 0.85;
+        const altTop = h.arabicTextTop + a.lines.length * a.lh + a.altGap;
+        const altX = a.altInline ? box.right - a.altOffset : box.right;
+        a.altLines.forEach((line, i) => ctx.fillText(
+          line, altX,
+          a.altInline ? h.arabicTextTop + a.baseline : altTop + a.altBaseline + i * a.altLh,
+        ));
+        ctx.globalAlpha = 1;
+      }
       ctx.restore();
     }
 
@@ -746,7 +763,7 @@
 
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(-0.10);
+    ctx.rotate(-0.14);
     ctx.strokeStyle = C.postmark;
     ctx.fillStyle = C.postmark;
 

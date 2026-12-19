@@ -75,7 +75,7 @@ website pill is therefore `.site-pill` (`guide.css`), never the app's
 | --- | --- | --- |
 | Words being learned, all body text, screen headings, labels and meta | Atkinson Hyperlegible Next only | Look-alike letters (l I 1, rn m, O 0) can't be confused; one Latin face for the whole UI |
 | The VOLISH wordmark (identity only) | Bricolage Grotesque 700, uppercase, tracking `--logo-track` | A contemporary display grotesque for the name; never used for reading copy, labels or app headings (`docs/BRAND.md`) |
-| The exported card image's headword (canvas only) | Fraunces Bold 700, tracking −2% | The one serif hero: its bold strokes stay legible downsized in phone feeds, and its curves sit with Caveat's hand asides on the cream sheet (2026-12-19; DECISIONS). A canvas exception — the app UI keeps Atkinson and the no-negative-tracking rule below |
+| The exported card image's headword (canvas only) | Fraunces Bold 700, tracking −2% single word / −1% phrases + .15em word spacing | The one serif hero: its bold strokes stay legible downsized in phone feeds, and its curves sit with Caveat's hand asides on the cream sheet (2026-12-19; DECISIONS). A canvas exception — the app UI keeps Atkinson and the no-negative-tracking rule below |
 | Arabic | IBM Plex Sans Arabic (arabic-subset files only), set ×1.12, letter-spacing 0 always | Set a step larger than the English, which looks the same size. Positive tracking breaks joining, so Arabic is never tracked. Line-height: 1.7 in the app, 1.75 for guides body, 1.40–1.50 for headings. Canvas exception: the exported card's Arabic meaning is Aref Ruqaa 400 at 1.8 leading, for its tall ascenders and harakat |
 | IPA and example sentences | Noto Serif 400 — upright for IPA, italic for examples | The previous IPA subsets lacked ˈ U+02C8, ˌ U+02CC, ː U+02D0 and θ U+03B8 despite their unicode-range advertising (cmap-verified). The vendor now ships the greek subset for the Noto normal face, guarded by a cmap check in `tools/vendor.py` / `tools/check.py` |
 
@@ -85,8 +85,9 @@ canvas/PDF raster safety, and the intermediate 650 tier is deleted (it left
 synthetic-weight ambiguity: the same nominal weight rendered differently by
 surface). Bricolage Grotesque ships beside it as the brand face; its 700
 sets the wordmark and the launch film's name only. Fraunces Bold sets
-only the exported card image's headword (canvas, tracked −2%), with
-Atkinson carrying everything read on the card.
+only the exported card image's headword (canvas; −2% tracking for a
+single word, −1% plus .15em word spacing for phrases), with Atkinson
+carrying everything read on the card.
 
 **Heading tiers (Atkinson only). No negative letter-spacing on
 learner-facing text — enforced by `check_design_tokens()` in

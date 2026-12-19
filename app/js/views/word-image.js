@@ -3,7 +3,7 @@
    `Card image` in the word card opens `#/image?id=…`, a real screen with a
    large preview and room for more than two choices. The card is still the
    Study Desk's paper note, not a poster: a warm sheet with a torn edge,
-   the headword set in Bricolage Grotesque, the reading voice in Atkinson
+   the headword set in Fraunces Bold, the reading voice in Atkinson
    Hyperlegible Next, and Caveat only where a person would actually write
    by hand. The one colour
    is the highlighter mark under the word (or ink blue, if the learner

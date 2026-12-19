@@ -45,15 +45,25 @@ their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
   Dictionary fields only — never the learner's notes or sentences.
   Square or story, Daylight or Lamplight, editorial typography, branding,
   and a QR that opens the whole entry ready to add. Canvas faces are
-  Fraunces Bold 700 (the headword, tracked −2% — the 2026-12-19 serif
-  hero; see DECISIONS), Atkinson Hyperlegible Next
+  Fraunces Bold 700 (the headword: single word tracked −2%, phrases
+  −1% with .15em word spacing — the 2026-12-19 serif hero; see
+  DECISIONS), Atkinson Hyperlegible Next
   (sense, labels, meaning, example, display and postmark), Aref Ruqaa
-  (the learner's Arabic meaning), IBM Plex Sans Arabic (Arabic inside an
+  (the learner's Arabic meaning: the first translation full-size, any
+  rest smaller and lighter beside it or below it; a lone short word
+  set ×1.25),
+  IBM Plex Sans Arabic (Arabic inside an
   English field), Newsreader italic (the quotation ornament), Caveat (hand
   asides — "a word for you" and "Keep this word." only) and Noto Serif (IPA).
-  The story's closing (stamp, postmark, lines) lifts 56px off the sheet's
-  bottom edge so platform caption bars cannot cover it, and the QR stamp
-  is sized to stay scannable downsized on a phone.
+  The paper highlighter leans a fixed −1.5° on every card over the
+  word's lower band. Meaning and example keep one fixed size per
+  format, and the example surrenders lines (never drops out whole)
+  before the body would ever reach the closing; spare paper
+  stays spare (a story sticker's room). The story's closing (stamp,
+  postmark, lines) lifts 76px off the sheet's bottom edge so platform
+  caption bars cannot cover it, the QR stamp is sized to stay
+  scannable downsized on a phone, and the sienna postmark (tilted
+  −8°) overlaps the stamp's edge.
 ### Confirmations, profile, reset, install
 
 - Loss asks in `.confirm`: the title names the exact scope, and destructive

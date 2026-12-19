@@ -352,11 +352,6 @@
 
           <aside class="studio-panel quote-panel" aria-label="Quote options">
             ${block("Words", "What the paper will say.", html`
-              <label class="form-field"><span>${VS.t("Signature")}</span>
-                <input type="text" data-quote-field="signature" maxlength="40" autocomplete="off"
-                  placeholder="${VS.t("a word for you")}">
-                <small>${VS.t("Your name or username, in the corner.")}</small>
-              </label>
               <label class="form-field"><span>${VS.t("Sentence")}</span>
                 <textarea rows="3" data-quote-field="sentence" maxlength="600"
                   placeholder="${VS.t("Write a sentence worth sharing…")}"></textarea>
@@ -368,6 +363,11 @@
               <label class="form-field"><span>${VS.t("Arabic translation")}</span>
                 <textarea rows="2" dir="auto" data-quote-field="arabic" maxlength="300"
                   placeholder="${VS.t("Arabic translation (optional)")}"></textarea>
+              </label>
+              <label class="form-field"><span>${VS.t("Signature")}</span>
+                <input type="text" data-quote-field="signature" maxlength="40" autocomplete="off"
+                  placeholder="${VS.t("a word for you")}">
+                <small>${VS.t("Your name or username, in the corner.")}</small>
               </label>`)}
 
             ${block("Shape", "Where it will live.", html`

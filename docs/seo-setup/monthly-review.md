@@ -196,6 +196,28 @@ learn English`) when a browser/AI surface is available.
   title already starts with ڤوليش, so the remaining lever is external
   authority — founder approved the directory listing and TikTok
   publishing channel on 2026-12-19 (see Drafts A/B updates below).
+- 2026-12-19 follow-up 7 (founder screenshot, Google EG,
+  non-personalised, qualified query `ڤوليش تطبيق`, n=1) — SECOND
+  CORRECTION: VOLISH is absent from page 1 entirely (lovish.ai #1,
+  then Vowly/VolFix.NET on Google Play, Wilzy, Followish on Softonic,
+  VOOGLY on Aptoide, Volli, Votly, Vloset); the AI Overview denies a
+  famous app named «ڤوليش» (Volish) in the main app stores and
+  suggests Followish, Volish Echo, Veilish and Lovish AI. This
+  contradicts the websearch-surface readings logged above (`ڤوليش
+  تطبيق` → /ar/ #1, n=1 daily): the websearch tool is NOT Google EG,
+  and the lead's verbal "qualified queries won" claim (follow-up 6
+  included) is retracted for Google EG Arabic. What the founder's
+  Google EG screenshots actually show: EN qualified queries
+  (`VOLISH English`, `Volish app`, `Volish learn english`) → organic
+  #1 volish.nagdista.com in all three; Arabic queries (bare `ڤوليش`
+  and qualified `ڤوليش تطبيق`) → absent from page 1. Working
+  hypothesis: the /ar/ hub is still not indexed by Google (requested
+  2026-12-14; GSC recheck blocked since — accounts signed out), so it
+  cannot rank on Google regardless of the websearch surface; store/
+  APK listings also capture the "تطبيق" intent on Google. No copy fix:
+  bottleneck is indexation + authority, not wording. Priority:
+  confirm /ar/ index status in GSC at first signed-in session, then
+  external presence (Drafts A/B).
 
 ### Content
 

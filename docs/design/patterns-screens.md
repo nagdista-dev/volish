@@ -45,11 +45,15 @@ their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
   Dictionary fields only — never the learner's notes or sentences.
   Square or story, Daylight or Lamplight, editorial typography, branding,
   and a QR that opens the whole entry ready to add. Canvas faces are
-  Bricolage Grotesque 600 (the headword), Atkinson Hyperlegible Next
+  Fraunces Bold 700 (the headword, tracked −2% — the 2026-12-19 serif
+  hero; see DECISIONS), Atkinson Hyperlegible Next
   (sense, labels, meaning, example, display and postmark), Aref Ruqaa
   (the learner's Arabic meaning), IBM Plex Sans Arabic (Arabic inside an
   English field), Newsreader italic (the quotation ornament), Caveat (hand
-  asides) and Noto Serif (IPA).
+  asides — "a word for you" and "Keep this word." only) and Noto Serif (IPA).
+  The story's closing (stamp, postmark, lines) lifts 56px off the sheet's
+  bottom edge so platform caption bars cannot cover it, and the QR stamp
+  is sized to stay scannable downsized on a phone.
 ### Confirmations, profile, reset, install
 
 - Loss asks in `.confirm`: the title names the exact scope, and destructive
@@ -95,7 +99,7 @@ their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
   Arabic after Atkinson so Arabic runs in mixed English fields render in
   Plex, and `--font-arabic` puts Atkinson after Plex so Latin strays in
   Arabic runs render in Atkinson.
-- The studio's canvas faces (Bricolage Grotesque, Atkinson Hyperlegible
+- The studio's canvas faces (Fraunces Bold, Atkinson Hyperlegible
   Next, Aref Ruqaa, IBM Plex Sans Arabic, Newsreader italic, Caveat, Noto
   Serif IPA — see The card studio)
   are the intentional exception: they set the exported artifact, not the

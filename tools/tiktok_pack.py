@@ -241,8 +241,9 @@ manifest: status+LOG are written iff the parent dir exists; if it does
 not, only stderr (no directory is created).
 
 Design note: cards are the app's fixed Card Studio template (Daylight
-ivory paper, Instrument Serif italic hero, highlighter focus, Newsreader
-body, VOLISH header, QR stamp footer). This script draws no slide HTML.
+ivory paper, Fraunces Bold hero tracked −2%, tilted highlighter focus,
+Atkinson body, Caveat asides, VOLISH header, QR stamp footer). This
+script draws no slide HTML.
 """
 
 from __future__ import annotations

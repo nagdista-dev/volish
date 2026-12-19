@@ -110,7 +110,7 @@
     const ipa = "əˈraɪv ʃ θ ð ŋ";
     const list = [
       ["italic 400 100px 'Newsreader'", "a happy accident"],
-      ["600 100px 'Bricolage Grotesque'", "the meaning"],
+      ["700 100px 'Fraunces'", "the meaning"],
       ["400 100px 'Noto Serif'", ipa],
       ["italic 400 100px 'Noto Serif'", "as in"],
       ["500 100px 'Caveat'", "a word for you"],

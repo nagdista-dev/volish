@@ -262,7 +262,7 @@
     if (night) {
       const midY = y + h * 0.86;
       const half = Math.max(2.1, h * 0.13);
-      const slope = (r() - 0.5) * 2.4;
+      const slope = (r() - 0.5) * Math.min(14, width * 0.05);
       const n = 20;
       const top = [];
       const bot = [];
@@ -363,20 +363,23 @@
       return;
     }
 
-    /* On paper the marker deepens what is already there: three passes,
-       nearly blunt at the ends, with a slight lean. */
-    const strength = { first: 0.48, second: 0.18, third: 0.08 };
+    /* On paper the marker deepens what is already there: three passes
+       with a hand's lean (about −1.5°, seeded per word). No pass
+       covers the word by the same amount — lengths, tilts and the
+       landing/lift-off tapers all differ, so the band never reads as
+       a printed rectangle behind the letters. */
+    const strength = { first: 0.54, second: 0.2, third: 0.08 };
     ctx.globalCompositeOperation = "multiply";
     ctx.fillStyle = color;
     const cx = x + width * 0.5;
     const cy = y + h * 0.5;
     ctx.translate(cx, cy);
-    ctx.rotate(-0.012);
+    ctx.rotate(-(0.02 + r() * 0.012));
     ctx.translate(-cx, -cy);
     const passes = [
-      { dx: 0, dy: 0, len: 1.02, alpha: strength.first, scale: 1, tilt: (r() - 0.5) * Math.min(11, width * 0.045) },
-      { dx: width * 0.028, dy: 1.8, len: 0.94, alpha: strength.second, scale: 0.94, tilt: (r() - 0.5) * Math.min(8, width * 0.035) },
-      { dx: -width * 0.014, dy: -2.2, len: 0.97, alpha: strength.third, scale: 0.52, tilt: (r() - 0.5) * Math.min(5, width * 0.022) },
+      { dx: 0, dy: 0, len: 1 + r() * 0.05, alpha: strength.first, scale: 1, tilt: (r() - 0.5) * Math.min(15, width * 0.06) },
+      { dx: width * 0.028, dy: 1.8, len: 0.9 + r() * 0.08, alpha: strength.second, scale: 0.94, tilt: (r() - 0.5) * Math.min(11, width * 0.045) },
+      { dx: -width * 0.014, dy: -2.2, len: 0.94 + r() * 0.05, alpha: strength.third, scale: 0.52, tilt: (r() - 0.5) * Math.min(7, width * 0.03) },
     ];
     passes.forEach((p) => {
       const x0 = x + p.dx + (r() - 0.5) * 1.2;
@@ -390,17 +393,23 @@
          of the stroke runs a little ahead of the bottom at both ends. */
       const cap = h * 0.10 * p.scale;
       /* A slow, shallow arc is what a wrist does across a long word. */
-      const wave = h * 0.026 * (r() - 0.5);
+      const wave = h * 0.04 * (r() - 0.5);
+      const phase = r() * Math.PI * 2;
       for (let i = 0; i <= n; i++) {
         const t = i / n;
         const xx = x0 + span * t;
         const mid = midY + p.tilt * (t - 0.5)
           + Math.sin(t * Math.PI) * wave
           + (r() - 0.5) * 0.6;
-        const edge = 0.05;
-        const fall = t < edge ? t / edge : t > 1 - edge ? (1 - t) / edge : 1;
+        /* Landing and lift-off are long and unequal: the stroke
+           starts thin, presses through the middle, and leaves the
+           last letters lighter than the first ones. */
+        const head = 0.14;
+        const tail = 0.1;
+        const fall = t < head ? t / head : t > 1 - tail ? (1 - t) / tail : 1;
         const ease = fall * fall * (3 - 2 * fall);
-        const half = h * 0.5 * p.scale * (0.76 + 0.24 * ease);
+        const press = 0.93 + 0.07 * Math.sin(t * Math.PI * 2 + phase);
+        const half = h * 0.5 * p.scale * (0.6 + 0.4 * ease) * press;
         top.push([xx + cap, mid - half + (r() - 0.5) * 1.15]);
         bot.push([xx - cap, mid + half + (r() - 0.5) * 1.15]);
       }
@@ -557,9 +566,9 @@
     } else {
       drawMarker(
         ctx, box.x - word.size * 0.025,
-        lineTop + word.baseline - word.size * 0.395,
+        lineTop + word.baseline - word.size * 0.365,
         Math.min(F.accentMax, lastW + word.size * 0.10),
-        word.size * 0.50,
+        word.size * 0.46,
         C.accent, 17, false, C.accentName === "ink",
       );
     }
@@ -569,9 +578,10 @@
     ctx.direction = "ltr";
     ctx.fillStyle = C.ink;
     ctx.font = word.font || VS.wordImageLayout.headFont(word.size);
-    /* No negative tracking on the headword: the upright face is already
-       close-set, and tightening it collides at display size. */
-    ctx.letterSpacing = "0px";
+    /* The serif hero is held together at HEAD_TRACK (−2%): the same
+       value wordOptions measured with, so the painted word, its
+       marker reach and its line breaks all agree. */
+    ctx.letterSpacing = `${VS.wordImageLayout.px(VS.wordImageLayout.HEAD_TRACK * word.size)}px`;
     word.lines.forEach((line, i) => ctx.fillText(line, box.x, h.wordY + word.baseline + i * word.lh));
     ctx.letterSpacing = "0px";
 
@@ -792,11 +802,11 @@
     ctx.fillText(f.cta.text, f.textX - 2, f.ctaBase);
 
     ctx.font = f.subFont;
-    ctx.fillStyle = C.ink2;
+    ctx.fillStyle = C.ink;
     ctx.fillText(f.sub1, f.textX, f.sub1Base);
 
     ctx.font = f.domainFont;
-    ctx.fillStyle = C.ink3;
+    ctx.fillStyle = C.ink2;
     ctx.fillText(f.domainText, f.textX, f.domainBase);
   }
 

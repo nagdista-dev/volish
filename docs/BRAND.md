@@ -26,8 +26,8 @@ copy drifts from the geometry, colour or type rules below.
 - Don't set the wordmark in another typeface, lowercase, italics or with
   a gradient.
 - Don't use Bricolage for reading copy, labels, app headings or the
-  tagline. Its display uses are the wordmark, the launch film's name and
-  the exported card image's headword.
+  tagline. Its display uses are the wordmark and the launch film's name
+  only (the exported card's headword is Fraunces Bold since 2026-12-19).
 - Don't animate the mark on scroll, on every hover or on a loop.
 - Don't use the mark as a bullet, a background or a loading spinner.
 

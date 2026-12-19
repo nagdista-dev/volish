@@ -14,19 +14,19 @@
       desk: 44, pad: 62,
       headerMark: 36, headerName: 23, headerGap: 11,
       noteSize: 28, ruleGap: 14, heroGap: 32,
-      wordMax: 132, wordMin: 54, wordLines: 3, wordLh: 1.1,
+      wordMax: 150, wordMin: 54, wordLines: 3, wordLh: 1.1,
       accentGap: 12, accentMin: 180, accentMax: 880,
       metaSize: 16, metaGap: 14, ipaSize: 22, metaDot: 8,
       levelSize: 16, levelW: 58, levelH: 38,
       senseSize: 40, senseLh: 1.3, senseLines: 2, senseGap: 8,
-      arabicSize: 48, arabicLh: 1.8, arabicLines: 2, arabicGap: 16,
+      arabicSize: 54, arabicLh: 1.8, arabicLines: 2, arabicGap: 10,
       heroBodyGap: 34,
       defSize: 40, defLines: 4, defLh: 1.4, defLabelSize: 22,
       exSize: 36, exLines: 3, exLh: 1.4, exLabelSize: 22, exQuote: 46,
       bodyGapDef: 22, bodyScaleMin: 0.74,
       bodyMax: { 1: 1.36, 2: 1.28, 3: 1.22 },
-      footerH: 172, stamp: 172, qr: 136,
-      ctaSize: 46, subSize: 17, domainSize: 16,
+      footerH: 194, stamp: 194, qr: 154,
+      ctaSize: 46, subSize: 20, domainSize: 18,
       ctaGap: 7, subGap: 6, footerTextGap: 32,
       postmark: 46,
     },
@@ -35,19 +35,25 @@
       desk: 52, pad: 80,
       headerMark: 46, headerName: 29, headerGap: 13,
       noteSize: 36, ruleGap: 18, heroGap: 48,
-      wordMax: 204, wordMin: 74, wordLines: 4, wordLh: 1.1,
+      wordMax: 228, wordMin: 74, wordLines: 4, wordLh: 1.1,
       accentGap: 16, accentMin: 280, accentMax: 960,
       metaSize: 21, metaGap: 18, ipaSize: 28, metaDot: 10,
       levelSize: 20, levelW: 70, levelH: 46,
       senseSize: 60, senseLh: 1.26, senseLines: 2, senseGap: 10,
-      arabicSize: 72, arabicLh: 1.8, arabicLines: 3, arabicGap: 26,
+      arabicSize: 80, arabicLh: 1.8, arabicLines: 3, arabicGap: 18,
       heroBodyGap: 42,
       defSize: 52, defLines: 6, defLh: 1.4, defLabelSize: 28,
       exSize: 48, exLines: 4, exLh: 1.4, exLabelSize: 28, exQuote: 58,
       bodyGapDef: 34, bodyScaleMin: 0.76,
       bodyMax: { 1: 1.75, 2: 1.65, 3: 1.52 },
-      footerH: 234, stamp: 234, qr: 186,
-      ctaSize: 60, subSize: 21, domainSize: 18,
+      /* The story's closing sits 56px above the content edge: TikTok and
+         Reels lay their caption bar over the bottom of a 9:16 frame, so
+         the stamp, postmark and closing lines keep a ~10% bottom margin
+         instead of riding the sheet's edge. Square keeps the edge: its
+         inset is already ~10% on every side. */
+      footLift: 56,
+      footerH: 260, stamp: 260, qr: 208,
+      ctaSize: 60, subSize: 24, domainSize: 21,
       ctaGap: 9, subGap: 8, footerTextGap: 48,
       postmark: 68,
     },
@@ -125,17 +131,22 @@
     ink: { paper: "#0f5fc8", night: "#9aabff" },
   };
 
-  /* The headword is Bricolage Grotesque, the brand's display sans: a
-     printed note needs a clear title, not a serif, and the upright
-     keeps every word of a full phrase separate at 132/204px.
-     Atkinson is the reading voice — sense, labels, definition, example
-     and footer — so the card and the app share one Latin face. Caveat
-     writes only the asides a person would add by hand. Aref Ruqaa is
-     the learner's Arabic meaning line, as it was on the desk; IBM Plex
-     Sans Arabic still carries Arabic that turns up inside an English
-     field. Noto Serif keeps the IPA, which Atkinson does not cover. */
+  /* The headword is Fraunces Bold (2026-12-19, superseding the
+     2026-12-14 Bricolage choice): the card is read downsized on a phone
+     feed, and a bold serif's thick strokes stay legible there where a
+     display sans thins into the paper; its soft curves also sit with
+     Caveat's hand and the cream sheet instead of against them. Long
+     phrases stay separate because chooseWord wraps and sizes them to
+     the measure, not because the face is upright. Atkinson remains
+     the reading voice — sense, labels, definition, example and footer
+     — so the card and the app share one Latin face. Caveat writes
+     only the asides a person would add by hand ("a word for you",
+     "Keep this word."). Aref Ruqaa is the learner's Arabic meaning
+     line, as it was on the desk; IBM Plex Sans Arabic still carries
+     Arabic that turns up inside an English field. Noto Serif keeps
+     the IPA, which Atkinson does not cover. */
   const FACE = {
-    head: "'Bricolage Grotesque', 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif",
+    head: "'Fraunces', 'Newsreader', 'Noto Serif', Georgia, serif",
     body: "'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif",
     quote: "'Newsreader', 'Noto Serif', Georgia, serif",
     hand: "'Caveat', 'Instrument Serif', 'Noto Serif', cursive",
@@ -147,7 +158,14 @@
     mark: "'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif",
   };
 
-  const headFont = (size) => `600 ${size}px ${FACE.head}`;
+  const headFont = (size) => `700 ${size}px ${FACE.head}`;
+
+  /* Headword tracking, canvas only: −2% of the setting, so a large
+     serif reads as one held word instead of spaced letters. This is
+     the exported artifact's display exception — the app UI keeps the
+     no-negative-tracking rule (docs/design/tokens-and-type.md), and
+     measurement and painting share this one value. */
+  const HEAD_TRACK = -0.02;
 
   const px = (n) => Math.round(n * 100) / 100;
   const clip = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
@@ -327,9 +345,10 @@
 
   function wordOptions(ctx, text, F, maxW, maxH) {
     const out = [];
-    /* Display type is never tracked negative: the display sans is
-       already close-set, and tightening it collides at 132/204px. */
-    const track = () => 0;
+    /* The serif hero is tracked at HEAD_TRACK (−2%): measured here
+       and painted from the same value, so widths, wrapping and the
+       marker's reach all agree with what is drawn. */
+    const track = (size) => px(HEAD_TRACK * size);
     const metrics = (lines, size, lh) => {
       const base = baseline(ctx, size, lh);
       const last = ctx.measureText(lines[lines.length - 1] || "");
@@ -697,8 +716,9 @@
   function layoutFooter(ctx, F) {
     const box = contentBox(F);
     const stamp = F.stamp;
+    const lift = F.footLift || 0;
     const sx = box.right - stamp;
-    const sy = box.bottom - stamp;
+    const sy = box.bottom - stamp - lift;
     /* The postmark sits in the gutter between the closing and the
        stamp, never over a module. It is the second half of the mailing
        idea: the stamp carries the code, the postmark carries the day. */
@@ -734,14 +754,14 @@
     const domainH = F.domainSize * 1.35;
 
     const blockH = ctaH + F.ctaGap + subLh + F.subGap + domainH;
-    const top = box.bottom - blockH;
+    const top = box.bottom - lift - blockH;
 
     ctx.font = ctaFont;
     const ctaBase = top + baseline(ctx, ctaSize, ctaH);
     ctx.font = subFont;
     const sub1Top = top + ctaH + F.ctaGap;
     const sub1Base = sub1Top + baseline(ctx, subSize, subLh);
-    const domainBase = box.bottom - (domainH - F.domainSize) / 2;
+    const domainBase = box.bottom - lift - (domainH - F.domainSize) / 2;
 
     return {
       stamp, sx, sy, stampTop: sy, textX: box.x, textW,
@@ -800,5 +820,5 @@
     return { w: F.w, h: F.h, box, header, hero, body, bodyTop, footer, link, available, free, extraHero };
   }
 
-  VS.wordImageLayout = { FORMATS, THEMES, ACCENTS, FACE, headFont, px, clip, baseline, rng, rrect, themeColors, layoutCard };
+  VS.wordImageLayout = { FORMATS, THEMES, ACCENTS, FACE, headFont, HEAD_TRACK, px, clip, baseline, rng, rrect, themeColors, layoutCard };
 })();

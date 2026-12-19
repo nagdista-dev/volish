@@ -32,8 +32,9 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
    screenshots and compare.
 5. Brand elements follow [BRAND.md](BRAND.md): the marked-V geometry is
    checked by `tools/check.py`, and Bricolage Grotesque is the brand
-   display face — the wordmark, the launch film's name and the exported
-   card image's headword — never reading copy or app UI.
+   display face — the wordmark and the launch film's name only — never
+   reading copy or app UI. (The exported card image's headword is
+   Fraunces Bold, a canvas-only exception since 2026-12-19.)
 6. Arab identity test: the whole design and app are built on Arab identity,
    for all Arabs. Every new screen, image or generated asset must strengthen
    it — Arab life in full (language and dialects, countries and cities,

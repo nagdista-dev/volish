@@ -43,9 +43,9 @@ Bricolage is the display companion: a contemporary grotesque with a
 slightly flared, cut-in skeleton, compact enough for the rail and
 confident at film sizes. It is **not** a reading face — Atkinson
 Hyperlegible Next stays the product's voice for every word, label and
-paragraph. Bricolage is reserved for the wordmark, the launch film's
-name, and the exported card image's headword (600); further brand display
-waits for a decision.
+paragraph. Bricolage is reserved for the wordmark and the launch film's
+name only (the exported card image's headword is Fraunces Bold since
+2026-12-19); further brand display waits for a decision.
 
 | Context | Mark | Wordmark | Gap |
 | --- | --- | --- | --- |

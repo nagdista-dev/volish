@@ -29,7 +29,9 @@ Highlighter `--mark #ffe066` means memory only; `--good #0f744f` /
 One Latin voice: Atkinson Hyperlegible Next (`--font-body`/`--font-word`)
 for all UI and words; Bricolage Grotesque (`--font-brand`) for the
 wordmark only; IBM Plex Sans Arabic (`--font-arabic`, ×1.12) for Arabic;
-Noto Serif (`--font-ipa`) for IPA/examples. Scale `--text-2xs`…`--text-3xl`
+Noto Serif (`--font-ipa`) for IPA/examples; Fraunces Bold for the
+exported card image's headword only (canvas exception, 2026-12-19).
+Scale `--text-2xs`…`--text-3xl`
 plus `--text-word` (one size on every study face); no text below 13px
 (12px numerals in badges only); no negative letter-spacing. Tiers and
 leading tokens: [design/tokens-and-type.md](design/tokens-and-type.md).

@@ -51,6 +51,15 @@ Home is never a place to go back to), and all chrome hides (`body[data-mode="sta
   1024–1199 split panel), one per row on phones. A live hint names the first
   word the level will seed and updates in place on a change, with no
   re-render and no focus loss.
+- **The level check is a detour, not a fifth step.** From the level
+  cards, "Not sure of your level?" opens twelve English questions inside
+  the same desk (the rail still reads Step 3 of 4; the pinned foot hides
+  and each phase carries its own actions; browser Back returns to the
+  cards). No right/wrong colour ever shows, and "I don't know" is always
+  offered, so guessing cannot push the suggestion up. The result names
+  the suggested level with its tip and a plain score line; "Use this
+  level" checks that card and patches the live first word exactly like
+  a manual pick, and "Choose a different level" simply returns.
 - **Ready shows the actual first card**: the chosen level's first starter on
   the cream study surface — word, IPA, definition, example, speak and level
   badge — followed by the five words as compact chips. New learners get

@@ -1431,6 +1431,7 @@ TYPE_TABULAR_OK = {  # (file, selector needle) — enumerated 2026-12-15 (72 sit
     ("app/css/views/reset.css", ".reset-ledger dd"),
     ("app/css/views/share.css", ".act-n"), ("app/css/views/share.css", ".share-picked"),
     ("app/css/views/start.css", ".start-step-label"), ("app/css/views/start.css", ".start-five-num"),
+    ("app/css/views/start.css", ".start-check-count"),   # level-check "Question n of 12" counter (2026-12-19)
     ("app/css/views/stats.css", ".stat-tiles dd"), ("app/css/views/stats.css", ".chart-table td + td"),
     ("app/css/views/stats.css", ".fc-bars li"), ("app/css/views/stats.css", ".wk-numbers dd"),
     ("app/css/views/today.css", ".paths-stat-value"), ("app/css/views/today.css", ".paths-week-dot"),

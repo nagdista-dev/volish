@@ -197,8 +197,9 @@ Paths plans that link to free external resources, and Courses — chosen free
 YouTube playlists copied once into `app/data/courses.js` with lessons in
 order, videos hosted and played on YouTube, never by VOLISH; the word of the day is
 fetched live each day, never bundled, and joins the library only when the
-learner adds it), guessed CEFR levels (the
-learner chooses their own; the app never infers one), a standalone in-app
+learner adds it), silently assigned CEFR levels (the optional
+first-run level check only suggests one; the learner confirms or
+chooses themselves — DECISIONS 2026-12-19), a standalone in-app
 grammar curriculum, cloud sync (devices meet by QR code instead), accounts,
 native store apps (the installable PWA is the app), and anything paid.
 Replacing a teacher or a course is also out of scope: VOLISH accompanies

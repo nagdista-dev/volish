@@ -10,6 +10,12 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Added
 
+- Level check at first run: if you do not know your English level, setup
+  now offers 12 quick questions (about a minute, in English, with "I
+  don't know" always available). Your answers suggest a starting level —
+  nothing is set for you: confirm the suggestion or pick any level
+  yourself, and change it any time in Settings. See
+  [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-19).
 - Courses: free YouTube course playlists to browse and watch in order,
   inside VOLISH (You page and the desktop rail, under Explore). Each
   course shows its lessons, total time and your progress — watched

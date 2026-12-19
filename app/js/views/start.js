@@ -11,7 +11,11 @@
      2. Where your Arabic is from  → settings.dialect, from one country
         select (English options only; the dialect name appears under it).
      3. How much English you know  → settings.level, six radio cards on
-        one visible scale, with the real first word named live.
+        one visible scale, with the real first word named live. A learner
+        who does not know their level can detour into the level check
+        (below): twelve English questions that only SUGGEST a level —
+        the learner still confirms or picks another card themselves
+        (DECISIONS 2026-12-19).
      4. The first five            → the actual starter card, the five
         words, and one honest action.
 
@@ -85,6 +89,50 @@
   /** The preview is the level's first real card — the word the learner
       will meet first, shown honestly before they commit to anything. */
   const previewWord = () => startersFor(level)[0] || null;
+
+  /* ── The level check ──────────────────────────────────────────────
+     For a learner who cannot place themselves on A1–C2: two short
+     English items per level (a word's meaning, or the word missing
+     from a sentence), in a mixed order so difficulty never visibly
+     climbs. Every question offers "I don't know" — an honest miss
+     must cost less than a lucky guess, so guessing cannot push the
+     suggestion up. Answers are only ever English (learning content);
+     no Arabic gloss is shown anywhere here (D-019).
+
+     Scoring is deliberately rough and biased DOWN: a clean run at
+     one level (both its items right, everything above missed) lands
+     inside that level's band, and borderline learners start easier,
+     where the first five words meet them kindly. The check only
+     suggests — "Use this level" is the learner's own tap, and every
+     card stays one tap away (DECISIONS 2026-12-19). */
+  const CHECK_QUESTIONS = [
+    { level: "B1", kind: "gap", before: "", after: " it was raining, we went out for a walk.", options: ["Although", "Because", "So", "If"], answer: 0 },
+    { level: "A1", kind: "mean", word: "hungry", options: ["Wanting to sleep.", "Ready to leave now.", "Wanting food.", "Feeling very cold."], answer: 2 },
+    { level: "B2", kind: "gap", before: "Despite ", after: " tired, Sara finished the report.", options: ["was", "being", "be", "been"], answer: 1 },
+    { level: "A2", kind: "mean", word: "advice", options: ["A place where you buy things.", "Money you borrow from a bank.", "A long trip away from home.", "Helpful words about what someone should do."], answer: 3 },
+    { level: "C1", kind: "mean", word: "reluctant", options: ["Very happy to help anyone.", "Not willing to do something.", "Certain to happen very soon.", "Able to do two things at once."], answer: 1 },
+    { level: "A1", kind: "gap", before: "Can I ", after: " your pen for a minute? I will give it back.", options: ["lend", "borrow", "buy", "sell"], answer: 1 },
+    { level: "B2", kind: "mean", word: "reliable", options: ["Able to speak very fast.", "Expensive and hard to find.", "Able to be trusted to do what you expect.", "New and never used before."], answer: 2 },
+    { level: "C1", kind: "gap", before: "The manager gave a ", after: " answer, so nobody knew what she meant.", options: ["inevitable", "thorough", "ambiguous", "reluctant"], answer: 2 },
+    { level: "A2", kind: "gap", before: "We decided ", after: " at home because it was raining.", options: ["staying", "stay", "to stay", "stayed"], answer: 2 },
+    { level: "B1", kind: "mean", word: "achieve", options: ["To start something completely new.", "To ask someone for help.", "To finish earlier than planned.", "To succeed in doing something after working for it."], answer: 3 },
+    { level: "C2", kind: "gap", before: "Phones are ", after: " in modern life. You see them everywhere.", options: ["reluctant", "inevitable", "ambiguous", "ubiquitous"], answer: 3 },
+    { level: "C2", kind: "mean", word: "nuance", options: ["The main idea of a whole text.", "A very small difference in meaning or feeling.", "A loud and clear sound.", "A short trip to another city."], answer: 1 },
+  ];
+  const CHECK_WEIGHT = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5, C2: 6 };
+  function suggestLevel(answers) {
+    let score = 0;
+    CHECK_QUESTIONS.forEach((q, i) => { if (answers && answers[i] === q.answer) score += CHECK_WEIGHT[q.level] || 0; });
+    if (score <= 3) return "A1";
+    if (score <= 8) return "A2";
+    if (score <= 15) return "B1";
+    if (score <= 24) return "B2";
+    if (score <= 33) return "C1";
+    return "C2";
+  }
+  VS.LEVEL_CHECK_QUESTIONS = CHECK_QUESTIONS;
+  VS.levelCheckSuggest = suggestLevel;
+  let check = null;   // { phase: "intro" | "quiz" | "done", i, answers: [], suggested }
 
   /* ── The unfinished-choice draft ────────────────────────────────
      Settings stay untouched until the last tap (writing them early
@@ -238,7 +286,14 @@
         <legend class="sr-only">Your English level</legend>
         <div class="start-scale" aria-hidden="true"><span>A1 · easiest</span><span>C2 · hardest</span></div>
         ${VS.levelPicker({ name: "level", value: level, variant: "card" })}
-        <p class="start-hint" id="startLevelHint">Not sure? Pick the easier level — you can change it any time.</p>
+        <button class="start-check-open" type="button" data-check-open>
+          <span class="start-check-open-text">
+            <strong>${VS.t("Not sure of your level?")}</strong>
+            <span>${VS.t("12 quick questions — about a minute. We suggest, you choose.")}</span>
+          </span>
+          ${icon("arrow-right", "icon-sm")}
+        </button>
+        <p class="start-hint" id="startLevelHint">${VS.t("You can change it any time in Settings.")}</p>
         <p class="start-firstword" aria-live="polite">Your first word will be <strong data-first-word>${previewWord() ? previewWord().word : ""}</strong>.</p>
       </fieldset>`;
   }
@@ -346,6 +401,123 @@
     restart(rootEl.querySelector("[data-ready-body]"), "is-swapping");
   }
 
+  /* ── The level check screens (one body, patched per phase) ──────
+     The check rides inside the level step's place in the flow: the
+     rail still reads Step 3 of 4, the pinned action hides (each phase
+     carries its own), and Back — on screen or the browser's — returns
+     to the level cards exactly as they were left. Nothing here writes
+     a setting; "Use this level" only moves the level variable, checks
+     its card and patches the live preview, like any manual pick. */
+
+  function focusCheckFirst() {
+    const first = rootEl.querySelector("[data-check-answer]");
+    if (first) first.focus({ preventScroll: true });
+  }
+
+  function renderCheck() {
+    const body = rootEl.querySelector("[data-check-body]");
+    const title = rootEl.querySelector("#startTitleCheck");
+    if (!body || !title || !check) return;
+    if (check.phase === "intro") {
+      title.textContent = VS.t("Find your level");
+      body.innerHTML = String(html`
+        <p class="start-lede">${VS.t("12 quick questions in English. Pick “I don't know” whenever you are not sure — guessing only pushes the suggested level up. We suggest a level at the end; you still choose.")}</p>
+        <div class="start-check-actions">
+          <button class="btn btn-primary btn-lg" type="button" data-check-start><span>${VS.t("Start the check")}</span>${icon("arrow-right", "icon-sm")}</button>
+          <button class="btn btn-quiet" type="button" data-check-exit>${VS.t("I'll choose myself")}</button>
+        </div>`);
+      return;
+    }
+    if (check.phase === "done") {
+      const info = VS.LEVELS.find((l) => l.code === check.suggested) || VS.LEVELS[1];
+      const right = CHECK_QUESTIONS.filter((q, i) => check.answers[i] === q.answer).length;
+      title.textContent = VS.msg("Sounds like {level}.", { level: info.code });
+      body.innerHTML = String(html`
+        <div class="start-check-result">
+          <span class="badge ${VS.levelGroup(info.code)}">${info.code} · ${VS.t(info.name)}</span>
+          <p class="start-check-score">${VS.msg("You answered {right} of {total} right.", { right, total: CHECK_QUESTIONS.length })}</p>
+          <p class="start-check-tip">${VS.t(info.tip)}</p>
+          <p class="start-check-note">${VS.t("This is a starting point, not a final score. Your first words will be at this level, and you can move up or down any time in Settings.")}</p>
+        </div>
+        <div class="start-check-actions">
+          <button class="btn btn-primary btn-lg" type="button" data-check-use><span>${VS.msg("Use {level} level", { level: info.code })}</span>${icon("arrow-right", "icon-sm")}</button>
+          <button class="btn btn-quiet" type="button" data-check-exit>${VS.t("Choose a different level")}</button>
+          <button class="btn btn-quiet" type="button" data-check-retake>${VS.t("Take it again")}</button>
+        </div>`);
+      return;
+    }
+    /* quiz phase: one question at a time; a tap answers and moves on,
+       with no right/wrong colour — judgement would turn later items
+       into lessons and teach the ladder's shape. */
+    const q = CHECK_QUESTIONS[check.i];
+    const total = CHECK_QUESTIONS.length;
+    title.textContent = VS.t("Find your level");
+    body.innerHTML = String(html`
+      <div class="start-check-qhead">
+        <p class="start-check-count">${VS.msg("Question {n} of {total}", { n: check.i + 1, total })}</p>
+      </div>
+      <div class="start-check-rail" role="progressbar" aria-label="${VS.t("Level check")}" aria-valuemin="1" aria-valuemax="${total}" aria-valuenow="${check.i + 1}">
+        <span class="start-check-fill" style="--p:${(check.i + 1) / total}"></span>
+      </div>
+      ${q.kind === "mean"
+        ? html`<p class="start-check-label">${VS.t("What does this word mean?")}</p>
+               <p class="q-word start-check-word" lang="en" dir="ltr">${q.word}</p>`
+        : html`<p class="start-check-label">${VS.t("Choose the word that completes the sentence.")}</p>
+               <p class="q-sentence start-check-sentence" lang="en" dir="ltr">${q.before}<span class="gap"><span class="sr-only">blank</span></span>${q.after}</p>`}
+      <div class="options start-check-options" role="group" aria-label="${VS.t("Answers")}" aria-describedby="checkKeys">
+        ${q.options.map((o, i) => html`<button class="option" type="button" data-check-answer="${i}" aria-label="Option ${"ABCD"[i]} (${i + 1}): ${o}"><kbd class="opt-key"><span class="opt-letter">${"ABCD"[i]}</span><span class="opt-num">${i + 1}</span></kbd><span class="opt-label"><span class="opt-word" lang="en" dir="ltr">${o}</span></span><span class="opt-mark" aria-hidden="true"></span></button>`)}
+      </div>
+      <button class="btn btn-quiet start-check-dk" type="button" data-check-answer="-1">${VS.t("I don't know")}</button>
+      <p class="sr-only" id="checkKeys">${VS.t("Press 1 to 4 to answer, or 5 for “I don't know.”")}</p>`);
+  }
+
+  function answerCheck(value) {
+    if (!check || check.phase !== "quiz") return;
+    check.answers[check.i] = value;
+    if (check.i >= CHECK_QUESTIONS.length - 1) {
+      check.suggested = suggestLevel(check.answers);
+      check.phase = "done";
+      renderCheck();
+      const title = rootEl.querySelector("#startTitleCheck");
+      if (title) title.focus({ preventScroll: true });
+      const use = rootEl.querySelector("[data-check-use]");
+      if (use) use.focus({ preventScroll: true });
+      restart(rootEl.querySelector('.start-step[data-step="check"]'), "is-entering");
+    } else {
+      check.i += 1;
+      renderCheck();
+      focusCheckFirst();
+    }
+  }
+
+  function enterCheck() {
+    check = { phase: "intro", i: 0, answers: [], suggested: "" };
+    try { history.pushState({ volishStart: 2, volishCheck: 1 }, "", location.hash); } catch (e) { /* no history to push: the step still works */ }
+    setStep("check", { focus: true });
+    renderCheck();
+  }
+
+  function exitCheck() {
+    check = null;
+    /* Leaving by a button pushes a fresh level entry, so the check's
+       own entry stays behind it as a Forward stop — otherwise a later
+       browser Back from the level cards would land on the stale check
+       entry and reopen a quiz the learner already left. (Leaving via
+       history.back() never reaches here: popstate sets the step.) */
+    try { history.pushState({ volishStart: 2 }, "", location.hash); } catch (e) { /* no history to push: the step still works */ }
+    setStep("level", { focus: true });
+  }
+
+  function useSuggestion() {
+    if (!check || !validLevel(check.suggested)) return;
+    level = check.suggested;
+    const radio = rootEl.querySelector('input[name="level"][value="' + level + '"]');
+    if (radio) radio.checked = true;
+    patchLevel();
+    saveDraft();
+    exitCheck();
+  }
+
   /* ── Steps and history ─────────────────────────────────────────── */
 
   function stepIndex(name) {
@@ -354,7 +526,10 @@
   }
 
   function renderChrome() {
-    const index = stepIndex(step);
+    /* The check detour keeps the level step's place (Step 3 of 4) and
+       hides the pinned action — each check phase carries its own. */
+    const index = stepIndex(step === "check" ? "level" : step);
+    rootEl.dataset.check = step === "check" ? "1" : "";
     rootEl.dataset.step = step;
     rootEl.querySelectorAll(".start-step").forEach((section) => {
       section.hidden = section.dataset.step !== step;
@@ -381,7 +556,7 @@
 
   function setStep(name, opts) {
     if (stepIndex(name) === stepIndex(step) && rootEl.dataset.step === name) return;
-    if (!STEPS.includes(name)) return;
+    if (name !== "check" && !STEPS.includes(name)) return;
     const moving = opts && opts.focus;
     step = name;
     renderChrome();
@@ -403,6 +578,12 @@
   }
 
   function goBack() {
+    if (step === "check") {
+      const state = (typeof history !== "undefined" && history.state) || null;
+      if (state && state.volishCheck) { history.back(); return; }
+      exitCheck();
+      return;
+    }
     const index = stepIndex(step);
     if (index === 0) return;
     const state = (typeof history !== "undefined" && history.state) || null;
@@ -417,6 +598,12 @@
     if (!rootEl || !rootEl.isConnected) return;
     if (!String(location.hash || "").startsWith("#/start")) return;
     const state = e && e.state;
+    if (state && state.volishCheck) {
+      if (!check) check = { phase: "intro", i: 0, answers: [], suggested: "" };
+      setStep("check", { focus: true });
+      renderCheck();
+      return;
+    }
     const index = state && Number.isInteger(state.volishStart) ? state.volishStart : 0;
     setStep(STEPS[index] || "language", { focus: true });
   }
@@ -520,6 +707,7 @@
         applyRuntimeLang(lang);
       }
       step = "language";
+      check = null;
     },
 
     render() {
@@ -567,6 +755,11 @@
                     <h1 class="start-title" id="startTitleLevel" tabindex="-1" data-step-title>How much English do you know?</h1>
                     <p class="start-lede">Meanings and examples are pitched to this level. Pick where you are now.</p>
                     ${levelField()}
+                  </section>
+                  <section class="start-step" data-step="check" aria-labelledby="startTitleCheck" hidden>
+                    <p class="start-kicker">Your English</p>
+                    <h1 class="start-title" id="startTitleCheck" tabindex="-1" data-step-title>Find your level</h1>
+                    <div data-check-body></div>
                   </section>
                   <section class="start-step" data-step="ready" aria-labelledby="startTitleReady" hidden>
                     <p class="start-kicker">Ready</p>
@@ -631,6 +824,7 @@
         });
         form.addEventListener("submit", (e) => {
           e.preventDefault();
+          if (step === "check") return;   // the check carries its own actions; the pinned foot is hidden there
           const sel = root.querySelector("select[name=dialect]");
           if (sel && validCountry(sel.value)) country = sel.value;
           const radio = root.querySelector("input[name=level]:checked");
@@ -645,6 +839,35 @@
       const back = root.querySelector(".start-back");
       if (back) back.addEventListener("click", goBack);
 
+      /* The level check's own controls (all type="button", so the form
+         never submits from inside the check). One delegated listener
+         on the desk root: phases re-render the body, never the root. */
+      rootEl.addEventListener("click", (e) => {
+        if (!e.target.closest) return;
+        if (e.target.closest("[data-check-open]")) { enterCheck(); return; }
+        if (e.target.closest("[data-check-start]")) {
+          if (!check) return;
+          check.phase = "quiz"; check.i = 0; check.answers = [];
+          renderCheck();
+          const title = rootEl.querySelector("#startTitleCheck");
+          if (title) title.focus({ preventScroll: true });
+          focusCheckFirst();
+          restart(rootEl.querySelector('.start-step[data-step="check"]'), "is-entering");
+          return;
+        }
+        const ans = e.target.closest("[data-check-answer]");
+        if (ans) { answerCheck(parseInt(ans.dataset.checkAnswer, 10)); return; }
+        if (e.target.closest("[data-check-use]")) { useSuggestion(); return; }
+        if (e.target.closest("[data-check-retake]")) {
+          check = { phase: "intro", i: 0, answers: [], suggested: "" };
+          renderCheck();
+          const title = rootEl.querySelector("#startTitleCheck");
+          if (title) title.focus({ preventScroll: true });
+          return;
+        }
+        if (e.target.closest("[data-check-exit]")) exitCheck();
+      });
+
       renderChrome();
       window.addEventListener("popstate", onPopState);
     },
@@ -654,6 +877,17 @@
       rootEl = null;
       const shellH1 = document.querySelector("body > h1.sr-only");
       if (shellH1) shellH1.removeAttribute("aria-hidden");
+    },
+
+    /* 1–4 answer the question, 5 is "I don't know" (the sr-only hint
+       on each question says so, as the Quiz round does). */
+    keys(e) {
+      if (step !== "check" || !check || check.phase !== "quiz") return;
+      const ae = document.activeElement;
+      if (ae && (ae.tagName === "INPUT" || ae.tagName === "SELECT" || ae.tagName === "TEXTAREA")) return;
+      const n = parseInt(e.key, 10);
+      if (n >= 1 && n <= 4) { e.preventDefault(); answerCheck(n - 1); }
+      else if (n === 5) { e.preventDefault(); answerCheck(-1); }
     },
   };
 })();

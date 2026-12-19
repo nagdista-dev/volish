@@ -122,7 +122,12 @@ collocations. Nothing is fetched: the first lesson works offline.
 `VS.seedStarters(level)` deep-copies the starters and passes them
 to `VS.store.saveUserWords`. The defaults are Egypt and A2 (language as
 above: Arabic for a brand-new learner), so the primary button is ready
-immediately. Language, country
+immediately. A learner who cannot place themselves may detour from the
+level step into the level check (`views/start.js`): twelve English
+questions, two per level, each with "I don't know"; the result only
+suggests a level, and "Use this level" moves the same level variable,
+radio card and live preview as a manual pick — still nothing written
+until `finish()` (DECISIONS 2026-12-19). Language, country
 and level ride in the view and in the session draft
 (`volish-start-draft` carries `lang` beside country and level) until the
 final "Add 5 words and start", which writes all three settings and seeds

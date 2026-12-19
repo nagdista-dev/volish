@@ -11,8 +11,9 @@
   VS.actions = VS.actions || {};
 
   /* The learner's own level (Settings → Your English level, A1–C2): chosen by
-     them, never guessed, and written into every prompt so the AI's meanings
-     and examples are pitched exactly at them. */
+     them — the first-run level check may suggest one, but only their own tap
+     sets it (views/start.js, DECISIONS 2026-12-19) — and written into every
+     prompt so the AI's meanings and examples are pitched exactly at them. */
   VS.myLevel = () => VS.store.settings().level || "";
   /* The Arab world speaks many Arabics: the learner picks theirs once, and every
      Arabic meaning the AI writes is in it. [value, name for the AI, Arabic label]

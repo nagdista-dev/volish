@@ -761,9 +761,14 @@
       /* The opening quote hangs in the margin; the closing one is
          measured with the last line, so it can never be orphaned. */
       const closeW = quoted || rtl(sample) ? 0 : ctx.measureText("”").width + quote * 0.02;
-      /* The example is upright sans: Atkinson ships no italic, and a
-         synthetic oblique is not a voice. The quotes carry the shift. */
-      ex = measureLines(ctx, data.example, measureW - closeW, F.exSize * scale, F.exLh, exLines || F.exLines, FACE.body, 400);
+      /* The example is a quotation, so it speaks in a quotation's
+         voice: Newsreader italic — the app's own example face
+         (docs/design/tokens-and-type.md) and the card's quote-mark
+         voice — set against the upright Atkinson definition. A
+         synthesized oblique of Atkinson would only lean the sans.
+         Arabic examples keep their upright Plex via the RTL branch
+         in measureLines. */
+      ex = measureLines(ctx, data.example, measureW - closeW, F.exSize * scale, F.exLh, exLines || F.exLines, FACE.quote, "italic 400");
       if (ex) {
         ex.quote = quoted || rtl(sample) ? 0 : quote;
         ex.quoteW = quoteW;
@@ -864,7 +869,7 @@
     const ctaH = ctaSize * 1.08;
     const cta = { text: ctaText, size: ctaSize, h: ctaH, font: ctaFont, w: ctx.measureText(ctaText).width };
 
-    const sub1 = "Scan the stamp to keep it.";
+    const sub1 = "Scan the code to keep it.";
     let subSize = F.subSize;
     ctx.font = `400 ${subSize}px ${FACE.body}`;
     const longSub = ctx.measureText(sub1).width;

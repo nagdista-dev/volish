@@ -294,7 +294,7 @@
 
       ctx.globalCompositeOperation = "source-over";
       ctx.fillStyle = color;
-      ctx.globalAlpha = ink ? 0.8 : 0.62;
+      ctx.globalAlpha = ink ? 0.8 : 0.54;
       ctx.beginPath();
       ctx.moveTo(top[0][0], midY);
       for (let i = 1; i <= n; i++) {
@@ -368,7 +368,7 @@
        the template's fingerprint), spanning the word from its first
        letter to its last. Roughness lives in the edges — tapers,
        pressure and jitter — not in the angle or the reach. */
-    const strength = { first: 0.78, second: 0.22, third: 0.08 };
+    const strength = { first: 0.68, second: 0.16, third: 0.06 };
     ctx.globalCompositeOperation = "multiply";
     ctx.fillStyle = color;
     const cx = x + width * 0.5;
@@ -804,10 +804,44 @@
     ctx.restore();
   }
 
+  /* A small hand-drawn arrow curls from the postmark's top round to
+     the stamp's top-left corner, so the eye reads seal and code as
+     one thing to scan — the closing line says "code" for the same
+     reason. The tip lands in the stamp's quiet margin, never on a
+     QR module. */
+  function drawStampArrow(ctx, C, f) {
+    const { pmX, pmY, pmR, sx, sy } = f;
+    const x0 = pmX - pmR * 0.3;
+    const y0 = pmY - pmR * 1.18;
+    const x1 = sx + pmR * 0.9;
+    const y1 = sy + pmR * 0.34;
+    const cx = (x0 + x1) / 2 - pmR * 0.15;
+    const cy = Math.min(y0, y1) - pmR * 0.5;
+    ctx.save();
+    ctx.globalAlpha = C.night ? 0.75 : 0.8;
+    ctx.strokeStyle = C.ink2;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = Math.max(2.2, pmR * 0.055);
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo(cx, cy, x1, y1);
+    ctx.stroke();
+    const ang = Math.atan2(y1 - cy, x1 - cx);
+    const hl = pmR * 0.42;
+    ctx.beginPath();
+    ctx.moveTo(x1 + Math.cos(ang + 2.55) * hl, y1 + Math.sin(ang + 2.55) * hl);
+    ctx.lineTo(x1, y1);
+    ctx.lineTo(x1 + Math.cos(ang - 2.55) * hl, y1 + Math.sin(ang - 2.55) * hl);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawFooter(ctx, F, C, L) {
     const f = L.footer;
     drawStamp(ctx, F, C, f.sx, f.sy, L.link);
     drawPostmark(ctx, F, C, f.pmX, f.pmY, f.pmR);
+    drawStampArrow(ctx, C, f);
 
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";

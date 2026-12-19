@@ -53,7 +53,8 @@ their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
   rest smaller and lighter beside it or below it; a lone short word
   set ×1.25),
   IBM Plex Sans Arabic (Arabic inside an
-  English field), Newsreader italic (the quotation ornament), Caveat (hand
+  English field), Newsreader italic (the example, set as a quotation
+  against the Atkinson definition, and its quote marks), Caveat (hand
   asides — "a word for you" and "Keep this word." only) and Noto Serif (IPA).
   The paper highlighter leans a fixed −1.5° on every card over the
   word's lower band. Meaning and example keep one fixed size per
@@ -63,7 +64,9 @@ their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
   postmark, lines) lifts 76px off the sheet's bottom edge so platform
   caption bars cannot cover it, the QR stamp is sized to stay
   scannable downsized on a phone, and the sienna postmark (tilted
-  −8°) overlaps the stamp's edge.
+  −8°) overlaps the stamp's edge with a small hand-drawn arrow
+  curling from it to the stamp's corner, so seal and code read as
+  one thing to scan (the closing line says "code", not "stamp").
 ### Confirmations, profile, reset, install
 
 - Loss asks in `.confirm`: the title names the exact scope, and destructive

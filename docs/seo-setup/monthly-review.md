@@ -402,3 +402,21 @@ Dec-14 crawl. Request indexing clicked twice in-session with no
 confirmation dialog observed (queueing unverified — do not claim it
 landed). Performance (data to Dec 17): clicks 1, impressions 35 (was
 16 on Dec 14), avg position 7.5, top query `volish` (5 impressions).
+2026-12-19 evening run addendum (21:00 slot): GSC via Brave rechecked —
+indexed 9 unchanged; all 6 Arabic URLs still last crawled Dec 14, 2026
+(no recrawl signal yet after today's hub edit + sitemap lastmod +
+IndexNow; requests already queued — do not re-request). Websearch
+surface probes (n=1 each, labeled — this surface is NOT Google EG):
+brand `VOLISH English app` → VOLISH pages first, snippets stale (hubs
+show "14 December 2026", about snippet is the old فوليش-era snapshot);
+qualified Arabic `ڤوليش تطبيق تعلم الانجليزية` → /ar/ first ON THIS
+SURFACE ONLY (Google EG still absent per founder screenshots);
+generic EN `best app to learn English for Arabic speakers` → VOLISH
+absent (n=1). AI probe (Perplexity web via Brave, n=1): "What is
+VOLISH?" → correct + cited (volish.nagdista.com, GitHub; maker Mahmoud
+Elnagdy @nagdista; formerly VocabStudy correct) — omits Courses/Paths/
+Notes, the gap closed by commit `c9828b0` the same evening; re-probe
+after recrawl. AlternativeTo (Brave, signed in): VOLISH page renders
+(HTTP 200, correct title) but status is still "waiting to be reviewed
+— only you can see this app right now" (free queue; $25/$35 priority
+upsell previously declined).

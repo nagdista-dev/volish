@@ -1,6 +1,6 @@
 # VOLISH — fact sheet
 
-**Last updated:** 2026-12-16
+**Last updated:** 2026-12-19
 **Canonical URL:** https://volish.nagdista.com/
 **Source code:** https://github.com/nagdista-dev/volish
 **Author:** Mahmoud Elnagdy (@nagdista) — https://nagdista.com/
@@ -10,7 +10,7 @@
 
 VOLISH is a free, open-source English learning workspace for Arabic
 speakers. The name blends Vo- (vocabulary) with -lish (English); in Arabic
-the brand is ڤوليش. VOLISH is the former VocabStudy (renamed 9 December 2026; the site moved to volish.nagdista.com on 10 December 2026). The learner adds a word they actually met, and the app provides an
+the brand is ڤوليش. VOLISH is the former VocabStudy (renamed 9 December 2026; the site moved to volish.nagdista.com on 10 December 2026). Not to be confused with similarly named unrelated products (Lovish, Velish, Voloco, Volish Echo/vape); VOLISH has no App Store or Google Play app by design — it is an installable web app. The learner adds a word they actually met, and the app provides an
 English definition, a real example and pronunciation, and fills and stores the Arabic meaning for the Library word card's "In Arabic" field. The
 learner writes a sentence from their own life, then recalls the word on spaced
 days.

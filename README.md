@@ -34,7 +34,9 @@ print/PDF layouts, square and story card images with QR codes, sharing of up to
 200 words without a server, AI-assisted card creation, quiz, spelling, matching
 and speaking practice, progress charts, tags, JSON backup, themes, and an
 installable PWA whose core works offline. No account, no ads, no tracking; words stay
-in the learner's browser. MIT licensed.
+in the learner's browser. MIT licensed. Not Lovish, Velish, Voloco or
+Volish Echo (vape) — unrelated products; VOLISH has no App Store or Google
+Play app by design, it is an installable web app.
 Display rule (`docs/PRODUCT.md` Principle 4): English everywhere; the Arabic
 meaning is shown in exactly three places — the Library word card's "In Arabic"
 field, the lookup page when the learner opens it, and the card image exported
@@ -185,7 +187,7 @@ Read the complete machine-readable sources here:
 - Calm light design; **Atkinson Hyperlegible Next** — the one Latin face
   for the whole UI — so look-alike letters (l I 1, rn m) are never confused.
 - Break reminders, real study time, daily goal, streak, text size, accent colour.
-- **Votube**: the channels you add wait here with their latest videos — nothing plays until you press play, and your channels and watched list stay on this device.
+- **VoTube**: the channels you add wait here with their latest videos — nothing plays until you press play, and your channels and watched list stay on this device.
 - Full keyboard control; bottom navigation on phones.
 
 Keyboard: `n` new word · `/` search · `Space` flip / reveal / speak · `1`–`4` answer · `Enter` next.
@@ -211,8 +213,8 @@ words when Google answers again:
 | Word of the day (on Home; Settings → Online helpers, on by default) | only the day's English word, looked up for its pronunciation and an example | en.wiktionary.org (the daily word and definition, CC BY-SA 4.0), freedictionaryapi.com, api.tatoeba.org |
 | Recorded voice (Settings → Sound) | nothing — the recording is downloaded | dictionaryapi.dev |
 | Speak (Chrome / Edge) | your voice, by the browser itself | the browser's speech service |
-| Votube feed check (when you add or refresh a channel, Votube on) | only that channel's public link | a small reader service (see workers/votube/ for the owned deployment), which fetches YouTube's public channel feed for it |
-| Votube video | the video id — thumbnail and a play check when you open it, the video stream only when you press play | YouTube privacy-enhanced embed (youtube-nocookie.com); thumbnails come from i.ytimg.com |
+| VoTube feed check (when you add or refresh a channel, VoTube on) | only that channel's public link | a small reader service (see workers/votube/ for the owned deployment), which fetches YouTube's public channel feed for it |
+| VoTube video | the video id — thumbnail and a play check when you open it, the video stream only when you press play | YouTube privacy-enhanced embed (youtube-nocookie.com); thumbnails come from i.ytimg.com |
 
 **Move to another device** by QR code: one device shows a moving code, the
 other reads it with its camera and merges — no internet, no account, nothing

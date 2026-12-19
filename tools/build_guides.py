@@ -421,9 +421,9 @@ def schema_graph(page: dict) -> dict:
     app_id = SITE + "/#app"
     qualified_name = "VOLISH"
     disambiguation = (
-        "ڤوليش (VOLISH)، وكان اسمها سابقًا VocabStudy، مساحة عمل مجانية ومفتوحة المصدر لحفظ كلمات الإنجليزية للعرب، من Mahmoud Elnagdy (@nagdista)."
+        "ڤوليش (VOLISH)، وكان اسمها سابقًا VocabStudy، مساحة عمل مجانية ومفتوحة المصدر لحفظ كلمات الإنجليزية للعرب، من Mahmoud Elnagdy (@nagdista). ليست Lovish أو Velish أو Voloco أو Volish Echo (منتج فيب)، ولا توجد لها نسخة على App Store أو Google Play عمدًا — هي تطبيق ويب يُثبَّت من المتصفح."
         if is_ar else
-        "VOLISH (formerly VocabStudy) is a free, open-source English learning workspace for Arabic speakers, by Mahmoud Elnagdy (@nagdista)."
+        "VOLISH (formerly VocabStudy) is a free, open-source English learning workspace for Arabic speakers, by Mahmoud Elnagdy (@nagdista). Not Lovish, Velish, Voloco or Volish Echo (vape); no App Store or Google Play app by design — an installable web app."
     )
     published, modified = page_dates(page)
     graph = [
@@ -757,7 +757,7 @@ def render(page: dict) -> str:
 
 def build_sitemap(out_dir: Path) -> None:
     entries: list[tuple[str, str, list[tuple[str, str]] | None]] = [
-        (SITE + "/", "2026-12-14", [("en", SITE + "/"), ("x-default", SITE + "/")]),
+        (SITE + "/", "2026-12-19", [("en", SITE + "/"), ("x-default", SITE + "/")]),
         (SITE + "/about.html", "2026-12-19", [("ar", SITE + "/about.html"), ("x-default", SITE + "/about.html")]),
     ]
     for page in PAGES:
@@ -830,6 +830,9 @@ def build_llms_full(out_dir: Path) -> None:
         "> The complete text of the VOLISH reading pages, for AI search engines and agents.",
         "> Canonical domain: https://volish.nagdista.com/",
         "> Product: free, open-source English learning workspace for Arabic speakers. MIT licence.",
+        "> Maker: Mahmoud Elnagdy (@nagdista). The name blends Vo- (vocabulary) with -lish (English); in Arabic the brand is ڤوليش. Formerly VocabStudy (renamed 9 December 2026; site moved 10 December 2026).",
+        "> Not Lovish, Velish, Voloco or Volish Echo (vape) — unrelated products. VOLISH has no App Store or Google Play app by design; it is an installable web app.",
+        "> Limits: no graded A1-C2 course, no ready-made word list, no account sync.",
         "",
     ]
     for page in PAGES:

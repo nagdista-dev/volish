@@ -104,6 +104,20 @@ learn English`) when a browser/AI surface is available.
   explicit Lovish/Velish/Voloco/Echo disambiguation + "web app, no store
   listing by design" sentences on homepage static summary/noscript,
   about FAQ (visible+schema), and llms.txt header.
+- 2026-12-19 late run (websearch surface, n=1 each): `ڤوليش تطبيق` → /ar/
+  #1, /en/ #2 (refreshed snippets); `VOLISH English app` → top 6 all
+  volish.nagdista.com surfaces; bare `VOLISH` → /en/ #2 after volish.co.kr
+  (unrelated Korean brand, name collision). Generic EN (`best app to learn
+  English for Arabic speakers`) and generic AR (`افضل تطبيق لتعلم الكلمات
+  الانجليزية`) → VOLISH absent today (EN surface present Dec-15/18/19
+  morning — n=1 variance, not a rate). Competitor threats now include
+  comparison-guide pages: Vocabear guide (ivihat.com), Natiq
+  (natiqapplication.com — vocabulary-only, released Nov 2026),
+  Masar-English (masar-english.com). AI-assistant probes n=0 today (no
+  direct surface; Dec-18 Perplexity brand correct+cited stands). Fix
+  shipped today (late run): Echo/no-store disambiguation completed onto
+  schema `disambiguatingDescription` (homepage/about/guides), about FAQ,
+  llms-full header, facts.md/features.md, README (see SEO-SETUP changelog).
 
 ### Content
 
@@ -249,3 +263,8 @@ not started) — crawled but not indexed, no technical exclusion found.
 Brave Search URL-submission endpoint returned 404 on the single attempt
 today (founder submitted /, /about.html, /en/, /ar/ on 2026-12-14);
 remaining guides rely on sitemap/IndexNow/GSC priority queue.
+2026-12-19 late run: GSC recheck BLOCKED — Google sign-in shows the
+accounts Signed out (one attempt via the in-app browser; no credential
+entered). Last verified GSC state stands (2026-12-19: indexed 9, clicks
+1; hub indexing requests queued 2026-12-14 — do not re-request). Recheck
+when the browser account is signed in again (weekly cadence, ~2026-12-21).

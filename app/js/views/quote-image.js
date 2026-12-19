@@ -366,7 +366,7 @@
               </label>
               <label class="form-field"><span>${VS.t("Signature")}</span>
                 <input type="text" data-quote-field="signature" maxlength="40" autocomplete="off"
-                  placeholder="${VS.t("a word for you")}">
+                  placeholder="${VS.t("Your name or username, in the corner.")}">
                 <small>${VS.t("Your name or username, in the corner.")}</small>
               </label>`)}
 

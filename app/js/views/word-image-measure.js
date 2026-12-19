@@ -965,9 +965,10 @@
     const header = layoutHeader(ctx, data, F);
     header.signature = clip(data.signature, 40);
     /* A writer's own signature signs the sheet at its foot, where a
-       signature goes; the header corner then keeps only VOLISH's
-       mark. With no signature the card's "a word for you" stays. */
-    header.hideSignature = !!header.signature;
+       signature goes; the header corner stays empty on this sheet.
+       No signature means nothing is signed — "a word for you" is
+       the word card's aside and never appears here. */
+    header.hideSignature = true;
     const footer = layoutQuoteFooter(ctx, F);
     const topBand = header.heroY;
     const bottomBand = footer.top - (F.large ? 40 : 28);

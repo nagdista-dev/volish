@@ -79,9 +79,10 @@ their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
   follows smaller still (Playpen Sans Arabic, same main/rest
   hierarchy); the
   writer's signature — their name or username — signs the foot of
-  the sheet in dark tilted handwriting with a flourish stroke, and
-  the header corner keeps "a word for you" only when no signature
-  was given. The closing is the date postmark only — no QR, no
+  the sheet in dark tilted handwriting with a flourish stroke; with
+  no signature the sheet carries none anywhere (the header corner
+  stays empty — "a word for you" is the word card's aside only).
+  The closing is the date postmark only — no QR, no
   tile, no domain line: the header mark carries VOLISH home. The
   draft is kept only on this device (the settings store, like notes
   autosave — a refresh brings the words back) and nothing is

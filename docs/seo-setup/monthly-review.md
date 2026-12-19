@@ -118,6 +118,18 @@ learn English`) when a browser/AI surface is available.
   shipped today (late run): Echo/no-store disambiguation completed onto
   schema `disambiguatingDescription` (homepage/about/guides), about FAQ,
   llms-full header, facts.md/features.md, README (see SEO-SETUP changelog).
+- 2026-12-19 follow-up (founder screenshot, Google SERP + AI Overview,
+  query "VOLISH English", n=1): organic result #1 is volish.nagdista.com
+  with the refreshed title, but the snippet is ~5 days old and the AI
+  Overview denies an established platform named "VOLISH English",
+  suggesting Vogligh, Volka English and Wowlish instead — same
+  wrong-entity pattern as the Lovish/Echo screenshot, different phonetic
+  neighbours per query phrasing. Fix shipped same day: affirmative
+  identity sentence ("VOLISH is itself the English-learning platform at
+  volish.nagdista.com — searches for VOLISH English refer to this same
+  web app") on the homepage crawlable summary + noscript and in llms.txt,
+  so the next crawl carries a direct extractable answer to that exact
+  denial. Index snippet lag (~5 days) noted as the near-term driver.
 
 ### Content
 

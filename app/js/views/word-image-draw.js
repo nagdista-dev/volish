@@ -553,29 +553,37 @@
     const h = L.hero;
     const box = L.box;
     const word = h.word;
-    const lastW = word.widths[word.widths.length - 1] || 0;
-    const lineTop = h.wordY + (word.lines.length - 1) * word.lh;
 
     /* Under the lamp the mark is a narrow gilt line, laid just below
        the baseline; a wide wash would turn olive on navy. On paper it
        is a broad marker stroke laid first, so the ink stays crisp on
-       top of the colour. */
-    if (C.night) {
-      drawMarker(
-        ctx, box.x + word.size * 0.02, lineTop + word.baseline - word.size * 0.13,
-        Math.min(F.accentMax, lastW - word.size * 0.04),
-        word.size * 0.18,
-        C.accent, 17, true, C.accentName === "ink",
-      );
-    } else {
-      drawMarker(
-        ctx, box.x - word.size * 0.02,
-        lineTop + word.baseline - word.size * 0.365,
-        Math.min(F.accentMax, lastW + word.size * 0.065),
-        word.size * 0.46,
-        C.accent, 17, false, C.accentName === "ink",
-      );
-    }
+       top of the colour. The mark follows the headword's own rule on
+       every card: every line of a multi-line phrase is marked at the
+       same relative thickness (46% of the setting's letter height on
+       paper) and the same opacity, each line's reach measured from
+       that line's own width — a two-line phrase carries the same
+       marker presence as a one-word card, never a thinner echo on
+       its last line alone. */
+    word.lines.forEach((line, i) => {
+      const lineW = word.widths[i] || 0;
+      const lineTop = h.wordY + i * word.lh;
+      if (C.night) {
+        drawMarker(
+          ctx, box.x + word.size * 0.02, lineTop + word.baseline - word.size * 0.13,
+          Math.min(F.accentMax, lineW - word.size * 0.04),
+          word.size * 0.18,
+          C.accent, 17 + i * 7, true, C.accentName === "ink",
+        );
+      } else {
+        drawMarker(
+          ctx, box.x - word.size * 0.02,
+          lineTop + word.baseline - word.size * 0.365,
+          Math.min(F.accentMax, lineW + word.size * 0.065),
+          word.size * 0.46,
+          C.accent, 17 + i * 7, false, C.accentName === "ink",
+        );
+      }
+    });
 
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
@@ -814,47 +822,10 @@
     ctx.restore();
   }
 
-  /* A small hand-drawn arrow curls from the postmark's top round to
-     the stamp's top-left corner, so the eye reads seal and code as
-     one thing to scan — the closing line says "code" for the same
-     reason. The tip lands in the stamp's quiet margin, never on a
-     QR module. */
-  function drawStampArrow(ctx, C, f) {
-    const { pmX, pmY, pmR, sx, sy } = f;
-    /* Starts on the postmark's own ring, so the stroke visibly comes
-       from the seal; drawn dark and thick enough to survive being
-       seen at 300px wide. */
-    const x0 = pmX + pmR * 0.5;
-    const y0 = pmY - pmR * 0.85;
-    const x1 = sx + pmR * 0.9;
-    const y1 = sy + pmR * 0.34;
-    const cx = (x0 + x1) / 2 - pmR * 0.1;
-    const cy = Math.min(y0, y1) - pmR * 0.45;
-    ctx.save();
-    ctx.globalAlpha = C.night ? 0.8 : 0.88;
-    ctx.strokeStyle = C.ink;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.lineWidth = Math.max(3.2, pmR * 0.09);
-    ctx.beginPath();
-    ctx.moveTo(x0, y0);
-    ctx.quadraticCurveTo(cx, cy, x1, y1);
-    ctx.stroke();
-    const ang = Math.atan2(y1 - cy, x1 - cx);
-    const hl = pmR * 0.42;
-    ctx.beginPath();
-    ctx.moveTo(x1 + Math.cos(ang + 2.55) * hl, y1 + Math.sin(ang + 2.55) * hl);
-    ctx.lineTo(x1, y1);
-    ctx.lineTo(x1 + Math.cos(ang - 2.55) * hl, y1 + Math.sin(ang - 2.55) * hl);
-    ctx.stroke();
-    ctx.restore();
-  }
-
   function drawFooter(ctx, F, C, L) {
     const f = L.footer;
     drawStamp(ctx, F, C, f.sx, f.sy, L.link);
     drawPostmark(ctx, F, C, f.pmX, f.pmY, f.pmR);
-    drawStampArrow(ctx, C, f);
 
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";

@@ -58,16 +58,16 @@ their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
   against the Atkinson definition, and its quote marks), Caveat (hand
   asides — "a word for you" and "Keep this word." only) and Noto Serif (IPA).
   The paper highlighter leans a fixed −1.5° on every card over the
-  word's lower band. Meaning and example keep one fixed size per
+  word's lower band — every line of a multi-line phrase at the same
+  relative thickness and opacity, never the last line alone. Meaning and example keep one fixed size per
   format, and the example surrenders lines (never drops out whole)
   before the body would ever reach the closing; spare paper
   stays spare (a story sticker's room). The story's closing (stamp,
   postmark, lines) lifts 76px off the sheet's bottom edge so platform
   caption bars cannot cover it, the QR stamp is sized to stay
   scannable downsized on a phone, and the sienna postmark (tilted
-  −8°) overlaps the stamp's edge with a bold hand-drawn arrow
-  curling from its ring to the stamp's corner, so seal and code read
-  as one thing to scan (the closing line says "code", not "stamp").
+  −8°) overlaps the stamp's edge so seal and code read as one thing
+  to scan (the closing line says "code", not "stamp").
 ### Confirmations, profile, reset, install
 
 - Loss asks in `.confirm`: the title names the exact scope, and destructive

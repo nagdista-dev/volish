@@ -2641,5 +2641,21 @@
   "Other examples": "أمثلة أخرى",
   "Finding sentences with “{word}”…": "نبحث عن جُمَل فيها «{word}»…",
   "No more sentences found for “{word}”.": "لا توجد جُمَل أخرى فيها «{word}».",
-  "The sentence library didn't answer. Try again in a moment.": "لم ترد مكتبة الجمل. حاول مرة أخرى بعد لحظة."
+  "The sentence library didn't answer. Try again in a moment.": "لم ترد مكتبة الجمل. حاول مرة أخرى بعد لحظة.",
+  "Quote image": "صورة اقتباس",
+  "A sentence worth sharing, on VOLISH paper.": "جملة تستحق المشاركة، على ورق VOLISH.",
+  "Signature": "التوقيع",
+  "Your name or username, in the corner.": "اسمك أو اسم المستخدم، في الزاوية.",
+  "Write a sentence worth sharing…": "اكتب جملة تستحق المشاركة…",
+  "Source": "المصدر",
+  "A book, a song, someone wise…": "كتاب، أغنية، قولٌ مأثور…",
+  "Arabic translation": "الترجمة العربية",
+  "Arabic translation (optional)": "الترجمة العربية (اختياري)",
+  "What the paper will say.": "ما سيُكتَب على الورق.",
+  "The marker, if you want it.": "الماركر، لو أردته.",
+  "No highlight": "من غير تمييز",
+  "Quote image preview": "معاينة صورة الاقتباس",
+  "Writing the image…": "نكتب الصورة…",
+  "Made for sharing, with VOLISH on the sheet.": "صُنعت للمشاركة، وعليها VOLISH.",
+  "Nothing is uploaded — the image is made on your device.": "لا يُرفَع شيء — تُصنَع الصورة على جهازك."
 }

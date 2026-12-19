@@ -541,12 +541,50 @@
     ctx.fillStyle = C.ink2;
     ctx.textAlign = "right";
     const noteLh = F.noteSize * 1.2;
-    ctx.fillText("a word for you", box.right,
+    ctx.fillText(h.hideSignature ? "" : (h.signature || "a word for you"), box.right,
       h.brandY + (h.brandH - noteLh) / 2 + VS.wordImageLayout.baseline(ctx, F.noteSize, noteLh));
     ctx.textAlign = "left";
 
     ctx.fillStyle = C.hair;
     ctx.fillRect(box.x, h.ruleY, box.w, 1);
+  }
+
+  /* The Arabic line: logical order, forced RTL, no tracking
+     (tracking breaks joining), right-aligned to the same edge as the
+     note and the stamp. Shared by the word card and the quote image,
+     whose Arabic is the writer's own translation. */
+  function drawArabic(ctx, C, a, right, textTop) {
+    if (!a) return;
+    ctx.save();
+    ctx.font = a.font;
+    ctx.letterSpacing = "0px";
+    ctx.wordSpacing = "0px";
+    ctx.fillStyle = C.ink;
+    ctx.direction = "rtl";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "alphabetic";
+    /* The main meaning carries the Arabic comma when more
+       translations follow — beside them on its line, or at the end
+       of its last line when they stack below. */
+    a.lines.forEach((line, i) => ctx.fillText(
+      a.altLines && i === a.lines.length - 1 ? line + AR_COMMA : line,
+      right, textTop + a.baseline + i * a.lh,
+    ));
+    /* Secondary translations follow smaller and lighter: beside the
+       main line on its baseline when they fit, under it when not. */
+    if (a.altLines) {
+      ctx.font = a.altFont;
+      ctx.fillStyle = C.ink2;
+      ctx.globalAlpha = C.night ? 0.8 : 0.85;
+      const altTop = textTop + a.lines.length * a.lh + a.altGap;
+      const altX = a.altInline ? right - a.altOffset : right;
+      a.altLines.forEach((line, i) => ctx.fillText(
+        line, altX,
+        a.altInline ? textTop + a.baseline : altTop + a.altBaseline + i * a.altLh,
+      ));
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
   }
 
   function drawHero(ctx, F, C, L) {
@@ -605,39 +643,7 @@
     }
 
     if (h.arabic) {
-      /* The learner's Arabic meaning: logical order, forced RTL, no
-         tracking (tracking breaks joining), right-aligned to the same
-         edge as the note and the stamp. */
-      const a = h.arabic;
-      ctx.save();
-      ctx.font = a.font;
-      ctx.letterSpacing = "0px";
-      ctx.fillStyle = C.ink;
-      ctx.direction = "rtl";
-      ctx.textAlign = "right";
-      ctx.textBaseline = "alphabetic";
-      /* The main meaning carries the Arabic comma when more
-         translations follow — beside them on its line, or at the end
-         of its last line when they stack below. */
-      a.lines.forEach((line, i) => ctx.fillText(
-        a.altLines && i === a.lines.length - 1 ? line + AR_COMMA : line,
-        box.right, h.arabicTextTop + a.baseline + i * a.lh,
-      ));
-      /* Secondary translations follow smaller and lighter: beside the
-         main line on its baseline when they fit, under it when not. */
-      if (a.altLines) {
-        ctx.font = a.altFont;
-        ctx.fillStyle = C.ink2;
-        ctx.globalAlpha = C.night ? 0.8 : 0.85;
-        const altTop = h.arabicTextTop + a.lines.length * a.lh + a.altGap;
-        const altX = a.altInline ? box.right - a.altOffset : box.right;
-        a.altLines.forEach((line, i) => ctx.fillText(
-          line, altX,
-          a.altInline ? h.arabicTextTop + a.baseline : altTop + a.altBaseline + i * a.altLh,
-        ));
-        ctx.globalAlpha = 1;
-      }
-      ctx.restore();
+      drawArabic(ctx, C, h.arabic, box.right, h.arabicTextTop);
     }
 
     if (h.meta) {
@@ -881,6 +887,127 @@
     }
   }
 
+  /* The quote sentence: handwriting on the sheet, marked line by
+     line exactly like the headword (same fixed lean, same relative
+     thickness and opacity per line) when the writer wants the
+     marker. Left-aligned at the content edge, ragged right, the way
+     a noted-down sentence sits on paper. */
+  function drawQuoteSentence(ctx, F, C, L) {
+    const s = L.sentence;
+    const box = L.box;
+    if (!s || !s.lines.length) return;
+    if (L.highlight) {
+      s.lines.forEach((line, i) => {
+        if (!line.trim()) return;
+        const lineW = s.widths[i] || 0;
+        const lineTop = L.startY + i * s.lh;
+        /* The gilt line and the pen rule sit below the handwriting's
+           descenders (Caveat's loops run deep), so they underline the
+           line instead of striking through its tails. */
+        if (C.night) {
+          drawMarker(
+            ctx, box.x + s.size * 0.02, lineTop + s.baseline + s.size * 0.16,
+            Math.min(F.accentMax, lineW - s.size * 0.04),
+            s.size * 0.18,
+            C.accent, 17 + i * 7, true, C.accentName === "ink",
+          );
+        } else if (C.accentName === "ink") {
+          drawMarker(
+            ctx, box.x - s.size * 0.02,
+            lineTop + s.baseline + s.size * 0.05,
+            Math.min(F.accentMax, lineW + s.size * 0.065),
+            s.size * 0.32,
+            C.accent, 17 + i * 7, false, true,
+          );
+        } else {
+          drawMarker(
+            ctx, box.x - s.size * 0.02,
+            lineTop + s.baseline - s.size * 0.365,
+            Math.min(F.accentMax, lineW + s.size * 0.065),
+            s.size * 0.46,
+            C.accent, 17 + i * 7, false, false,
+          );
+        }
+      });
+    }
+    ctx.save();
+    ctx.font = s.font;
+    ctx.fillStyle = C.ink;
+    ctx.letterSpacing = "0px";
+    ctx.wordSpacing = "0px";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.direction = "ltr";
+    s.lines.forEach((line, i) => ctx.fillText(line, box.x, L.startY + s.baseline + i * s.lh));
+    if (L.source) {
+      ctx.font = L.source.font;
+      ctx.fillStyle = C.ink2;
+      ctx.globalAlpha = C.night ? 0.85 : 0.9;
+      ctx.fillText(L.source.text, box.x, L.sourceY + L.source.baseline);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  /* The quote closing is the mailing pair reduced to its mark: the
+     date postmark alone at the sheet's corner. No code tile and no
+     domain line — this sheet is shared, not scanned, and VOLISH's
+     mark in the header already says whose paper it is. */
+  function drawQuoteFooter(ctx, F, C, L) {
+    const f = L.footer;
+    drawPostmark(ctx, F, C, f.pmX, f.pmY, f.pmR);
+    /* The writer's signature, signing the sheet at its foot: dark
+       handwriting tilted a touch as a hand lands, with the short
+       flourish stroke a signature trails under itself. */
+    const sg = L.signature;
+    if (sg) {
+      const rtlSig = /[\u0590-\u08FF]/.test(sg.text);
+      ctx.save();
+      ctx.translate(sg.x, sg.baseY);
+      ctx.rotate(-0.035);
+      ctx.font = sg.font;
+      ctx.fillStyle = C.ink;
+      ctx.letterSpacing = "0px";
+      ctx.wordSpacing = "0px";
+      ctx.textBaseline = "alphabetic";
+      ctx.direction = rtlSig ? "rtl" : "ltr";
+      ctx.textAlign = rtlSig ? "right" : "left";
+      ctx.fillText(sg.text, rtlSig ? sg.w : 0, 0);
+      ctx.globalAlpha = C.night ? 0.7 : 0.78;
+      ctx.strokeStyle = C.ink;
+      ctx.lineCap = "round";
+      ctx.lineWidth = Math.max(2.5, sg.size * 0.06);
+      ctx.beginPath();
+      ctx.moveTo(0, sg.size * 0.3);
+      ctx.quadraticCurveTo(sg.w * 0.5, sg.size * 0.52, sg.w * 0.92, sg.size * 0.24);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function paintQuote(canvas, data, format, theme, accent, scale) {
+    const base = VS.wordImageLayout.FORMATS[format] || VS.wordImageLayout.FORMATS.square;
+    const F = Object.assign({}, base, { scale: scale || 1 });
+    const C = VS.wordImageLayout.themeColors(theme, accent);
+    canvas.width = Math.round(F.w * F.scale);
+    canvas.height = Math.round(F.h * F.scale);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(F.scale, 0, 0, F.scale, 0, 0);
+    ctx.clearRect(0, 0, F.w, F.h);
+
+    drawGround(ctx, F, C);
+    drawPaper(ctx, F, C);
+
+    const L = VS.wordImageLayout.layoutQuote(ctx, data, F);
+    L.highlight = !!data.highlight;
+    drawHeader(ctx, F, C, L);
+    drawQuoteSentence(ctx, F, C, L);
+    drawArabic(ctx, C, L.arabic, L.box.right, L.arabicTextTop);
+    drawQuoteFooter(ctx, F, C, L);
+    canvas.__vsLayout = L;
+    return L;
+  }
+
   function paint(canvas, data, link, format, theme, accent, scale) {
     const base = VS.wordImageLayout.FORMATS[format] || VS.wordImageLayout.FORMATS.square;
     const F = Object.assign({}, base, { scale: scale || 1 });
@@ -903,5 +1030,5 @@
     return L;
   }
 
-  VS.wordImageDraw = { paint };
+  VS.wordImageDraw = { paint, paintQuote };
 })();

@@ -444,6 +444,16 @@ html.studio-busy { overflow: hidden; }
   box-shadow: none;
 }
 :root[data-theme="night"] .studio-marker.is-ink::before { background: linear-gradient(90deg, transparent 0%, var(--studio-marker-ink) 16%, var(--studio-marker-ink) 88%, transparent 100%); }
+/* The quote studio's "no marker" choice: the empty outline of the stroke. */
+.studio-marker.is-off::before {
+  background: transparent;
+  border: 1px solid var(--studio-muted);
+  box-shadow: none;
+}
+
+/* The quote studio's words: stacked fields under one block head. */
+.quote-panel .form-field + .form-field { margin-top: var(--s-3); }
+.quote-panel .form-field small { color: var(--ink-3); font-weight: 400; }
 
 /* ── The two ways out ──────────────────────────────────────────── */
 .studio-actions {

@@ -36,6 +36,7 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `core/ai-prompt.js` | `VS.aiPrompt*` / `VS.parseAiWord(s)` / `VS.senseFrom` — AI prompt builders and answer parsers (the copy/paste UI stays in `views/shared.js`) |
 | `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard; the word page (`VS.ui.wordCard`, `VS.views.word`) |
 | `views/word-image.js` | the Card studio (`#/image?id=…`): renders a word as a social-ready square/story PNG (Canvas 2D, Daylight/Lamplight, one focus colour), 1× preview and 2× export, download/share, QR carrying the whole dictionary entry as a one-word `#/shared` link; dictionary fields only, never learner notes/sentences |
+| `views/quote-image.js` | the Quote image studio (`#/quote`): renders a user-typed sentence as a shareable square/story PNG on the same sheet (Canvas 2D via `layoutQuote`/`paintQuote` in the word-image measure/draw files, Daylight/Lamplight, marker on/off), handwritten sentence + optional source line + the writer's smaller Arabic translation + signature/username corner, date postmark and domain only (no QR); text kept as a settings-store draft only, nothing uploaded | the writer's typed text |
 | `views/home.js` | `VS.views.home` — today's page (`#/`): the stage (next step, today's plan, daily goal), Keep going doors, recently added, one progress card (week and mastery), roadmap, backup |
 | `views/practice.js` | `VS.views.practice` — the Practice page (`#/practice`): next step, today's modes, Focus scopes; data from the local `practiceData()` in this file (moved out of the deleted `shell-menu.js`) |
 | `views/paths.js` | `VS.views.paths` (browse, `#/paths`) and `VS.views.path` (one roadmap, `#/paths/<id>`): level filter, featured roadmap for the learner's level, plan with daily minutes, phases, skill split and free resources; starting/switching/resuming writes the `pathProgress` singleton through the store |
@@ -86,6 +87,7 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `#/transfer` | redirect → `#/backup?section=move` (the old address keeps working) | everything |
 | `#/print/<scope>[/layout][?filters]` | print / PDF | recall, tricky, all, today, new or pick |
 | `#/image?id=<word>` | Card studio: shape, paper, focus, 2× PNG | that word |
+| `#/quote` | Quote image studio: signature, sentence, optional source and Arabic translation, shape, paper, highlight, 2× PNG download/share | the writer's typed text (local draft only) |
 | `#/word?id=<wordId>` | one word as a two-register study page (`VS.ui.wordCard` in `views/shared.js`: hero masthead, sticky running head with chapter scrollspy, dictionary register and cream memory register — side by side from 1200px, one full-bleed column below; Previous/Next over the list captured at open; bare `#/word` only — `#/word/<mode>` stays the per-word activity) | that word |
 | `#/lookup?word=…` | a tapped/selected word's lookup: Arabic gloss primary, English definition secondary | — |
 | `#/settings` | settings as a page (level & Arabic, sound, study, look, reset) | — |

@@ -286,7 +286,7 @@ def write_service_worker(site: Path, startup: str) -> None:
     files += ["assets/vendor/html2pdf.bundle.min.js", "assets/vendor/qrcode.js", "assets/vendor/jsQR.js",
               "assets/data/frequency.js", "assets/data/articles.js", "assets/flags.svg"]
     # Lazy screens (app.js LAZY): precached plain so first entry works offline.
-    files += ["assets/js/views/word-image-measure.js", "assets/js/views/word-image-draw.js", "assets/js/views/word-image.js", "assets/js/views/print.js", "assets/js/views/pairs.js",
+    files += ["assets/js/views/word-image-measure.js", "assets/js/views/word-image-draw.js", "assets/js/views/word-image.js", "assets/js/views/quote-image.js", "assets/js/views/print.js", "assets/js/views/pairs.js",
               "assets/js/views/share.js", "assets/js/views/transfer.js",
               "assets/css/views/word-image.css", "assets/css/views/print.css",
               "assets/css/views/pairs.css", "assets/css/views/share.css"]

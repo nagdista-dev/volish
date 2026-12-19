@@ -21,6 +21,10 @@
       senseSize: 40, senseLh: 1.3, senseLines: 2, senseGap: 12,
       arabicSize: 54, arabicLh: 1.8, arabicLines: 2, arabicGap: 16,
       heroBodyGap: 34,
+      /* Quote image (#/quote): the sentence is handwriting, sized by
+         fit (largest setting whose lines fit the band), the Arabic
+         translation smaller beneath it. */
+      quoteMax: 106, quoteMin: 46, quoteLines: 6, quoteArabicSize: 48, quoteGap: 36,
       defSize: 40, defLines: 4, defLh: 1.4, defLabelSize: 22,
       exSize: 36, exLines: 3, exLh: 1.4, exLabelSize: 22, exQuote: 46,
       bodyGapDef: 22, bodyScaleMin: 0.62,
@@ -45,6 +49,7 @@
       senseSize: 60, senseLh: 1.26, senseLines: 2, senseGap: 14,
       arabicSize: 80, arabicLh: 1.8, arabicLines: 3, arabicGap: 22,
       heroBodyGap: 42,
+      quoteMax: 150, quoteMin: 62, quoteLines: 9, quoteArabicSize: 68, quoteGap: 48,
       defSize: 52, defLines: 6, defLh: 1.4, defLabelSize: 28,
       exSize: 48, exLines: 4, exLh: 1.4, exLabelSize: 28, exQuote: 58,
       bodyGapDef: 34, bodyScaleMin: 0.64,
@@ -96,7 +101,7 @@
       logoTile: "#2b48d6",
       logoMark: "#ffe066",
       logoOn: "#ffffff",
-      postmark: "rgba(158,80,70,.55)",
+      postmark: "rgba(158,80,70,.68)",
       stamp: "#fffdf6",
       stampEdge: "rgba(28,36,51,.20)",
       qrInk: "#141b2d",
@@ -124,7 +129,7 @@
       logoTile: "#3d5bf0",
       logoMark: "#ffe066",
       logoOn: "#ffffff",
-      postmark: "rgba(238,176,158,.48)",
+      postmark: "rgba(238,176,158,.58)",
       stamp: "#f2ecdc",
       stampEdge: "rgba(0,0,0,.24)",
       qrInk: "#10151f",
@@ -908,6 +913,144 @@
     };
   }
 
+  /* ── Quote image (#/quote): a sentence worth sharing, on the same
+     sheet. Handwriting for the sentence, a smaller hand for the
+     Arabic translation beneath it, and the date postmark as the only
+     closing — no QR, no stamp tile, no domain line: the VOLISH mark
+     in the header and the postmark carry the sheet home. The
+     sentence block sits in the optical middle of the band between
+     the header rule and the postmark, the way the shared notes it
+     echoes do, with air around it. */
+  function layoutQuoteFooter(ctx, F) {
+    const box = contentBox(F);
+    const lift = F.footLift || 0;
+    const pmR = F.postmark;
+    const pmX = box.right - pmR;
+    const pmY = box.bottom - pmR - lift;
+    return { pmX, pmY, pmR, top: pmY - pmR };
+  }
+
+  function layoutQuote(ctx, data, F) {
+    const box = contentBox(F);
+    const header = layoutHeader(ctx, data, F);
+    header.signature = clip(data.signature, 40);
+    /* A writer's own signature signs the sheet at its foot, where a
+       signature goes; the header corner then keeps only VOLISH's
+       mark. With no signature the card's "a word for you" stays. */
+    header.hideSignature = !!header.signature;
+    const footer = layoutQuoteFooter(ctx, F);
+    const topBand = header.heroY;
+    const bottomBand = footer.top - (F.large ? 40 : 28);
+    const arabic = data.arabic
+      ? measureArabic(ctx, data.arabic, box.w, F.quoteArabicSize, F.arabicLh, F.arabicLines)
+      : null;
+    /* Manual line breaks survive (a verse, a lyric, a sentence the
+       writer broke where it breathes); the rest wraps as needed. */
+    const sentence = String(data.sentence || "").replace(/\r\n?/g, "\n").trim();
+    const sourceText = clip(data.source, 80);
+    const srcGap = Math.round(F.quoteGap * 0.55);
+    const srcHFor = (size) => (sourceText ? srcGap + Math.round(size * 0.52) * 1.3 : 0);
+
+    const trySize = (size) => {
+      const font = `600 ${size}px ${FACE.hand}`;
+      ctx.font = font;
+      ctx.letterSpacing = "0px";
+      ctx.wordSpacing = "0px";
+      const rawLines = [];
+      if (sentence) {
+        sentence.split("\n").forEach((seg) => {
+          if (!seg.trim()) rawLines.push("");
+          else rawLines.push(...wrap(ctx, seg.trim(), box.w));
+        });
+      }
+      const lh = size * 1.42;
+      const widths = rawLines.map((l) => ctx.measureText(l).width);
+      const sample = rawLines.find((l) => l.trim()) || sentence || "Hxgy";
+      return {
+        size, lines: rawLines, widths, lh, font,
+        baseline: baseline(ctx, size, lh, sample),
+        h: rawLines.length * lh,
+      };
+    };
+
+    let chosen = null;
+    for (let size = F.quoteMax; size >= F.quoteMin; size -= 4) {
+      const cand = trySize(size);
+      const total = cand.h + srcHFor(size) + (arabic ? F.quoteGap + arabic.h : 0);
+      if (cand.lines.length <= F.quoteLines && topBand + total <= bottomBand + 0.5) {
+        chosen = cand;
+        break;
+      }
+      if (size === F.quoteMin) chosen = cand;
+    }
+    if (!chosen) chosen = trySize(F.quoteMin);
+    if (chosen.lines.length > F.quoteLines) {
+      ctx.font = chosen.font;
+      ctx.letterSpacing = "0px";
+      ctx.wordSpacing = "0px";
+      chosen.lines = clampLines(ctx, chosen.lines, F.quoteLines, box.w);
+      chosen.widths = chosen.lines.map((l) => ctx.measureText(l).width);
+      chosen.h = chosen.lines.length * chosen.lh;
+    }
+
+    /* The optional source line (a book, a song, someone wise): one
+       quiet hand line under the sentence, smaller and lighter. */
+    let source = null;
+    if (sourceText) {
+      const srcSize = Math.max(24, Math.round(chosen.size * 0.52));
+      const srcLh = srcSize * 1.3;
+      const srcFont = `500 ${srcSize}px ${FACE.hand}`;
+      ctx.font = srcFont;
+      ctx.letterSpacing = "0px";
+      ctx.wordSpacing = "0px";
+      const srcLines = clampLines(ctx, wrap(ctx, sourceText, box.w), 1, box.w);
+      source = {
+        text: "— " + (srcLines[0] || sourceText),
+        size: srcSize, lh: srcLh, font: srcFont,
+        baseline: baseline(ctx, srcSize, srcLh, srcLines[0] || sourceText),
+        h: srcLh,
+      };
+    }
+
+    /* The signature measure: handwriting, weight 600, shrunk only
+       until it fits the clear paper left of the postmark. */
+    let signature = null;
+    const sigText = clip(data.signature, 40);
+    if (sigText) {
+      let sigSize = F.large ? 84 : 58;
+      const availW = Math.max(120, footer.pmX - footer.pmR - 24 - box.x);
+      const sigFontFor = (sz) => `600 ${sz}px ${FACE.hand}`;
+      ctx.font = sigFontFor(sigSize);
+      ctx.letterSpacing = "0px";
+      ctx.wordSpacing = "0px";
+      while (sigSize > 34 && ctx.measureText(sigText).width > availW) {
+        sigSize -= 2;
+        ctx.font = sigFontFor(sigSize);
+      }
+      signature = {
+        text: sigText, size: sigSize, font: sigFontFor(sigSize),
+        w: ctx.measureText(sigText).width,
+        x: box.x,
+        baseY: footer.pmY + Math.round(sigSize * 0.36),
+      };
+    }
+
+    const arabicGap = Math.round(F.quoteGap * 0.7);
+    const total = chosen.h
+      + (source ? srcGap + source.h : 0)
+      + (arabic ? (source ? arabicGap : F.quoteGap) + arabic.h : 0);
+    const free = Math.max(0, bottomBand - topBand - total);
+    const startY = topBand + free * 0.38;
+    const sourceY = source ? startY + chosen.h + srcGap : 0;
+    const arabicY = arabic
+      ? startY + chosen.h + (source ? srcGap + source.h + arabicGap : F.quoteGap)
+      : 0;
+    return {
+      box, header, footer, sentence: chosen, source, sourceY, arabic, signature,
+      arabicY, arabicTextTop: arabicY, startY, w: F.w, h: F.h,
+    };
+  }
+
   function layoutCard(ctx, data, F, link) {
     const box = contentBox(F);
     const header = layoutHeader(ctx, data, F);
@@ -960,5 +1103,5 @@
     return { w: F.w, h: F.h, box, header, hero, body, bodyTop, footer, link, available, free, extraHero };
   }
 
-  VS.wordImageLayout = { FORMATS, THEMES, ACCENTS, FACE, headFont, headSpacing, px, clip, baseline, rng, rrect, themeColors, layoutCard };
+  VS.wordImageLayout = { FORMATS, THEMES, ACCENTS, FACE, headFont, headSpacing, px, clip, baseline, rng, rrect, themeColors, layoutCard, layoutQuote };
 })();

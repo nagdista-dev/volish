@@ -47,6 +47,7 @@
     { id: "wallet", label: "Wallet", icon: "wallet", route: "#/wallet", count: "wallet", group: "Your words", dock: "wallet" },
     { id: "pairs", label: "Words you mix up", icon: "swap", route: "#/pairs", group: "Your words", youGroup: "Your words" },
     { id: "notes", label: "Notes", icon: "pen", route: "#/notes", count: "notes", group: "Your words", youGroup: "Your words" },
+    { id: "quote", label: "Quote image", icon: "quote", route: "#/quote", group: "Your words", youGroup: "Your words" },
     { id: "articles", label: "Articles", icon: "read", route: "#/articles", count: "articles", group: "Explore", youGroup: "Explore" },
     { id: "votube", label: "Votube", icon: "screen", route: "#/votube", group: "Explore", youGroup: "Explore" },
     { id: "courses", label: "Courses", icon: "list-ol", route: "#/courses", group: "Explore", youGroup: "Explore" },

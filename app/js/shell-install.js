@@ -33,7 +33,7 @@
       /* The studio is a task with a file at the end. A reload offer
          over the export buttons can only lose the sheet the learner
          is working on; the new version can wait for the next screen. */
-      if (VS.app && VS.app.current && VS.app.current() === "image") return;
+      if (VS.app && VS.app.current && (VS.app.current() === "image" || VS.app.current() === "quote")) return;
       if (document.querySelector(".update-bar:not(.storage-bar)")) return;
       const bar = document.createElement("div");
       bar.className = "update-bar";
@@ -80,7 +80,7 @@
     const flow = document.querySelector("#aiFlow");
     const aiBusy = !!flow && Number(flow.dataset.aiStep) > 1;
     return !isStandalone() && !installedNow && smallScreen()
-      && route && route !== "start" && route !== "image" && !aiBusy
+      && route && route !== "start" && route !== "image" && route !== "quote" && !aiBusy
       && document.body.dataset.mode !== "activity";
   }
 

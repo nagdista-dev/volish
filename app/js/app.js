@@ -127,6 +127,7 @@
     if (parts[0] === "share") return { view: "share", query };          // Share with: send words (docs/SHARE.md)
     if (parts[0] === "shared") return { view: "shared", query };        // …and open words a friend sent
     if (parts[0] === "image") return { view: "image", query };          // the card studio for one word
+    if (parts[0] === "quote") return { view: "quote", query };          // the quote image studio (#/quote)
     // An optional last part picks the layout: #/print/pick/test?level=B2
     if (parts[0] === "print" && PRINT_SCOPES.includes(parts[1])) return { view: "print", scope: parts[1], layout: parts[2], query };
     if (parts[0] === "practice") return { view: "practice" };
@@ -176,6 +177,7 @@
      it is instant there — and the old screen stays up meanwhile. */
   const LAZY = {
     image: [["assets/js/views/word-image-measure.js", "assets/js/views/word-image-draw.js", "assets/js/views/word-image.js"], "assets/css/views/word-image.css"],
+    quote: [["assets/js/views/word-image-measure.js", "assets/js/views/word-image-draw.js", "assets/js/views/quote-image.js"], "assets/css/views/word-image.css"],
     print: ["assets/js/views/print.js", "assets/css/views/print.css"],
     pairs: ["assets/js/views/pairs.js", "assets/css/views/pairs.css"],
     share: ["assets/js/views/share.js", "assets/css/views/share.css"],

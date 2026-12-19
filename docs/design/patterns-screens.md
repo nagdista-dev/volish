@@ -68,6 +68,24 @@ their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
   scannable downsized on a phone, and the sienna postmark (tilted
   −8°) overlaps the stamp's edge so seal and code read as one thing
   to scan (the closing line says "code", not "stamp").
+- The Quote image studio (`#/quote`, from the You page's "Your words"
+  group): the same sheet, formats and papers for a sentence worth
+  sharing — a line from a book, a lyric, a saying, or the writer's own
+  words. The sentence is Caveat handwriting auto-fitted to the band
+  (manual line breaks kept), marked line by line like the headword
+  when the writer wants the marker; an optional source line sits
+  under it smaller and lighter; the writer's Arabic translation
+  follows smaller still (Aref Ruqaa, same main/rest hierarchy); the
+  writer's signature — their name or username — signs the foot of
+  the sheet in dark tilted handwriting with a flourish stroke, and
+  the header corner keeps "a word for you" only when no signature
+  was given. The closing is the date postmark only — no QR, no
+  tile, no domain line: the header mark carries VOLISH home. The
+  draft is kept only on this device (the settings store, like notes
+  autosave — a refresh brings the words back) and nothing is
+  uploaded; only the PNG leaves the device. The Arabic
+  here is the writer's own typing, never an app-supplied gloss
+  (DECISIONS 2026-12-19 round 8).
 ### Confirmations, profile, reset, install
 
 - Loss asks in `.confirm`: the title names the exact scope, and destructive

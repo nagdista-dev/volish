@@ -262,12 +262,29 @@ everywhere; Modern Standard Arabic pre-selected at first run for a new learner, 
 card's "In Arabic" field, the lookup page, and the card image exported from
 a word; no ready-made word list or complete A1-C2 course.
 
-Needs founder (single remaining action): create/sign in to the
-AlternativeTo account and submit this package — icon is ready in-repo
-(`app/icons/icon-512.png`) plus screenshots (Articles/lookup/Wallet
-captures still needed), and handle verification mail. The SEO automation
-cannot create accounts (hard limit), so the submission click itself is
-the founder's; the package text above is final as of 2026-12-19.
+Needs founder (single remaining action): sign in once in the opened
+in-app browser tab — founder confirmed 2026-12-19 that he already has an
+AlternativeTo account and is signed in in his own browser, but the
+agent/in-app session checked the same day shows Sign In/Sign up (not
+signed in). The automation cannot create accounts or enter credentials
+(hard limits). After that sign-in, inspect the submission form and
+submit this package from the signed-in session if it accepts the
+package + icon (`app/icons/icon-512.png`, ready in-repo); screenshots
+(Articles/lookup/Wallet captures) remain the single asset if the form
+requires them. Package text above is final as of 2026-12-19.
+
+Status 2026-12-19: SUBMITTED via Brave (`browse` tools — see the browser
+rule in SEO-SETUP §6; founder account `nagdista` was already signed in
+there, unlike the signed-out in-app browser). Listing:
+https://alternativeto.net/software/volish/about/ — waiting in the free
+review queue ("1 app waiting for review"; the $25/$35 paid priority
+upsell was declined — no payment). Submitted fields: Pricing Free,
+Open source, License MIT, Source URL github.com/nagdista-dev/volish,
+Platform Online (Web), tags english-learning/vocabulary/spaced
+repetition, icon-512 plus three 2026-12-17 app captures (home, courses,
+course-watch from tools/.screenshots). Alternative suggested: Anki
+(VOLISH → Anki shown on the alternatives page). Next: any reviewer
+notes arrive via My submissions / messages in the founder account.
 
 #### Draft B — TikTok photo carousel (silent), Articles tap-to-lookup (DRAFT-NOT-SUBMITTED)
 

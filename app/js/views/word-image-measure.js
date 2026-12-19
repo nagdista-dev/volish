@@ -27,7 +27,7 @@
          quote sheet's larger header lockup (paintQuote applies
          them; the word card keeps headerMark/headerName). */
       quoteMax: 106, quoteMin: 46, quoteLines: 6, quoteArabicSize: 48, quoteGap: 36,
-      quoteMark: 50, quoteName: 32,
+      quotePostmark: 58,
       defSize: 40, defLines: 4, defLh: 1.4, defLabelSize: 22,
       exSize: 36, exLines: 3, exLh: 1.4, exLabelSize: 22, exQuote: 46,
       bodyGapDef: 22, bodyScaleMin: 0.62,
@@ -53,7 +53,7 @@
       arabicSize: 80, arabicLh: 1.8, arabicLines: 3, arabicGap: 22,
       heroBodyGap: 42,
       quoteMax: 150, quoteMin: 62, quoteLines: 9, quoteArabicSize: 68, quoteGap: 48,
-      quoteMark: 64, quoteName: 40,
+      quotePostmark: 72,
       defSize: 52, defLines: 6, defLh: 1.4, defLabelSize: 28,
       exSize: 48, exLines: 4, exLh: 1.4, exLabelSize: 28, exQuote: 58,
       bodyGapDef: 34, bodyScaleMin: 0.64,
@@ -167,7 +167,7 @@
     arabic: "'Amiri', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, serif",
     arabicHand: "'Aref Ruqaa', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif",
     quoteArabic: "'Playpen Sans Arabic', 'Aref Ruqaa', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif",
-    quoteHand: "'Caveat', 'IBM Plex Sans Arabic', 'Instrument Serif', 'Noto Serif', cursive",
+    quoteHand: "'Caveat', 'Playpen Sans Arabic', 'IBM Plex Sans Arabic', 'Instrument Serif', 'Noto Serif', cursive",
     arabicReading: "'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif",
     label: "'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif",
     ipa: "'Noto Serif', 'Doulos SIL', Georgia, serif",
@@ -350,6 +350,61 @@
       }
     }
     return best;
+  }
+
+  /* Balanced wrapping for four or more lines (the quote sentence):
+     a small DP over break positions minimising squared slack, the
+     first line weighted harder (a short opening reads broken), the
+     last lighter (a short close is ordinary), with the same weak
+     break/start penalties as balanceWrap. The word card's reading
+     blocks keep their proven 2–3 line enumeration above. */
+  function balanceWrapDP(ctx, words, maxW, count, arabic) {
+    const n = words.length;
+    if (count < 4 || n <= count) return null;
+    const spaceW = ctx.measureText(" ").width;
+    const ww = words.map((w) => ctx.measureText(w).width);
+    const widthOf = (i, j) => {
+      let w = 0;
+      for (let k = i; k < j; k++) w += ww[k] + (k > i ? spaceW : 0);
+      return w;
+    };
+    const lineCost = (i, j, k) => {
+      const w = widthOf(i, j);
+      if (w > maxW + 0.5 && j - i > 1) return Infinity;
+      const slack = Math.max(0, maxW - w);
+      let cost = slack * slack * (i === 0 ? 1.5 : 1) * (k === count ? 0.5 : 1);
+      if (!arabic && k < count) {
+        if (WEAK_BREAK.has(words[j - 1].toLowerCase())) cost += maxW * maxW * 0.04;
+        if (WEAK_START.has(words[j].toLowerCase())) cost += maxW * maxW * 0.04;
+      }
+      return cost;
+    };
+    let prev = new Array(n + 1).fill(Infinity);
+    prev[0] = 0;
+    const parents = [];
+    for (let k = 1; k <= count; k++) {
+      const cur = new Array(n + 1).fill(Infinity);
+      const par = new Array(n + 1).fill(-1);
+      for (let i = k; i <= n - (count - k); i++) {
+        for (let j = k - 1; j < i; j++) {
+          if (!isFinite(prev[j])) continue;
+          const c = prev[j] + lineCost(j, i, k);
+          if (c < cur[i]) { cur[i] = c; par[i] = j; }
+        }
+      }
+      parents[k] = par;
+      prev = cur;
+    }
+    if (!isFinite(prev[n])) return null;
+    const parts = [];
+    let end = n;
+    for (let k = count; k >= 1; k--) {
+      const start = parents[k][end];
+      if (start < 0) return null;
+      parts.unshift(words.slice(start, end).join(" "));
+      end = start;
+    }
+    return parts;
   }
 
   function clampLines(ctx, lines, maxLines, maxW) {
@@ -944,17 +999,20 @@
   }
 
   /* ── Quote image (#/quote): a sentence worth sharing, on the same
-     sheet. Handwriting for the sentence, a smaller hand for the
-     Arabic translation beneath it, and the date postmark as the only
-     closing — no QR, no stamp tile, no domain line: the VOLISH mark
-     in the header and the postmark carry the sheet home. The
-     sentence block sits in the optical middle of the band between
-     the header rule and the postmark, the way the shared notes it
-     echoes do, with air around it. */
+     sheet — with no header and no app icon at all (round 14). The
+     blue mark outshouted the sentence; paper, handwriting, marker
+     and the enlarged date postmark (VOLISH written inside it) carry
+     the identity quietly. Handwriting for the sentence, a smaller
+     hand for the Arabic translation beneath it, and one closing
+     row: the writer's signature at the left, the postmark at the
+     right, on one baseline. The sentence block centers optically
+     (45%) in the band between the sheet's top edge and that row. */
   function layoutQuoteFooter(ctx, F) {
     const box = contentBox(F);
-    const lift = F.footLift || 0;
-    const pmR = F.postmark;
+    /* Story keeps the quote closing out of the bottom fifth (platform
+       caption bars live there); square keeps the sheet's own inset. */
+    const lift = F.large ? 232 : (F.footLift || 0);
+    const pmR = F.quotePostmark || F.postmark;
     const pmX = box.right - pmR;
     const pmY = box.bottom - pmR - lift;
     return { pmX, pmY, pmR, top: pmY - pmR };
@@ -962,21 +1020,25 @@
 
   function layoutQuote(ctx, data, F) {
     const box = contentBox(F);
-    const header = layoutHeader(ctx, data, F);
-    header.signature = clip(data.signature, 40);
-    /* A writer's own signature signs the sheet at its foot, where a
-       signature goes; the header corner stays empty on this sheet.
-       No signature means nothing is signed — "a word for you" is
-       the word card's aside and never appears here. */
-    header.hideSignature = true;
     const footer = layoutQuoteFooter(ctx, F);
-    const topBand = header.heroY;
-    const bottomBand = footer.top - (F.large ? 40 : 28);
-    const arabic = data.arabic
-      ? measureArabic(ctx, data.arabic, box.w, F.quoteArabicSize, F.arabicLh, F.arabicLines, {
-        face: FACE.quoteArabic, mainWeight: 600, altWeight: 400, singleLh: 1.35,
-      })
-      : null;
+    /* Story keeps its content out of the top ~14% (platform chrome);
+       square starts at the content edge. */
+    const topBand = box.y + (F.large ? Math.max(0, Math.round(F.h * 0.14) - box.y) : 0);
+    /* The band ends clear of the postmark that overlaps the icon's
+       corner, so the last Arabic line never runs under the seal. */
+    const bottomBand = footer.top - (F.large ? 96 : 56);
+    /* The translation keeps to two lines by shrinking, never by
+       ellipsis: step the Arabic setting down until it fits whole. */
+    let arabic = null;
+    if (data.arabic) {
+      for (const f of [1, 0.9, 0.8, 0.7]) {
+        const cand = measureArabic(ctx, data.arabic, box.w, Math.round(F.quoteArabicSize * f), F.arabicLh, 2, {
+          face: FACE.quoteArabic, mainWeight: 600, altWeight: 400, singleLh: 1.35,
+        });
+        arabic = cand;
+        if (cand && !cand.clipped) break;
+      }
+    }
     /* Manual line breaks survive (a verse, a lyric, a sentence the
        writer broke where it breathes); the rest wraps as needed. */
     const sentence = String(data.sentence || "").replace(/\r\n?/g, "\n").trim();
@@ -984,6 +1046,9 @@
     const srcGap = Math.round(F.quoteGap * 0.72);
     const srcHFor = (size) => (sourceText ? srcGap + Math.round(size * 0.52) * 1.3 : 0);
 
+    /* The sentence keeps a clear margin at the right too: it wraps
+       inside 92% of the content width, balanced line against line. */
+    const quoteLimit = Math.round(box.w * 0.92);
     const trySize = (size) => {
       const font = `600 ${size}px ${FACE.quoteHand}`;
       ctx.font = font;
@@ -992,11 +1057,18 @@
       const rawLines = [];
       if (sentence) {
         sentence.split("\n").forEach((seg) => {
-          if (!seg.trim()) rawLines.push("");
-          else rawLines.push(...wrap(ctx, seg.trim(), box.w));
+          if (!seg.trim()) { rawLines.push(""); return; }
+          const segLines = wrap(ctx, seg.trim(), quoteLimit);
+          if (segLines.length >= 4) {
+            const words = seg.trim().split(/\s+/).filter(Boolean);
+            const bal = balanceWrapDP(ctx, words, quoteLimit, segLines.length, false);
+            rawLines.push(...(bal || segLines));
+          } else {
+            rawLines.push(...segLines);
+          }
         });
       }
-      const lh = size * 1.34;
+      const lh = size * 1.2;
       const widths = rawLines.map((l) => ctx.measureText(l).width);
       const sample = rawLines.find((l) => l.trim()) || sentence || "Hxgy";
       return {
@@ -1006,8 +1078,12 @@
       };
     };
 
+    /* A sentence standing alone (no translation, no source) earns a
+       larger setting: with nothing beneath it, the band's air would
+       otherwise dwarf it. */
+    const startSize = arabic || sourceText ? F.quoteMax : Math.round(F.quoteMax * 1.15);
     let chosen = null;
-    for (let size = F.quoteMax; size >= F.quoteMin; size -= 4) {
+    for (let size = startSize; size >= F.quoteMin; size -= 4) {
       const cand = trySize(size);
       const total = cand.h + srcHFor(size) + (arabic ? F.quoteGap + arabic.h : 0);
       if (cand.lines.length <= F.quoteLines && topBand + total <= bottomBand + 0.5) {
@@ -1021,7 +1097,7 @@
       ctx.font = chosen.font;
       ctx.letterSpacing = "0px";
       ctx.wordSpacing = "0px";
-      chosen.lines = clampLines(ctx, chosen.lines, F.quoteLines, box.w);
+      chosen.lines = clampLines(ctx, chosen.lines, F.quoteLines, quoteLimit);
       chosen.widths = chosen.lines.map((l) => ctx.measureText(l).width);
       chosen.h = chosen.lines.length * chosen.lh;
     }
@@ -1050,7 +1126,7 @@
     let signature = null;
     const sigText = clip(data.signature, 40);
     if (sigText) {
-      let sigSize = F.large ? 84 : 58;
+      let sigSize = F.large ? 104 : 72;
       const availW = Math.max(120, footer.pmX - footer.pmR - 24 - box.x);
       const sigFontFor = (sz) => `600 ${sz}px ${FACE.quoteHand}`;
       ctx.font = sigFontFor(sigSize);
@@ -1064,6 +1140,8 @@
         text: sigText, size: sigSize, font: sigFontFor(sigSize),
         w: ctx.measureText(sigText).width,
         x: box.x,
+        /* On the postmark's row: signature baseline aligns with the
+           stamp's center, so the closing reads as one line. */
         baseY: footer.pmY + Math.round(sigSize * 0.36),
       };
     }
@@ -1072,18 +1150,18 @@
     const total = chosen.h
       + (source ? srcGap + source.h : 0)
       + (arabic ? (source ? arabicGap : F.quoteGap) + arabic.h : 0);
-    const free = Math.max(0, bottomBand - topBand - total);
-    /* With an Arabic translation the block sits high (the eye lands
-       on the sentence first); with none, the sentence alone centers
-       between header and signature instead of stranding a void. */
-    const frac = arabic ? 0.38 : source ? 0.44 : 0.5;
-    const startY = topBand + free * frac;
+    /* The whole block (sentence, source, translation) centers
+       optically at 45% of the safe band — between the sheet's top
+       edge and the closing row — whether or not a translation
+       follows, so a lone sentence never strands a void beneath it. */
+    const bandH = Math.max(0, bottomBand - topBand);
+    const startY = Math.max(topBand, topBand + bandH * 0.45 - total / 2);
     const sourceY = source ? startY + chosen.h + srcGap : 0;
     const arabicY = arabic
       ? startY + chosen.h + (source ? srcGap + source.h + arabicGap : F.quoteGap)
       : 0;
     return {
-      box, header, footer, sentence: chosen, source, sourceY, arabic, signature,
+      box, footer, sentence: chosen, source, sourceY, arabic, signature,
       arabicY, arabicTextTop: arabicY, startY, w: F.w, h: F.h,
     };
   }

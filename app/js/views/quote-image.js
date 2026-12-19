@@ -100,9 +100,15 @@
       document.fonts.load("700 100px 'Atkinson Hyperlegible Next'", "VOLISH"),
       document.fonts.load("400 100px 'Atkinson Hyperlegible Next'", "volish.nagdista.com"),
     ];
-    if (data.arabic) {
-      loads.push(document.fonts.load("600 100px 'Playpen Sans Arabic'", data.arabic.slice(0, 120)));
-      loads.push(document.fonts.load("400 100px 'Playpen Sans Arabic'", data.arabic.slice(0, 120)));
+    /* Playpen carries every Arabic glyph on the sheet — the
+       translation, an Arabic-written sentence, an Arabic signature —
+       so it loads for the combined sample, not only the
+       translation field (Caveat has no Arabic; without this the
+       fallback would set Arabic in a plain sans). */
+    const arabicSample = [data.sentence, data.arabic, data.signature].filter(Boolean).join(" ").slice(0, 120);
+    if (arabicSample) {
+      loads.push(document.fonts.load("600 100px 'Playpen Sans Arabic'", arabicSample));
+      loads.push(document.fonts.load("400 100px 'Playpen Sans Arabic'", arabicSample));
     }
     if (data.signature) {
       loads.push(document.fonts.load("600 100px 'IBM Plex Sans Arabic'", data.signature.slice(0, 40)));
@@ -219,12 +225,21 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
+  /* Export sizes step down 2× → 1.5× → 1×: a story sheet at 2× is
+     2160×3840, which some phone browsers refuse to encode; the
+     sheet still leaves at the largest size the device allows. */
   async function makeBlob() {
     const data = currentData();
     await ensureFonts(data);
-    const canvas = document.createElement("canvas");
-    VS.wordImageDraw.paintQuote(canvas, data, s.format, s.theme, accentForPaint(), 2);
-    return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    for (const scale of [2, 1.5, 1]) {
+      try {
+        const canvas = document.createElement("canvas");
+        VS.wordImageDraw.paintQuote(canvas, data, s.format, s.theme, accentForPaint(), scale);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+        if (blob) return { blob, w: canvas.width, h: canvas.height };
+      } catch (e) { /* try the next size down */ }
+    }
+    return null;
   }
 
   async function download() {
@@ -232,11 +247,10 @@
     busy = true;
     syncActions();
     try {
-      const blob = await makeBlob();
-      if (!blob) throw new Error("encode");
-      const F = VS.wordImageLayout.FORMATS[s.format];
-      save(blob, filename());
-      VS.toast(VS.msg("Saved — {w} × {h} PNG.", { w: F.w * 2, h: F.h * 2 }));
+      const out = await makeBlob();
+      if (!out) throw new Error("encode");
+      save(out.blob, filename());
+      VS.toast(VS.msg("Saved — {w} × {h} PNG.", { w: out.w, h: out.h }));
     } catch (e) {
       VS.toast(VS.t("The file couldn't be made. Try again in a moment."));
     } finally {
@@ -250,15 +264,17 @@
     busy = true;
     syncActions();
     try {
-      const blob = await makeBlob();
-      if (!blob) throw new Error("encode");
-      const name = filename();
-      const file = new File([blob], name, { type: "image/png" });
+      const out = await makeBlob();
+      if (!out) throw new Error("encode");
+      const file = new File([out.blob], filename(), { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: "VOLISH" }); return; }
+        try {
+          await navigator.share({ files: [file], title: "VOLISH" });
+          return;
+        }
         catch (e) { if (e && e.name === "AbortError") return; }
       }
-      save(blob, name);
+      save(out.blob, filename());
       VS.toast(VS.t("Saved — share it from your device."));
     } catch (e) {
       VS.toast(VS.t("The file couldn't be made. Try again in a moment."));

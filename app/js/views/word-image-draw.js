@@ -553,13 +553,13 @@
      (tracking breaks joining), right-aligned to the same edge as the
      note and the stamp. Shared by the word card and the quote image,
      whose Arabic is the writer's own translation. */
-  function drawArabic(ctx, C, a, right, textTop) {
+  function drawArabic(ctx, C, a, right, textTop, colors) {
     if (!a) return;
     ctx.save();
     ctx.font = a.font;
     ctx.letterSpacing = "0px";
     ctx.wordSpacing = "0px";
-    ctx.fillStyle = C.ink;
+    ctx.fillStyle = (colors && colors.main) || C.ink;
     ctx.direction = "rtl";
     ctx.textAlign = "right";
     ctx.textBaseline = "alphabetic";
@@ -574,8 +574,8 @@
        main line on its baseline when they fit, under it when not. */
     if (a.altLines) {
       ctx.font = a.altFont;
-      ctx.fillStyle = C.ink2;
-      ctx.globalAlpha = C.night ? 0.8 : 0.85;
+      ctx.fillStyle = (colors && colors.alt) || C.ink2;
+      ctx.globalAlpha = colors && colors.altAlpha != null ? colors.altAlpha : (C.night ? 0.8 : 0.85);
       const altTop = textTop + a.lines.length * a.lh + a.altGap;
       const altX = a.altInline ? right - a.altOffset : right;
       a.altLines.forEach((line, i) => ctx.fillText(
@@ -759,7 +759,7 @@
   /* A rubber postmark, set by hand a little off the square: the ring
      names what the card is for, the middle carries the day it was
      sent. It gives the stamp a partner and the footer a date. */
-  function drawPostmark(ctx, F, C, x, y, r) {
+  function drawPostmark(ctx, F, C, x, y, r, opts) {
     const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN",
       "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
     const now = new Date();
@@ -786,22 +786,39 @@
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = `600 ${Math.round(r * 0.34)}px ${VS.wordImageLayout.FACE.mark}`;
-    ctx.letterSpacing = `${VS.wordImageLayout.px(-0.01 * r * 0.34)}px`;
-    ctx.fillText(day, 0, -r * 0.04);
+    if (opts && opts.quoteStamp) {
+      /* The quote sheet's stamp carries the brand quietly: day,
+         VOLISH, year stacked in the middle at sizes that survive
+         being seen small. No arc lettering, no motto. */
+      ctx.font = `600 ${Math.round(r * 0.26)}px ${VS.wordImageLayout.FACE.mark}`;
+      ctx.letterSpacing = `${VS.wordImageLayout.px(0.1 * r * 0.26)}px`;
+      ctx.fillText(day, 0, -r * 0.24);
+      ctx.globalAlpha = 0.92;
+      ctx.font = `700 ${Math.round(r * 0.3)}px ${VS.wordImageLayout.FACE.mark}`;
+      ctx.letterSpacing = `${VS.wordImageLayout.px(0.14 * r * 0.3)}px`;
+      ctx.fillText("VOLISH", 0, r * 0.1);
+      ctx.globalAlpha = 0.85;
+      ctx.font = `400 ${Math.round(r * 0.2)}px ${VS.wordImageLayout.FACE.mark}`;
+      ctx.letterSpacing = `${VS.wordImageLayout.px(0.08 * r * 0.2)}px`;
+      ctx.fillText(year, 0, r * 0.44);
+    } else {
+      ctx.font = `600 ${Math.round(r * 0.34)}px ${VS.wordImageLayout.FACE.mark}`;
+      ctx.letterSpacing = `${VS.wordImageLayout.px(-0.01 * r * 0.34)}px`;
+      ctx.fillText(day, 0, -r * 0.04);
 
-    ctx.globalAlpha = 0.9;
-    ctx.font = `400 ${Math.round(r * 0.24)}px ${VS.wordImageLayout.FACE.mark}`;
-    ctx.letterSpacing = `${VS.wordImageLayout.px(0.08 * r * 0.24)}px`;
-    ctx.fillText(year, 0, r * 0.26);
+      ctx.globalAlpha = 0.9;
+      ctx.font = `400 ${Math.round(r * 0.24)}px ${VS.wordImageLayout.FACE.mark}`;
+      ctx.letterSpacing = `${VS.wordImageLayout.px(0.08 * r * 0.24)}px`;
+      ctx.fillText(year, 0, r * 0.26);
 
-    /* The name sits in the middle of the stamp, large enough to read
-       at feed size — the arc lettering and "PASS IT ON" it replaced
-       vanished below 600px. */
-    ctx.globalAlpha = 0.88;
-    ctx.font = `600 ${Math.round(r * 0.2)}px ${VS.wordImageLayout.FACE.mark}`;
-    ctx.letterSpacing = `${VS.wordImageLayout.px(0.12 * r * 0.2)}px`;
-    ctx.fillText("VOLISH", 0, r * 0.56);
+      /* The name sits in the middle of the stamp, large enough to read
+         at feed size — the arc lettering and "PASS IT ON" it replaced
+         vanished below 600px. */
+      ctx.globalAlpha = 0.88;
+      ctx.font = `600 ${Math.round(r * 0.2)}px ${VS.wordImageLayout.FACE.mark}`;
+      ctx.letterSpacing = `${VS.wordImageLayout.px(0.12 * r * 0.2)}px`;
+      ctx.fillText("VOLISH", 0, r * 0.56);
+    }
 
     ctx.globalAlpha = 1;
     ctx.letterSpacing = "0px";
@@ -876,24 +893,28 @@
     const s = L.sentence;
     const box = L.box;
     if (!s || !s.lines.length) return;
+    /* A sentence written in Arabic sets right-aligned (Playpen via
+       the quoteHand stack); Latin handwriting stays left-aligned. */
+    const rtlText = /[\u0590-\u08FF]/.test(s.lines.join(" "));
     if (L.highlight) {
       s.lines.forEach((line, i) => {
         if (!line.trim()) return;
         const lineW = s.widths[i] || 0;
         const lineTop = L.startY + i * s.lh;
+        const lineX = rtlText ? box.right - lineW : box.x;
         /* The gilt line and the pen rule sit below the handwriting's
            descenders (Caveat's loops run deep), so they underline the
            line instead of striking through its tails. */
         if (C.night) {
           drawMarker(
-            ctx, box.x + s.size * 0.02, lineTop + s.baseline + s.size * 0.16,
+            ctx, lineX + (rtlText ? -s.size * 0.02 : s.size * 0.02), lineTop + s.baseline + s.size * 0.16,
             Math.min(F.accentMax, lineW - s.size * 0.04),
             s.size * 0.18,
             C.accent, 17 + i * 7, true, C.accentName === "ink",
           );
         } else if (C.accentName === "ink") {
           drawMarker(
-            ctx, box.x - s.size * 0.02,
+            ctx, lineX - s.size * 0.02,
             lineTop + s.baseline + s.size * 0.05,
             Math.min(F.accentMax, lineW + s.size * 0.065),
             s.size * 0.32,
@@ -901,7 +922,7 @@
           );
         } else {
           drawMarker(
-            ctx, box.x - s.size * 0.02,
+            ctx, lineX - s.size * 0.02,
             lineTop + s.baseline - s.size * 0.365,
             Math.min(F.accentMax, lineW + s.size * 0.065),
             s.size * 0.46,
@@ -915,27 +936,28 @@
     ctx.fillStyle = C.ink;
     ctx.letterSpacing = "0px";
     ctx.wordSpacing = "0px";
-    ctx.textAlign = "left";
+    ctx.textAlign = rtlText ? "right" : "left";
     ctx.textBaseline = "alphabetic";
-    ctx.direction = "ltr";
-    s.lines.forEach((line, i) => ctx.fillText(line, box.x, L.startY + s.baseline + i * s.lh));
+    ctx.direction = rtlText ? "rtl" : "ltr";
+    s.lines.forEach((line, i) => ctx.fillText(line, rtlText ? box.right : box.x, L.startY + s.baseline + i * s.lh));
     if (L.source) {
       ctx.font = L.source.font;
       ctx.fillStyle = C.ink2;
-      ctx.globalAlpha = C.night ? 0.85 : 0.9;
-      ctx.fillText(L.source.text, box.x, L.sourceY + L.source.baseline);
+      ctx.globalAlpha = C.night ? 0.95 : 0.92;
+      ctx.fillText(L.source.text, rtlText ? box.right : box.x, L.sourceY + L.source.baseline);
       ctx.globalAlpha = 1;
     }
     ctx.restore();
   }
 
-  /* The quote closing is the mailing pair reduced to its mark: the
-     date postmark alone at the sheet's corner. No code tile and no
-     domain line — this sheet is shared, not scanned, and VOLISH's
-     mark in the header already says whose paper it is. */
+  /* The quote closing row: the writer's signature at the left and
+     the enlarged date postmark at the right, on one baseline row.
+     No app icon on this sheet (round 14): the blue mark outshouted
+     the sentence; the paper, type, highlight and stamp carry the
+     identity, and VOLISH inside the stamp names it quietly. */
   function drawQuoteFooter(ctx, F, C, L) {
     const f = L.footer;
-    drawPostmark(ctx, F, C, f.pmX, f.pmY, f.pmR);
+    drawPostmark(ctx, F, C, f.pmX, f.pmY, f.pmR, { quoteStamp: true });
     /* The writer's signature, signing the sheet at its foot: dark
        handwriting tilted a touch as a hand lands, with the short
        flourish stroke a signature trails under itself. */
@@ -968,11 +990,6 @@
   function paintQuote(canvas, data, format, theme, accent, scale) {
     const base = VS.wordImageLayout.FORMATS[format] || VS.wordImageLayout.FORMATS.square;
     const F = Object.assign({}, base, { scale: scale || 1 });
-    /* The quote sheet's header lockup is larger than the word card's:
-     * on a shared sheet the mark is the marketing channel, so it
-     * earns ~40% more width (quoteMark/quoteName in FORMATS). */
-    if (base.quoteMark) F.headerMark = base.quoteMark;
-    if (base.quoteName) F.headerName = base.quoteName;
     const C = VS.wordImageLayout.themeColors(theme, accent);
     canvas.width = Math.round(F.w * F.scale);
     canvas.height = Math.round(F.h * F.scale);
@@ -985,9 +1002,12 @@
 
     const L = VS.wordImageLayout.layoutQuote(ctx, data, F);
     L.highlight = !!data.highlight;
-    drawHeader(ctx, F, C, L);
     drawQuoteSentence(ctx, F, C, L);
-    drawArabic(ctx, C, L.arabic, L.box.right, L.arabicTextTop);
+    /* The translation sits a step lighter than the sentence (ink2
+       main, ink3 rest) so the English stays the strongest voice on
+       the sheet; the source line below the sentence is lighter
+       still (ink3 in drawQuoteSentence). */
+    drawArabic(ctx, C, L.arabic, L.box.right, L.arabicTextTop, { main: C.ink2, alt: C.ink3, altAlpha: 0.9 });
     drawQuoteFooter(ctx, F, C, L);
     canvas.__vsLayout = L;
     return L;

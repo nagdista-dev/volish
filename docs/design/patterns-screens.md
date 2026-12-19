@@ -80,10 +80,15 @@ their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
   hierarchy); the
   writer's signature — their name or username — signs the foot of
   the sheet in dark tilted handwriting with a flourish stroke; with
-  no signature the sheet carries none anywhere (the header corner
-  stays empty — "a word for you" is the word card's aside only).
-  The closing is the date postmark only — no QR, no
-  tile, no domain line: the header mark carries VOLISH home. The
+  no signature the sheet carries none anywhere. There is no header
+  and no app icon on this sheet at all: the closing row is that
+  signature at the left and the enlarged date postmark at the right
+  (VOLISH written inside it) — no QR, no tile, no domain line. The
+  sentence wraps balanced inside 92% of the content width and
+  centers (at 45%) in the safe band (story keeps the top 14% and
+  bottom 20% clear of platform chrome); the Arabic sits a step
+  lighter than the sentence (ink2 main, ink3 rest; source ink2).
+  The
   draft is kept only on this device (the settings store, like notes
   autosave — a refresh brings the words back) and nothing is
   uploaded; only the PNG leaves the device. The Arabic

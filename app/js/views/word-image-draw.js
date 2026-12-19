@@ -383,7 +383,7 @@
     const passes = [
       { dx: 0, dy: 0, len: 1, alpha: strength.first, scale: 1, tilt: (r() - 0.5) * Math.min(6, width * 0.025) },
       { dx: width * 0.01, dy: 1.8, len: 0.98, alpha: strength.second, scale: 0.94, tilt: (r() - 0.5) * Math.min(5, width * 0.02) },
-      { dx: -width * 0.006, dy: -2.2, len: 0.95, alpha: strength.third, scale: 0.52, tilt: (r() - 0.5) * Math.min(4, width * 0.016) },
+      { dx: 0, dy: -2.2, len: 0.95, alpha: strength.third, scale: 0.52, tilt: (r() - 0.5) * Math.min(4, width * 0.016) },
     ];
     passes.forEach((p) => {
       const x0 = x + p.dx + (r() - 0.5) * 1.2;
@@ -787,20 +787,17 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     if (opts && opts.quoteStamp) {
-      /* The quote sheet's stamp carries the brand quietly: day,
-         VOLISH, year stacked in the middle at sizes that survive
-         being seen small. No arc lettering, no motto. */
-      ctx.font = `600 ${Math.round(r * 0.26)}px ${VS.wordImageLayout.FACE.mark}`;
-      ctx.letterSpacing = `${VS.wordImageLayout.px(0.1 * r * 0.26)}px`;
-      ctx.fillText(day, 0, -r * 0.24);
-      ctx.globalAlpha = 0.92;
+      /* The quote sheet's stamp carries the brand quietly: VOLISH
+         on top, the full date on one line beneath it, both large
+         enough to survive a downsized view. No arc lettering, no
+         motto, no split date. */
       ctx.font = `700 ${Math.round(r * 0.3)}px ${VS.wordImageLayout.FACE.mark}`;
       ctx.letterSpacing = `${VS.wordImageLayout.px(0.14 * r * 0.3)}px`;
-      ctx.fillText("VOLISH", 0, r * 0.1);
-      ctx.globalAlpha = 0.85;
-      ctx.font = `400 ${Math.round(r * 0.2)}px ${VS.wordImageLayout.FACE.mark}`;
-      ctx.letterSpacing = `${VS.wordImageLayout.px(0.08 * r * 0.2)}px`;
-      ctx.fillText(year, 0, r * 0.44);
+      ctx.fillText("VOLISH", 0, -r * 0.2);
+      ctx.globalAlpha = 0.9;
+      ctx.font = `600 ${Math.round(r * 0.24)}px ${VS.wordImageLayout.FACE.mark}`;
+      ctx.letterSpacing = `${VS.wordImageLayout.px(0.08 * r * 0.24)}px`;
+      ctx.fillText(day + " " + year, 0, r * 0.3);
     } else {
       ctx.font = `600 ${Math.round(r * 0.34)}px ${VS.wordImageLayout.FACE.mark}`;
       ctx.letterSpacing = `${VS.wordImageLayout.px(-0.01 * r * 0.34)}px`;
@@ -902,9 +899,16 @@
         const lineW = s.widths[i] || 0;
         const lineTop = L.startY + i * s.lh;
         const lineX = rtlText ? box.right - lineW : box.x;
-        /* The gilt line and the pen rule sit below the handwriting's
-           descenders (Caveat's loops run deep), so they underline the
-           line instead of striking through its tails. */
+        /* Every line starts its marker at the same inset from the
+           line's own start edge (1% past the first letter, 6.5%
+           past the last), so no line's band creeps further into
+           the margin than another's. The gilt line and the pen
+           rule sit below the handwriting's descenders (Caveat's
+           loops run deep), underlining instead of striking. */
+        const overStart = s.size * 0.01;
+        const overEnd = s.size * 0.065;
+        const mx = rtlText ? box.right - lineW - overEnd : box.x - overStart;
+        const mw = Math.min(F.accentMax, lineW + overStart + overEnd);
         if (C.night) {
           drawMarker(
             ctx, lineX + (rtlText ? -s.size * 0.02 : s.size * 0.02), lineTop + s.baseline + s.size * 0.16,
@@ -914,17 +918,17 @@
           );
         } else if (C.accentName === "ink") {
           drawMarker(
-            ctx, lineX - s.size * 0.02,
+            ctx, mx,
             lineTop + s.baseline + s.size * 0.05,
-            Math.min(F.accentMax, lineW + s.size * 0.065),
+            mw,
             s.size * 0.32,
             C.accent, 17 + i * 7, false, true,
           );
         } else {
           drawMarker(
-            ctx, lineX - s.size * 0.02,
+            ctx, mx,
             lineTop + s.baseline - s.size * 0.365,
-            Math.min(F.accentMax, lineW + s.size * 0.065),
+            mw,
             s.size * 0.46,
             C.accent, 17 + i * 7, false, false,
           );
@@ -943,7 +947,7 @@
     if (L.source) {
       ctx.font = L.source.font;
       ctx.fillStyle = C.ink2;
-      ctx.globalAlpha = C.night ? 0.95 : 0.92;
+      ctx.globalAlpha = 1;
       ctx.fillText(L.source.text, rtlText ? box.right : box.x, L.sourceY + L.source.baseline);
       ctx.globalAlpha = 1;
     }

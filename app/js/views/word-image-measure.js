@@ -27,7 +27,7 @@
          quote sheet's larger header lockup (paintQuote applies
          them; the word card keeps headerMark/headerName). */
       quoteMax: 106, quoteMin: 46, quoteLines: 6, quoteArabicSize: 48, quoteGap: 36,
-      quotePostmark: 58,
+      quotePostmark: 70,
       defSize: 40, defLines: 4, defLh: 1.4, defLabelSize: 22,
       exSize: 36, exLines: 3, exLh: 1.4, exLabelSize: 22, exQuote: 46,
       bodyGapDef: 22, bodyScaleMin: 0.62,
@@ -53,7 +53,7 @@
       arabicSize: 80, arabicLh: 1.8, arabicLines: 3, arabicGap: 22,
       heroBodyGap: 42,
       quoteMax: 150, quoteMin: 62, quoteLines: 9, quoteArabicSize: 68, quoteGap: 48,
-      quotePostmark: 72,
+      quotePostmark: 76,
       defSize: 52, defLines: 6, defLh: 1.4, defLabelSize: 28,
       exSize: 48, exLines: 4, exLh: 1.4, exLabelSize: 28, exQuote: 58,
       bodyGapDef: 34, bodyScaleMin: 0.64,
@@ -105,7 +105,7 @@
       logoTile: "#2b48d6",
       logoMark: "#ffe066",
       logoOn: "#ffffff",
-      postmark: "rgba(158,80,70,.68)",
+      postmark: "rgba(158,80,70,.8)",
       stamp: "#fffdf6",
       stampEdge: "rgba(28,36,51,.20)",
       qrInk: "#141b2d",
@@ -133,7 +133,7 @@
       logoTile: "#3d5bf0",
       logoMark: "#ffe066",
       logoOn: "#ffffff",
-      postmark: "rgba(238,176,158,.58)",
+      postmark: "rgba(238,176,158,.68)",
       stamp: "#f2ecdc",
       stampEdge: "rgba(0,0,0,.24)",
       qrInk: "#10151f",
@@ -407,6 +407,47 @@
     return parts;
   }
 
+  /* No widow line: if the last line carries under half the longest
+     line's width, borrow the previous line's last word down to it
+     (the same rescue measureLines applies to reading blocks). A
+     hyphenated break never lends its word. */
+  function fixWidow(ctx, lines, maxW) {
+    if (!lines || lines.length < 2) return lines;
+    const last = lines[lines.length - 1];
+    if (!last || !last.trim()) return lines;
+    const widths = lines.map((l) => ctx.measureText(l).width);
+    const maxLineW = Math.max(...widths);
+    if (!maxLineW || widths[widths.length - 1] >= maxLineW * 0.5) return lines;
+    const prevWords = lines[lines.length - 2].split(/\s+/).filter(Boolean);
+    if (prevWords.length < 2) return lines;
+    if (lines[lines.length - 2].trim().endsWith("-")) return lines;
+    const candLast = prevWords[prevWords.length - 1] + " " + last;
+    if (ctx.measureText(candLast).width > maxW) return lines;
+    const out = lines.slice();
+    out[out.length - 2] = prevWords.slice(0, -1).join(" ");
+    out[out.length - 1] = candLast;
+    return out;
+  }
+
+  /* Display punctuation: no space before sentence punctuation
+     (Latin or Arabic) in drawn text — "لتحت ." becomes "لتحت.".
+     Stored text is untouched; this only cleans what is painted. */
+  function stripSpaceBeforePunct(text) {
+    const PUNCT = new Set([0x2c, 0x2e, 0x3a, 0x21, 0x3f, 0x060c, 0x061b, 0x061f]);
+    const s = String(text || "");
+    let out = "";
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if ((ch === " " || ch === "\t") && out) {
+        let j = i + 1;
+        while (j < s.length && (s[j] === " " || s[j] === "\t")) j++;
+        if (j < s.length && PUNCT.has(s.charCodeAt(j))) continue;
+      }
+      out += ch;
+    }
+    return out;
+  }
+
   function clampLines(ctx, lines, maxLines, maxW) {
     if (lines.length <= maxLines) return lines;
     const kept = lines.slice(0, maxLines);
@@ -596,9 +637,14 @@
     }
     const dashMatch = rawText.match(/\s[-\u2013\u2014]\s/);
     const dashAt = dashMatch ? dashMatch.index : -1;
-    let cutAt = commaAt;
+    /* A long gloss is a sentence, not a translation list: split by
+       comma there would bold-and-shrink its second clause for no
+       reason. Eight words is the list ceiling; beyond it the whole
+       text sets at one weight. */
+    const totalWords = rawText.split(/\s+/).filter(Boolean).length;
+    let cutAt = totalWords > 8 ? -1 : commaAt;
     let cutLen = 1;
-    if (dashAt >= 0 && (cutAt < 0 || dashAt < cutAt)) {
+    if (totalWords <= 8 && dashAt >= 0 && (cutAt < 0 || dashAt < cutAt)) {
       cutAt = dashAt;
       cutLen = dashMatch[0].length;
     }
@@ -625,6 +671,8 @@
     if (altText) {
       altText = altText.replace(/\s[-\u2013\u2014]\s/g, " " + String.fromCharCode(0x060c) + " ");
     }
+    mainText = stripSpaceBeforePunct(mainText);
+    if (altText) altText = stripSpaceBeforePunct(altText);
     const commaW = altText ? Math.round(mainSize * 0.3) : 0;
 
     /* Faces (round 11): the word card's main meaning is Amiri Bold
@@ -653,7 +701,7 @@
       ctx.font = font;
       ctx.letterSpacing = "0px";
       ctx.wordSpacing = "0px";
-      const raw = wrap(ctx, t, limit);
+      const raw = fixWidow(ctx, wrap(ctx, t, limit), limit);
       const w = raw.reduce((m, l) => Math.max(m, ctx.measureText(l).width), 0);
       const cut = clampArabic(ctx, raw, linesMax, limit);
       /* One line needs no second-line leading: a tighter box keeps
@@ -1024,14 +1072,15 @@
     /* Story keeps its content out of the top ~14% (platform chrome);
        square starts at the content edge. */
     const topBand = box.y + (F.large ? Math.max(0, Math.round(F.h * 0.14) - box.y) : 0);
-    /* The band ends clear of the postmark that overlaps the icon's
-       corner, so the last Arabic line never runs under the seal. */
+    /* The band ends clear of the postmark in the closing row, so
+       the last Arabic line never runs under the seal. */
     const bottomBand = footer.top - (F.large ? 96 : 56);
     /* The translation keeps to two lines by shrinking, never by
-       ellipsis: step the Arabic setting down until it fits whole. */
+       ellipsis: try a tenth larger first (a one-line translation
+       reads better for it), then step down until it fits whole. */
     let arabic = null;
     if (data.arabic) {
-      for (const f of [1, 0.9, 0.8, 0.7]) {
+      for (const f of [1.1, 1, 0.9, 0.8, 0.7]) {
         const cand = measureArabic(ctx, data.arabic, box.w, Math.round(F.quoteArabicSize * f), F.arabicLh, 2, {
           face: FACE.quoteArabic, mainWeight: 600, altWeight: 400, singleLh: 1.35,
         });
@@ -1041,8 +1090,8 @@
     }
     /* Manual line breaks survive (a verse, a lyric, a sentence the
        writer broke where it breathes); the rest wraps as needed. */
-    const sentence = String(data.sentence || "").replace(/\r\n?/g, "\n").trim();
-    const sourceText = clip(data.source, 80);
+    const sentence = stripSpaceBeforePunct(String(data.sentence || "").replace(/\r\n?/g, "\n").trim());
+    const sourceText = stripSpaceBeforePunct(clip(data.source, 80));
     const srcGap = Math.round(F.quoteGap * 0.72);
     const srcHFor = (size) => (sourceText ? srcGap + Math.round(size * 0.52) * 1.3 : 0);
 
@@ -1059,13 +1108,13 @@
         sentence.split("\n").forEach((seg) => {
           if (!seg.trim()) { rawLines.push(""); return; }
           const segLines = wrap(ctx, seg.trim(), quoteLimit);
+          let fixed = segLines;
           if (segLines.length >= 4) {
             const words = seg.trim().split(/\s+/).filter(Boolean);
             const bal = balanceWrapDP(ctx, words, quoteLimit, segLines.length, false);
-            rawLines.push(...(bal || segLines));
-          } else {
-            rawLines.push(...segLines);
+            fixed = bal || segLines;
           }
+          rawLines.push(...fixWidow(ctx, fixed, quoteLimit));
         });
       }
       const lh = size * 1.2;
@@ -1078,10 +1127,11 @@
       };
     };
 
-    /* A sentence standing alone (no translation, no source) earns a
-       larger setting: with nothing beneath it, the band's air would
-       otherwise dwarf it. */
-    const startSize = arabic || sourceText ? F.quoteMax : Math.round(F.quoteMax * 1.15);
+    /* A sentence with no translation earns a slightly larger
+       setting (a gentle step, not a jump): with nothing beneath
+       it, the band's air would otherwise dwarf it. A source line
+       alone does not change the setting. */
+    const startSize = arabic ? F.quoteMax : Math.round(F.quoteMax * 1.07);
     let chosen = null;
     for (let size = startSize; size >= F.quoteMin; size -= 4) {
       const cand = trySize(size);
@@ -1150,12 +1200,14 @@
     const total = chosen.h
       + (source ? srcGap + source.h : 0)
       + (arabic ? (source ? arabicGap : F.quoteGap) + arabic.h : 0);
-    /* The whole block (sentence, source, translation) centers
-       optically at 45% of the safe band — between the sheet's top
-       edge and the closing row — whether or not a translation
-       follows, so a lone sentence never strands a void beneath it. */
+    /* The whole block (sentence, source, translation) centers in
+       the safe band — optically at 45% of its height, true center
+       once the block fills most of it — whether or not a
+       translation follows, so a lone sentence never strands a
+       void beneath it. */
     const bandH = Math.max(0, bottomBand - topBand);
-    const startY = Math.max(topBand, topBand + bandH * 0.45 - total / 2);
+    const frac = total > bandH * 0.75 ? 0.5 : 0.45;
+    const startY = Math.max(topBand, topBand + bandH * frac - total / 2);
     const sourceY = source ? startY + chosen.h + srcGap : 0;
     const arabicY = arabic
       ? startY + chosen.h + (source ? srcGap + source.h + arabicGap : F.quoteGap)

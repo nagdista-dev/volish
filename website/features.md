@@ -243,6 +243,16 @@ There is no AI subscription, no API key and no model inside the app.
   page is a calm facade player: nothing plays until you press play. Your
   channels and watched videos are saved on your device.
 
+## Courses, paths and notes
+
+- Courses: chosen free YouTube course playlists gathered as courses with
+  their lessons in order. Watch in place, or open on YouTube; your progress
+  is kept on your device.
+- Paths: guided learning roadmaps with a daily plan, so each day's next
+  step is decided for you. Pause or switch a path at any time.
+- Notes: paper-style notes you write yourself — a grammar point, a study
+  plan, sentences from work — kept on your device with your backup.
+
 ## Optional online services
 
 Each is listed in Settings and can be turned off: auto-fill, spelling check,
@@ -254,7 +264,7 @@ added is stored on the device.
 
 ## What it is not
 
-- Not a flashcard-only app, and not a full course from A1 to C1.
+- Not a flashcard-only app, and not a full course from A1 to C2.
 - No ready-made word lists or graded course; first open offers five removable starter words for your level. The word of the day is fetched live each day and joins your library only if you add it.
 - No native iOS or Android app; it is an installable PWA.
 - No automatic sync; moving is manual by QR code or backup file.

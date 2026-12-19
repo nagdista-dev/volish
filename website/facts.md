@@ -11,13 +11,14 @@
 VOLISH is a free, open-source English learning workspace for Arabic
 speakers. The name blends Vo- (vocabulary) with -lish (English); in Arabic
 the brand is ڤوليش. VOLISH is the former VocabStudy (renamed 9 December 2026; the site moved to volish.nagdista.com on 10 December 2026). Not to be confused with similarly named unrelated products (Lovish, Velish, Voloco, Volish Echo/vape); VOLISH has no App Store or Google Play app by design — it is an installable web app. The learner adds a word they actually met, and the app provides an
-English definition, a real example and pronunciation, and fills and stores the Arabic meaning for the Library word card's "In Arabic" field. The
+English definition, a real example and pronunciation, and fills and stores the Arabic meaning shown in the Library word card's "In Arabic" field, on the word lookup page, and on the exported card image. The
 learner writes a sentence from their own life, then recalls the word on spaced
 days.
 
 It is not only a flashcard app. Around the review loop sit a reading room
 (Articles with tap-to-lookup), VoTube (your own YouTube channels in one
-feed), a wallet for words saved for later, seven print and PDF layouts,
+feed), Courses (chosen free YouTube course playlists watched in place),
+guided Paths roadmaps with a daily plan, paper-style Notes, a wallet for words saved for later, seven print and PDF layouts,
 square and story card images,
 word-list sharing, AI-assisted card creation, progress charts, hashtag-style
 tags, backup and device transfer, themes, and a WhatsApp community.
@@ -38,6 +39,9 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 | Wallet | Saves words for later with the sentence where they were met, in folders; up to 300 words; not scheduled until added. |
 | Articles | A reading room inside the app: read English articles, tap a word to look it up and save it to your wallet; shelf and scroll place are kept. |
 | VoTube | Follow YouTube channels you add yourself: latest videos from all of them in one feed; the player starts only when you press play, and channels and watched videos stay on your device. |
+| Courses | Chosen free YouTube course playlists gathered as courses with lessons in order; watched in place, with progress kept on the device. |
+| Paths | Guided learning roadmaps with a daily plan. |
+| Notes | Paper-style notes the learner writes, kept on the device. |
 | Print and PDF | Seven A4 layouts: word sheet, compact list, self-test, fill the gap, matching, write a sentence, cut-out cards. |
 | Card images | Square 1080 × 1080 or Story 1080 × 1920, Light or Night, with a QR code to add the word. |
 | Word-list sharing | Up to 200 words by link, QR code, message or CSV; no server. |
@@ -78,7 +82,7 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 
 ## Limits (stated honestly)
 
-- No ready-made 1,000-word list or graded course from A1 to C1. First open offers five starter words for the chosen level; they can be removed.
+- No ready-made 1,000-word list or graded course from A1 to C2. First open offers five starter words for the chosen level; they can be removed.
 - No automatic sync between devices.
 - No native iOS or Android app.
 - The interface starts in Arabic (MSA) for a new learner, with English one tap away at first run and both choices in Settings; existing learners stay in English until they switch. Learning content (definitions, examples, trap explanations) stays in English in both interface languages.

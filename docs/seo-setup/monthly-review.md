@@ -130,6 +130,57 @@ learn English`) when a browser/AI surface is available.
   web app") on the homepage crawlable summary + noscript and in llms.txt,
   so the next crawl carries a direct extractable answer to that exact
   denial. Index snippet lag (~5 days) noted as the near-term driver.
+- 2026-12-19 follow-up 2 (founder screenshot, Google AI Overview,
+  generic Arabic query "افضل تطبيق بالعربي لتعلم الانجليزي", n=1):
+  VOLISH absent — ZAmericanEnglish recommended first (complete Arabic-
+  taught course), then Duolingo (daily habit), Istoria (reading/
+  vocabulary), Memrise, Cambly, British Council. Reading: the generic
+  superlative slot is currently won by complete-course + store-listing
+  authority; VOLISH honestly does not compete for "complete course in
+  Arabic" (interface/content English, Arabic meaning in three places
+  only). Its winnable slot is the conditional one (own words + Articles
+  reading + own VoTube channels), already stated in the AR best-apps
+  answer box. Fix shipped same day: paired EN+AR hub FAQ entry "Is
+  VOLISH / هل ڤوليش أفضل تطبيق لتعلم الإنجليزية بالعربي؟" with the
+  honest conditional answer (auto-mirrored into hub FAQ schema; hub
+  dates → 2026-12-19), so AI extraction on the indexed hubs carries a
+  citable conditional recommendation for generic Arabic queries.
+- 2026-12-19 follow-up 3 (founder screenshot, Google Images + AI
+  Overview, bare query "Volish", n=1): top images are Polish vape
+  products (DoctorVape "Volish View 2", Wikimedia Commons e-cigarette
+  photo) and the AI Overview states "Volish most commonly refers to a
+  Polish vaping/e-cigarette brand", also citing a 2023 music track
+  (Spotify, anonatsue). Reading: the bare English name globally
+  defaults to an older, image/commerce-rich vape entity; VOLISH the
+  app wins the qualified queries ("VOLISH English app", ڤوليش) but not
+  bare "Volish" yet — an authority/time gap, not a copy gap. Fix
+  shipped same day: "not the Polish Volish vaping brand" clause added
+  to `disambiguatingDescription` (homepage/about/guides schemas), the
+  homepage crawlable summary, and llms.txt (bare-name note incl. the
+  2023 track), i.e. the exact entity distinction Google AI needs.
+- 2026-12-19 follow-up 4 (founder screenshot, Google EG non-personalised,
+  query "Volish app", n=1): organic #1 is volish.nagdista.com (about
+  title), with volish.nagdista.com surfaces also at #4 (Arabic about)
+  and #7 (EN best-apps guide) — but the AI Overview above them defines
+  Volish Echo (APKPure, last updated 2020) and states "there isn't a
+  major current app named Volish", suggesting Voliz/Lovish AI/Volley/
+  Voly. Same wrong-entity root as Dec-14 (Echo/vape), now against the
+  exact brand+app query. Amendment shipped with this batch: the
+  homepage/llms.txt identity sentence now reads "current
+  English-learning app" and covers "Volish app" searches explicitly,
+  wording-checked by lead diff review after reviewer PASS on the batch.
+- 2026-12-19 follow-up 5 (founder screenshot, Google EG,
+  query "Volish learn english", n=1): organic #1 again
+  volish.nagdista.com (about; snippet refreshed to ~3 days: "VOLISH is
+  a free web app built for Arabic speakers learning English") and the
+  homepage also surfaces lower on page 1; voglish.com and
+  volkaenglish.com outrank the homepage below the about page. AI
+  Overview still denies "a well-known English-learning platform called
+  Volish" (Vogligh/Volka English/Wowlish as closest matches) — i.e.
+  organic position is won on qualified queries while the AI layer lags
+  the index snapshot that predates today's identity sentences. The
+  remaining lever after this crawl cycle is off-site authority
+  (Waiting On drafts A–C), not more on-page name lists.
 
 ### Content
 

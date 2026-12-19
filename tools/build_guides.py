@@ -49,7 +49,7 @@ PAGES = [
         "reading": "6 دقائق",
         "pair": "en/index.html",
         "kind": "hub",
-        "modified": "2026-12-16",
+        "modified": "2026-12-19",
         "crumb": "الدليل العربي",
         "nav": "hub",
     },
@@ -155,7 +155,7 @@ PAGES = [
         "reading": "6 min read",
         "pair": "ar/index.html",
         "kind": "hub",
-        "modified": "2026-12-16",
+        "modified": "2026-12-19",
         "crumb": "English guide",
         "nav": "hub",
     },
@@ -421,9 +421,9 @@ def schema_graph(page: dict) -> dict:
     app_id = SITE + "/#app"
     qualified_name = "VOLISH"
     disambiguation = (
-        "ڤوليش (VOLISH)، وكان اسمها سابقًا VocabStudy، مساحة عمل مجانية ومفتوحة المصدر لحفظ كلمات الإنجليزية للعرب، من Mahmoud Elnagdy (@nagdista). ليست Lovish أو Velish أو Voloco أو Volish Echo (منتج فيب)، ولا توجد لها نسخة على App Store أو Google Play عمدًا — هي تطبيق ويب يُثبَّت من المتصفح."
+        "ڤوليش (VOLISH)، وكان اسمها سابقًا VocabStudy، مساحة عمل مجانية ومفتوحة المصدر لحفظ كلمات الإنجليزية للعرب، من Mahmoud Elnagdy (@nagdista). ليست Lovish أو Velish أو Voloco أو Volish Echo (منتج فيب)، ولا علامة Volish البولندية للسجائر الإلكترونية التي تظهر كثيرًا عند البحث بالاسم العاري، ولا توجد لها نسخة على App Store أو Google Play عمدًا — هي تطبيق ويب يُثبَّت من المتصفح."
         if is_ar else
-        "VOLISH (formerly VocabStudy) is a free, open-source English learning workspace for Arabic speakers, by Mahmoud Elnagdy (@nagdista). Not Lovish, Velish, Voloco or Volish Echo (vape); no App Store or Google Play app by design — an installable web app."
+        "VOLISH (formerly VocabStudy) is a free, open-source English learning workspace for Arabic speakers, by Mahmoud Elnagdy (@nagdista). Not Lovish, Velish, Voloco or Volish Echo (vape), and not the Polish Volish vaping brand that bare “Volish” searches often show; no App Store or Google Play app by design — an installable web app."
     )
     published, modified = page_dates(page)
     graph = [

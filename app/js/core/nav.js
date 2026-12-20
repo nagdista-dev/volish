@@ -18,7 +18,7 @@
      label      visible label
      icon       core/icons.js name
      route      base href, or a function resolving it (Community)
-     count      null | "due" | "learnReady" | "library" | "wallet" | "notes" | "articles" | "todoOpen"
+     count      null | "due" | "learnReady" | "library" | "wallet" | "notes" | "articles" | "todoOpen" | "pairs"
      group      rail group: "action" | "top" | "Study" | "Your words" |
                 "Explore" | "pinned"
      youGroup   You page group: "Your words" | "Plan" | "Explore" | "App" |
@@ -46,7 +46,7 @@
     { id: "todo", label: "To-do", icon: "list-check", route: "#/todo", count: "todoOpen", group: "Study", youGroup: "Plan" },
     { id: "library", label: "Library", icon: "book", route: "#/library", count: "library", group: "Your words", dock: "library" },
     { id: "wallet", label: "Wallet", icon: "wallet", route: "#/wallet", count: "wallet", group: "Your words", dock: "wallet" },
-    { id: "pairs", label: "Words you mix up", icon: "swap", route: "#/pairs", group: "Your words", youGroup: "Your words" },
+    { id: "pairs", label: "Words you mix up", icon: "swap", route: "#/pairs", count: "pairs", group: "Your words", youGroup: "Your words" },
     { id: "notes", label: "Notes", icon: "pen", route: "#/notes", count: "notes", group: "Your words", youGroup: "Your words" },
     { id: "quote", label: "Quote image", icon: "quote", route: "#/quote", group: "Your words", youGroup: "Your words" },
     { id: "articles", label: "Articles", icon: "read", route: "#/articles", count: "articles", group: "Explore", youGroup: "Explore" },
@@ -98,6 +98,7 @@
         case "wallet": return VS.store.wallet().length;
         case "notes": return VS.store.noteDocs ? VS.store.noteDocs().length : 0;
         case "todoOpen": return VS.store.todoTodayStats ? VS.store.todoTodayStats().open : 0;
+        case "pairs": return VS.store.pairs ? VS.store.pairs().length : 0;
         case "articles": return (window.VS_ARTICLES || []).length;
         default: return 0;
       }
@@ -162,6 +163,7 @@
         case "wallet": label += " — " + VS.uiCount(count, "word"); break;
         case "notes": label += " — " + VS.uiCount(count, "paper note"); break;
         case "todoOpen": label += " — " + VS.msg("{count} in today's list", { count: VS.uiCount(count, "task") }); break;
+        case "pairs": label += " — " + VS.uiCount(count, "pair"); break;
         case "articles": label += " — " + VS.uiCount(count, "article"); break;
         default: break;
       }

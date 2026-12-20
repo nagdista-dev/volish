@@ -708,6 +708,21 @@ def check_todo(errors: list[str]) -> None:
         errors.extend(fails or [f"test_todo.js crashed: {((run.stderr or run.stdout).strip().splitlines() or ['?'])[-1]}"])
 
 
+def check_split(errors: list[str]) -> None:
+    """Split view pane specs (views/split.js) behaving as pinned."""
+    node = shutil.which("node")
+    if not node:
+        return
+    try:
+        run = subprocess.run([node, str(ROOT / "tools" / "tests" / "test_split.js")], capture_output=True, text=True, timeout=40)
+    except subprocess.TimeoutExpired:
+        errors.append("test_split.js: timed out")
+        return
+    if run.returncode:
+        fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
+        errors.extend(fails or [f"test_split.js crashed: {((run.stderr or run.stdout).strip().splitlines() or ['?'])[-1]}"])
+
+
 def check_wotd(errors: list[str]) -> None:
     """Word-of-the-day parsing, enrichment picks and the day cache behave as pinned."""
     node = shutil.which("node")
@@ -1316,7 +1331,7 @@ DESIGN_TOKENS_WARN_ONLY = False
 # documented exceptions in DESIGN.md ("Documented breakpoint exceptions").
 _DESIGN_MEDIA_WIDTHS = {374, 599, 600, 1023, 1024, 1199, 1200}
 _DESIGN_MEDIA_HEIGHTS = {540, 820, 821}
-_DESIGN_CONTAINER_WIDTHS = {420, 680, 680.01}
+_DESIGN_CONTAINER_WIDTHS = {374, 420, 599, 600, 680, 680.01, 1023, 1024, 1200}
 # Website surface widths: canonical plus the two documented reading-page
 # widths (700px scroll-padding, 860px about hero — docs/design/design-system.md).
 _DESIGN_WEBSITE_WIDTHS = _DESIGN_MEDIA_WIDTHS | {700, 860}
@@ -2422,6 +2437,7 @@ def main(argv: list[str]) -> int:
     check_db(errors)
     check_notes(errors)
     check_todo(errors)
+    check_split(errors)
     check_sessions(errors)
     check_store(errors)
     check_wotd(errors)

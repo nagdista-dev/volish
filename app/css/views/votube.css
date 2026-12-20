@@ -72,7 +72,7 @@
 }
 .votube-ask-card .votube-ask-text { max-width: 54ch; }
 .votube-ask-card .votube-ask-actions { flex: none; }
-@media (max-width: 599px) {
+@container (max-width: 599px) {
   .votube-ask-card { gap: var(--s-3); padding: var(--s-4); }
   .votube-ask-card .votube-ask-actions { width: 100%; }
   .votube-ask-card .votube-ask-actions .btn { flex: 1 1 0; }
@@ -201,10 +201,10 @@
 .votube-grid {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6) var(--s-5);
 }
-@media (min-width: 600px) {
+@container (min-width: 600px) {
   .votube-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (min-width: 1024px) {
+@container (min-width: 1024px) {
   .votube-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
@@ -360,7 +360,7 @@
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2);
 }
 .votube-channel-actions .votube-remove { margin-inline-start: auto; }
-@media (min-width: 600px) {
+@container (min-width: 600px) {
   .votube-chan-head { grid-template-columns: auto minmax(0, 1fr) auto; }
   .votube-channel-actions { grid-column: auto; justify-self: end; }
 }
@@ -536,17 +536,17 @@
   .votube-mini:hover .votube-mini-title { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
 }
 
-@media (min-width: 600px) and (max-width: 1023px) {
+@container (min-width: 600px) and (max-width: 1023px) {
   /* Tablet: Up next as two columns of rows under the video. */
   .votube-upnext-group { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-4); }
   .votube-upnext-title, .votube-upnext .votube-more { grid-column: 1 / -1; }
 }
-@media (min-width: 1024px) {
+@container (min-width: 1024px) {
   .votube-watch:has(> .votube-upnext) { grid-template-columns: minmax(0, 1fr) var(--votube-rail-w); align-items: start; }
   .votube-upnext { position: sticky; top: calc(env(safe-area-inset-top) + var(--s-4)); }
   .votube-mini { grid-template-columns: 136px minmax(0, 1fr); }
 }
-@media (min-width: 1200px) {
+@container (min-width: 1200px) {
   .votube-mini { grid-template-columns: 152px minmax(0, 1fr); }
 }
 
@@ -694,7 +694,7 @@
 .votube-no-lists { margin: 0; color: var(--ink-3); font-size: var(--text-sm); line-height: var(--lh-145); }
 
 /* ── Phones ───────────────────────────────────────────────────── */
-@media (max-width: 599px) {
+@container (max-width: 599px) {
   .votube-masthead { gap: var(--s-2) var(--s-3); }
   .votube-masthead .page-head-actions { width: auto; }
   .votube-masthead .page-head-actions > .btn { flex: 0 0 auto; }
@@ -722,7 +722,7 @@
   .votube-watch-bar { align-items: flex-start; }
   .votube-mini { grid-template-columns: 136px minmax(0, 1fr); }
 }
-@media (max-width: 374px) {
+@container (max-width: 374px) {
   .votube-mini { grid-template-columns: 112px minmax(0, 1fr); }
   .votube-ask-actions .btn { flex: 1 1 auto; }
 }

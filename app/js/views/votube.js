@@ -558,6 +558,9 @@
   function rerender() {
     if (VS.app && typeof VS.app.render === "function") VS.app.render();
   }
+  /* In split view the pane owns its address (views/split.js): the
+     feed's own replaceAddress calls must not rewrite the split URL. */
+  const inSplit = () => VS.app && VS.app.current && VS.app.current() === "split";
   function restoreScrollTo(y) {
     if (!y) return;
     requestAnimationFrame(() => {
@@ -709,7 +712,7 @@
     if (finalId !== startId && VS.app && VS.app.current &&
         VS.app.current() === "votubeChannel" && currentChannelId === startId) {
       currentChannelId = finalId;
-      if (VS.replaceAddress) VS.replaceAddress(channelHref(finalId));
+      if (VS.replaceAddress && !inSplit()) VS.replaceAddress(channelHref(finalId));
     }
     // Fire-and-forget: its promise settles after this check's own
     // re-render, so the picture lands behind the videos. A fresh
@@ -1518,7 +1521,7 @@
       }
       if (feedList === l.id) {
         feedList = "all";
-        if (VS.replaceAddress) VS.replaceAddress("#/votube");
+        if (VS.replaceAddress && !inSplit()) VS.replaceAddress("#/votube");
       }
       rerender();
       drawLists("[data-lists-new]");
@@ -1772,7 +1775,7 @@
       ...sheetActions,
       "votube-list-filter"(el) {
         feedList = el.dataset.value || "all";
-        if (VS.replaceAddress) VS.replaceAddress(feedHref());
+        if (VS.replaceAddress && !inSplit()) VS.replaceAddress(feedHref());
         restoreFeed = false;
         feedNewLimit = FEED_STEP;
         feedSeenLimit = FEED_STEP / 2;
@@ -2011,7 +2014,7 @@
       seedDefaults();
       const rawId = decode((p && p.id) || "");
       const nextId = channelIdForView(rawId);
-      if (nextId !== rawId && VS.replaceAddress) VS.replaceAddress(channelHref(nextId));
+      if (nextId !== rawId && VS.replaceAddress && !inSplit()) VS.replaceAddress(channelHref(nextId));
       // The filter belongs to one channel; coming back from one of its
       // videos keeps it, opening another channel starts at All.
       if (nextId !== currentChannelId || lastView !== "votubeWatch") channelFilter = "all";

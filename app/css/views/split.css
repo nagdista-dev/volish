@@ -1,0 +1,77 @@
+/* views/split.css — Split view (#/split): two panes side by side.
+   Large screens only (>=1200px; the route falls back to one page
+   below that). Each pane is its own scroll column holding a full
+   view; the divider between them drags (pointer or keyboard) and
+   its ratio persists in the kv store. */
+
+/* The one page that breaks the shared measure: split view takes the
+   whole screen width beside the rail, so both panes breathe. */
+.split-page {
+  display: flex; flex-direction: column; gap: var(--s-3);
+  width: 100%; max-width: none;
+  padding-inline: var(--s-3);
+  /* Stay clear of the install/storage bars floating at the foot. */
+  height: calc(100dvh - var(--s-6) - var(--install-clear, 0px));
+  min-height: 0;
+}
+/* One centred floating cluster — picker, swap, picker, close —
+   never spread edge to edge (2026-12-20). */
+.split-bar {
+  align-self: center;
+  display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: var(--s-2);
+  flex: none; min-width: 0; max-width: 100%;
+  padding: var(--s-2) var(--s-3);
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-1);
+}
+.split-pick { min-width: 11rem; }
+.split-swap { flex: none; }
+.split-close { flex: none; }
+.split-layout {
+  --split-first: 50%;
+  flex: 1 1 auto; min-height: 0;
+  display: grid;
+  grid-template-columns: var(--split-first) 14px minmax(0, 1fr);
+  gap: 0; align-items: stretch;
+}
+.split-pane { min-width: 0; min-height: 0; display: flex; }
+.split-pane-scroll {
+  flex: 1 1 auto; min-height: 0; min-width: 0;
+  overflow-y: auto; overflow-x: hidden;
+  padding-inline: var(--s-2);
+  scrollbar-width: none;
+  /* Pane contents lay out by the pane's width, not the window's:
+     the wallet table's column layout keys off this container (and
+     falls back to the viewport width when there is no pane). */
+  container-type: inline-size;
+}
+.split-pane-scroll::-webkit-scrollbar { display: none; }
+.split-pane-scroll { border-radius: var(--r-lg); }
+/* The pane holding focus (click or keyboard) wears the ring, so its
+   shortcuts and scroll place read as the live one. */
+.split-pane:focus-within .split-pane-scroll { box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.split-divider {
+  position: relative; z-index: var(--z-sticky);
+  cursor: col-resize;
+  touch-action: none;
+  border-radius: var(--r-sm);
+}
+.split-divider::before {
+  content: ""; position: absolute; inset: 0 0;
+  margin-inline: auto; width: 0;
+  border-inline-start: 1px solid var(--line);
+}
+.split-divider::after {
+  content: ""; position: absolute; inset-block: 0; inset-inline: 0;
+  margin: auto; width: var(--s-4); height: var(--s-8);
+  border-radius: var(--r-pill);
+  background-color: var(--surface-2); border: 1px solid var(--line-strong);
+  background-image: radial-gradient(circle, var(--ink-3) 1px, transparent 1.6px);
+  background-size: 4px 9px;
+  background-position: center;
+  background-repeat: repeat-y;
+}
+.split-divider:hover::after,
+.split-divider:focus-visible::after { background: var(--brand-soft); border-color: var(--brand); }
+.split-divider:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+

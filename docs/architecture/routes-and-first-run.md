@@ -43,6 +43,7 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `views/paths.js` | `VS.views.paths` (browse, `#/paths`) and `VS.views.path` (one roadmap, `#/paths/<id>`): level filter, featured roadmap for the learner's level, plan with daily minutes, phases, skill split and free resources; starting/switching/resuming writes the `pathProgress` singleton through the store |
 | `views/today.js` | `VS.views.today` — one generated day of the active roadmap (`#/today`): stats, week strip, four tasks (vocabulary launches `#/recall`), explicit finish, one rest day a week, Sunday check-in |
 | `views/todo.js` | `VS.views.todo` — the learner's to-do list (`#/todo`): quick add, today's/upcoming/done sections, live suggestions from Home/Practice numbers, linked Start doors, edit sheet, once-a-day overdue banner |
+| `views/split.js` | `VS.views.split` — Split view (`#/split?left=…&right=…`, large screens ≥1200px only, else the first pane alone): two live pane views (Wallet/VoTube and their sub-routes) in independent scrollers, a draggable/keyboard divider with a kv-persisted ratio, per-pane scroll preservation, and click/key routing to the pane each happens in (`paneViewFor`/`focusedView` for app.js and nav.js) |
 | `views/more.js` | `VS.views.more` — the You page (`#/more`) at every width, rendered from `VS.NAV` |
 | `views/library.js` | `VS.views.library` — the word list (`#/library`): counts, actions, status tabs, filters and the table; old `#/words` links land here |
 | `views/start.js` | `VS.views.start`, `VS.seedStarters(level)` — four steps (interface language, country, level, ready) beside a live first-word preview, save five starter cards |
@@ -61,6 +62,7 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `#/paths/<id>` | one roadmap: Your plan (daily minutes, weeks, projected finish), outcomes, how a day works, four phases, skill split, free resources; start / switch / resume | the `pathProgress` singleton (read here, written on start/resume) |
 | `#/today` | Today: streak/day/week stats, this week's strip, today's four tasks or the Sunday check-in; rest day and explicit finish | the active roadmap's generated day (vocabulary opens `#/recall`) |
 | `#/todo` | To-do: the learner's own list for today (free tasks plus suggestions added by hand), linked tasks that tick off when their activity is finished, repeats, and a once-a-day overdue note | `todoTasks` records (own IndexedDB store, DB v3) |
+| `#/split?left=<path>&right=<path>` | Split view: Wallet and VoTube (and their sub-routes) side by side, either order; pane links stay in their pane, the divider ratio persists in kv; below 1200px falls back to the first pane alone | both panes' own records; `splitRatio` in kv |
 | `#/recall` | recall | words due today |
 | `#/quick` | Quick 5 (the recall screen) | the 10 that matter most: due first (oldest, weakest), then weak learning words |
 | `#/new/cards` | learn new words | the rest of today's *New words per day*, oldest added first |

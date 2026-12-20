@@ -54,6 +54,7 @@ STYLES = [
     "app/css/views/wallet.css",
     "app/css/views/notes.css",   # Paper notes: the shelf and the sheet (#/notes, #/notes/<id>)
     "app/css/views/todo.css",    # To-do: the learner's list for today (#/todo)
+    "app/css/views/split.css",   # Split view: two panes side by side (#/split, large screens)
     "app/css/views/more.css",      # You (#/more): identity, numbers and grouped places
     "app/css/views/votube.css",   # Votube feed, channel and watch pages
     "app/css/views/courses.css",  # Courses browse, one course and the lesson watch page
@@ -134,6 +135,7 @@ SCRIPTS = [
     "app/js/views/wallet.js",
     "app/js/views/notes.js",     # Paper notes: list + editor (#/notes, #/notes/<id>)
     "app/js/views/todo.js",      # To-do: the learner's list for today (#/todo)
+    "app/js/views/split.js",     # Split view: wallet + votube side by side (#/split)
     "app/js/views/votube.js",     # Votube feed, channel and watch pages
     "app/js/views/courses.js",    # Courses browse, one course and the lesson watch page
     "app/js/views/data.js",

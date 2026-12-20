@@ -10,6 +10,12 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Added
 
+- Split view on large screens: open the Wallet and VoTube side by
+  side (from the rail's Split view, either order), drag the divider
+  to resize each pane, swap them in one tap, and keep following
+  videos and folders inside their own pane. The rail's Add words
+  button and word search moved into the Library page, where the
+  Library's own search already was.
 - To-do list (`#/todo`): write today's study plan before you start —
   your own tasks with an optional note, time estimate and repeat, plus
   suggestions VOLISH brings from your library (words due today, new

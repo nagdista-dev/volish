@@ -91,7 +91,9 @@ pitched at Arabic speakers (see The problem it solves and The promise).
   place. **Courses**: chosen free YouTube course playlists, browsed as
   courses with their lessons in order, watched in place, with watched
   marks and progress kept on the device.
-- **Plan and track.** Your own To-do list for today — tasks you write
+- **Plan and track.** On large screens, Split view opens the Wallet
+  and VoTube side by side (either order, a draggable divider, each
+  pane fully live), beside your own To-do list for today — tasks you write
   before the session, with VOLISH's suggestions from what is due and
   waiting, ticked off automatically when you finish the linked
   activity — beside Home's plan for today, guided Paths roadmaps and

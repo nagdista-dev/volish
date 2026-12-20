@@ -94,6 +94,8 @@
      the record. Kept in sync at every wallet URL write below. */
   let qInUrl = "";
   let browseScrollHandler = null, browseRestoreBusy = false, browsePendingRestore = false, browsePendingSig = null;
+  let browseScroller = null, browseScrollTarget = null;   // split view: the pane scroller, or null for the window
+  const inSplit = () => VS.app && VS.app.current && VS.app.current() === "split";
   const validFolder = (id) => id === "all" || !!VS.store.walletFolder(id);
   const destId = () => (st.folder === "all" ? "general" : st.folder);
   /* The pocket's destination: the learner's explicit pick wins over the
@@ -445,7 +447,7 @@
     st.folder = "all";
     st.selIds.clear();
     st.q = "";
-    if (/[?&]folder=/.test(location.hash)) { qInUrl = ""; VS.replaceAddress(VS.cleanPath() + "#/wallet"); }
+    if (/[?&]folder=/.test(location.hash)) { qInUrl = ""; if (!inSplit()) VS.replaceAddress(VS.cleanPath() + "#/wallet"); }
   }
 
   /* ── The folder sheet: create, rename, delete ──────────────────── */
@@ -765,7 +767,8 @@
     const sig = browseSig();
     if (!sig) return;
     let anchor = null;
-    if (window.scrollY > 0) {
+    const topNow = browseScroller ? browseScroller.scrollTop : window.scrollY;
+    if (topNow > 0 && !browseScroller) {
       for (const el of VS.$$(".wallet-slip")) {
         if (el.hidden) continue;
         const r = el.getBoundingClientRect();
@@ -775,7 +778,7 @@
         }
       }
     }
-    VS.sessions.scrollSave(sig, { y: window.scrollY, anchor, dy: anchor ? anchor.dy : 0 });
+    VS.sessions.scrollSave(sig, { y: topNow, anchor, dy: anchor ? anchor.dy : 0 });
   }
   const browseCapture = VS.sessions && VS.sessions.trailingCapture ? VS.sessions.trailingCapture(captureBrowse, 200) : null;
   if (browseCapture && VS.sessions.registerScrollCapture) VS.sessions.registerScrollCapture(browseCapture.flush);
@@ -806,7 +809,7 @@
       qInUrl = st.q;
       browsePendingSig = browseSig();
       browsePendingRestore = !!browseRecord(browsePendingSig);
-      if (next !== parsed.folder) VS.replaceAddress(VS.cleanPath() + "#/wallet");
+      if (next !== parsed.folder && !inSplit()) VS.replaceAddress(VS.cleanPath() + "#/wallet");
     },
 
     leave() {
@@ -816,7 +819,8 @@
       if (walletKeyHandler) { window.removeEventListener("keydown", walletKeyHandler); walletKeyHandler = null; }
       if (walletResizeHandler) { window.removeEventListener("resize", walletResizeHandler); walletResizeHandler = null; }
       if (walletRootEl) { walletRootEl.removeEventListener("change", walletChange); walletRootEl = null; }
-      if (browseScrollHandler) { window.removeEventListener("scroll", browseScrollHandler); browseScrollHandler = null; }
+      if (browseScrollHandler) { (browseScrollTarget || window).removeEventListener("scroll", browseScrollHandler); browseScrollHandler = null; }
+      browseScroller = null; browseScrollTarget = null;
       if (folderRO) { folderRO.disconnect(); folderRO = null; }
       ["walletFolders", "walletMove"].forEach((id) => {
         const dlg = document.getElementById(id);
@@ -861,12 +865,12 @@
                   ? html`<p class="page-desc">${VS.raw(VS.msg("{words} in {folder} · not studied until you add {them}.", { words: "<b>" + VS.escape(VS.uiCount(n, "word")) + "</b>", folder: "<b" + (VS.isArabicTyping(name) ? ' lang="ar" dir="rtl"' : "") + ">" + VS.escape(name) + "</b>", them: themWord(n) }))}</p>`
                   : ""}
             </div>
-            ${n > 1 ? html`
-              <div class="page-head-actions">
+            <div class="page-head-actions">
+              ${n > 1 ? html`
                 <button class="btn btn-quiet" type="button" data-action="wallet-ai-all"
                   title="One prompt for ${n > 30 ? "the 30 newest words" : "every word"} ${inAll ? "here" : "in " + name}, each with its sentence">
-                  ${icon("bolt", "icon-sm")}<span>${VS.msg("Make {count} with AI", { count: n > 30 ? "30" : VS.t("all") })}</span></button>
-              </div>` : ""}
+                  ${icon("bolt", "icon-sm")}<span>${VS.msg("Make {count} with AI", { count: n > 30 ? "30" : VS.t("all") })}</span></button>` : ""}
+            </div>
           </header>
 
           <form class="card wallet-keep" data-form="wallet-keep" autocomplete="off" novalidate>
@@ -968,10 +972,16 @@
     },
 
     mount(root) {
-      if (browseScrollHandler) { window.removeEventListener("scroll", browseScrollHandler); browseScrollHandler = null; }
+      if (browseScrollHandler) { (browseScrollTarget || window).removeEventListener("scroll", browseScrollHandler); browseScrollHandler = null; }
       if (browseCapture) browseCapture.reset();
+      /* In a split pane the pane scroller is the scroll source; the
+         split layer restores its place, so the window restore below
+         stands down there. */
+      const paneEl = root.closest ? root.closest("[data-pane]") : null;
+      browseScroller = paneEl ? paneEl.querySelector(".split-pane-scroll") : null;
+      browseScrollTarget = browseScroller || window;
       browseScrollHandler = browseThrottled;
-      window.addEventListener("scroll", browseScrollHandler, { passive: true });
+      browseScrollTarget.addEventListener("scroll", browseScrollHandler, { passive: true });
       const form = root.querySelector("[data-form='wallet-keep']");
       if (form) {
         const input = form.querySelector("[name='word']");
@@ -1000,7 +1010,7 @@
           st.q = ""; st.qf = "all"; st.sort = "new"; st.sentence = false; st.draft = ""; st.draftSentence = "";
           if (walletQTimer) { clearTimeout(walletQTimer); walletQTimer = null; }
           qInUrl = "";
-          VS.replaceAddress(VS.cleanPath() + walletQUrl(st.folder, ""));
+          if (!inSplit()) VS.replaceAddress(VS.cleanPath() + walletQUrl(st.folder, ""));
           VS.app.render();
           const fresh = document.querySelector(`.wallet-slip[data-id="${CSS.escape(r.entry.id)}"]`);
           if (fresh) fresh.classList.add("is-new");
@@ -1023,7 +1033,7 @@
           walletQTimer = setTimeout(() => {
             walletQTimer = null;
             qInUrl = String(st.q || "").slice(0, 120);
-            VS.replaceAddress(VS.cleanPath() + walletQUrl(st.folder, st.q));
+            if (!inSplit()) VS.replaceAddress(VS.cleanPath() + walletQUrl(st.folder, st.q));
             captureBrowse();
           }, 300);
         });
@@ -1104,6 +1114,7 @@
          clear a search the folder is too small to show. */
       if (browsePendingRestore) {
         browsePendingRestore = false;
+        if (!browseScroller) {
         const sig = browsePendingSig;
         browsePendingSig = null;
         if (VS.sessions && VS.sessions.scrollRestore) {
@@ -1111,6 +1122,7 @@
           const done = () => { browseRestoreBusy = false; };
           try { Promise.resolve(VS.sessions.scrollRestore(sig, browseFinder)).then(done, done); }
           catch (e) { done(); }
+        }
         }
       }
     },

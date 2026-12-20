@@ -5,6 +5,7 @@
      #/                      home: today's plan, a word to save, and your recent words
      #/library               the library: every word, with search, filters and actions
      #/practice              today's plan: next step, today's modes, scopes to focus on
+     #/split                 two panes side by side (large screens): ?left=…&right=… sub-routes
      #/todo                  your to-do list for today: plan the session, then study
      #/paths                 guided roadmaps: pick one, follow it a day at a time
      #/paths/<id>            one roadmap: plan, phases, skills and free resources
@@ -133,6 +134,7 @@
     if (parts[0] === "print" && PRINT_SCOPES.includes(parts[1])) return { view: "print", scope: parts[1], layout: parts[2], query };
     if (parts[0] === "practice") return { view: "practice" };
     if (parts[0] === "todo") return { view: "todo", query };
+    if (parts[0] === "split") return { view: "split", query };
     if (parts[0] === "recall") return { view: "recall", scope: "recall" };
     if (parts[0] === "quick") return { view: "recall", scope: "quick" };
     // One word's page (#/word) and the lookup page. #/word/cards?id=… is
@@ -145,6 +147,10 @@
     // learner who followed a broken link should see that, with a way back.
     return { view: "notfound", path: parts.join("/"), query };
   }
+
+  /* The route parser, shared with the split view (views/split.js)
+     so a pane's sub-route parses exactly like a top-level one. */
+  VS.parseRoute = parse;
 
   /* The in-app 404 (unknown #/… addresses never reach the server, so
      404.html cannot answer them). Registered here, with the router that
@@ -194,7 +200,7 @@
      reads as "the page takes time to open". The plain fade carries a
      tab switch; drill-downs (to a word, back to a list) keep the
      crossfade, where continuity is what the learner tracks. */
-  const TAB_VIEWS = ["home", "library", "practice", "paths", "today", "wallet", "progress", "more"];
+  const TAB_VIEWS = ["home", "library", "practice", "paths", "today", "wallet", "progress", "more", "split"];
   let firstNavigation = true;   // cold load only: focus starts at the document top (DECIDE-01)
   /* Hash history for View Transition direction: returning to the previous
      entry is "backward", anything else is "forward". Only pushed to in
@@ -249,7 +255,7 @@
   function go() {
     const token = ++navToken;
     let params = parse(location.hash);
-    if (["home", "library", "practice", "settings", "word", "lookup", "more", "paths", "path", "today", "notes", "note", "todo"].includes(params.view) && firstRun()) {
+    if (["home", "library", "practice", "settings", "word", "lookup", "more", "paths", "path", "today", "notes", "note", "todo", "split"].includes(params.view) && firstRun()) {
       // replace, not push: the empty Home is not a place to go back to.
       VS.replaceAddress("#/start");
       params = parse("#/start");
@@ -321,7 +327,7 @@
     const tabSwitch = TAB_VIEWS.includes(params.view) && prevName !== null && TAB_VIEWS.includes(prevName);
     const useVT = !!document.startViewTransition && !reducedMotion && !tabSwitch &&
       !document.body.classList.contains("splashing") &&
-      params.view !== "start" && params.view !== "article" && params.view !== "print" && params.view !== "notfound" &&
+      params.view !== "start" && params.view !== "article" && params.view !== "print" && params.view !== "notfound" && params.view !== "split" &&
       !document.querySelector("dialog[open], .confetti, .added-pop.is-on") &&
       token === navToken;
     /* Browse lists restore a saved scroll place in mount()
@@ -831,7 +837,13 @@
     const el = e.target.closest("[data-action]");
     if (!el) return;
     const name = el.dataset.action;
-    const viewActions = current && current.view.actions;   // null until the first screen (still loading)
+    let viewActions = current && current.view.actions;   // null until the first screen (still loading)
+    /* Split view: a click inside a pane belongs to that pane's view,
+       not to the split meta-view (its own bar keeps its actions). */
+    if (current && current.name === "split" && VS.views.split && VS.views.split.paneViewFor) {
+      const paneView = VS.views.split.paneViewFor(el);
+      if (paneView) viewActions = paneView.actions;
+    }
     const handler = (viewActions && viewActions[name]) || GLOBAL[name];
     if (!handler) return;
     // A speak button inside a link or a row button must not also follow/open it.
@@ -970,6 +982,16 @@
     if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+    /* In split view "/" stays in the split: it finds the focused
+       pane's own search (the wallet's), never exits to the Library. */
+    if (current && current.name === "split" && VS.views.split && VS.views.split.focusedPane) {
+      e.preventDefault();
+      const fp = VS.views.split.focusedPane();
+      const paneEl = fp && document.querySelector('[data-pane="' + fp.side + '"]');
+      const q = paneEl && paneEl.querySelector("[data-wallet-q]");
+      if (q) { q.focus(); q.select(); }
+      return;
+    }
     const railSearch = VS.$("#navSearch");
     if (railSearch && railSearch.offsetParent !== null) {
       e.preventDefault();

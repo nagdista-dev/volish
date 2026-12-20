@@ -109,7 +109,7 @@
 @media (hover: hover) {
   .wallet-folder-new:hover { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
 }
-@media (min-width: 600px) {
+@container (min-width: 600px) {
   .wallet-folders { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
 }
 
@@ -249,7 +249,7 @@
    halves: the two labelled doors share the width and may wrap their
    text, never overlap it (the old 1fr/1fr grid clipped the longer
    Arabic labels over each other). */
-@media (max-width: 599px) {
+@container (max-width: 599px) {
   .wallet-actions { gap: var(--s-2); }
   .wallet-actions .btn { flex: 1 1 140px; justify-content: center; min-width: 0; padding-inline: var(--s-2); white-space: normal; text-align: center; }
   .wallet-actions .wallet-remove { margin-inline-start: 0; flex: none; }
@@ -257,14 +257,17 @@
      have no column for it to hold. */
   .wallet-cell-sentence:has(> .wallet-cell-empty) { display: none; }
 }
-@media (min-width: 600px) {
+@container (min-width: 600px) {
   .wallet-slip {
     grid-template-columns: 170px 56px minmax(0, 1fr) auto;
     grid-template-areas: "word listen sentence actions" "meta meta meta actions";
     align-items: center;
   }
 }
-@media (min-width: 1024px) {
+/* The table's column layout keys off the container width (the split
+   pane when there is one, the viewport otherwise) so a narrow pane
+   gets the stacked rows, not crushed columns. */
+@container (min-width: 1024px) {
   /* One column template for the head and every row: the actions
      track is a sized range, not auto, or the head's empty actions
      cell would size it differently and shift every column. */
@@ -283,7 +286,7 @@
   }
   .wallet-actions .wallet-remove { margin-inline-start: 0; }
 }
-@media (min-width: 1200px) {
+@container (min-width: 1200px) {
   .wallet-table { --wallet-cols: 190px 56px minmax(0, 1fr) 160px minmax(270px, 350px); }
 }
 :root[lang="ar"] .wallet-cols { letter-spacing: 0; text-transform: none; line-height: var(--lh-arabic); }
@@ -303,13 +306,13 @@
   grid-template-areas: "sel word listen" "sel sentence sentence" "sel meta meta" "sel actions actions";
 }
 .wallet-page.is-selecting .wallet-cols { display: none; }
-@media (min-width: 600px) {
+@container (min-width: 600px) {
   .wallet-page.is-selecting .wallet-slip {
     grid-template-columns: auto 150px 56px minmax(0, 1fr);
     grid-template-areas: "sel word listen sentence" "sel meta meta meta";
   }
 }
-@media (min-width: 1024px) {
+@container (min-width: 1024px) {
   .wallet-page.is-selecting .wallet-slip {
     grid-template-columns: auto 180px 56px minmax(0, 1fr) 160px;
     grid-template-areas: "sel word listen sentence meta";
@@ -448,10 +451,10 @@ li.wallet-folder-row.is-renaming { display: block; padding: var(--s-3) 0; }
 }
 .wallet-move-n { flex: none; color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; font-variant-numeric: tabular-nums; }
 @media (pointer: coarse) { .wallet-move-row { min-height: var(--tap); } }
-@media (max-width: 599px) { .wallet-sheet { width: 100%; } }
+@container (max-width: 599px) { .wallet-sheet { width: 100%; } }
 
 /* ── Phones ── */
-@media (max-width: 599px) {
+@container (max-width: 599px) {
   .wallet-page { gap: var(--s-4); }
   .wallet-keep { padding: var(--s-3); gap: var(--s-15); }
   .wallet-keep-btn { padding-inline: var(--s-3); }
@@ -484,7 +487,7 @@ li.wallet-folder-row.is-renaming { display: block; padding: var(--s-3) 0; }
   .wallet-bulk-actions { margin-inline-start: 0; }
   .wallet-end { justify-content: flex-start; }
 }
-@media (max-width: 374px) {
+@container (max-width: 374px) {
   /* Icons stay at every width (one rule everywhere); only the padding
      and label size tighten so the doors still fit a 320px row. */
   .wallet-actions .btn { padding-inline: var(--s-15); font-size: var(--text-xs); }

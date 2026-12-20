@@ -888,4 +888,14 @@ m = startCase(() => {
 assert.equal(VS.lang(), "ar");
 assert.ok(checked(m, "ar"), "existing learner: saved Arabic stands");
 
+/* Every nav label reaches Arabic through a dynamic VS.t(label) at
+   render time, so no literal-key scan can see a missing one — pin
+   the whole NAV list against the catalogue (Split view shipped
+   English in the Arabic sidebar until this, 2026-12-20). */
+require(path.join(root, "app/js/core/nav.js"));
+VS.NAV.forEach((item) => {
+  assert.ok(Object.prototype.hasOwnProperty.call(messages, item.label),
+    "nav label in Arabic catalogue: " + item.label);
+});
+
 console.log("Arabic UI: en identity, ar labels/attributes/data boundary, dual plurals, msg/uiCount, catalogue hygiene (bidi, numerals, brand), first-run Arabic default passed.");

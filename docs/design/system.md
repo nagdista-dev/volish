@@ -29,7 +29,14 @@ The website surface (`website/css/{site,about,guide,footer}.css`) is gated like 
   `@container (max-width: 420px)` on `.home-goal` — the ring becomes a label
   and a track) and the page containers (`home.css`, `library.css`:
   `@container (max-width: 680px)` on `.home-page` / `.lib-page` — a portrait
-  tablet stacks the dashboard and turns the library table into cards). No
+  tablet stacks the dashboard and turns the library table into cards), and
+  the wallet table in split panes (`wallet.css`: `@container (min-width:
+  1024px)` / `(min-width: 1200px)` — the pane's own width, not the
+  window's, decides when its rows become table columns), and the two
+  split pages' own breakpoints (`wallet.css`/`votube.css` container
+  queries at 374/599/600/1023/1024/1200: inside a split pane the pane
+  is the container, outside it the queries fall back to the viewport,
+  so one layout serves both). No
   other container widths without a row here. (The first-run
   narrow-phone rule was `max-width: 380px`; screenshot-proved at 375px and
   corrected to the canonical `max-width: 374px` — no exception needed.)

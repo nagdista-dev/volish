@@ -420,3 +420,18 @@ after recrawl. AlternativeTo (Brave, signed in): VOLISH page renders
 (HTTP 200, correct title) but status is still "waiting to be reviewed
 — only you can see this app right now" (free queue; $25/$35 priority
 upsell previously declined).
+2026-12-20 morning addendum (09:00 slot): GSC via Brave — indexed 9
+unchanged; all 6 Arabic URLs still last crawled Dec 14, 2026 (no recrawl
+after Dec-19 lastmod/IndexNow yet). Performance (data to Dec 18):
+clicks 1, impressions 35→44, avg position 7.5→7.2. Websearch surface
+(n=1/query, labeled — NOT Google EG): brand EN → VOLISH pages first,
+snippets stale (Nov 30 / Dec 1 / Dec 14 snapshots, two-place Arabic
+wording); qualified Arabic `ڤوليش تطبيق` → /ar/ first on this surface
+only; generic Arabic `افضل تطبيق لتعلم الكلمات الانجليزية للعرب` →
+VOLISH absent (إتقان/Taleek/Busuu/Cambly crowd). AI probe (Perplexity
+web via Brave, n=1): correct + cited (volish.nagdista.com, GitHub);
+Arabic-meaning three places correct; still omits Courses/Paths/Notes
+(index predates Dec-19 evening GEO P2 — re-probe after recrawl; Dec-20
+description-parity batch `d4bc216` shipped same morning). AlternativeTo
+(Brave): still "waiting to be reviewed — only you can see this app"
+(free queue).

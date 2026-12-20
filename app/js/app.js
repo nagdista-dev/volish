@@ -542,8 +542,7 @@
   }
 
   /* The You place in the rail: its profile card stands down where a rail
-     row already owns the screen (Settings, Words you mix up) or the Add
-     row does (Add). */
+     row already owns the screen (Settings, Words you mix up, Add). */
   const railYouOn = (ownCurrent) => ownCurrent && VS.navOn("you") && !["settings", "pairs", "import", "notes", "note"].includes(current.name);
 
   function profileMarkup(ownCurrent) {
@@ -568,20 +567,11 @@
   }
 
   function railMarkup(ownCurrent) {
-    const add = VS.navItem("add");
-    const addOn = ownCurrent && VS.navOn(add);
     const byGroup = (g) => VS.NAV.filter((n) => n.group === g);
-    const q = current.name === "library" ? (new URLSearchParams(current.params.query || "").get("q") || "") : "";
+    /* Add words and word search live on the Library page itself
+       (founder ruling 2026-12-20): the rail carries places only. */
     return html`
       <div class="nav-rail-scroll">
-        <a class="nav-add" data-nav-id="add" href="${VS.navHref(add)}" ${addOn ? VS.raw('aria-current="page"') : ""} aria-label="${VS.navAriaLabel(add)}"><span class="nav-ico" aria-hidden="true">${icon(add.icon)}</span><span class="nav-label">${VS.t(add.label)}</span></a>
-        <form class="nav-search" id="navSearchForm" role="search" aria-label="Search your words">
-          <label class="nav-search-field" for="navSearch">
-            <span class="nav-search-ico" aria-hidden="true">${icon("search", "icon-sm")}</span>
-            <input id="navSearch" type="search" dir="auto" value="${q}" placeholder="Search your words" autocomplete="off" spellcheck="false" enterkeyhint="search">
-            <kbd class="nav-search-key" aria-hidden="true">/</kbd>
-          </label>
-        </form>
         <div class="nav-group">${navLinkMarkup(VS.navItem("home"), ownCurrent)}</div>
         ${navGroupMarkup("Study", byGroup("Study"), ownCurrent)}
         ${navGroupMarkup("Your words", byGroup("Your words"), ownCurrent)}

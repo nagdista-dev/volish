@@ -277,60 +277,6 @@ main[data-view] { padding-inline-start: var(--rail-offset); }
     padding: var(--s-2) var(--s-3) var(--s-4);
   }
 
-  /* Add is an action, not a sixth place: an outline row that only turns
-     into the blue card while the learner is already on the Add screen. */
-  .nav-add {
-    display: flex; align-items: center; gap: var(--s-3);
-    min-height: var(--tap); padding: var(--s-2) var(--s-3);
-    border: 1px solid var(--line-strong); border-radius: var(--r-md);
-    background: transparent; color: var(--ink);
-    font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-tight); text-decoration: none;
-    transition: background-color var(--fast), border-color var(--fast), color var(--fast);
-  }
-  .nav-add .nav-ico { color: var(--brand); }
-  @media (hover: hover) {
-    .nav-add:hover { border-color: var(--brand); background: var(--surface); color: var(--brand); }
-  }
-  .nav-add:active { background: var(--surface); }
-  .nav-add[aria-current="page"] {
-    background: var(--rail-current); border-color: var(--rail-current);
-    color: var(--hero-ink); box-shadow: var(--shadow-1);
-  }
-  .nav-add[aria-current="page"] .nav-ico { color: var(--hero-ink); }
-  .nav-add[aria-current="page"]:focus-visible { outline-color: var(--hero-focus); }
-
-  /* Search mirrors the Library's query: one door, never a screen. */
-  .nav-search { display: block; }
-  .nav-search-field {
-    display: flex; align-items: center; gap: var(--s-2);
-    height: var(--tap); padding: 0 var(--s-3);
-    border: 1px solid transparent; border-radius: var(--r-md);
-    background: var(--surface-2); color: var(--ink-3);
-    transition: background-color var(--fast), border-color var(--fast);
-  }
-  .nav-search-field:focus-within {
-    background: var(--surface); border-color: var(--brand);
-  }
-  /* Ring on keyboard focus only (system.css .field rule). */
-  .nav-search-field:has(> input:focus-visible) {
-    outline: 2px solid var(--focus-ring); outline-offset: 1px;
-  }
-  .nav-search-ico { display: grid; place-items: center; flex: none; }
-  .nav-search-field input {
-    flex: 1; min-width: 0; height: 100%; border: 0; background: transparent;
-    color: var(--ink); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 400; line-height: var(--lh-none);
-    outline: none; appearance: none;
-  }
-  .nav-search-field input:focus-visible { outline: none; }
-  .nav-search-field input::-webkit-search-cancel-button { display: none; }
-  .nav-search-field input::placeholder { color: var(--ink-3); opacity: 1; }
-  .nav-search-key {
-    flex: none; padding: 1px var(--s-15); border: 1px solid var(--line); border-radius: var(--r-sm);
-    background: var(--surface); color: var(--ink-3);
-    font-family: var(--font-body); font-size: var(--text-badge); font-weight: 600; line-height: var(--lh-normal);
-  }
-  .nav-search-field:focus-within .nav-search-key { display: none; }
-
   /* Groups: a quiet uppercase label, then a 2px stack of rows. The 2px
      gap is the paper between index cards — the current card sits in the
      stack, never over it. */

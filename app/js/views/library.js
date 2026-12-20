@@ -360,7 +360,7 @@
     if (status) status.textContent = countLine();
   }
 
-  /** Put the search text in both fields: the page's own and the rail's. */
+  /** Put the search text in the page's own field. */
   function syncSearchFields() {
     ["#libSearch", "#navSearch"].forEach((sel) => {
       const el = VS.$(sel);

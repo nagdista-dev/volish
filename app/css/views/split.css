@@ -55,8 +55,8 @@
   padding-inline: var(--s-2);
   scrollbar-width: none;
   /* Pane contents lay out by the pane's width, not the window's:
-     the wallet table's column layout keys off this container (and
-     falls back to the viewport width when there is no pane). */
+     the wallet table's column layout keys off this container (the
+     nearer one wins over the viewport container on <html>). */
   container-type: inline-size;
 }
 .split-pane-scroll::-webkit-scrollbar { display: none; }

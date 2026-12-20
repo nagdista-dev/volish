@@ -8,6 +8,13 @@ html {
   /* The page never scrolls sideways, whatever a child does (clip, not hidden:
      sticky bars keep working). Wide things scroll inside their own box. */
   overflow-x: clip;
+  /* The viewport is the default @container context: views whose queries
+     key off their own scroll column (the split panes) set a nearer
+     container there, and everything else resolves against the window
+     width — the same widths the old media queries used. Without this,
+     container queries with no container ancestor are simply false and
+     desktop layouts outside split view never apply. */
+  container-type: inline-size;
   /* A focused element scrolled into view (Tab, arrows, find) must never land
      under the dock or the fixed answer bars (WCAG 2.4.11). There is no bar
      over the page; the top reserve is the safe area plus one small step.

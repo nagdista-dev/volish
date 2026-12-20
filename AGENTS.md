@@ -60,5 +60,11 @@ python3 tools/screenshots.py   # required for visual changes (see AGENT-DESIGN.m
 | SEO, discovery, launch | [docs/SEO-STRATEGY.md](docs/SEO-STRATEGY.md) + [docs/SEO-SETUP.md](docs/SEO-SETUP.md) |
 | Learning the codebase | [docs/LEARN.md](docs/LEARN.md) |
 
+## Local marketing memory (TikTok)
+
+TikTok/marketing work is local-only in the gitignored `marketing/` folder; read
+[marketing/MEMORY.md](marketing/MEMORY.md) first (state, rules, decisions, playbook, ideas,
+hashtags). It is not part of the app build.
+
 Ground rules: [CONTRIBUTING.md](CONTRIBUTING.md). Product principles:
 [docs/PRODUCT.md](docs/PRODUCT.md). `CLAUDE.md` points here.

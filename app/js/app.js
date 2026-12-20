@@ -692,13 +692,6 @@
       }
       restoreFocus(railFocusKey, railNav);
     }
-    // The rail search mirrors the Library's query, but never edits a field
-    // the learner is currently typing in.
-    const navSearch = VS.$("#navSearch");
-    if (navSearch && document.activeElement !== navSearch) {
-      const q = current.name === "library" ? (new URLSearchParams(current.params.query || "").get("q") || "") : "";
-      if (navSearch.value !== q) navSearch.value = q;
-    }
   }
 
   /* ── Band crossings ──────────────────────────────────────────────
@@ -981,20 +974,9 @@
   const brandMarkup = html`${VS.brandMark}<span class="brand-text"><span class="brand-name">VOLISH</span></span>`;
   const railBrand = VS.$("#railBrand");
   if (railBrand) railBrand.innerHTML = String(html`<a class="brand" href="${VS.homeHref}" aria-label="VOLISH — home">${brandMarkup}</a>`);
-  // The rail search is the desktop door into the Library: Enter (or the
-  // slash key from anywhere) lands on that filtered list, never on a new
-  // screen of its own. Below 1024 the Library's own field is the door.
-  // Delegated: the rail is rebuilt whenever a count or door changes.
-  document.addEventListener("submit", (e) => {
-    const form = e.target && e.target.closest && e.target.closest("#navSearchForm");
-    if (!form) return;
-    e.preventDefault();
-    const input = VS.$("#navSearch");
-    const q = input ? input.value.trim() : "";
-    const hash = "#/library" + (q ? "?q=" + encodeURIComponent(q) : "");
-    if (location.hash === hash) VS.app.render();
-    else location.hash = hash;
-  });
+  // The slash key is the door into the Library's search from anywhere:
+  // it focuses the Library's own field (here or after landing there),
+  // never a screen of its own.
   document.addEventListener("keydown", (e) => {
     if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target;
@@ -1007,13 +989,6 @@
       const paneEl = fp && document.querySelector('[data-pane="' + fp.side + '"]');
       const q = paneEl && paneEl.querySelector("[data-wallet-q]");
       if (q) { q.focus(); q.select(); }
-      return;
-    }
-    const railSearch = VS.$("#navSearch");
-    if (railSearch && railSearch.offsetParent !== null) {
-      e.preventDefault();
-      railSearch.focus();
-      railSearch.select();
       return;
     }
     const libSearch = VS.$("#libSearch");

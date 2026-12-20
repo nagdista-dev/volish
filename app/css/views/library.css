@@ -44,10 +44,9 @@
 }
 
 /* ── Finding: search, Filters, status tabs ───────────────────────
-   Below 1024px search leads the page with Filters beside it, the status
-   tabs under them. From 1024px the rail's search is the field (live on
-   this page), so the bar is Filters + tabs, and it stays in reach while
-   the list scrolls under it. */
+   Search leads the page with Filters beside it, the status tabs under
+   them. From 1024px all three share one row and the bar stays in reach
+   while the list scrolls under it. */
 .lib-controls {
   display: grid; grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas: "search filter" "tabs tabs";
@@ -472,21 +471,18 @@
 }
 
 @media (min-width: 1024px) {
-  /* The rail's search is the desktop field (live here), so the bar keeps
-     Filters and the tabs, pinned while the list scrolls: changing what you
-     see never means scrolling back up. Paper behind it, one hairline under.
-     Filters comes before the tabs here as on a phone (search, Filters,
-     status), so DOM, focus and visual order agree and the two controls sit
-     together at the start edge instead of at opposite ends of the bar. */
+  /* Search, Filters and the tabs share one row, pinned while the list
+     scrolls: changing what you see never means scrolling back up. Paper
+     behind it, one hairline under. The order is the phone's (search,
+     Filters, status), so DOM, focus and visual order agree at every width. */
   .lib-controls {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: "filter tabs";
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "search filter tabs";
     position: sticky; top: 0; z-index: var(--z-sticky);
     margin-inline: calc(var(--s-3) * -1); padding: var(--s-2) var(--s-3);
     background: var(--paper);
     box-shadow: 0 1px 0 var(--line);
   }
-  .lib-search-field { display: none; }
 }
 
 /* ── Rows stay still ───────────────────────────────────────────────

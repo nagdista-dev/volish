@@ -5,8 +5,8 @@
    friction at every width (docs/design/home-and-layout.md → The Library).
 
    Top to bottom: the title and the numbers, then the finding tools in the
-   order a learner reaches for them — search (the rail's search from
-   1024px, live here too), Filters, the status tabs — then one results
+   order a learner reaches for them — search, Filters, the status tabs —
+   then one results
    line (how many match, Sort) with every active filter as a chip you can
    remove, then the words: a column list on a wide page, one small card
    per word on a narrow one, and a footer that loads more.
@@ -361,11 +361,9 @@
   }
 
   /** Put the search text in the page's own field. */
-  function syncSearchFields() {
-    ["#libSearch", "#navSearch"].forEach((sel) => {
-      const el = VS.$(sel);
-      if (el && document.activeElement !== el && el.value !== f.q) el.value = f.q;
-    });
+  function syncSearchField() {
+    const el = VS.$("#libSearch");
+    if (el && document.activeElement !== el && el.value !== f.q) el.value = f.q;
   }
 
   VS.views.library = {
@@ -422,9 +420,8 @@
 
           <section class="lib-section" aria-labelledby="libTitle">
             <!-- Find first: search, then Filters, then the status tabs, with
-                 the active filters as chips under them. Below 1024px search
-                 leads the page; from 1024px the rail's search is the field
-                 and the bar is Filters + tabs, kept in reach. -->
+                 the active filters as chips under them. At every width the
+                 search leads; from 1024px the whole bar stays in reach. -->
             <div class="lib-controls">
               <label class="field lib-search-field">
                 ${icon("search", "icon-sm")}
@@ -524,7 +521,7 @@
         // Keep the learner's sort: clearing narrows nothing, it is not a reset.
         const sort = f.sort;
         f = F.parse(""); f.sort = sort;
-        limit = PAGE; lastLimitQuery = query(); panelOpen = false; syncAddress(); syncSearchFields(); VS.app.render();
+        limit = PAGE; lastLimitQuery = query(); panelOpen = false; syncAddress(); syncSearchField(); VS.app.render();
         const search = VS.$("#libSearch");
         if (search && search.offsetParent !== null) search.focus({ preventScroll: true });
       },
@@ -536,7 +533,7 @@
         const keys = activeKeys();
         const next = keys[keys.indexOf(k) + 1] || keys[keys.indexOf(k) - 1];
         f[k] = F.DEFAULTS[k];
-        limit = PAGE; lastLimitQuery = query(); syncAddress(); syncSearchFields();
+        limit = PAGE; lastLimitQuery = query(); syncAddress(); syncSearchField();
         refreshResults(); updateFilterButton();
         const target = (next && next !== k && VS.$('[data-action="lib-unfilter"][data-key="' + next + '"]'))
           || (k === "q" && VS.$("#libSearch") && VS.$("#libSearch").offsetParent !== null ? VS.$("#libSearch") : null)
@@ -618,15 +615,6 @@
 
   // A word just filled in by auto-fill: show its details in the list.
   VS.autofill.onFill(() => { if (VS.app.current() === "library") refreshResults(); });
-
-  /* From 1024px the rail's search is the Library's field. On this page it
-     filters as you type, like the page's own field below 1024px; Enter
-     still submits through the shell (app.js), which lands on the same list. */
-  document.addEventListener("input", (e) => {
-    if (!e.target || e.target.id !== "navSearch" || VS.app.current() !== "library") return;
-    f.q = e.target.value;
-    limit = PAGE; lastLimitQuery = query(); syncAddress(); refreshResults();
-  });
 
   // Selects and checkboxes in the filter sheet (one listener for the app).
   // While the sheet is open, changing a filter updates the list underneath

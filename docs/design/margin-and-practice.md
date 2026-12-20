@@ -30,7 +30,7 @@ rendered without `aria-current`:
   heading whose items link the Articles and Votube pages themselves.
 - **The rail (≥1024px).** Fixed at the inline start, `15rem` wide, the
   page's own paper with a hairline at its edge. Top to bottom: the wordmark,
-  the outline Add words action, the search field, Home, Study (Practice,
+  Home, Study (Practice,
   Recall, Learn new words), Your words (Library, Wallet), Explore
   (Articles, Votube), then Settings pinned at the foot above the profile
   card. The current place is the one index card pulled forward from the

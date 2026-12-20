@@ -268,6 +268,11 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Fixed
 
+- The Library's word search is visible on desktop again: moving the
+  search out of the rail left the Library's own field hidden from
+  1024px up, so a computer screen had no search box at all. Search,
+  Filters and the status tabs now share the one pinned bar at every
+  width, and `/` lands in the field directly.
 - Home's stage headline no longer spills past its card on narrow
   screens: a counted sentence ("5 new words are waiting.") in one
   phrase was wider than the stage column on a phone — and wider than

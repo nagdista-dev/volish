@@ -18,16 +18,15 @@ rail's head from 1024px and in Home's masthead below it.
 
 **The rail (≥1024px)** is fixed at the inline start, `15rem` wide, on
 the page's own paper with a hairline edge. Top to bottom: wordmark,
-outline Add words (`#/add`), the search field, Home, Study (Practice,
+Home, Study (Practice,
 Recall, Learn new words), Your words (Library, Wallet), Explore
 (Articles, Votube), then Settings pinned at the foot above the profile
 card. The current place is one solid logo-blue card with white text; Add
 takes that fill only on `#/add`. The profile card names the country and
 streak, opens `#/more`, and stands down on Settings (its own row) and
-Add (its own row). The search mirrors the Library's `q` and is the only
-persistent search; `/` focuses it, or the Library's field when one is on
-screen. Below 1024px `/` opens the Library and focuses its search after
-the render.
+Add (its own row). Word search lives in the Library (`#/library`), whose
+field filters as you type at every width; `/` focuses it when it is on
+screen, and otherwise opens the Library and focuses it after the render.
 
 **The dock (<1024px)** is fixed at the bottom edge: five stops — Home,
 Library, Practice, Wallet, You — 60px tall on phones and 64px on

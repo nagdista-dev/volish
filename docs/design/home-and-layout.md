@@ -102,10 +102,11 @@ Add words is the door, and the one-line word field (`.add-line`,
   five-stop dock sits at the bottom edge — Home, Library, Practice,
   Wallet, You — 60px tall on phones and 64px on tablets, with the inner
   row capped at 520px on a tablet. From 1024px a fixed, labelled 240px
-  (`15rem`) rail takes over: brand, outline Add words, search, Home, the
+  (`15rem`) rail takes over: brand, Home, the
   Study / Your words / Explore groups, Settings pinned at the foot, and
   the profile card. There is no sixth stop and no raised action in the
-  dock: Add lives in the rail, Home's Add words door and the Library. The
+  dock: Add lives on Home's Add words door and in the Library, whose
+  search field is the one word search at every width. The
   country, streak and profile are content on Home and You, not chrome.
   (See "The margin" for the landmark and current rules.)
 - **Home** (#/) is the dashboard: a white recall stage with date and streak,
@@ -132,8 +133,8 @@ Add words is the door, and the one-line word field (`.add-line`,
   one compact segmented strip whose natural-width pills wrap and centre
   (four fit one row; a fifth, Due, wraps beneath cleanly) rather than
   scroll offscreen or stretch into half-row cells (below 1024px search
-  leads the page; from 1024px the rail's search is the field and filters
-  the list live on this page, and the Filters + tabs bar stays pinned at
+  leads the page with Filters beside it and the tabs under them; from
+  1024px search, Filters and the tabs share one bar that stays pinned at
   the top while the list scrolls, in the same order as on a phone). Every
   active filter (the search and each advanced filter; status has its
   tabs) sits as a chip under those tools, its × removes it, with Clear
@@ -160,8 +161,9 @@ Add words is the door, and the one-line word field (`.add-line`,
   a main column (doors, recent words) beside a `--home-rail-w` side
   column (week, roadmap, backup). See "The signature" above.
 - **The Library** (#/library) is the word list: title, counts, Practise,
-  Add words and the quiet More-actions menu, status tabs, Filters and Sort
-  (the rail search from 1024px), then one table. Desktop rows read word ·
+  Add words and the quiet More-actions menu, search, Filters, status tabs
+  and Sort (search, Filters and tabs in one pinned bar from 1024px), then
+  one table. Desktop rows read word ·
   meaning and example · level · type · frequency · status · hear; at
   1024–1199px Type and Frequency step out, and a page narrower than 680px
   turns each row into a card. Old `#/words` links and `#/?…` filter links

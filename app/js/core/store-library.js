@@ -106,6 +106,19 @@
         });
         VS.store._normalizeNoteDocs(VS.store._state());
       }
+      // To-do tasks join by id like paper notes: the later-edited copy
+      // wins whole, a task only the other device has is added (capped).
+      if (Array.isArray(data.todoTasks) && typeof VS.store._normalizeTodoTasks === "function") {
+        const tasks = VS.store._state().todoTasks || (VS.store._state().todoTasks = []);
+        const byId = new Map(tasks.map((t) => [t.id, t]));
+        data.todoTasks.forEach((t) => {
+          if (!t || typeof t !== "object" || typeof t.id !== "string") return;
+          const mine = byId.get(t.id);
+          if (!mine) { tasks.push(Object.assign({}, t)); return; }
+          if ((Number(t.updated) || 0) > (Number(mine.updated) || 0)) Object.assign(mine, t);
+        });
+        VS.store._normalizeTodoTasks(VS.store._state());
+      }
       // Folders first: the same id wins; a new id with the same name joins
       // the local folder; anything else is added. Entries are remapped.
       const folderMap = {};
@@ -219,6 +232,7 @@
       VS.store._normalizeWallet(VS.store._state());
       VS.store._normalizePairs(VS.store._state());
       if (typeof VS.store._normalizeNoteDocs === "function") VS.store._normalizeNoteDocs(VS.store._state());
+      if (typeof VS.store._normalizeTodoTasks === "function") VS.store._normalizeTodoTasks(VS.store._state());
       if (typeof VS.store._normalizeVotube === "function") VS.store._normalizeVotube(VS.store._state());
       // Same word-of-the-day shape guard as normalizeSaved (core/store.js).
       if (typeof VS.store._validWotdCard === "function" && !VS.store._validWotdCard(VS.store._state().wotd)) {
@@ -566,7 +580,7 @@
     resetProgress() {
       // Words you added are content, not progress: they survive a reset.
       // The wallet and its folders are content too — words kept and organized,
-      // not answers given. Paper notes are content the same way.
+      // not answers given. Paper notes and the to-do list are content the same way.
       VS.store._setState(Object.assign(JSON.parse(JSON.stringify(VS.store._DEFAULTS)), {
         settings: VS.store._state().settings,
         library: VS.store._state().library,
@@ -574,6 +588,8 @@
         walletFolders: VS.store._state().walletFolders,
         pairs: VS.store._state().pairs,
         noteDocs: VS.store._state().noteDocs,
+        todoTasks: VS.store._state().todoTasks,
+        todoSeen: VS.store._state().todoSeen,
         votube: VS.store._state().votube,
       }));
       VS.store._clearUndo();

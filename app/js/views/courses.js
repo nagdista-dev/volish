@@ -744,6 +744,7 @@
         if (!course || !les) return;
         const next = C().withDone(readProgress(), course.id, les.id, todayKey());
         if (!saveProgress(next)) return;
+        if (VS.store.todoSync) VS.store.todoSync();   // a linked lesson task ticks itself off
         const entry = entryFor(course, next);
         const watched = !!entry.done[les.id];
         const sum = C().summary(course, entry);

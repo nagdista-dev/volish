@@ -16,6 +16,7 @@
        walletFolders  "id"      { id, name, seq }
        pairs          "id"      { id, a, b, …, seq, pairKey }
        noteDocs       "id"      { id, title, body, created, updated, seq }
+       todoTasks      "id"      { id, title, note, minutes, day, repeat, done, link, created, updated, seq }
        history        "date"    { date, answered, right, seconds, newWords, mastered }
 
    core/store.js still owns the live state in memory — every screen
@@ -55,8 +56,9 @@
   const DB_NAME = "volish";
   const LEGACY_DB_NAME = "vocabstudy";
   /* Version 2 (the paper notes): one new store, created by the
-     upgrade below; every v1 store is untouched. */
-  const DB_VERSION = 2;
+     upgrade below; every v1 store is untouched. Version 3 (the to-do
+     list) adds todoTasks the same way; v2 stores are untouched. */
+  const DB_VERSION = 3;
 
   /* Store → { keyPath, indexes: { name: [fields, unique] } } */
   const SCHEMA = {
@@ -69,6 +71,7 @@
     walletFolders: { keyPath: "id", indexes: [["bySeq", "seq"]] },
     pairs: { keyPath: "id", indexes: [["byPairKey", "pairKey"], ["bySeq", "seq"]] },
     noteDocs: { keyPath: "id", indexes: [["byUpdated", "updated"], ["bySeq", "seq"]] },
+    todoTasks: { keyPath: "id", indexes: [["byDay", "day"], ["byUpdated", "updated"], ["bySeq", "seq"]] },
     history: { keyPath: "date" },
   };
   const STORES = Object.keys(SCHEMA);
@@ -78,7 +81,7 @@
     "settings", "streak", "today", "done", "best",
     "readArticles", "savedArticles", "votube",
     "lastBackup", "backupNudgeIgnored", "communityHiddenAt", "storageBarHiddenAt",
-    "reminder", "weekSeen", "milestone", "celebrated", "pathProgress", "wotd", "courseProgress",
+    "reminder", "weekSeen", "milestone", "celebrated", "pathProgress", "wotd", "courseProgress", "todoSeen",
   ];
 
   /* The unordered identity of a pair (effect/affect = affect/effect).
@@ -117,6 +120,7 @@
       walletFolders: (s.walletFolders || []).map((f, i) => Object.assign({}, f, { seq: i })),
       pairs: (s.pairs || []).map((p, i) => Object.assign({}, p, { seq: i, pairKey: VS.pairKey(p.a, p.b) })),
       noteDocs: (s.noteDocs || []).map((d, i) => Object.assign({}, d, { seq: i })),
+      todoTasks: (s.todoTasks || []).map((t, i) => Object.assign({}, t, { seq: i })),
       history: Object.entries(s.history || {}).map(([date, r]) => ({
         date, answered: r[0], right: r[1], seconds: r[2], newWords: r[3], mastered: r[4],
       })),
@@ -159,6 +163,11 @@
       const d = Object.assign({}, r);
       delete d.seq;
       return d;
+    });
+    out.todoTasks = (records.todoTasks || []).slice().sort(bySeq).map((r) => {
+      const t = Object.assign({}, r);
+      delete t.seq;
+      return t;
     });
     out.history = {};
     (records.history || []).forEach((r) => {

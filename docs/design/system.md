@@ -126,7 +126,7 @@ right-answer streak (combo) is green.
 | New / Learning / Mastered | a word's status | Box 3, Level 2 |
 | Your words | the library | Deck, Collection |
 | Wallet | words kept from examples, waiting to be learned | Saved, Inbox, Queue |
-| Rail groups | Home, then Study (Practice, Recall, Learn new words), Your words (Library, Wallet) and Explore (Articles, Votube), with Settings pinned at the foot | Menu groups, Keep |
+| Rail groups | Home, then Study (Practice, Recall, Learn new words, To-do), Your words (Library, Wallet) and Explore (Articles, Votube), with Settings pinned at the foot | Menu groups, Keep |
 | You | the dock's fifth stop and its page (`#/more`) — identity, today's numbers and the Plan, Explore, App and VOLISH groups | Profile, Menu |
 | Backup & move | the one page (`#/backup`) holding Backup & export and Move to another device | Data, Transfer (as place names) |
 | Articles | the reading place (`#/articles`) and the articles in it | Reading room, Read (as a place name) |
@@ -134,3 +134,4 @@ right-answer streak (combo) is green.
 | Where you met it | the learner's own sentence | Context, Source |
 | Checked by hand | a meaning from `overrides.js` | Verified, Official |
 | Backup file | the exported `.json` | Export, Dump |
+| To-do | the learner's own list for today (`#/todo`), written before the session; Home's automatic plan stays "Today's plan" | Checklist, Tasks (as a place name) |

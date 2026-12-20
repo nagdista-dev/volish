@@ -64,10 +64,12 @@
     if (!scope) return null;
     if (scope.kind === "new" && mode === "cards") {
       VS.store.markDone("today", "learn");
+      if (VS.store.todoSync) VS.store.todoSync();   // a linked Learn task ticks itself off
       return { href: "#/today/quiz", label: "Next: Quiz" };
     }
     if (scope.kind !== "today") return null;
     VS.store.markDone("today", mode);
+    if (VS.store.todoSync) VS.store.todoSync();   // a linked practice task ticks itself off
     const steps = VS.todaySteps();
     const next = steps[steps.indexOf(mode) + 1];
     return next ? { href: "#/today/" + next, label: "Next: " + STEP_NAMES[next] } : null;

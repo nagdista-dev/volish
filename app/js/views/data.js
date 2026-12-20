@@ -152,6 +152,7 @@
         VS.msg("{n} studied", { n: i.studied }),
         VS.uiCount(i.notes, "note"),
         i.docs ? VS.uiCount(i.docs, "paper note") : "",
+        i.todos ? VS.uiCount(i.todos, "task") : "",
       ].filter(Boolean).join(" · ");
       return html`
         <div class="data-picked" role="group" aria-labelledby="data-picked-name">

@@ -5,6 +5,7 @@
      #/                      home: today's plan, a word to save, and your recent words
      #/library               the library: every word, with search, filters and actions
      #/practice              today's plan: next step, today's modes, scopes to focus on
+     #/todo                  your to-do list for today: plan the session, then study
      #/paths                 guided roadmaps: pick one, follow it a day at a time
      #/paths/<id>            one roadmap: plan, phases, skills and free resources
      #/today                 today's roadmap session (Sunday: the weekly check-in); #/today/quiz stays the activity scope
@@ -131,6 +132,7 @@
     // An optional last part picks the layout: #/print/pick/test?level=B2
     if (parts[0] === "print" && PRINT_SCOPES.includes(parts[1])) return { view: "print", scope: parts[1], layout: parts[2], query };
     if (parts[0] === "practice") return { view: "practice" };
+    if (parts[0] === "todo") return { view: "todo", query };
     if (parts[0] === "recall") return { view: "recall", scope: "recall" };
     if (parts[0] === "quick") return { view: "recall", scope: "quick" };
     // One word's page (#/word) and the lookup page. #/word/cards?id=… is
@@ -247,7 +249,7 @@
   function go() {
     const token = ++navToken;
     let params = parse(location.hash);
-    if (["home", "library", "practice", "settings", "word", "lookup", "more", "paths", "path", "today", "notes", "note"].includes(params.view) && firstRun()) {
+    if (["home", "library", "practice", "settings", "word", "lookup", "more", "paths", "path", "today", "notes", "note", "todo"].includes(params.view) && firstRun()) {
       // replace, not push: the empty Home is not a place to go back to.
       VS.replaceAddress("#/start");
       params = parse("#/start");

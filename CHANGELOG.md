@@ -10,6 +10,16 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Added
 
+- To-do list (`#/todo`): write today's study plan before you start —
+  your own tasks with an optional note, time estimate and repeat, plus
+  suggestions VOLISH brings from your library (words due today, new
+  words waiting, today's practice, your course's next lesson). Tasks
+  linked to an activity tick themselves off when you finish it, and
+  anything left from yesterday waits in a morning note you answer
+  once. Home shows today's progress on the list, and it stays on this
+  device, in your backup too. See [docs/DECISIONS.md](docs/DECISIONS.md)
+  (2026-12-20).
+
 - Word lookup page, widened and made a proper translation page: a tapped
   word's page now uses the same page width as every other screen (it was
   capped at a narrow dialog width), the Arabic meaning reads larger, and

@@ -61,7 +61,7 @@ activities keep Practice current; `#/library?…` keeps Library and
 On the rail Articles and Votube carry their own rows; the dock has no
 stop for them, so its You stop stands in there too. The dock's You stop
 owns `#/more` and every page with no dock stop of its own (Settings,
-Share, Backup & move, Progress, Paths, Today, Pairs, Add, Articles and
+Share, Backup & move, Progress, Paths, Today, To-do, Pairs, Add, Articles and
 Votube); the rail's profile card does the same for the stopless pages
 except on Settings, Pairs and Add, where their own rows are current — so only
 one thing is filled at a time.

@@ -384,6 +384,8 @@
     if (quickN) doors.push({ href: "#/quick", key: "quick", ico: "bolt", name: "Quick 5", note: VS.msg("{words} to keep warm", { words: VS.uiCount(quickN, "word") }) });
     if (trickyN) doors.push({ href: "#/tricky/quiz", key: "tricky", ico: "swap", name: "Mix-ups", note: VS.msg("{words} to fix", { words: VS.uiCount(trickyN, "word") }) });
     doors.push({ href: "#/notes", key: "notes", ico: "pen", name: "Notes", note: "Write on paper, saved here" });
+    const todoOpen = VS.store.todoTodayStats ? VS.store.todoTodayStats().open : 0;
+    if (!todoOpen) doors.push({ href: "#/todo", key: "todo", ico: "list-check", name: "To-do", note: "Plan today's study" });
     const shown = doors.filter((d) => d.href !== act.href);
     return html`
       <section class="home-tools" aria-labelledby="homeToolsTitle">
@@ -496,6 +498,33 @@
               </article>`;
           })}
         </div>
+      </section>`;
+  }
+
+  /* ── Today's to-do, only while the list holds today ──────────── */
+  function todoStrip() {
+    if (!VS.store.todoTodayStats) return "";
+    const s = VS.store.todoTodayStats();
+    const upcoming = (VS.store.todoTasks() || []).some((t) => !t.done);
+    if (!s.totalToday && !upcoming) return "";
+    const pct = s.totalToday ? s.doneToday / s.totalToday : 0;
+    const meta = s.totalToday
+      ? VS.msg("{done} of {total} done today", { done: s.doneToday, total: s.totalToday })
+      : VS.t("Nothing planned for today yet");
+    return html`
+      <section class="home-strip home-todo-strip" aria-labelledby="homeTodoTitle">
+        <span class="home-strip-ico" aria-hidden="true">${icon("list-check")}</span>
+        <div class="home-strip-copy">
+          <p class="home-strip-kicker">To-do</p>
+          <h2 id="homeTodoTitle">${VS.t("Today's list")}</h2>
+          <p class="home-strip-meta">${meta}${s.overdue ? html` · ${VS.msg("{count} from before today", { count: VS.uiCount(s.overdue, "task") })}` : ""}</p>
+          ${s.totalToday ? html`
+          <div class="home-strip-bar">
+            <div class="progress" role="progressbar" aria-label="${VS.msg("To-do today: {done} of {total} done", { done: s.doneToday, total: s.totalToday })}"
+                 aria-valuemin="0" aria-valuemax="${s.totalToday}" aria-valuenow="${s.doneToday}"><i style="--value:${pct}"></i></div>
+          </div>` : ""}
+        </div>
+        <a class="btn btn-tonal home-strip-btn" href="#/todo">${VS.t("Open list")}</a>
       </section>`;
   }
 
@@ -724,6 +753,10 @@
   VS.views.home = {
     title: () => "Home",
 
+    start() {
+      if (VS.store.todoSync) VS.store.todoSync();   // ticks landed in an activity show here
+    },
+
     render() {
       const p = plan();
       const c = copy(p);
@@ -746,6 +779,7 @@
           : VS.msg("{count} in a row.", { count: VS.uiCount(hit, "day") });
       }
       const hasWords = VS.allWords().length > 0;
+      const todoHtml = todoStrip();
       const roadmapHtml = roadmap();
       const backupHtml = backup();
       const wotdHtml = wotdCard();
@@ -782,17 +816,17 @@
 
           ${wotdHtml}
 
-          ${hasWords || roadmapHtml || backupHtml ? html`
+          ${hasWords || todoHtml || roadmapHtml || backupHtml ? html`
           <div class="home-more">
             ${hasWords ? html`
               <div class="home-main">
                 ${tools(p, act)}
                 ${recent()}
               </div>` : ""}
-            ${(hasWords || roadmapHtml || backupHtml) ? html`
+            ${(hasWords || todoHtml || roadmapHtml || backupHtml) ? html`
               <div class="home-side">
                 ${hasWords ? weekReport() : ""}
-                ${roadmapHtml}${backupHtml}
+                ${todoHtml}${roadmapHtml}${backupHtml}
               </div>` : ""}
           </div>` : ""}
         </div>`;

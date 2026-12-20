@@ -91,7 +91,10 @@ pitched at Arabic speakers (see The problem it solves and The promise).
   place. **Courses**: chosen free YouTube course playlists, browsed as
   courses with their lessons in order, watched in place, with watched
   marks and progress kept on the device.
-- **Plan and track.** Home's plan for today, guided Paths roadmaps and
+- **Plan and track.** Your own To-do list for today — tasks you write
+  before the session, with VOLISH's suggestions from what is due and
+  waiting, ticked off automatically when you finish the linked
+  activity — beside Home's plan for today, guided Paths roadmaps and
   Today, and Progress: your week, charts, streaks and milestones.
 - **Own it and move it.** Backup and restore, CSV import/export, print and
   PDF layouts, word lists shared by link or QR without a server, and

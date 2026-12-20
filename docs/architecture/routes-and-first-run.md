@@ -12,6 +12,7 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `core/nav.js` | `VS.NAV` — the one navigation list (id, label, icon, route, live count, rail group, You-page group, external, dock stop) drawn by the rail, the dock and the You page |
 | `core/db.js` | `VS.db` — the IndexedDB engine (`volish`, schema v1; the legacy `vocabstudy` database is fingerprint-verified copy-migrated into an empty target and deleted only if still unchanged): stores `kv`, `meta`, `library`, `progress`, `notes`, `wallet`, `walletFolders`, `pairs`, `history`; state↔record mapping, the fingerprint diff a flush writes through, and the migration from the old localStorage blob (read, written/merged, verified, deleted) |
 | `core/store.js` | `VS.store` — library, progress, spaced repetition, settings, wallet, backup; `ready` (the boot load), `flush()` (database caught up), `loaded()`, `storageMode()` |
+| `core/store-todo.js` | `VS.store.todo*` — the learner's to-do tasks (normalize, add/save/toggle with repeat spawning, move/snooze, overdue rollover, `todoSync` auto-completion of linked tasks), split from store.js like store-notes.js |
 | `core/speech.js` | `VS.speech.say()` — browser voices |
 | `core/listen.js` | `VS.listen.hear()` — speech recognition for Speak |
 | `core/sfx.js` | `VS.sfx.play()` — synthesised sound effects (Web Audio) |
@@ -41,6 +42,7 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `views/practice.js` | `VS.views.practice` — the Practice page (`#/practice`): next step, today's modes, Focus scopes; data from the local `practiceData()` in this file (moved out of the deleted `shell-menu.js`) |
 | `views/paths.js` | `VS.views.paths` (browse, `#/paths`) and `VS.views.path` (one roadmap, `#/paths/<id>`): level filter, featured roadmap for the learner's level, plan with daily minutes, phases, skill split and free resources; starting/switching/resuming writes the `pathProgress` singleton through the store |
 | `views/today.js` | `VS.views.today` — one generated day of the active roadmap (`#/today`): stats, week strip, four tasks (vocabulary launches `#/recall`), explicit finish, one rest day a week, Sunday check-in |
+| `views/todo.js` | `VS.views.todo` — the learner's to-do list (`#/todo`): quick add, today's/upcoming/done sections, live suggestions from Home/Practice numbers, linked Start doors, edit sheet, once-a-day overdue banner |
 | `views/more.js` | `VS.views.more` — the You page (`#/more`) at every width, rendered from `VS.NAV` |
 | `views/library.js` | `VS.views.library` — the word list (`#/library`): counts, actions, status tabs, filters and the table; old `#/words` links land here |
 | `views/start.js` | `VS.views.start`, `VS.seedStarters(level)` — four steps (interface language, country, level, ready) beside a live first-word preview, save five starter cards |
@@ -58,6 +60,7 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `#/paths` | Paths browse: level/exam/work filter chips, a featured roadmap for the learner's level, one card per roadmap | the static catalog in `core/paths.js` (read-only) |
 | `#/paths/<id>` | one roadmap: Your plan (daily minutes, weeks, projected finish), outcomes, how a day works, four phases, skill split, free resources; start / switch / resume | the `pathProgress` singleton (read here, written on start/resume) |
 | `#/today` | Today: streak/day/week stats, this week's strip, today's four tasks or the Sunday check-in; rest day and explicit finish | the active roadmap's generated day (vocabulary opens `#/recall`) |
+| `#/todo` | To-do: the learner's own list for today (free tasks plus suggestions added by hand), linked tasks that tick off when their activity is finished, repeats, and a once-a-day overdue note | `todoTasks` records (own IndexedDB store, DB v3) |
 | `#/recall` | recall | words due today |
 | `#/quick` | Quick 5 (the recall screen) | the 10 that matter most: due first (oldest, weakest), then weak learning words |
 | `#/new/cards` | learn new words | the rest of today's *New words per day*, oldest added first |

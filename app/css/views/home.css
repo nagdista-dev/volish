@@ -555,6 +555,12 @@
 .home-roadmap .home-strip-bar { max-width: 260px; }
 .home-strip-bar .progress { height: 6px; }
 .home-strip-btn { justify-self: end; padding-inline: var(--s-3); white-space: nowrap; }
+/* The to-do strip: at page width the 1fr copy column strands the
+   button at the card's far edge with a void between (2026-12-20).
+   The button sits under the copy instead; in the narrow side
+   column from 1200px the row form below takes over again. */
+.home-todo-strip { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.home-todo-strip .home-strip-btn { grid-column: 2; justify-self: start; margin-top: var(--s-2); }
 /* The roadmap's Continue rises to its title line (kicker + its gap)
    instead of floating centred against the whole copy block. */
 .home-roadmap { align-items: start; }
@@ -747,6 +753,8 @@
   .home-week-plot { height: 72px; }
   .home-mastery { grid-column: auto; padding-top: var(--s-4); border-top: 1px solid var(--line); }
   .home-strip { grid-template-columns: minmax(0, 1fr) auto; }
+  .home-todo-strip { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .home-todo-strip .home-strip-btn { grid-column: 2; justify-self: end; margin-top: 0; }
   .home-strip-ico { display: none; }
   .home-backup { grid-template-columns: minmax(0, 1fr) auto; }
   .home-backup .home-strip-copy { grid-column: 1; grid-row: 1; }

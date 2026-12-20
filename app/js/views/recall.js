@@ -354,6 +354,7 @@
   }
 
   function finish() {
+    if (VS.store.todoSync) VS.store.todoSync();   // a linked Recall task ticks itself off when nothing is due
     const counts = { again: 0, good: 0, easy: 0 };
     s.results.forEach((g) => counts[g]++);
     const forgot = [...s.results].filter(([, g]) => g === "again").map(([id]) => VS.byId[id]).filter(Boolean);

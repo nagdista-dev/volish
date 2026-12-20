@@ -1,0 +1,157 @@
+/* views/todo.css — To-do (#/todo): the learner's list for today.
+   Rebuilt 2026-12-20 as one clean sheet per section: rows ruled apart
+   inside a single surface (the Wallet keeps its own slip notices),
+   words first, then a quiet labelled action strip. Scoped to this
+   view's own layout; shared pieces (page head, fields, buttons,
+   chips, progress, sheets, empty state) stay in their component
+   files. From the rail's width the suggestions leave the column for
+   a sticky side rail, the Home/Practice pattern. */
+
+.todo-page { min-width: 0; }
+.todo-head { margin-bottom: var(--s-4); }
+
+/* Arabic headings: the base [lang="ar"] line-height (1.7) loses to the
+   lh-tight these titles set, and Arabic ascenders and marks clip at
+   1.3 — restated at root-attribute specificity, the forms.css pattern
+   for Arabic fields (2026-12-20 alignment fix). */
+:root[lang="ar"] .todo-section-title,
+:root[lang="ar"] .todo-title,
+:root[lang="ar"] .todo-suggest-title,
+:root[lang="ar"] .todo-banner-text {
+  line-height: var(--lh-arabic);
+}
+:root[lang="ar"] .todo-check { padding-top: var(--s-2); }
+
+/* ── The overdue note ────────────────────────────────────────────── */
+
+.todo-banner {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4); margin-bottom: var(--s-4);
+  padding: var(--s-4);
+}
+.todo-banner-text { margin: 0; flex: 1 1 220px; font-weight: 600; color: var(--ink); }
+.todo-banner-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+/* ── Layout: one column on a phone, list + side rail from 1024px ── */
+
+.todo-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); align-items: start; min-width: 0; }
+.todo-main { display: grid; gap: var(--s-5); min-width: 0; align-content: start; }
+.todo-side { min-width: 0; }
+@media (min-width: 1024px) {
+  .todo-layout { grid-template-columns: minmax(0, 1fr) 320px; }
+  .todo-side { position: sticky; top: var(--s-4); }
+}
+
+/* ── Quick add: input row, then day and time chips ───────────────── */
+
+.todo-add {
+  display: grid; gap: var(--s-3);
+  margin: 0; padding: var(--s-4);
+}
+.todo-add-row { display: flex; align-items: end; gap: var(--s-2); min-width: 0; }
+.todo-add-field { flex: 1 1 auto; min-width: 0; }
+.todo-add-btn { flex: none; }
+.todo-add-opts { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
+.todo-add-group { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.todo-add-group .chip[aria-pressed="true"] {
+  background: var(--brand-fill); border-color: var(--brand-fill); color: var(--on-brand);
+}
+
+/* ── Sections and the sheet ──────────────────────────────────────── */
+
+.todo-section { min-width: 0; }
+.todo-section-head {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4); margin-bottom: var(--s-3);
+}
+.todo-section-title {
+  margin: 0; color: var(--ink);
+  font-size: var(--text-lg); font-weight: 700; line-height: var(--lh-tight);
+}
+.todo-section-stats { margin: 0; color: var(--ink-3); font-size: var(--text-sm); font-weight: 500; line-height: var(--lh-normal); }
+.todo-progress { margin-bottom: var(--s-3); }
+.todo-sheet { margin: 0; padding: 0; overflow: hidden; }
+.todo-list { list-style: none; margin: 0; padding: 0; }
+.todo-empty-line { margin: 0; color: var(--ink-2); font-size: var(--text-sm); }
+
+/* ── One task: tick, words, action strip ─────────────────────────── */
+
+.todo-row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-1) var(--s-3); align-items: start;
+  min-width: 0; padding: var(--s-4);
+}
+.todo-row + .todo-row { border-top: 1px solid var(--hairline); }
+.todo-row.is-done { background: var(--surface-2); }
+.todo-check { grid-row: 1; align-self: start; padding-top: var(--s-05); padding-inline: var(--s-1); }
+.todo-check input { width: 26px; height: 26px; flex: none; }
+.todo-body { grid-column: 2; min-width: 0; }
+.todo-title {
+  margin: 0; color: var(--ink);
+  font-size: var(--text-md); font-weight: 600; line-height: var(--lh-normal);
+  overflow-wrap: anywhere;
+}
+.todo-row.is-done .todo-title { color: var(--ink-3); text-decoration: line-through; }
+.todo-note {
+  margin: var(--s-05) 0 0; color: var(--ink-2);
+  font-size: var(--text-sm); line-height: var(--lh-normal); overflow-wrap: anywhere;
+}
+.todo-meta {
+  display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4);
+  margin: var(--s-2) 0 0; color: var(--ink-3); font-size: var(--text-xs);
+}
+.todo-meta-item { display: inline-flex; align-items: center; gap: var(--s-1); }
+.todo-meta-old { color: var(--note); font-weight: 600; }
+.todo-actions {
+  grid-column: 2; display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--s-1) var(--s-2); min-width: 0;
+}
+.todo-act { flex: none; }
+@media (min-width: 1024px) {
+  .todo-row { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .todo-check { grid-row: auto; }
+  .todo-actions { grid-column: auto; justify-content: flex-end; }
+}
+
+/* ── Done today: one collapsed box ───────────────────────────────── */
+
+.todo-done-box { margin: 0; padding: 0; overflow: hidden; }
+.todo-done-summary { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-4); cursor: pointer; }
+.todo-done-title { display: inline; margin: 0; }
+.todo-done-box .todo-list { border-top: 1px solid var(--hairline); }
+
+/* ── Suggestions: cream cards, distinct from the sheet ───────────── */
+
+.todo-suggest-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.todo-suggest {
+  display: flex; align-items: center; gap: var(--s-3); min-width: 0;
+  padding: var(--s-3) var(--s-4);
+  background: var(--paper-card); border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+.todo-suggest-ico {
+  flex: none; display: grid; place-items: center;
+  width: var(--tap); height: var(--tap); border-radius: var(--r-md);
+  background: var(--brand-soft); color: var(--brand);
+}
+.todo-suggest-main { flex: 1 1 auto; min-width: 0; }
+.todo-suggest-title {
+  margin: 0; color: var(--ink);
+  font-size: var(--text-md); font-weight: 600; line-height: var(--lh-normal);
+  overflow-wrap: anywhere;
+}
+.todo-suggest-note {
+  margin: var(--s-05) 0 0; color: var(--ink-2);
+  font-size: var(--text-sm); line-height: var(--lh-normal); overflow-wrap: anywhere;
+}
+.todo-suggest-add { flex: none; }
+@media (min-width: 600px) and (max-width: 1023px) {
+  .todo-suggest-list { grid-template-columns: 1fr 1fr; }
+}
+
+/* ── Empty state and the edit sheet ──────────────────────────────── */
+
+.todo-empty { margin: 0; }
+.todo-templates { display: flex; flex-wrap: wrap; gap: var(--s-2); justify-content: center; margin-top: var(--s-4); }
+.todo-edit-fields { display: grid; gap: var(--s-4); }
+.todo-edit-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }

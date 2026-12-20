@@ -43,7 +43,7 @@ const state = {
   readArticles: { "art-1": "2026-12-01" },
   savedArticles: { "art-2": "2026-12-02" },
   lastBackup: "2026-12-01", backupNudgeIgnored: "", communityHiddenAt: "",
-  reminder: "9 PM", weekSeen: "2026-12-06", milestone: 5,
+  reminder: "9 PM", weekSeen: "2026-12-06", milestone: 5, todoSeen: "2026-12-09",
   library: [
     { word: "borrow", arabic: "يستعير", type: "Verb", added: "2026-11-20", mine: ["Can I borrow it?"], filled: ["arabic"], check: { kind: "spelling", fix: "borrow" } },
     { word: "bank", arabic: "بنك", added: "2026-11-21" },
@@ -70,6 +70,10 @@ const state = {
     { id: "nabc123", title: "First note", body: "<p>Hello <strong>bold</strong></p>", created: 1765000000000, updated: 1765100000000 },
     { id: "ndef456", title: "Second note", body: "<p>Fish &amp; chips</p>", created: 1765200000000, updated: 1765300000000 },
   ],
+  todoTasks: [
+    { id: "tabc123", title: "Recall due words", note: "", minutes: 5, day: "2026-12-09", repeat: "daily", done: "", link: { kind: "recall", href: "#/recall" }, created: 1765200000000, updated: 1765200000000 },
+    { id: "tdef456", title: "Read one article", note: "BBC", minutes: 15, day: "2026-12-10", repeat: "", done: "2026-12-09", link: null, created: 1765210000000, updated: 1765280000000 },
+  ],
   history: { "2026-12-08": [40, 31, 1800, 3, 2], "2026-12-09": [12, 9, 540, 2, 3] },
   votube: {
     channels: [{ id: "UCabcdefghijklmnopqrstuv", title: "BBC Learning", handle: "bbclearning", lists: ["ielts"], added: "2026-12-01" }],
@@ -95,6 +99,7 @@ eq("wallet order+fields", back.wallet, state.wallet);
 eq("folders order", back.walletFolders, state.walletFolders);
 eq("pairs (no seq/pairKey leaks)", back.pairs, state.pairs);
 eq("noteDocs (no seq leaks)", back.noteDocs, state.noteDocs);
+eq("todoTasks (no seq leaks)", back.todoTasks, state.todoTasks);
 eq("history", back.history, state.history);
 db.META_KEYS.forEach((k) => eq("meta " + k, back[k], state[k]));
 eq("votube meta round-trip", back.votube, state.votube);
@@ -107,6 +112,9 @@ eq("progress record", records.progress.find((r) => r.id === "bank"),
 eq("noteDoc seq", records.noteDocs.map((r) => r.seq), [0, 1]);
 eq("noteDoc record", records.noteDocs[0], Object.assign({}, state.noteDocs[0], { seq: 0 }));
 ok("noteDocs is a diff store", db.DIFF_STORES.includes("noteDocs"));
+eq("todoTask seq", records.todoTasks.map((r) => r.seq), [0, 1]);
+eq("todoTask record", records.todoTasks[1], Object.assign({}, state.todoTasks[1], { seq: 1 }));
+ok("todoTasks is a diff store", db.DIFF_STORES.includes("todoTasks"));
 eq("pairKey on record", records.pairs[0].pairKey, VS.pairKey("affect", "effect"));
 ok("pairKey is order-insensitive", VS.pairKey("effect", "affect") === VS.pairKey("affect", "effect"));
 ok("meta has settings sentinel", records.meta.some((r) => r.key === "settings"));
@@ -143,6 +151,20 @@ deletedNote.noteDocs = deletedNote.noteDocs.filter((d) => d.id !== "ndef456");
 const dNote2 = db.diffRecords(db.toRecords(deletedNote), acked);
 eq("delete a noteDoc deletes its row", dNote2.deletes.noteDocs, ["ndef456"]);
 ok("delete a noteDoc puts nothing", !dNote2.puts.noteDocs);
+
+/* Ticking one to-do task done → only its row is put; removing → deleted. */
+const tickedTodo = JSON.parse(JSON.stringify(state));
+tickedTodo.todoTasks[0].done = "2026-12-09";
+tickedTodo.todoTasks[0].updated = 1765400000000;
+const dTodo1 = db.diffRecords(db.toRecords(tickedTodo), acked);
+eq("tick a todoTask puts only that record", (dTodo1.puts.todoTasks || []).map((r) => r.id), ["tabc123"]);
+ok("tick a todoTask deletes nothing", !Object.keys(dTodo1.deletes).length);
+
+const deletedTodo = JSON.parse(JSON.stringify(state));
+deletedTodo.todoTasks = deletedTodo.todoTasks.filter((t) => t.id !== "tdef456");
+const dTodo2 = db.diffRecords(db.toRecords(deletedTodo), acked);
+eq("delete a todoTask deletes its row", dTodo2.deletes.todoTasks, ["tdef456"]);
+ok("delete a todoTask puts nothing", !dTodo2.puts.todoTasks);
 
 /* A field reordered by hand is still the same record. */
 const shuffled = JSON.parse(JSON.stringify(records.progress[0]));

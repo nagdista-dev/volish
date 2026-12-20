@@ -43,6 +43,7 @@ SCREENS = {
     "add": "index.html#/add",
     "wallet": "index.html#/wallet",
     "notes": "index.html#/notes",
+    "todo": "index.html#/todo",
     "articles": "index.html#/articles",
     "votube": "index.html#/votube",
     "votube-channels": "index.html#/votube/channels",

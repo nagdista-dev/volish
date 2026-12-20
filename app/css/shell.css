@@ -377,6 +377,11 @@ main[data-view] { padding-inline-start: var(--rail-offset); }
     color: var(--hero-ink);
   }
   .nav-link .count.is-due { background: var(--mark); color: var(--on-mark); }
+  /* Arabic rail labels at lh-tight clip their ascenders, the same
+     defect the to-do titles had (2026-12-20): the tall Arabic line
+     height wins here too, so labels and counts share one centre. */
+  :root[lang="ar"] .nav-label,
+  :root[lang="ar"] .nav-group-title { line-height: var(--lh-arabic); }
 
   /* The foot: Settings stays a row; the profile card is the one personal
      object on the margin. It is paper until You is the current place. */

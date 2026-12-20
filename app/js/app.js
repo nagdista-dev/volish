@@ -423,20 +423,42 @@
     const { view, params } = current;
     const focused = focusKey(viewRoot);
     document.body.classList.remove("splashing");
-    /* Split view isolation: an action inside one pane re-renders
-       that pane only — the other pane's DOM (a playing video's
-       iframe included) is never touched. */
-    if (current.name === "split" && splitActionSide && VS.views.split && VS.views.split.renderPane &&
-        VS.views.split.renderPane(splitActionSide)) {
-      entering = false;
-      renderNav();
-      const dueNow = VS.store.totals().due;
-      document.title = (dueNow ? "(" + dueNow + ") " : "") + VS.t("Split view") + " · VOLISH";
-      restoreFocus(focused, viewRoot);
-      VS.installNudgeSync();
-      return;
+    /* Split view isolation: a render inside split view repaints one
+       pane only — the other pane's DOM (a playing video's iframe
+       included) is never touched. The owning pane is, in order: the
+       pane a delegated action just ran in, the pane a one-pane
+       navigation changed, the pane holding focus (form submits such
+       as Enter in the wallet keep-field), and finally the pane the
+       learner last interacted with (a toast's Undo, an async landing).
+       A navigation that changed both panes (swap, picker) falls
+       through to the full render below. */
+    if (current.name === "split" && VS.views.split && VS.views.split.renderPane) {
+      const navSide = VS.views.split.navSideOnce ? VS.views.split.navSideOnce() : "";
+      const standingDown = VS.views.split.standingDown ? VS.views.split.standingDown() : false;
+      if (navSide !== "both" && !standingDown) {
+        let side = splitActionSide || navSide;
+        if (!side && VS.views.split.paneSideFor) side = VS.views.split.paneSideFor(document.activeElement);
+        if (!side && VS.views.split.focusedPane) {
+          const fp = VS.views.split.focusedPane();
+          side = fp ? fp.side : "";
+        }
+        if (side && VS.views.split.renderPane(side)) {
+          entering = false;
+          renderNav();
+          const dueNow = VS.store.totals().due;
+          document.title = (dueNow ? "(" + dueNow + ") " : "") + VS.t("Split view") + " · VOLISH";
+          restoreFocus(focused, viewRoot);
+          VS.installNudgeSync();
+          return;
+        }
+      }
     }
+    /* A full repaint must still not restart a playing embed: carry
+       the iframe node over when the new markup asks for the same
+       video at the same start (views/votube.js VS._embedKeep). */
+    const keptEmbed = VS._embedKeep ? VS._embedKeep.take(viewRoot) : null;
     viewRoot.innerHTML = String(view.render(params));
+    if (VS._embedKeep) VS._embedKeep.put(viewRoot, keptEmbed);
     const shellTitle = document.getElementById("shellTitle");
     if (shellTitle && viewRoot.querySelector("h1")) shellTitle.remove();
     // A filter, an answer or a setting re-renders the same screen: it must

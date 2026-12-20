@@ -2166,7 +2166,13 @@
       },
       "votube-remove-channel"() {
         const ch = channelById(currentChannelId);
-        removeChannelWithUndo(ch, () => { location.hash = feedHref(); });
+        removeChannelWithUndo(ch, () => {
+          /* In split view the feed is this pane's own page: go there
+             without leaving the pair (the other pane stays put). */
+          const kept = inSplit() && VS.views.split && VS.views.split.goBasePath &&
+            VS.views.split.goBasePath("votube", feedHref().replace(/^#\//, ""));
+          if (!kept) location.hash = feedHref();
+        });
       },
     },
   };
@@ -2308,6 +2314,22 @@
           allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
       </div>`;
   }
+  /* Keep a playing embed alive across re-renders: the shell (app.js)
+     and the split panes take the iframe node before repainting and put
+     it back where the new markup placed an identical one (same video,
+     same start), so the video never restarts for an action that only
+     happened next to it — Enter in the wallet, a toast's Undo, a pane
+     swap. A different src (another video, a seek) still loads fresh. */
+  VS._embedKeep = {
+    take(root) {
+      return root && root.querySelector ? root.querySelector("iframe.votube-embed") : null;
+    },
+    put(root, node) {
+      if (!root || !node || !root.querySelector) return;
+      const fresh = root.querySelector("iframe.votube-embed");
+      if (fresh && fresh !== node && fresh.getAttribute("src") === node.getAttribute("src")) fresh.replaceWith(node);
+    },
+  };
   function facadeMarkup(video) {
     let facadeImg = "";
     if (canThumb()) {

@@ -13,6 +13,10 @@
    delegation asks paneViewFor below), preserves each pane's scroll
    across re-renders, and guards the pane views' own replaceAddress
    calls (they check VS.app.current() === "split" and stay silent).
+   Isolation is total: a navigation that changes one pane repaints
+   that pane only (pendingNavSide, consumed by the app's render), an
+   action inside a pane never touches the other pane's DOM, and a
+   playing embed survives every repaint (VS._embedKeep).
    The divider drags (pointer and keyboard) and its ratio persists
    in the kv store. Completing the pair is the learner's choice:
    the picker changes either pane to the other allowed page, Swap
@@ -75,19 +79,40 @@
   const sigOf = (spec) => spec.view + "|" + (spec.path || "");
 
   let panes = null;        // [{ side, spec }] in first/second order
+  /* The last specs start() saw, kept across leave(): go() leaves the
+     split view before starting it again on every internal pane
+     navigation, so `panes` alone cannot say what changed. */
+  let lastPanes = null;
   let liveRoots = {};      // side → pane scroll element (for scroll saving)
   let focusedSide = "left";
   let ratio = DEFAULT_RATIO;
   let savedScrolls = {};   // "side|sig" → scrollTop
   let dragState = null;
+  let pendingNavSide = ""; // a one-pane navigation awaits its pane-only repaint (app.js render)
   let wasSmall = false;    // the last render found the window under 1200px
   let smallMq = null, smallMqHandler = null;
 
   const isSmall = () => typeof window !== "undefined" && window.matchMedia &&
     window.matchMedia("(max-width: 1199px)").matches;
 
+  /* The 1200px watcher: armed in start() as well as mount(), because
+     go() leaves (disarming it) before every internal pane navigation,
+     and a pane-only repaint never re-runs mount(). */
+  function wireWidthWatcher() {
+    if (smallMqHandler || typeof window === "undefined" || !window.matchMedia) return;
+    smallMq = window.matchMedia("(min-width: 1200px)");
+    smallMqHandler = () => { if (VS.app.current() === "split") VS.app.render(); };
+    smallMq.addEventListener("change", smallMqHandler);
+  }
+
   const paneEl = (side) => document.querySelector('[data-pane="' + side + '"] .split-pane-scroll');
-  const scrollerOf = (side) => liveRoots[side] || paneEl(side);
+  /* A remembered scroller only counts while it is still in the
+     document: after the small-screen stand-down replaced the view,
+     the old pane nodes are detached and must never be repainted. */
+  const scrollerOf = (side) => {
+    const el = liveRoots[side];
+    return el && el.isConnected ? el : paneEl(side);
+  };
 
   function saveScrolls() {
     (panes || []).forEach((p) => {
@@ -130,12 +155,13 @@
          The route stays, the panes stand down, and render shows the
          large-screen message in their place (2026-12-20): widening
          the window brings the pair back exactly as it was. */
+      wireWidthWatcher();
       wasSmall = isSmall();
       const specs = parseSpecs(params && params.query);
-      if (wasSmall) { panes = [
+      if (wasSmall) { pendingNavSide = ""; panes = [
         { side: "left", spec: specs.left },
         { side: "right", spec: specs.right },
-      ]; return; }
+      ]; lastPanes = panes; return; }
       const next = [
         { side: "left", spec: specs.left },
         { side: "right", spec: specs.right },
@@ -154,7 +180,21 @@
         const v = VS.views[p.spec.view];
         if (v && v.start && (!old || sigOf(old.spec) !== sigOf(p.spec))) v.start(p.spec.params);
       });
+      /* Exactly one pane changed page (a wallet folder, a video
+         opening): only that pane repaints, the other pane's DOM —
+         a playing embed included — is never touched. Both changing
+         (swap, picker) repaints the pair; the embed still survives
+         via VS._embedKeep in the app's full render. Compared against
+         lastPanes: go() has already left this view (panes is null)
+         by the time start() runs on an internal navigation. */
+      const prev = panes || lastPanes;
+      const changed = prev ? next.filter((p) => {
+        const old = prev.find((x) => x.side === p.side);
+        return !old || sigOf(old.spec) !== sigOf(p.spec);
+      }).map((p) => p.side) : [];
+      pendingNavSide = prev && changed.length === 1 ? changed[0] : (prev && changed.length === 2 ? "both" : "");
       panes = next;
+      lastPanes = next;
       if (!liveRoots.left && !liveRoots.right) focusedSide = "left";
     },
 
@@ -168,6 +208,7 @@
          (mount's media listener calls render again). */
       if (isSmall()) {
         wasSmall = true;
+        pendingNavSide = "";
         const first = panes[0].spec;
         const fv = VS.views[first.view];
         const firstTitle = fv && fv.title ? fv.title(first.params) : first.view;
@@ -228,14 +269,8 @@
     },
 
     mount(root, params) {
-      if (isSmall()) {
-        if (!smallMqHandler && typeof window !== "undefined" && window.matchMedia) {
-          smallMq = window.matchMedia("(min-width: 1200px)");
-          smallMqHandler = () => VS.app.render();
-          smallMq.addEventListener("change", smallMqHandler);
-        }
-        return;
-      }
+      wireWidthWatcher();
+      if (isSmall()) return;
       const layout = root.querySelector(".split-layout");
       (panes || []).forEach((p) => {
         const scroller = root.querySelector('[data-pane="' + p.side + '"] .split-pane-scroll');
@@ -326,19 +361,51 @@
       const pane = el.closest("[data-pane]");
       return pane ? (pane.dataset.pane || "") : "";
     },
-    /* Re-render one pane only (the other pane's DOM — a playing
-       video's iframe included — is never touched). The app calls
-       this for actions that happened inside that pane. */
+    /* Re-render one pane only (the other pane's DOM is never
+       touched; this pane's own playing embed is carried over when
+       the new markup asks for the same video). The app calls this
+       for actions and one-pane navigations inside that pane. */
     renderPane(side) {
       const p = panes && panes.find((x) => x.side === side);
       const v = p && VS.views[p.spec.view];
       const scroller = scrollerOf(side);
       if (!p || !v || !v.render || !scroller) return false;
       const top = scroller.scrollTop;
+      const keptEmbed = VS._embedKeep ? VS._embedKeep.take(scroller) : null;
       scroller.innerHTML = String(v.render(p.spec.params));
+      if (VS._embedKeep) VS._embedKeep.put(scroller, keptEmbed);
       if (v.mount) v.mount(scroller, p.spec.params);
       liveRoots[side] = scroller;
       scroller.scrollTop = top;
+      const section = scroller.closest("[data-pane]");
+      if (section && v.title) {
+        section.setAttribute("aria-label",
+          VS.t(side === "left" ? "First pane" : "Second pane") + ": " + VS.t(v.title(p.spec.params)));
+      }
+      return true;
+    },
+    /* The one-pane navigation start() just recorded, consumed once
+       by the app's render so the stale side never reroutes a later,
+       unrelated render. */
+    navSideOnce() {
+      const side = pendingNavSide;
+      pendingNavSide = "";
+      return side;
+    },
+    /* True while the pair stands down for the large-screen message:
+       the app must take its full-render path then, never a pane. */
+    standingDown() { return isSmall(); },
+    /* Pane-local navigation for a pane view that must move its own
+       pane without leaving split view (e.g. VoTube returning to its
+       feed after a channel is removed): `path` is a sub-route like
+       "votube?list=all". The hash change re-renders that pane only. */
+    goBasePath(base, path) {
+      if (!panes) return false;
+      const idx = panes.findIndex((p) => baseOf(p.spec.view) === base);
+      if (idx < 0) return false;
+      const paths = panes.map((p) => p.spec.path);
+      paths[idx] = path;
+      gotoHash(buildHash(paths[0], paths[1]));
       return true;
     },
     renderPaneByBase(base) {

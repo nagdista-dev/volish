@@ -585,7 +585,10 @@
     st.q = "";
     qInUrl = "";
     const href = folderHref(r.folder.id);
-    if (location.hash === href) VS.app.render(); else location.hash = href;
+    /* In split view the folder is this pane's own page (st.folder
+       already moved): repaint the pane, never leave for #/wallet. */
+    if (inSplit()) VS.app.render();
+    else if (location.hash === href) VS.app.render(); else location.hash = href;
     VS.toast(VS.msg("Folder “{name}” created — new words save there.", { name: r.folder.name }));
   }
 

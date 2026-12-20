@@ -268,6 +268,16 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Fixed
 
+- Split view panes are truly isolated now, and Wallet/VoTube are
+  responsive again outside it. Inside the split, navigating one pane
+  (a wallet folder, opening a video), pressing Enter in the wallet, or
+  undoing from a toast no longer repaints the other pane or restarts
+  its playing video — the embed itself is carried across repaints
+  whenever the same video is still showing. Outside the split, the
+  Wallet and VoTube layouts key off the window width again (their
+  container queries had no container to resolve against, so desktop
+  layouts never applied), and shrinking the window below 1200px
+  stands the pair down even after navigating inside a pane.
 - The Library's word search is visible on desktop again: moving the
   search out of the rail left the Library's own field hidden from
   1024px up, so a computer screen had no search box at all. Search,

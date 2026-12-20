@@ -1,68 +1,41 @@
-/* views/wallet.css — words saved for later, on one filing desk.
-   ------------------------------------------------------------------
-   Rebuilt as a desk (2026-12-15), keeping the ruled list of screen
-   rebuild item 6. Top to bottom on a phone: the shared page head, then
-   the desk — the keep panel you write a word on (label, field and Save,
-   then where it saves to and the sentence door), the folder chips, then
-   the main column with the tools and the words as ruled notebook lines
-   (a hairline between words). From 1024px the folders leave the stack
-   and become drawer tabs in a sticky rail at the left; keep, tools and
-   list stay in the main column at notebook measure. Nothing sticks
-   over the list while it scrolls; the bulk bar exists only in select
-   mode.
+/* views/wallet.css — words saved for later, as a library-style table.
+   Rebuilt 2026-12-20 (the desk metaphor retired): one sheet, folder
+   chips over the tools, then ruled table rows — word, where you met
+   it, folder and date, doors — the Library's reading pattern. On a
+   phone each row stacks word, sentence, meta, doors in one column;
+   from 600px the meta slips under the first two columns; from the
+   rail's width the four columns stand in one line under a quiet
+   column head. The keep panel is one compact row at the sheet's
+   head. All functions stay: search, Show/Sort, select-and-bulk,
+   folder sheet, move sheet.
 
-     .wallet-desk        the filing desk grid (keep / folders / main)
-     .wallet-keep        the paper panel you write a word on
-     .wallet-folders     the shared .chip-row of folders (links), the
-                         sticky drawer-tab rail from 1024px
-     .wallet-main        the main column: tools above the list
-     .wallet-tools       search, Show, Sort and Select (two words or more)
-     .wallet-slip        one kept word: word and sound, meaning, sentence,
-                         one meta line, the doors under the word
+     .wallet-keep        the one-row save panel
+     .wallet-folders     folder chips (links with counts)
+     .wallet-tools       search + Show/Sort/Select in one bar
+     .wallet-table       the sheet: column head + ruled rows
+     .wallet-slip        one kept word: word / sentence / meta / doors
      .wallet-start       the first-time page: three ways a word lands here
 
    Tokens only. The highlighter stays for the word inside its sentence. */
 
-.wallet-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); align-content: start; }
+.wallet-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); align-content: start; }
 .wallet-head { margin-bottom: 0; }
-/* From the rail's width the bulk Make-with-AI sits beside the title
-   group it acts on, instead of stranded at the far edge of a wide
-   desk; below that the shared head (shell.css) wraps it under the
-   title, full-width on phones. */
-@media (min-width: 1024px) {
-  .wallet-head { justify-content: flex-start; }
-}
+.wallet-main { display: grid; gap: var(--s-4); min-width: 0; align-content: start; }
 
-/* ── The desk ─────────────────────────────────────────────────────
-   One grid for the whole page under the head: the keep panel, the
-   folders and the main column. Single column on a phone (keep, then
-   folder chips, then main); when no folder nav is rendered the folders
-   area drops out entirely. From 1024px the folders take the left
-   column as a sticky rail and the desk gains its second column. */
-.wallet-desk {
-  display: grid; grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "keep" "folders" "main";
-  gap: var(--s-5); align-content: start; min-width: 0;
-}
-.wallet-desk:not(:has(> .wallet-folders)) { grid-template-areas: "keep" "main"; }
-.wallet-folders { grid-area: folders; }
-.wallet-main {
-  grid-area: main; display: grid; grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-3); min-width: 0; align-content: start;
-}
+/* ── The keep panel: one row to write a word on ──────────────────── */
 
-/* ── The keep panel ───────────────────────────────────────────────
-   The paper panel you write a word on: .card's surface (components.css)
-   with this page's grid and padding. The field and Save share one row
-   at every width; the destination and the sentence door sit under them. */
+/* One compact panel: title and its quiet note share the head row,
+   the word row under them, the sentence inset below when open, and
+   the destination controls on the foot row (2026-12-20 rebuild). */
 .wallet-keep {
-  /* One grid for the desk: the keep panel spans the main column exactly
-     like the tools and the list, so every section shares both edges. */
-  grid-area: keep; display: grid; gap: var(--s-2);
+  display: grid; gap: var(--s-3);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "label note" "row row" "sentence sentence" "foot foot";
   min-width: 0; margin: 0; padding: var(--s-4);
 }
-.wallet-keep-label { color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-compact); }
-.wallet-keep-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2); min-width: 0; }
+.wallet-keep-label { grid-area: label; align-self: center; color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-compact); }
+.wallet-keep-note { grid-area: note; align-self: center; justify-self: end; text-align: end; }
+.wallet-keep-row { grid-area: row; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2); min-width: 0; }
 .wallet-keep-field { min-width: 0; }
 .wallet-keep-field input { font-size: var(--text-md); }
 .wallet-keep-field input:dir(rtl) {
@@ -71,6 +44,7 @@
 }
 .wallet-keep-btn { gap: var(--s-15); min-height: var(--tap); padding-inline: var(--s-4); white-space: nowrap; }
 .wallet-keep-foot {
+  grid-area: foot;
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-4); min-width: 0;
 }
 .wallet-keep-note { margin: 0; color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-145); }
@@ -92,7 +66,10 @@
   font-size: var(--text-md);
 }
 
-.wallet-keep-sentence { align-items: stretch; padding: 0; }
+.wallet-keep-sentence {
+  grid-area: sentence; align-items: stretch; padding: var(--s-2);
+  background: var(--surface-2); border-radius: var(--r-md);
+}
 .wallet-keep-sentence textarea {
   flex: 1; width: 100%; min-height: var(--s-8); padding: var(--s-2) var(--s-3);
   border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--text-md); line-height: var(--lh-relaxed);
@@ -103,15 +80,10 @@
 }
 .wallet-keep-sentence textarea:focus-visible { outline: none; }   /* the field around it carries the ring */
 
-/* ── The folder chips ─────────────────────────────────────────────
-   The shared .chip-row: one scrolling line on a phone (with its edge
-   fade), wrapping from 600px. Chips are links, so the folder lives in the
-   address; the current one is the solid logo-blue reversal. From 1024px
-   the same row stands vertical as the desk's sticky drawer-tab rail:
-   full-width chips, no scroll, no edge fade. */
+/* ── Folder chips: one wrapping row over the tools ───────────────── */
+
 .wallet-folders { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
 .wallet-folder-chip { text-decoration: none; }
-/* Counts at the 13px floor on this page (the shared chip badge is 12px). */
 .wallet-folder-chip .chip-n { font-size: var(--text-xs); }
 /* Intentional scroller on phones: a stronger fade marks the hidden edge,
    flipped in RTL where the overflow runs to the left. */
@@ -140,43 +112,13 @@
 @media (min-width: 600px) {
   .wallet-folders { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
 }
-@media (min-width: 1024px) {
-  .wallet-desk {
-    grid-template-columns: var(--wallet-rail-w) minmax(0, 1fr);
-    grid-template-areas: "folders keep" "folders main";
-    align-items: start;
-  }
-  .wallet-desk:not(:has(> .wallet-folders)) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "keep" "main";
-  }
-  /* Drawer tabs: a sticky vertical rail, never a scrolling row — the
-     chip-row edge fade is killed so no tab reads as cut off. A rail
-     taller than the viewport scrolls vertically inside its bound. */
-  .wallet-folders {
-    position: sticky; top: var(--s-4); z-index: var(--z-sticky);
-    flex-direction: column; flex-wrap: nowrap;
-    overflow-x: visible; overflow-y: auto;
-    max-height: calc(100dvh - var(--s-4) * 2);
-    margin-inline: 0; padding-inline: 0;
-    -webkit-mask-image: none; mask-image: none;
-  }
-  /* Two-class kills matching the overflow gradients' specificity. */
-  .wallet-folders.is-overflow, [dir="rtl"] .wallet-folders.is-overflow {
-    -webkit-mask-image: none; mask-image: none;
-  }
-  .wallet-folder-chip { width: 100%; min-height: var(--s-7); justify-content: space-between; padding-inline: var(--s-3); }
-  .wallet-folder-chip .wallet-folder-name { min-width: 0; }
-  .wallet-folder-new { width: 100%; justify-content: center; }
-}
 
-/* ── The tools: find, show, sort, select ──────────────────────────
-   Plain controls above the list: the search has its own row and the
-   three pickers share the next, at every width (see the measured
-   no-one-row note below). On phones the search sticks while scrolling. */
+/* ── The tools bar: search, Show/Sort and Select on one line ─────── */
+
 .wallet-slips { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); min-width: 0; }
-.wallet-tools { display: grid; gap: var(--s-2); min-width: 0; }
-.wallet-search { background: var(--surface); min-width: 10rem; }
+.wallet-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-width: 0; }
+.wallet-search { flex: 1 1 14rem; background: var(--surface); }
+
 /* Arabic search text types in Plex at the scaled step, like the keep field. */
 .wallet-search input:dir(rtl) {
   font-family: var(--font-arabic);
@@ -186,45 +128,52 @@
 .wallet-search-clear { flex: none; }
 .wallet-search-clear[hidden] { display: none; }
 .wallet-tools-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-width: 0; }
-/* Both picks share one floor so Show and Sort read as a pair, not two
-   widths; the selects keep their own measured floors inside them
-   (the ≤599px row below still overrides this where each pick flexes). */
-.wallet-tools-row .wallet-pick { min-width: 13rem; }
+.wallet-tools-row .wallet-pick { min-width: 11rem; }
 .wallet-select-btn { gap: var(--s-15); margin-inline-start: auto; }
 .wallet-select-btn[aria-pressed="true"] { border-color: var(--brand); color: var(--brand); }
-.wallet-tools-line { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3); min-height: 0; }
+.wallet-tools-line { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3); min-height: 0; width: 100%; }
 .wallet-tools-line:not(:has(.wallet-select-shown)):has(.wallet-count:empty) { display: none; }
 .wallet-count { margin: 0; color: var(--ink-2); font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-145); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wallet-select-shown { margin-inline-start: auto; white-space: nowrap; }
 .wallet-select-shown[hidden] { display: none; }
-/* No one-row tools layout at wide widths: measured at 1280px the four
-   controls need 775px in a 652px main column (the Select button fell off
-   the right edge). Search over picks shares the column edges at every
-   width instead; the picks row itself never wraps internally. */
 
-/* ── The list ─────────────────────────────────────────────────────
-   One ruled list on the paper: a hairline above every word, generous
-   space inside, no card per word. The doors stay under the word at
-   every width, so the eye reads down the words, not around boxes. */
+/* ── The table sheet: column head, then ruled rows ───────────────── */
+
+.wallet-table { margin: 0; padding: 0; overflow: hidden; }
+.wallet-cols { display: none; }
 .wallet-slip-list {
   display: grid; grid-template-columns: minmax(0, 1fr);
   margin: 0; padding: 0; list-style: none;
-  border-bottom: 1px solid var(--line);
 }
 .wallet-slip {
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); min-width: 0;
-  padding-block: var(--s-4);
-  border-top: 1px solid var(--line);
+  display: grid; gap: var(--s-1) var(--s-3); min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "word listen" "sentence sentence" "meta meta" "actions actions";
+  padding: var(--s-4);
 }
+.wallet-slip + .wallet-slip { border-top: 1px solid var(--hairline); }
 .wallet-slip[hidden] { display: none; }
-.wallet-slip-body { display: grid; gap: var(--s-2); min-width: 0; }
-.wallet-slip-head { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.wallet-cell { min-width: 0; }
+.wallet-cell-word, .wallet-slip-body { grid-area: word; display: grid; gap: var(--s-1); min-width: 0; }
+.wallet-cell-sentence { grid-area: sentence; display: grid; gap: var(--s-1); min-width: 0; justify-items: start; }
+.wallet-cell-meta { grid-area: meta; min-width: 0; }
+.wallet-cell-listen { grid-area: listen; display: grid; place-items: center; align-self: center; }
+.wallet-cell-empty { color: var(--ink-3); }
+/* The word cell is an English island (dir=ltr on the head): the word
+   starts at the cell's left edge and the speak door sits at its far
+   edge, so every row's word starts at the same x and the speak
+   buttons form one column — the table's alignment contract. An
+   Arabic headword keeps its own rtl direction and right alignment. */
+.wallet-slip-head { display: flex; align-items: center; gap: var(--s-2); min-width: 0; direction: ltr; }
+.wallet-slip-head .speak-btn { flex: none; margin-inline-start: auto; }
 /* The word is an h3: the base card role (lg/600/tight) is its size — no
    per-component size override (it once matched the 30px page title). */
 .wallet-word {
-  margin: 0; min-width: 0; overflow-wrap: anywhere;
+  flex: 1 1 auto; margin: 0; min-width: 0; overflow-wrap: anywhere;
+  text-align: left;
   color: var(--ink);
 }
+.wallet-word[dir="rtl"] { text-align: right; }
 /* An Arabic headword is Plex at the scaled card step, never the Latin tracking. */
 .wallet-word.is-arabic {
   font-family: var(--font-arabic);
@@ -232,8 +181,8 @@
   line-height: var(--lh-arabic); letter-spacing: 0;
 }
 .wallet-def {
-  margin: 0; max-width: 62ch;
-  color: var(--ink-2); font-size: var(--text-md); font-weight: 400; line-height: var(--lh-normal);
+  margin: 0;
+  color: var(--ink-2); font-size: var(--text-sm); font-weight: 400; line-height: var(--lh-normal);
   overflow-wrap: anywhere;
 }
 .wallet-next { margin: 0; color: var(--ink-3); font-size: var(--text-sm); font-weight: 500; line-height: var(--lh-normal); }
@@ -243,7 +192,7 @@
    and padding, so the quote itself is never a flex or grid item (that
    would kill the line clamp) and carries no padding of its own. */
 .wallet-sentence-wrap {
-  justify-self: start; max-width: 62ch; min-width: 0;
+  justify-self: start; min-width: 0;
   padding: var(--s-2) var(--s-3);
   border-radius: var(--r-md); background: var(--mark-soft);
 }
@@ -263,16 +212,14 @@
 .wallet-sentence-toggle { justify-self: start; }
 .wallet-sentence-toggle[hidden] { display: none; }
 
-/* One meta line: the folder (a pill button that moves the word), where
-   it came from, and the day. */
+/* The meta cell: folder pill (moves the word), where it came from, day. */
 .wallet-meta {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-2); margin: 0; min-width: 0;
+  display: grid; gap: var(--s-1); justify-items: start; margin: 0; min-width: 0;
   color: var(--ink-2); font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-145);
 }
 .wallet-saved { white-space: nowrap; }
 .wallet-meta b { color: var(--ink-2); font-weight: 600; }
 .wallet-from { min-width: 0; overflow-wrap: anywhere; }
-.wallet-sep { color: var(--line-strong); }
 .wallet-folder-tag {
   display: inline-flex; align-items: center; gap: var(--gap-icon);
   max-width: 12rem; min-height: var(--tap); padding-block: 0; padding-inline: var(--s-2);
@@ -289,8 +236,8 @@
 }
 
 /* The doors: the main door first (tonal), the AI door plain, remove at
-   the far end. On a phone the two doors share the row in equal halves. */
-.wallet-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); min-width: 0; }
+   the far end of the strip. */
+.wallet-actions { grid-area: actions; display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); min-width: 0; }
 .wallet-actions .btn { gap: var(--s-2); font-size: var(--text-sm); white-space: nowrap; }
 .wallet-actions .btn .icon { width: var(--icon-xs); height: var(--icon-xs); }
 .wallet-remove { margin-inline-start: auto; color: var(--ink-3); }
@@ -298,33 +245,76 @@
 @media (hover: hover) {
   .wallet-remove:hover { color: var(--bad); background: var(--bad-soft); }
 }
+/* On a phone the doors flex instead of splitting the row in fixed
+   halves: the two labelled doors share the width and may wrap their
+   text, never overlap it (the old 1fr/1fr grid clipped the longer
+   Arabic labels over each other). */
 @media (max-width: 599px) {
-  .wallet-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
-  .wallet-slip.is-arabic .wallet-actions { grid-template-columns: minmax(0, 1fr) auto; }
-  .wallet-actions .btn { justify-content: center; padding-inline: var(--s-2); }
-  .wallet-actions .wallet-remove { margin-inline-start: 0; }
+  .wallet-actions { gap: var(--s-2); }
+  .wallet-actions .btn { flex: 1 1 140px; justify-content: center; min-width: 0; padding-inline: var(--s-2); white-space: normal; text-align: center; }
+  .wallet-actions .wallet-remove { margin-inline-start: 0; flex: none; }
+  /* The empty-sentence dash is a desktop table mark; stacked rows
+     have no column for it to hold. */
+  .wallet-cell-sentence:has(> .wallet-cell-empty) { display: none; }
 }
 @media (min-width: 600px) {
-  .wallet-slip { padding-block: var(--s-5); }
+  .wallet-slip {
+    grid-template-columns: 170px 56px minmax(0, 1fr) auto;
+    grid-template-areas: "word listen sentence actions" "meta meta meta actions";
+    align-items: center;
+  }
 }
-@media (min-width: 1200px) {
-  .wallet-actions { justify-content: flex-end; }
+@media (min-width: 1024px) {
+  /* One column template for the head and every row: the actions
+     track is a sized range, not auto, or the head's empty actions
+     cell would size it differently and shift every column. */
+  .wallet-table { --wallet-cols: 180px 56px minmax(0, 1fr) 150px minmax(240px, 330px); }
+  .wallet-cols {
+    display: grid; grid-template-columns: var(--wallet-cols);
+    gap: var(--s-3); align-items: baseline;
+    padding: var(--s-3) var(--s-4);
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-3); font-size: var(--text-xs); font-weight: 600;
+    line-height: var(--lh-tight); letter-spacing: var(--track-caps); text-transform: uppercase;
+  }
+  .wallet-slip {
+    grid-template-columns: var(--wallet-cols);
+    grid-template-areas: "word listen sentence meta actions";
+  }
   .wallet-actions .wallet-remove { margin-inline-start: 0; }
 }
+@media (min-width: 1200px) {
+  .wallet-table { --wallet-cols: 190px 56px minmax(0, 1fr) 160px minmax(270px, 350px); }
+}
+:root[lang="ar"] .wallet-cols { letter-spacing: 0; text-transform: none; line-height: var(--lh-arabic); }
 
 /* Select mode: the tick leads the row, a ticked word takes the accent's
    soft fill, and the doors step back to the bulk bar. */
-.wallet-page.is-selecting .wallet-slip {
-  grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2);
-  padding-inline: var(--s-2); border-radius: var(--r-md);
-}
 .wallet-select-label {
+  grid-area: sel;
   display: inline-grid; place-items: center; flex: none;
-  width: var(--tap); height: var(--tap); margin-inline-start: calc(var(--s-2) * -1);
+  width: var(--tap); height: var(--tap);
   cursor: pointer;
 }
 .wallet-select { width: var(--s-45); height: var(--s-45); margin: 0; accent-color: var(--brand-fill); cursor: pointer; }
 .wallet-slip.is-picked { background: var(--brand-soft); }
+.wallet-page.is-selecting .wallet-slip {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "sel word listen" "sel sentence sentence" "sel meta meta" "sel actions actions";
+}
+.wallet-page.is-selecting .wallet-cols { display: none; }
+@media (min-width: 600px) {
+  .wallet-page.is-selecting .wallet-slip {
+    grid-template-columns: auto 150px 56px minmax(0, 1fr);
+    grid-template-areas: "sel word listen sentence" "sel meta meta meta";
+  }
+}
+@media (min-width: 1024px) {
+  .wallet-page.is-selecting .wallet-slip {
+    grid-template-columns: auto 180px 56px minmax(0, 1fr) 160px;
+    grid-template-areas: "sel word listen sentence meta";
+  }
+}
 
 /* Just saved: the word arrives on the accent's soft fill, then settles. */
 .wallet-slip.is-new { animation: wallet-new calc(var(--draw) * 2) var(--ease) both; }
@@ -471,10 +461,8 @@ li.wallet-folder-row.is-renaming { display: block; padding: var(--s-3) 0; }
     position: sticky; top: var(--s-2); z-index: var(--z-sticky);
     box-shadow: var(--shadow-1);
   }
-  /* Show and Sort share the first tools row on a phone (one row for all
-     three measured wider than the selects allow: the browser gate flags
-     the closed select clipping its option). The visible pick labels step
-     aside (screen readers keep them); Select wraps right-aligned below. */
+  /* Show and Sort share the tools row on a phone; the visible pick
+     labels step aside (screen readers keep them); Select wraps below. */
   .wallet-tools-row { flex-wrap: wrap; }
   .wallet-pick-label {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;

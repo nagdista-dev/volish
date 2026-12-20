@@ -282,7 +282,7 @@
       is never a surprise. No index number and no copy button: neither
       helped anyone decide what to do with the word. */
   function slip(e, i) {
-    const lead = sourceLead(e.kind);
+    const lead = VS.t(sourceLead(e.kind));   // displayed chrome; the stored phrase stays English
     const from = e.source ? html`${lead} <b ${arNameAttrs(e.source)}>${e.kind === "shared" ? e.source : VS.cap(e.source)}</b>` : "";
     const isArabic = VS.isArabicTyping(e.word);
     const inName = folderName(e.folder);
@@ -291,21 +291,27 @@
       <li class="wallet-slip ${isArabic ? "is-arabic" : ""} ${picked ? "is-picked" : ""}" data-id="${e.id}" style="--i:${i || 0}">
         ${st.selecting ? html`<label class="wallet-select-label"><input type="checkbox" class="wallet-select" data-id="${e.id}"
           aria-label="${VS.msg("Select “{word}”", { word: e.word })}" ${picked ? VS.raw("checked") : ""}></label>` : ""}
-        <div class="wallet-slip-body">
+        <div class="wallet-slip-body wallet-cell-word">
           <div class="wallet-slip-head">
             <h3 class="wallet-word ${isArabic ? "is-arabic" : ""}" ${isArabic ? VS.raw('lang="ar" dir="rtl"') : VS.raw('lang="en"')}>${VS.cap(e.word)}</h3>
-            ${isArabic ? "" : VS.ui.speakButton(e.word, `Hear “${e.word}”`)}
           </div>
           ${isArabic
-            ? html`<p class="wallet-next">Its English comes next: ask the AI for it.</p>`
+            ? html`<p class="wallet-next">${VS.t("Its English comes next: ask the AI for it.")}</p>`
             : e.definition ? html`<p class="wallet-def">${e.definition}</p>` : ""}
-          ${e.sentence ? html`<div class="wallet-sentence-wrap"><blockquote class="wallet-sentence" ${VS.isArabicTyping(e.sentence) ? VS.raw('lang="ar" dir="rtl"') : VS.raw('dir="auto"')}>“${sentence(e)}”</blockquote></div>${html`<button class="link-btn wallet-sentence-toggle" type="button" data-action="wallet-sentence-toggle" data-id="${e.id}" aria-expanded="false">Show full sentence</button>`}` : ""}
+        </div>
+        <div class="wallet-cell wallet-cell-listen">
+          ${isArabic ? "" : VS.ui.speakButton(e.word, `Hear “${e.word}”`)}
+        </div>
+        <div class="wallet-cell wallet-cell-sentence">
+          ${e.sentence ? html`<div class="wallet-sentence-wrap"><blockquote class="wallet-sentence" ${VS.isArabicTyping(e.sentence) ? VS.raw('lang="ar" dir="rtl"') : VS.raw('dir="auto"')}>“${sentence(e)}”</blockquote></div>${html`<button class="link-btn wallet-sentence-toggle" type="button" data-action="wallet-sentence-toggle" data-id="${e.id}" aria-expanded="false">${VS.t("Show full sentence")}</button>`}` : html`<span class="wallet-cell-empty" aria-hidden="true">—</span>`}
+        </div>
+        <div class="wallet-cell wallet-cell-meta">
           <p class="wallet-meta">
             <button class="wallet-folder-tag" type="button" data-action="wallet-move" data-id="${e.id}"
               aria-label="${VS.msg("In {folder}. Move “{word}” to another folder", { folder: inName, word: VS.cap(e.word) })}" title="Move to another folder">
               ${icon("folder", "icon-sm")}<span ${arNameAttrs(inName)}>${inName}</span></button>
-            ${from ? html`<span class="wallet-sep" aria-hidden="true">·</span><span class="wallet-from">${from}</span>` : ""}
-            <span class="wallet-sep" aria-hidden="true">·</span><span class="wallet-saved">Saved ${VS.ui.dateText(e.added)}</span>
+            ${from ? html`<span class="wallet-from">${from}</span>` : ""}
+            <span class="wallet-saved">${VS.msg("Saved {date}", { date: VS.ui.dateText(e.added) })}</span>
           </p>
         </div>
         ${st.selecting ? "" : html`
@@ -863,7 +869,6 @@
               </div>` : ""}
           </header>
 
-          <div class="wallet-desk">
           <form class="card wallet-keep" data-form="wallet-keep" autocomplete="off" novalidate>
             <label class="wallet-keep-label" for="walletKeepWord">Keep a word for later</label>
             <div class="wallet-keep-row">
@@ -902,10 +907,10 @@
             <section class="wallet-slips" aria-labelledby="walletListTitle">
               <h2 class="sr-only" id="walletListTitle">${inAll ? VS.t("Words saved for later") : VS.msg("Words in {folder}", { folder: name })}</h2>
               ${n > 1 ? html`
+                <div class="wallet-tools">
                   <label class="field wallet-search">${icon("search", "icon-sm")}<span class="sr-only">${VS.msg("Search {where}", { where: inAll ? VS.t("your wallet") : name })}</span>
                     <input type="search" data-wallet-q dir="auto" maxlength="120" value="${st.q}" placeholder="${VS.msg("Search {where}", { where: inAll ? VS.t("your wallet") : name })}" autocomplete="off" spellcheck="false"/>
                     <button class="icon-btn wallet-search-clear" type="button" data-action="wallet-search-clear" aria-label="Clear search" title="Clear search" ${st.q ? "" : VS.raw("hidden")}>${icon("x", "icon-sm")}</button></label>
-                <div class="wallet-tools">
                   <div class="wallet-tools-row">
                     <label class="pick wallet-pick"><span class="wallet-pick-label">Show:</span>
                       <select data-wallet-qf>
@@ -925,9 +930,14 @@
                     ${st.selecting && view.length ? html`<button class="link-btn wallet-select-shown" type="button" data-action="wallet-select-shown" aria-pressed="${allViewSel ? "true" : "false"}">${allViewSel ? "Clear selection" : "Select all shown"}</button>` : ""}
                   </div>
                 </div>` : ""}
-              <ol class="wallet-slip-list">${view.map((e, i) => slip(e, i))}</ol>
+              <div class="card wallet-table">
+                <div class="wallet-cols" aria-hidden="true">
+                  <span>${VS.t("Word")}</span><span>${VS.t("Listen")}</span><span>${VS.t("Where you met it")}</span><span>${VS.t("Folder")}</span><span>${VS.t("Actions")}</span>
+                </div>
+                <ol class="wallet-slip-list">${view.map((e, i) => slip(e, i))}</ol>
+              </div>
               <div class="wallet-none" ${view.length ? VS.raw("hidden") : ""}>
-                <p class="wallet-none-msg"><span class="wallet-none-termwrap" ${st.q ? "" : VS.raw("hidden")}>${inAll ? VS.t("Nothing in your wallet") : html`Nothing in <b ${arNameAttrs(name)}>${name}</b>`} matches “<b data-wallet-q-term></b>”.</span><span class="wallet-none-filterwrap" ${st.q ? VS.raw("hidden") : ""}>No word here matches what you chose to show.</span></p>
+                <p class="wallet-none-msg"><span class="wallet-none-termwrap" ${st.q ? "" : VS.raw("hidden")}>${inAll ? VS.raw(VS.msg("Nothing in your wallet matches “{q}”.", { q: "<b data-wallet-q-term></b>" })) : VS.raw(VS.msg("Nothing in {folder} matches “{q}”.", { folder: "<b" + (VS.isArabicTyping(name) ? ' lang="ar" dir="rtl"' : "") + ">" + VS.escape(name) + "</b>", q: "<b data-wallet-q-term></b>" }))}</span><span class="wallet-none-filterwrap" ${st.q ? VS.raw("hidden") : ""}>${VS.t("No word here matches what you chose to show.")}</span></p>
                 <div class="wallet-none-actions"><button class="btn btn-quiet wallet-none-btn" type="button" data-action="wallet-search-clear" ${st.q ? "" : VS.raw("hidden")}>Clear search</button><button class="btn wallet-none-btn" type="button" data-action="wallet-show-all">Show all words</button></div>
               </div>
               ${st.selecting ? bulkBarMarkup() : ""}
@@ -939,21 +949,20 @@
             </section>`
           : total === 0 ? html`
             <section class="wallet-start" aria-labelledby="walletStartTitle">
-              <h2 id="walletStartTitle">Three ways a word lands here</h2>
+              <h2 id="walletStartTitle">${VS.t("Three ways a word lands here")}</h2>
               <ol class="wallet-ways">
-                <li><span class="step-n" aria-hidden="true">1</span><span><b>Type it above.</b> A word you heard, read or need, in English or Arabic.</span></li>
-                <li><span class="step-n" aria-hidden="true">2</span><span><b>Keep it while you read.</b> Tap a word in an article, then choose Keep in wallet. Its sentence comes with it.</span></li>
-                <li><span class="step-n" aria-hidden="true">3</span><span><b>Open a friend's link.</b> Words a friend shares with you land in Shared.</span></li>
+                <li><span class="step-n" aria-hidden="true">1</span><span><b>${VS.t("Type it above.")}</b> ${VS.t("A word you heard, read or need, in English or Arabic.")}</span></li>
+                <li><span class="step-n" aria-hidden="true">2</span><span><b>${VS.t("Keep it while you read.")}</b> ${VS.t("Tap a word in an article, then choose Keep in wallet. Its sentence comes with it.")}</span></li>
+                <li><span class="step-n" aria-hidden="true">3</span><span><b>${VS.t("Open a friend's link.")}</b> ${VS.t("Words a friend shares with you land in Shared.")}</span></li>
               </ol>
-              <a class="btn" href="#/articles">${icon("book", "icon-sm")}<span>Read an article</span></a>
+              <a class="btn" href="#/articles">${icon("book", "icon-sm")}<span>${VS.t("Read an article")}</span></a>
             </section>`
           : html`
             <div class="empty wallet-empty">
-              <h2>Nothing in “<span ${arNameAttrs(name)}>${name}</span>” yet</h2>
-              <p>Save a word above and it lands here. To bring one in from another folder, tap the folder name under that word.</p>
+              <h2>${VS.raw(VS.msg("Nothing in “{folder}” yet", { folder: "<span" + (VS.isArabicTyping(name) ? ' lang="ar" dir="rtl"' : "") + ">" + VS.escape(name) + "</span>" }))}</h2>
+              <p>${VS.t("Save a word above and it lands here. To bring one in from another folder, tap the folder name under that word.")}</p>
               <div class="row empty-actions"><a class="btn" href="#/wallet">Show all words</a></div>
             </div>`}
-          </div>
           </div>
         </div>`;
     },

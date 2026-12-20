@@ -2722,5 +2722,18 @@
   "Recall due words": "استرجع الكلمات المستحقة",
   "Read one article": "اقرأ مقالًا واحدًا",
   "Write sentences with my words": "اكتب جملًا بكلماتي",
-  "Watch one lesson": "شاهد درسًا واحدًا"
+  "Watch one lesson": "شاهد درسًا واحدًا",
+  "Folder": "المجلد",
+  "Actions": "الإجراءات",
+  "Nothing in “{folder}” yet": "لا شيء في «{folder}» بعد",
+  "Save a word above and it lands here. To bring one in from another folder, tap the folder name under that word.": "احفظ كلمة أعلاه وستظهر هنا. ولإحضار كلمة من مجلد آخر، اضغط على اسم المجلد تحت تلك الكلمة.",
+  "Nothing in {folder} matches “{q}”.": "لا شيء في {folder} يطابق «{q}».",
+  "Nothing in your wallet matches “{q}”.": "لا شيء في محفظتك يطابق «{q}».",
+  "No word here matches what you chose to show.": "لا كلمة هنا تطابق ما اخترت عرضه.",
+  "From the example for": "من مثال",
+  "From the meaning of": "من معنى",
+  "From the memory hook for": "من تلميح الذاكرة لـ",
+  "From a mistake to avoid for": "من خطأ يجب تجنبه في",
+  "From the article": "من المقال",
+  "Shared by": "شاركه"
 }

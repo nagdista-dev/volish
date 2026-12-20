@@ -345,7 +345,6 @@
   --practice-rail-w: 300px; /* the Practice page's Focus rail (≥1200px two-column layout) */
   --pairs-rail-w: 300px;    /* Words you mix up: the other-pairs / what-you-keep rail (≥1200px) */
   --share-rail-w: 300px;    /* Received words: the add margin (≥1200px) */
-  --wallet-rail-w: 300px;   /* the Wallet folders rail: drawer tabs (≥1024px) */
   --tap: 44px;             /* minimum touch target */
   --btn-lg-h: 52px;        /* .btn-lg height (components.css) */
   --gap-icon: 5px;         /* icon + label optical gap (off the 4px grid by intent) */

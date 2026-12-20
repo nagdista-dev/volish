@@ -631,6 +631,16 @@ def resolve_bookends(manifest: dict) -> tuple[list[str], dict | None]:
     raw = manifest.get("bookends")
     if not isinstance(raw, dict):
         return [f"bookends must be an object {{intro, outro}} if present, got {raw!r}"], None
+    raw_alts = manifest.get("bookend_alt_texts")
+    if raw_alts is not None:
+        if not isinstance(raw_alts, dict):
+            errors.append(f"bookend_alt_texts must be an object {{intro, outro}} if present, got {raw_alts!r}")
+        else:
+            for key in sorted(raw_alts):
+                if key not in ("intro", "outro"):
+                    errors.append(f"bookend_alt_texts has unknown key {key!r} (allowed: intro, outro)")
+                elif not isinstance(raw_alts.get(key), str) or not raw_alts.get(key, "").strip():
+                    errors.append(f"bookend_alt_texts.{key} must be a non-empty string, got {raw_alts.get(key)!r}")
     for key in sorted(raw):
         if key not in ("intro", "outro"):
             errors.append(f"bookends has unknown key {key!r} (allowed: intro, outro)")
@@ -682,14 +692,25 @@ def sample_paper_color(slide_path: Path) -> tuple[int, int, int]:
 
 def compose_bookend_slide(source_path: Path, out_path: Path,
                          paper_rgb: tuple[int, int, int]) -> None:
-    """Composite one mascot source (alpha) centred on solid sampled paper.
+    """Composite one bookend source into slides/slide-XX.jpg (JPEG q85).
 
-    Scaled to fit within ~88% of the 1080 canvas (both axes, aspect kept,
-    no cropping, so mascot/sign text is never cut off), saved JPEG q85.
+    Legacy mascot sources (alpha, e.g. webp) are scaled to fit within ~88%
+    of the 1080 canvas (both axes, aspect kept, no cropping, so mascot/sign
+    text is never cut off) and centred on solid sampled paper. Founder
+    ruling 2026-12-19 evening: a fully opaque 1080x1080 cover / feature
+    outro is already a full-bleed designed card — copy it through as-is
+    instead of scaling and re-papering it.
     """
     from PIL import Image
     with Image.open(source_path) as im:
         src = im.convert("RGBA")
+    if src.size == (UPLOAD_PX, UPLOAD_PX) and src.getextrema()[3] == (255, 255):
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        src.convert("RGB").save(out_path, "JPEG", quality=85)
+        with Image.open(out_path) as jm:
+            if jm.size != (UPLOAD_PX, UPLOAD_PX):
+                raise RuntimeError(f"bookend {out_path} is {jm.size}, expected {(UPLOAD_PX, UPLOAD_PX)}")
+        return
     target = int(UPLOAD_PX * 0.88)
     scale = min(target / src.width, target / src.height)
     new_size = (max(1, round(src.width * scale)), max(1, round(src.height * scale)))
@@ -719,8 +740,13 @@ def compose_bookends(manifest: dict, pack_dir: Path, item_count: int,
         return []
     paper_rgb = sample_paper_color(sample_slide)
     slides_dir = pack_dir / "slides"
+    raw_alts = manifest.get("bookend_alt_texts")
+    alts = raw_alts if isinstance(raw_alts, dict) else {}
     entries: list[dict] = []
     for key, kind, alt_text in BOOKEND_KINDS:
+        alt_value = alts.get(key)
+        if isinstance(alt_value, str) and alt_value.strip():
+            alt_text = alt_value.strip()
         slide_no = 0 if key == "intro" else item_count + 1
         jpg_path = slides_dir / f"slide-{slide_no:02d}.jpg"
         compose_bookend_slide(resolved[key]["path"], jpg_path, paper_rgb)
@@ -793,6 +819,17 @@ def validate(manifest: dict, mode: str = "via_ai") -> tuple[list[str], list[str]
             continue
         if not str(it.get("word", "") or "").strip():
             errors.append(f"items[{i}] needs non-empty word")
+        # Founder correction 2026-12-18: `sense` is the short meaning under
+        # the headword (3-4 words); it must never repeat/copy the definition.
+        _sense = str(it.get("sense", "") or "").strip()
+        _def = str(it.get("definition", "") or "").strip()
+        if _sense and _def:
+            _norm = lambda s: " ".join(re.sub(r"[^a-z0-9']+", " ", s.lower()).split())
+            _sw = _norm(_sense).split()
+            if not (3 <= len(_sw) <= 4):
+                errors.append(f"items[{i}].sense must be a 3-4 word short meaning label, got {_sense!r} ({len(_sw)} words)")
+            if _norm(_sense) in _norm(_def):
+                errors.append(f"items[{i}].sense repeats the definition; short meaning must be distinct and concise: sense={_sense!r} definition={_def!r}")
         gloss = it.get("arabic_gloss")
         if mode == "test_seed" and not str(gloss or "").strip():
             errors.append(f"items[{i}] needs non-empty arabic_gloss (seed data)")
@@ -804,6 +841,19 @@ def validate(manifest: dict, mode: str = "via_ai") -> tuple[list[str], list[str]
             errors.append(f"items[{i}] needs non-empty ai_answer (paste-back text from an "
                           "external AI chat) in via_ai published mode; use --test-seed only "
                           "for manual-seed fixtures")
+        if mode == "via_ai" and str(it.get("ai_answer", "") or "").strip():
+            _ans = {}
+            for _line in str(it["ai_answer"]).splitlines():
+                if ": " in _line:
+                    _k, _v = _line.split(": ", 1)
+                    _ans[_k.strip()] = _v.strip()
+            for _src, _ak in (("word", "word"), ("sense", "sense"), ("definition", "definition"),
+                              ("arabic_gloss", "arabic"), ("type", "type"),
+                              ("level", "level"), ("ipa", "ipa")):
+                _want = str(it.get(_src, "") or "").strip()
+                if _want and _ans.get(_ak, "").strip() != _want:
+                    errors.append(f"items[{i}].ai_answer {_ak} must match item {_src} "
+                                  f"(got ai_answer={_ans.get(_ak)!r}, item={_want!r})")
         src = it.get("source")
         if src not in ITEM_SOURCES:
             errors.append(f"items[{i}].source must be one of {ITEM_SOURCES}, got {src!r}")
@@ -1275,7 +1325,9 @@ def export_script_via_ai(payload_json: str) -> str:
     Per item: set profile (level/dialect) -> VS.aiPrompt (real prompt,
     length recorded) -> VS.parseAiWord(manifest ai_answer paste-back) ->
     ai-add-style field mapping -> VS.store.saveUserWords ->
-    VS.autofill.fill(added) + settle -> fillUserWord/editUserWord
+    auto-fill only when the AI answer is missing a field (complete AI answers keep
+    their locked headword; auto-fill's alias/base rename would mutate e.g.
+    'be used to' -> 'used to') -> fillUserWord/editUserWord
     authored fallback for still-empty fields -> read-back completeness
     assert -> Square/Daylight studio export (app Download button).
     Marker carries link + AIJSON {ai, readback, provenance, prompt_chars}.
@@ -1311,8 +1363,9 @@ def export_script_via_ai(payload_json: str) -> str:
         " const res = VS.store.saveUserWords([w]);\n"
         " await VS.store.flush();\n"
         " const addedIds = (res.added || []).map(x => x.id);\n"
-        " if(addedIds.length && VS.autofill && VS.autofill.fill) VS.autofill.fill(addedIds);\n"
-        " if(addedIds.length) await wait(() => addedIds.every(id => !VS.autofill.pending(id)) ? true : null, 'autofill settle', 320);\n"
+        " const aiComplete = ['sense','definition','example','type','ipa','level','arabic'].every(f => String(w[f] || '').trim());\n"
+        " if(addedIds.length && !aiComplete && VS.autofill && VS.autofill.fill) VS.autofill.fill(addedIds);\n"
+        " if(addedIds.length && !aiComplete) await wait(() => addedIds.every(id => !VS.autofill.pending(id)) ? true : null, 'autofill settle', 320);\n"
         " let w2 = VS.allWords().find(x => VS.wordKey(x.word, x.sense) === VS.wordKey(w.word, w.sense))"
         " || VS.allWords().find(x => VS.wordKey(x.word) === VS.wordKey(w.word));\n"
         " if(!w2) throw new Error('AI-saved word not found after add: '+item.word);\n"

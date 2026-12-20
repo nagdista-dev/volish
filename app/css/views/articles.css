@@ -186,6 +186,9 @@
 /* Desktop rail (>=1200px only): saved shelf, then the topic index. */
 .articles-rail { display: none; }
 @media (min-width: 1200px) {
+  /* The topics sheet button is the below-1200 door; from here the
+     rail's own topic list is on screen, so both would duplicate. */
+  .articles-topics-btn { display: none; }
   .articles-layout {
     grid-template-columns: minmax(0, 1fr) var(--practice-rail-w);
     gap: var(--s-7); align-items: start;

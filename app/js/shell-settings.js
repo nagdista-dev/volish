@@ -47,7 +47,7 @@
       "settings-learning": VS.msg("{count} a day · goal {goal}", { count: VS.uiCount(st.newPerDay, "new word"), goal: st.dailyGoal || VS.t("Off") }),
       "settings-sound": VS.msg("{voice} · effects {state}", { voice: VS.t(st.voice === "uk" ? "British" : "American"), state: VS.t(st.effects ? "on" : "off") }),
       "settings-look": `${theme} · ${accent}`,
-      "settings-online": VS.t("Auto-fill, grammar, Votube, today's word"),
+      "settings-online": VS.t("Auto-fill, grammar, Votube, today's word") + (st.aiChat === true ? " · " + VS.t("your AI key") : ""),
       "settings-data": VS.t("Backup, move, install"),
       "settings-help": VS.t("Community, ideas"),
       "settings-reset": VS.t("Reset or start over"),
@@ -90,6 +90,8 @@
     const secHead = (id, title, sub) =>
       html`<div class="section-title settings-sec-title"><h2 id="${id}" tabindex="-1">${VS.t(title)}</h2></div><p class="hint settings-sec-hint">${VS.t(sub)}</p>`;
 
+    const aiPreset = (VS.aiProviders || []).find((p) => p.id === st.aiProvider) || (VS.aiProviders || [])[0] ||
+      { id: "deepseek", name: "DeepSeek", base: "", models: [], keyUrl: "" };
     const reminder = VS.store.reminder();
     /* The daily rhythm in one line, under the Learning heading: the
        answer to "what am I set to?" before any control. */
@@ -207,6 +209,20 @@
             seg(choice("grammarOnline", "ask", "Ask"), choice("grammarOnline", true, "On"), choice("grammarOnline", false, "Off")))}
           ${row("Votube feed", "Votube reads a channel's public YouTube feed through a small reader service, which sees only the channel you asked for. Your channels and watched videos stay on this device. Thumbnails come from YouTube; opening a video asks YouTube whether it can play here, and the player itself loads only when you press play. Off: Votube shows what it saved and loads nothing.",
             seg(choice("votubeOnline", "ask", "Ask"), choice("votubeOnline", true, "On"), choice("votubeOnline", false, "Off")))}
+          ${switchRow("aiChat", "Ask here with your own AI key", "Answers come straight into VOLISH — no other chat to open. Only the prompt you wrote (the word, its sentence, your level) goes to the provider you choose, and only when you tap Ask here. Your key stays on this device and never rides in a backup.")}
+          ${st.aiChat === true ? html`
+            ${row("AI provider", "Any service with an OpenAI-compatible chat endpoint. Custom covers local models and anything else.",
+              html`<label class="pick"><select id="settings-ai-provider" data-ai-field="provider" aria-label="${VS.t("AI provider")}">${(VS.aiProviders || []).map((p) => html`<option value="${p.id}" ${p.id === aiPreset.id ? VS.raw("selected") : ""}>${VS.escape(p.name)}</option>`)}</select></label>`)}
+            ${row("Address", "The provider's API address. Presets fill this in; change it only for a custom endpoint.",
+              html`<label class="field"><input dir="ltr" lang="en" id="settings-ai-base" data-ai-field="baseUrl" value="${st.aiBaseUrl || aiPreset.base}" placeholder="https://…" autocomplete="off" spellcheck="false"></label>`, "settings-row-wide")}
+            ${row("Model", "The model name, exactly as the provider lists it.",
+              html`<label class="field"><input dir="ltr" lang="en" id="settings-ai-model" data-ai-field="model" value="${st.aiModel || aiPreset.models[0] || ""}" list="aiModelList" placeholder="deepseek-chat" autocomplete="off" spellcheck="false"></label><datalist id="aiModelList">${aiPreset.models.map((m) => html`<option value="${m}"></option>`)}</datalist>`, "settings-row-wide")}
+            ${row("API key", "Pasted once, stored only on this device. Without a key, Ask here stays off.",
+              html`<label class="field"><input type="password" dir="ltr" lang="en" id="settings-ai-key" data-ai-field="key" value="${st.aiKey}" autocomplete="off" autocapitalize="none" spellcheck="false"></label>`, "settings-row-wide")}
+            ${aiPreset.keyUrl ? html`<p class="hint">${VS.raw(VS.msg("No key yet? Get one from {name} (one-time, on their site), then paste it here.", { name: "<b>" + VS.escape(aiPreset.name) + "</b>" }))} <a href="${aiPreset.keyUrl}" target="_blank" rel="noopener">${VS.t("Get a key")}${icon("external", "icon-sm")}</a></p>` : ""}
+            ${row("Connection", "One tiny request to the provider, only when you tap.",
+              html`<button class="btn" type="button" data-action="ai-test" id="settings-ai-test">${VS.t("Test connection")}</button><p class="ai-fill-status" data-ai-test-status role="status" hidden></p>`)}
+          ` : ""}
         </div>
       </section>
 
@@ -302,6 +318,33 @@
   }
   const onScroll = () => { if (!spyFrame) spyFrame = requestAnimationFrame(spy); };
 
+  /* The Ask-here fields (provider/address/model/key) save on change:
+     text fields quietly (no redraw — typing must never lose focus),
+     while picking a provider refills its address and model, so that
+     one redraws in place (focus returns to the select by its id). */
+  let aiFieldsWired = false;
+  function wireAiFields() {
+    if (aiFieldsWired) return;
+    aiFieldsWired = true;
+    document.addEventListener("change", (e) => {
+      const f = e.target && e.target.closest ? e.target.closest("[data-ai-field]") : null;
+      if (!f) return;
+      const kind = f.dataset.aiField;
+      if (kind === "provider") {
+        const preset = (VS.aiProviders || []).find((p) => p.id === f.value) || (VS.aiProviders || [])[0];
+        VS.store.setSetting("aiProvider", f.value);
+        if (preset) {
+          VS.store.setSetting("aiBaseUrl", preset.base);
+          VS.store.setSetting("aiModel", preset.models[0] || "");
+        }
+        if (VS.app && VS.app.redrawSettings) VS.app.redrawSettings();
+        return;
+      }
+      const name = { baseUrl: "aiBaseUrl", model: "aiModel", key: "aiKey" }[kind];
+      if (name) VS.store.setSetting(name, String(f.value || "").trim());
+    });
+  }
+
   VS.views.settings = {
     title: () => "Settings",
 
@@ -318,6 +361,7 @@
     },
 
     mount(root) {
+      wireAiFields();
       if (!spying) { window.addEventListener("scroll", onScroll, { passive: true }); spying = true; }
       if (entered) return;
       entered = true;
@@ -332,6 +376,27 @@
     },
 
     actions: {
+      /* One tiny request to the chosen provider, only on tap. The key
+         and model are read live from the fields, so a test right after
+         pasting needs no blur first. */
+      async "ai-test"(el) {
+        /* Save the text fields as typed (the provider select saves itself
+           and would redraw the page, wiping this very status line). */
+        document.querySelectorAll("[data-ai-field]").forEach((f) => {
+          if (f.dataset.aiField !== "provider") f.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        const status = document.querySelector("[data-ai-test-status]");
+        if (status) { status.hidden = false; status.classList.remove("is-ok"); status.textContent = VS.t("Checking…"); }
+        if (el) el.disabled = true;
+        const r = await VS.aiChatTest();
+        if (el && el.isConnected) el.disabled = false;
+        if (status && status.isConnected) {
+          status.classList.toggle("is-ok", r.ok);
+          status.textContent = r.ok
+            ? VS.msg("Connected — {model} is ready.", { model: VS.aiConfig().model })
+            : VS.t(VS.aiErrorText(r.code));
+        }
+      },
       "settings-jump"(el) {
         const id = el && el.dataset.target;
         const heading = id && document.getElementById(id);

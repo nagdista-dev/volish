@@ -7,6 +7,12 @@
    level/dialect lines follow the learner's saved choices (core/
    learner-profile.js). This file was views/shared.js lines 289-521
    before the 2026-12-09 split; the copy/paste UI stayed in shared.js.
+
+   "Ask here" (BYOK) at the bottom is the in-app door: with the learner's
+   own API key (Settings, this device only), the same prompt goes to an
+   OpenAI-compatible chat endpoint and the answer returns into these
+   parsers — the learner never leaves the site. Copy/open stay as the
+   fallback for learners without a key.
    ------------------------------------------------------------------ */
 (function () {
   "use strict";
@@ -343,4 +349,152 @@
     if (!(opts && opts.deriveSense === false) && !out.sense && out.definition) out.sense = VS.senseFrom(out.definition);
     return out;
   };
+
+  /* ── Ask here: the learner's own key (BYOK) ─────────────────────────
+     One OpenAI-compatible code path for every provider: the learner
+     picks a preset (or a custom base URL), pastes their own key in
+     Settings, and the same prompts the copy/open doors send go straight
+     to that endpoint. The key lives in the settings (IndexedDB) on this
+     device only — exportJSON strips it, so it never travels in a backup
+     (core/store-library.js). Nothing is sent until the learner taps
+     "Ask here", and the Settings disclosure says exactly what leaves. */
+  const AI_PROVIDERS = [
+    { id: "deepseek", name: "DeepSeek", base: "https://api.deepseek.com/v1", keyUrl: "https://platform.deepseek.com/api_keys",
+      models: ["deepseek-chat", "deepseek-reasoner"] },
+    { id: "openai", name: "OpenAI", base: "https://api.openai.com/v1", keyUrl: "https://platform.openai.com/api-keys",
+      models: ["gpt-4o-mini", "gpt-4.1-mini", "gpt-4o"] },
+    { id: "openrouter", name: "OpenRouter", base: "https://openrouter.ai/api/v1", keyUrl: "https://openrouter.ai/keys",
+      models: ["openai/gpt-4o-mini", "google/gemini-2.0-flash-001", "meta-llama/llama-3.3-70b-instruct:free"] },
+    { id: "gemini", name: "Google Gemini", base: "https://generativelanguage.googleapis.com/v1beta/openai/", keyUrl: "https://aistudio.google.com/apikey",
+      models: ["gemini-2.0-flash", "gemini-2.0-flash-lite"] },
+    { id: "groq", name: "Groq", base: "https://api.groq.com/openai/v1", keyUrl: "https://console.groq.com/keys",
+      models: ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"] },
+    { id: "custom", name: "Custom", base: "", keyUrl: "",
+      models: [] },
+  ];
+  VS.aiProviders = AI_PROVIDERS;
+  const aiPresetOf = (id) => AI_PROVIDERS.find((p) => p.id === id) || AI_PROVIDERS[0];
+
+  /* Settings → the resolved endpoint. Pure over the settings object so
+     the tests can pin it without a store. */
+  function aiConfigOf(s) {
+    const preset = aiPresetOf(s && s.aiProvider);
+    const base = String((s && s.aiBaseUrl) || preset.base || "").trim().replace(/\/+$/, "");
+    const model = String((s && s.aiModel) || "").trim() || (preset.models[0] || "");
+    const key = String((s && s.aiKey) || "").trim();
+    const on = !!s && s.aiChat === true;
+    return { on, provider: preset.id, providerName: preset.name, base, model, key,
+             configured: on && !!base && !!model && !!key };
+  }
+  VS.aiConfig = () => aiConfigOf(VS.store ? VS.store.settings() : {});
+  VS.aiConfigured = () => VS.aiConfig().configured;
+
+  const aiErrorCode = (status) =>
+    status === 401 || status === 403 ? "auth"
+    : status === 402 ? "balance"
+    : status === 404 ? "model"
+    : status === 429 ? "rate"
+    : status >= 500 ? "server" : "failed";
+  /* One SSE line → { text } | { done } | null. Pure, pinned in tests. */
+  function aiSseChunk(line) {
+    const t = String(line || "").trim();
+    if (!t.startsWith("data:")) return null;
+    const data = t.slice(5).trim();
+    if (data === "[DONE]") return { done: true };
+    try {
+      const j = JSON.parse(data);
+      const d = j && j.choices && j.choices[0] && j.choices[0].delta;
+      return d && typeof d.content === "string" && d.content ? { text: d.content } : null;
+    } catch (e) { return null; }
+  }
+  VS._aiChat = { configOf: aiConfigOf, errorCode: aiErrorCode, sseChunk: aiSseChunk, providers: AI_PROVIDERS };
+  /* The words for each failure code (sources; screens translate). One
+     map so Settings' test button and every Ask-here flow say the same. */
+  const AI_ERROR_SOURCES = {
+    notconfigured: "Add your AI key in Settings to ask here.",
+    auth: "That key was refused — check it in Settings.",
+    balance: "No balance left with this provider.",
+    model: "This model name was not found — check it in Settings.",
+    rate: "The provider is busy right now — try again in a minute.",
+    server: "The provider hit a problem — try again.",
+    offline: "No connection — check your internet and try again.",
+    empty: "The AI answered with nothing — ask again.",
+    aborted: "Stopped.",
+    failed: "The AI could not be asked — try again.",
+  };
+  VS.aiErrorText = (code) => AI_ERROR_SOURCES[code] || AI_ERROR_SOURCES.failed;
+  const aiErr = (code) => Object.assign(new Error(code), { code });
+
+  /* Ask the configured provider with one prompt. Streams when the
+     provider streams (onToken per chunk); resolves the full answer.
+     Rejects with a coded Error (auth/balance/model/rate/server/offline/
+     aborted/empty/failed) — the UI maps codes to words. */
+  async function aiChatRun(prompt, opts) {
+    const cfg = VS.aiConfig();
+    if (!cfg.configured) throw aiErr("notconfigured");
+    const onToken = opts && typeof opts.onToken === "function" ? opts.onToken : null;
+    const signal = opts && opts.signal ? opts.signal : null;
+    const headers = { "Content-Type": "application/json", Authorization: "Bearer " + cfg.key };
+    let res;
+    try {
+      res = await fetch(cfg.base + "/chat/completions", {
+        method: "POST", headers, signal: signal || undefined,
+        body: JSON.stringify({ model: cfg.model, messages: [{ role: "user", content: String(prompt || "") }], stream: true }),
+      });
+    } catch (e) {
+      throw aiErr(e && e.name === "AbortError" ? "aborted" : "offline");
+    }
+    if (!res.ok) throw aiErr(aiErrorCode(res.status));
+    let full = "";
+    try {
+      if (res.body && typeof res.body.getReader === "function") {
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let buf = "";
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let idx;
+          while ((idx = buf.indexOf("\n")) >= 0) {
+            const chunk = aiSseChunk(buf.slice(0, idx));
+            buf = buf.slice(idx + 1);
+            if (chunk && chunk.text) { full += chunk.text; if (onToken) onToken(chunk.text, full); }
+            if (chunk && chunk.done) break;
+          }
+        }
+      } else {
+        const j = await res.json();
+        full = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
+        if (onToken && full) onToken(full, full);
+      }
+    } catch (e) {
+      if (e && e.code) throw e;
+      throw aiErr(signal && signal.aborted ? "aborted" : "failed");
+    }
+    if (!full.trim()) throw aiErr("empty");
+    return full;
+  }
+  VS.aiChatRun = aiChatRun;
+
+  /* Settings' Test connection: the models list where the provider offers
+     one, else a one-token ping. Resolves { ok, code? }, never rejects. */
+  async function aiChatTest() {
+    const cfg = VS.aiConfig();
+    if (!cfg.configured) return { ok: false, code: "notconfigured" };
+    const headers = { Authorization: "Bearer " + cfg.key };
+    try {
+      const r = await fetch(cfg.base + "/models", { headers });
+      if (r.ok) return { ok: true };
+      if (r.status !== 404 && r.status !== 405) return { ok: false, code: aiErrorCode(r.status) };
+    } catch (e) { return { ok: false, code: "offline" }; }
+    try {
+      const r = await fetch(cfg.base + "/chat/completions", {
+        method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, headers),
+        body: JSON.stringify({ model: cfg.model, messages: [{ role: "user", content: "ping" }], max_tokens: 1, stream: false }),
+      });
+      return r.ok ? { ok: true } : { ok: false, code: aiErrorCode(r.status) };
+    } catch (e) { return { ok: false, code: "offline" }; }
+  }
+  VS.aiChatTest = aiChatTest;
 })();

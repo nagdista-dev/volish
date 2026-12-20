@@ -51,6 +51,12 @@
 .ai-provider-copy small { font-size: var(--text-xs); font-weight: 500; color: var(--ink-3); line-height: var(--lh-tight); }
 .ai-provider-go { flex: none; color: var(--ink-3); }
 .ai-provider.is-copy .ai-provider-ico { background: var(--surface-2); color: var(--ink-2); }
+/* Ask here is the solid action tile: its copy takes the button's ink
+   instead of the quiet tiles' ink-2, and the mark sits on paper. */
+.ai-provider.is-here { --provider: var(--brand); --provider-soft: var(--brand-soft); }
+.ai-provider.is-here .ai-provider-copy b { color: inherit; }
+.ai-provider.is-here .ai-provider-copy small { color: inherit; opacity: .85; }
+.ai-provider.is-here .ai-provider-ico { background: var(--surface); color: var(--brand); }
 .ai-provider.is-done { border-color: var(--good); background: var(--good-soft); }
 .ai-provider.is-done .ai-provider-ico { background: var(--surface); color: var(--good); }
 .ai-provider.is-done .ai-provider-copy b { color: var(--good); }

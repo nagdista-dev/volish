@@ -944,6 +944,19 @@
       "ai-open"(el) {
         if (!VS.importAi.aiReady()) { VS.importAi.aiWhy(); return; }
         if (st.ai.mode === "words" && VS.importAi.aiWords().some((w) => VS.isArabicTyping(w))) { VS.toast("Arabic? Use “From Arabic”."); return; }
+        if (el.dataset.to === "here") {
+          if (VS.aiRunning()) { VS.aiAbortHere(); return; }
+          st.ai.via = "In VOLISH";
+          saveAiDraft();
+          /* Step 3 first, so the answer streams into its paste box in
+             view; the done callback walks on to the review like a paste. */
+          if (VS.aiConfigured()) VS.importAi.showStep(3, { note: "In VOLISH", focus: "paste" });
+          VS.aiRunHere(VS.importAi.aiPromptNow(), {
+            el, into: VS.$("[data-ai-add]"),
+            onDone: () => { if (st.ai.rows.length) VS.importAi.showStep(4, { note: VS.importAi.aiStepNote(), focus: "review" }); },
+          });
+          return;
+        }
         st.ai.via = el.dataset.to === "claude" ? "Claude" : "ChatGPT";
         saveAiDraft();
         VS.aiOpen(el.dataset.to, VS.importAi.aiPromptNow());

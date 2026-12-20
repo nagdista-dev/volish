@@ -10,6 +10,14 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Added
 
+- Ask here with your own AI key (BYOK): paste any provider's API key
+  (DeepSeek, OpenAI, OpenRouter, Gemini, Groq, or a custom endpoint)
+  in Settings → Online helpers, and every "ask an AI" door in VOLISH —
+  With AI word batches, Fill it in with AI, Pairs and Notes — answers
+  right inside the page and fills the fields for you. No leaving the
+  site, no VOLISH account, and the key never leaves this device except
+  to the provider you chose (and never rides in a backup). Off by
+  default; the ChatGPT/Claude/Copy doors stay as fallbacks.
 - Split view on large screens: open the Wallet and VoTube side by
   side (from the rail's Split view, either order), drag the divider
   to resize each pane, swap them in one tap, and keep following

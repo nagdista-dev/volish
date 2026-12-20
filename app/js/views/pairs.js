@@ -569,7 +569,7 @@
           </section>
 
           <section class="pairs-step" aria-labelledby="pairsStep2">
-            ${stepHead(2, "Ask an AI", "Open a chat with the prompt already written, or copy it for Gemini or any chat.", "pairsStep2")}
+            ${stepHead(2, "Ask an AI", "With your key it answers here — or open a chat with the prompt already written, or copy it for Gemini or any chat.", "pairsStep2")}
             <div class="pairs-step-body pairs-ai">
               ${VS.levelPick()}
               ${VS.aiAsk({ openAction: "pair-open", copyAction: "pair-copy-prompt", disabled: !!issue })}
@@ -980,6 +980,12 @@
       "pair-open"(el) {
         if (!VS.profileSet()) { VS.openProfile(true); return; }
         if (!requireWords()) return;
+        if (el.dataset.to === "here") {
+          if (VS.aiRunning()) { VS.aiAbortHere(); return; }
+          const box = rootEl && rootEl.querySelector("[data-pair-answer]");
+          VS.aiRunHere(promptNow(), { el, into: box });
+          return;
+        }
         VS.aiOpen(el.dataset.to, promptNow());
         const box = rootEl && rootEl.querySelector("[data-pair-answer]");
         // Coming back from the chat tab, the paste box should be the thing

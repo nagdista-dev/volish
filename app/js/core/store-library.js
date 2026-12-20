@@ -217,6 +217,12 @@
       if (st.votube && typeof st.votube === "object") {
         out.votube = Object.assign({}, st.votube, { videos: {}, fetchedAt: {} });
       }
+      /* The learner's own AI key never travels in a backup: it is a
+         credential for this device, and a backup is meant to be shared
+         and kept in files. Everything else about the setup rides along. */
+      if (st.settings && typeof st.settings === "object") {
+        out.settings = Object.assign({}, st.settings, { aiKey: "" });
+      }
       return JSON.stringify(Object.assign({ app: "volish", version: 1, exported: VS.todayKey() }, out));
     },
 
@@ -229,6 +235,10 @@
         settings: Object.assign({}, VS.store._DEFAULTS.settings, data.settings),
       }));
       delete VS.store._state().app; delete VS.store._state().version; delete VS.store._state().exported;
+      // A backup never carries an AI key (exportJSON strips it); a
+      // hand-made file that tries to plant one loses it here too — the
+      // learner pastes their own key in Settings on this device.
+      if (VS.store._state().settings) VS.store._state().settings.aiKey = "";
       VS.store._normalizeWallet(VS.store._state());
       VS.store._normalizePairs(VS.store._state());
       if (typeof VS.store._normalizeNoteDocs === "function") VS.store._normalizeNoteDocs(VS.store._state());

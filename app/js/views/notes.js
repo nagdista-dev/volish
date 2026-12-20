@@ -957,7 +957,7 @@
                   </div>
                   <div class="ai2-apply-row">
                     <button class="btn btn-primary" type="button" id="noteAiApply" data-action="note-ai-apply" disabled>${icon("pen", "icon-sm")}<span>Put it on the page</span></button>
-                    <p class="hint">Nothing is sent by VOLISH itself — the prompt goes only where you tap. Your title stays, and Undo follows if you change your mind.</p>
+                    <p class="hint">Your title stays, and Undo follows if you change your mind.</p>
                   </div>
                 </div>
               </div>
@@ -1199,6 +1199,15 @@
         applyFormat(el.dataset.fmt);
       },
       "note-ai-open"(el) {
+        if (el.dataset.to === "here") {
+          if (VS.aiRunning()) { VS.aiAbortHere(); return; }
+          const area = document.getElementById("noteAiPaste");
+          VS.aiRunHere(buildPrompt(), {
+            el, into: area,
+            onDone: () => VS.toast("Answer ready — check it, then put it on the page."),
+          });
+          return;
+        }
         VS.aiOpen(el.dataset.to, buildPrompt());
       },
       async "note-ai-copy"() {

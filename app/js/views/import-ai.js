@@ -358,7 +358,7 @@
   };
   const AI_STEP_TITLES = ["", "", "Ask the AI", "Paste its answer", "Check, then add"];
   const AI_STEP_DESCS = {
-    2: "Open a chat with the prompt already typed — one complete card per meaning.",
+    2: "With your key it answers here without leaving VOLISH — one complete card per meaning.",
     3: "Copy the AI's reply and paste it here — no tags needed.",
     4: "Change anything, or untick a word to skip it. Then add the rest.",
   };

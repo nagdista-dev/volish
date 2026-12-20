@@ -273,6 +273,43 @@ VS.byId = { w1: { id: "w1", word: "deliver" } };
     ok(!opened.includes("DIFFERENT") && !opened.includes("already know these meanings") && !opened.includes("borrows money"),
       "ai-fill-open refresh of a twin carries no exclusion text");
   } catch (e) { ok(false, "ai-fill-open refresh of a twin stays one-block (" + e.message + ")"); }
+  /* Ask here (BYOK): preset resolution, the configured gate, SSE parsing
+     and the failure-code map — the pure half of core/ai-prompt.js. */
+  const C = VS._aiChat;
+  ok(C && typeof C.configOf === "function", "BYOK helpers exposed");
+  if (C) {
+    let c = C.configOf({});
+    ok(c.provider === "deepseek" && c.base === "https://api.deepseek.com/v1" && c.model === "deepseek-chat" && !c.configured,
+      "BYOK defaults to the DeepSeek preset, unconfigured");
+    c = C.configOf({ aiChat: true, aiKey: "k" });
+    ok(c.configured === true && c.key === "k", "BYOK configured with switch + key");
+    c = C.configOf({ aiChat: false, aiKey: "k" });
+    ok(c.configured === false, "BYOK off switch blocks even with a key");
+    c = C.configOf({ aiChat: true, aiProvider: "custom", aiBaseUrl: "http://127.0.0.1:11434/v1/", aiModel: "llama3", aiKey: "k" });
+    ok(c.base === "http://127.0.0.1:11434/v1" && c.model === "llama3" && c.configured,
+      "BYOK custom base URL (trailing slash trimmed) and model win");
+    c = C.configOf({ aiChat: true, aiProvider: "bogus", aiKey: "k" });
+    ok(c.provider === "deepseek", "BYOK unknown preset falls back to DeepSeek");
+    c = C.configOf({ aiChat: true, aiProvider: "openai", aiModel: "gpt-4o", aiKey: "k" });
+    ok(c.base === "https://api.openai.com/v1" && c.model === "gpt-4o", "BYOK explicit model overrides the preset pick");
+    c = C.configOf({ aiChat: true, aiProvider: "openrouter", aiKey: "k" });
+    ok(c.base === "https://openrouter.ai/api/v1" && !!c.model, "BYOK OpenRouter preset resolves with a model");
+    const ids = C.providers.map((p) => p.id);
+    ok(new Set(ids).size === ids.length && ids.includes("deepseek") && ids.includes("openai") && ids.includes("custom"),
+      "BYOK presets are unique and cover deepseek/openai/custom");
+    ok(C.providers.every((p) => p.id === "custom" || /^https:\/\//.test(p.base)), "BYOK every preset but custom carries an https base");
+    ok(C.errorCode(401) === "auth" && C.errorCode(403) === "auth" && C.errorCode(402) === "balance" &&
+       C.errorCode(404) === "model" && C.errorCode(429) === "rate" && C.errorCode(503) === "server" && C.errorCode(400) === "failed",
+      "BYOK status-to-code map");
+    const t1 = C.sseChunk('data: {"choices":[{"delta":{"content":"hel"}}]}');
+    ok(t1 && t1.text === "hel", "BYOK SSE delta text");
+    const t2 = C.sseChunk("data: [DONE]");
+    ok(t2 && t2.done === true, "BYOK SSE done marker");
+    ok(C.sseChunk("not a data line") === null && C.sseChunk('data: {"choices":[]}') === null && C.sseChunk("data: nope") === null,
+      "BYOK SSE noise lines are ignored");
+    ok(typeof VS.aiErrorText === "function" && VS.aiErrorText("auth").length > 3 && VS.aiErrorText("bogus") === VS.aiErrorText("failed"),
+      "BYOK error words exist and unknown codes fall back");
+  }
   console.log(failed ? `ai-prompt FAILED: ${failed}/${cases}` : `ai-prompt OK (${cases} checks)`);
   process.exit(failed ? 1 : 0);
 })();

@@ -409,6 +409,67 @@
     else VS.copySheet(s.url, "The link");
   };
 
+  /* Failure words live with the runner (core/ai-prompt.js VS.aiErrorText):
+     one map for Settings' test button and every Ask-here flow. */
+  let aiHereController = null;
+  VS.aiRunning = () => !!aiHereController;
+  VS.aiAbortHere = () => { if (aiHereController) aiHereController.abort(); };
+  /* "Ask here": run one prompt through the learner's own key and land the
+     answer in the flow's own paste box (opts.into), dispatched as typed
+     input so the existing paste handlers fill exactly as a paste would.
+     The button toggles to Stop while running; a second tap aborts. With
+     no key set, the learner is sent to Settings — nowhere outside. */
+  VS.aiRunHere = async (prompt, opts) => {
+    const o = opts || {};
+    if (aiHereController) return false;
+    if (!VS.aiConfigured()) {
+      VS.toast(VS.t(VS.aiErrorText("notconfigured")));
+      if (location.hash !== "#/settings") location.hash = "#/settings";
+      return false;
+    }
+    const cfg = VS.aiConfig();
+    const ctrl = new AbortController();
+    aiHereController = ctrl;
+    const killer = setTimeout(() => ctrl.abort(), 120000);
+    const btn = o.el && o.el.isConnected ? o.el : null;
+    const savedHtml = btn ? btn.innerHTML : null;
+    if (btn) { btn.innerHTML = String(html`<span class="ai-provider-copy"><b>${VS.t("Stop")}</b></span>`); btn.setAttribute("aria-busy", "true"); }
+    const panel = o.el && o.el.closest ? o.el.closest(".ai-fill, .word-ai") : null;
+    const statusEl = o.statusEl || (panel && panel.querySelector(".ai-fill-status")) || null;
+    const setStatus = (txt, ok) => {
+      if (!statusEl) return;
+      statusEl.hidden = false;
+      statusEl.classList.toggle("is-ok", !!ok);
+      statusEl.textContent = txt;
+    };
+    setStatus(VS.msg("Asking {model}…", { model: cfg.model }), false);
+    const box = o.into || null;
+    const before = box ? box.value : "";
+    try {
+      const answer = await VS.aiChatRun(prompt, {
+        signal: ctrl.signal,
+        onToken: (t, full) => { if (box) box.value = full; },
+      });
+      if (box) {
+        box.value = answer;
+        box.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      if (o.onDone) o.onDone(answer);
+      return true;
+    } catch (e) {
+      const code = (e && e.code) || "failed";
+      if (box && code !== "aborted") box.value = before;
+      const msg = VS.t(VS.aiErrorText(code));
+      setStatus(msg, false);
+      VS.toast(msg);
+      return false;
+    } finally {
+      clearTimeout(killer);
+      if (btn && savedHtml !== null) { btn.innerHTML = savedHtml; btn.removeAttribute("aria-busy"); }
+      aiHereController = null;
+    }
+  };
+
   /**
    * Opens ChatGPT or Claude in a new tab with the prompt already typed.
    * The clipboard write starts while the click still has focus, and the tab
@@ -450,16 +511,23 @@
     else copied(false);
   };
   /**
-   * The three ways to ask an AI — one row everywhere (Add words with AI and
-   * the "Fill it in with AI" panel): ChatGPT, Claude and Copy. On a phone
-   * they stack in two balanced rows; on a computer they sit side by side.
+   * The ways to ask an AI — one row everywhere (Add words with AI and
+   * the "Fill it in with AI" panel): Ask here with your own key first
+   * (the learner never leaves the site), then ChatGPT, Claude and Copy
+   * as fallbacks. On a phone they stack in two balanced rows; on a
+   * computer they sit side by side.
    */
   VS.aiAsk = ({ openAction, copyAction, id, disabled, title }) => {
     const more = id ? VS.raw(' data-id="' + VS.escape(id) + '"') : "";
     const off = disabled ? VS.raw(" disabled") : "";
     const t = (fallback) => title || fallback;
+    const cfg = VS.aiConfig ? VS.aiConfig() : null;
     return html`
       <div class="ai-ask" role="group" aria-label="Ask an AI">
+        <button class="btn btn-primary ai-provider is-here" type="button" data-action="${openAction}" data-to="here"${more}${off} title="${t("Ask here with your own AI key")}">
+          <span class="ai-provider-ico">${icon("sparkles", "icon-sm")}</span>
+          <span class="ai-provider-copy"><b>${VS.t("Ask here")}</b><small>${cfg && cfg.configured ? VS.msg("With your key · {model}", { model: cfg.model }) : VS.t("Add your key in Settings")}</small></span>
+        </button>
         <button class="btn ai-provider is-chatgpt" type="button" data-action="${openAction}" data-to="chatgpt"${more}${off} title="${t("Open ChatGPT with the prompt ready")}">
           <span class="ai-provider-ico">${icon("openai", "icon-brand")}</span>
           <span class="ai-provider-copy"><b>ChatGPT</b><small>Open with the prompt</small></span>
@@ -487,7 +555,7 @@
         ${VS.levelPick()}
         <div class="ai-step">
           <span class="ai-step-n" aria-hidden="true">1</span>
-          <div class="ai-step-copy"><b>Ask the AI</b><span>Open a chat with the prompt already typed — or copy it for Gemini.</span></div>
+          <div class="ai-step-copy"><b>Ask the AI</b><span>With your key it answers here — or open a chat with the prompt already typed, or copy it for Gemini.</span></div>
         </div>
         ${VS.aiAsk({ openAction: "ai-fill-open", copyAction: action, id })}
         <div class="ai-step">
@@ -572,7 +640,7 @@
         ${VS.levelPick()}
         <div class="ai-step">
           <span class="ai-step-n" aria-hidden="true">1</span>
-          <div class="ai-step-copy"><b>Ask the AI</b><span>Open a chat with the prompt already typed — or copy it for Gemini.</span></div>
+          <div class="ai-step-copy"><b>Ask the AI</b><span>With your key it answers here — or open a chat with the prompt already typed, or copy it for Gemini.</span></div>
         </div>
         ${VS.aiAsk({ openAction: "ai-fill-open", copyAction: "ai-copy", id: w.id })}
         <div class="ai-step">
@@ -632,7 +700,15 @@
     const w = VS.byId[el.dataset.id];
     if (!w) return;
     if (!VS.profileSet()) { VS.openProfile(true); return; }
-    VS.aiOpen(el.dataset.to, VS.aiPrompt(w, { intent: "refresh" }));
+    const prompt = VS.aiPrompt(w, { intent: "refresh" });
+    if (el.dataset.to === "here") {
+      if (VS.aiRunning()) { VS.aiAbortHere(); return; }
+      const panel = el.closest(".ai-fill, .word-ai");
+      const box = panel && panel.querySelector("[data-ai-answer], [data-ai-quick]");
+      VS.aiRunHere(prompt, { el, into: box });
+      return;
+    }
+    VS.aiOpen(el.dataset.to, prompt);
   };
   VS.actions["ai-copy"] = async (el) => {
     const w = VS.byId[el.dataset.id];

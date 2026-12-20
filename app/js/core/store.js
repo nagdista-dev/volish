@@ -82,7 +82,8 @@
     settings: { sound: true, rate: 0.9, textScale: 1, roundSize: 20, breakEvery: 50, dailyGoal: 50, effects: true, celebrations: true,
                 accent: "blue", voice: "us", recorded: false, recordedChosen: false, autoplay: true, newPerDay: 10, autofill: true, grammarOnline: "ask", theme: "light", speak: false, lang: "en",
                 readingSize: "md", readingFace: "serif", readingLead: "normal", readingMarks: true,
-                quizTypes: ["meaning", "wordmean", "gap", "listen"], votubeOnline: "ask", wotdOnline: true },
+                quizTypes: ["meaning", "wordmean", "gap", "listen"], votubeOnline: "ask", wotdOnline: true,
+                aiChat: false, aiProvider: "deepseek", aiBaseUrl: "", aiModel: "", aiKey: "" },
   };
 
   const unpack = (p) => (Array.isArray(p) ? p : [p.box || 0, p.due || "", p.right || 0, p.wrong || 0]);
@@ -146,6 +147,18 @@
       // A removed feature's old toggle: drop it so an existing save or backup
       // doesn't carry a setting nothing reads any more.
       delete st.settings.aiBridge;
+      // Ask-here (BYOK) guards: the provider must be a known preset, and
+      // the three text fields are capped strings — a hand-made save can
+      // carry nothing longer or stranger than the Settings fields allow.
+      {
+        const ids = (typeof VS.aiProviders === "object" && VS.aiProviders) ? VS.aiProviders.map((p) => p.id) : [];
+        if (ids.length && !ids.includes(st.settings.aiProvider)) st.settings.aiProvider = "deepseek";
+        const cap = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
+        st.settings.aiBaseUrl = cap(st.settings.aiBaseUrl, 300);
+        st.settings.aiModel = cap(st.settings.aiModel, 120);
+        st.settings.aiKey = cap(st.settings.aiKey, 500);
+        st.settings.aiChat = st.settings.aiChat === true;
+      }
       // A wallet entry is a word the learner met and kept; it carries the sentence
       // that made them tap. Old saves have no folder: shared words go to Shared,
       // everything else to General.

@@ -80,6 +80,11 @@
   let ratio = DEFAULT_RATIO;
   let savedScrolls = {};   // "side|sig" → scrollTop
   let dragState = null;
+  let wasSmall = false;    // the last render found the window under 1200px
+  let smallMq = null, smallMqHandler = null;
+
+  const isSmall = () => typeof window !== "undefined" && window.matchMedia &&
+    window.matchMedia("(max-width: 1199px)").matches;
 
   const paneEl = (side) => document.querySelector('[data-pane="' + side + '"] .split-pane-scroll');
   const scrollerOf = (side) => liveRoots[side] || paneEl(side);
@@ -121,15 +126,16 @@
     title: () => "Split view",
 
     start(params) {
-      /* Large screens only: below 1200px the pair cannot breathe, so
-         the route falls back to its first pane as a single page. */
-      if (typeof window !== "undefined" && window.matchMedia &&
-          window.matchMedia("(max-width: 1199px)").matches) {
-        const specs = parseSpecs(params && params.query);
-        location.hash = "#/" + specs.left.path;
-        return;
-      }
+      /* Large screens only: below 1200px the pair cannot breathe.
+         The route stays, the panes stand down, and render shows the
+         large-screen message in their place (2026-12-20): widening
+         the window brings the pair back exactly as it was. */
+      wasSmall = isSmall();
       const specs = parseSpecs(params && params.query);
+      if (wasSmall) { panes = [
+        { side: "left", spec: specs.left },
+        { side: "right", spec: specs.right },
+      ]; return; }
       const next = [
         { side: "left", spec: specs.left },
         { side: "right", spec: specs.right },
@@ -153,11 +159,39 @@
     },
 
     render() {
-      saveScrolls();
       if (!panes) panes = [
         { side: "left", spec: specFromPath("wallet") },
         { side: "right", spec: specFromPath("votube") },
       ];
+      /* Under 1200px the pair stands down for the large-screen
+         message; widening the window re-renders the pair as it was
+         (mount's media listener calls render again). */
+      if (isSmall()) {
+        wasSmall = true;
+        const first = panes[0].spec;
+        const fv = VS.views[first.view];
+        const firstTitle = fv && fv.title ? fv.title(first.params) : first.view;
+        return html`
+          <div class="page split-page view-enter">
+            <div class="empty system-state split-small">
+              <span class="split-small-ico" aria-hidden="true">${icon("columns")}</span>
+              <h1>${VS.t("Split view needs a large screen")}</h1>
+              <p>${VS.t("Open VOLISH on a wider screen to use two pages side by side. Here, one page at a time works best.")}</p>
+              <div class="empty-actions">
+                <a class="btn btn-primary" href="#/${first.path}">${VS.msg("Open {page}", { page: VS.t(firstTitle) })}</a>
+                <a class="btn btn-tonal" href="#/">${VS.t("Home")}</a>
+              </div>
+            </div>
+          </div>`;
+      }
+      if (wasSmall) {
+        wasSmall = false;
+        panes.forEach((p) => {
+          const v = VS.views[p.spec.view];
+          if (v && v.start) v.start(p.spec.params);
+        });
+      }
+      saveScrolls();
       const paneMarkup = (p, label) => {
         const v = VS.views[p.spec.view];
         const title = v && v.title ? v.title(p.spec.params) : p.spec.view;
@@ -194,6 +228,14 @@
     },
 
     mount(root, params) {
+      if (isSmall()) {
+        if (!smallMqHandler && typeof window !== "undefined" && window.matchMedia) {
+          smallMq = window.matchMedia("(min-width: 1200px)");
+          smallMqHandler = () => VS.app.render();
+          smallMq.addEventListener("change", smallMqHandler);
+        }
+        return;
+      }
       const layout = root.querySelector(".split-layout");
       (panes || []).forEach((p) => {
         const scroller = root.querySelector('[data-pane="' + p.side + '"] .split-pane-scroll');
@@ -252,6 +294,8 @@
     },
 
     leave() {
+      if (smallMq && smallMqHandler) smallMq.removeEventListener("change", smallMqHandler);
+      smallMq = null; smallMqHandler = null;
       saveScrolls();
       (panes || []).forEach((p) => {
         const v = VS.views[p.spec.view];
@@ -277,6 +321,30 @@
 
     /* App delegation hooks (called from app.js): which pane view owns
        an element, and which pane is focused for keys and nav. */
+    paneSideFor(el) {
+      if (!el || !el.closest || !panes) return "";
+      const pane = el.closest("[data-pane]");
+      return pane ? (pane.dataset.pane || "") : "";
+    },
+    /* Re-render one pane only (the other pane's DOM — a playing
+       video's iframe included — is never touched). The app calls
+       this for actions that happened inside that pane. */
+    renderPane(side) {
+      const p = panes && panes.find((x) => x.side === side);
+      const v = p && VS.views[p.spec.view];
+      const scroller = scrollerOf(side);
+      if (!p || !v || !v.render || !scroller) return false;
+      const top = scroller.scrollTop;
+      scroller.innerHTML = String(v.render(p.spec.params));
+      if (v.mount) v.mount(scroller, p.spec.params);
+      liveRoots[side] = scroller;
+      scroller.scrollTop = top;
+      return true;
+    },
+    renderPaneByBase(base) {
+      const p = panes && panes.find((x) => baseOf(x.spec.view) === base);
+      return p ? VS.views.split.renderPane(p.side) : false;
+    },
     paneViewFor(el) {
       if (!el || !el.closest || !panes) return null;
       const pane = el.closest("[data-pane]");

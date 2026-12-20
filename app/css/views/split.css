@@ -10,10 +10,24 @@
   display: flex; flex-direction: column; gap: var(--s-3);
   width: 100%; max-width: none;
   padding-inline: var(--s-3);
-  /* Stay clear of the install/storage bars floating at the foot. */
-  height: calc(100dvh - var(--s-6) - var(--install-clear, 0px));
+  padding-bottom: 0;
+  /* The full viewport height: the install bar never shows at these
+     widths (the ≥1024 fine-pointer exemption), so nothing is held
+     back for it — the panes run to the foot of the screen. */
+  height: calc(100dvh - var(--s-4));
   min-height: 0;
 }
+.split-small {
+  display: grid; justify-items: center; align-content: center; gap: var(--s-3);
+  min-height: 60dvh; text-align: center;
+}
+.split-small-ico {
+  display: grid; place-items: center;
+  width: calc(var(--tap) * 2); height: calc(var(--tap) * 2);
+  border-radius: var(--r-lg);
+  background: var(--brand-soft); color: var(--brand);
+}
+.split-small-ico .icon { width: var(--s-6); height: var(--s-6); }
 /* One centred floating cluster — picker, swap, picker, close —
    never spread edge to edge (2026-12-20). */
 .split-bar {

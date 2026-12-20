@@ -556,7 +556,10 @@
     chipScrollHandlers = [];
   }
   function rerender() {
-    if (VS.app && typeof VS.app.render === "function") VS.app.render();
+    /* In split view only the votube pane re-renders (a fetch landing
+       must never restart the wallet pane under the learner). */
+    if (inSplit() && VS.views.split && VS.views.split.renderPaneByBase) VS.views.split.renderPaneByBase("votube");
+    else if (VS.app && typeof VS.app.render === "function") VS.app.render();
   }
   /* In split view the pane owns its address (views/split.js): the
      feed's own replaceAddress calls must not rewrite the split URL. */

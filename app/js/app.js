@@ -239,6 +239,7 @@
   }
 
   let current = null;     // { name, view, params }
+  let splitActionSide = "";   // while a pane action runs in split view: its side, so render stays in that pane
   let entering = false;   // true for the first render of a screen: only then does it fade in
   let pendingSearchFocus = false;   // "/" on a dock screen: focus Library's field after it renders
   const viewRoot = VS.$("#view");
@@ -422,6 +423,19 @@
     const { view, params } = current;
     const focused = focusKey(viewRoot);
     document.body.classList.remove("splashing");
+    /* Split view isolation: an action inside one pane re-renders
+       that pane only — the other pane's DOM (a playing video's
+       iframe included) is never touched. */
+    if (current.name === "split" && splitActionSide && VS.views.split && VS.views.split.renderPane &&
+        VS.views.split.renderPane(splitActionSide)) {
+      entering = false;
+      renderNav();
+      const dueNow = VS.store.totals().due;
+      document.title = (dueNow ? "(" + dueNow + ") " : "") + VS.t("Split view") + " · VOLISH";
+      restoreFocus(focused, viewRoot);
+      VS.installNudgeSync();
+      return;
+    }
     viewRoot.innerHTML = String(view.render(params));
     const shellTitle = document.getElementById("shellTitle");
     if (shellTitle && viewRoot.querySelector("h1")) shellTitle.remove();
@@ -838,7 +852,20 @@
     if (!handler) return;
     // A speak button inside a link or a row button must not also follow/open it.
     if (name === "speak") e.preventDefault();
-    handler.call(viewActions && viewActions[name] ? viewActions : GLOBAL, el, e);
+    const paneSide = (current && current.name === "split" && VS.views.split && VS.views.split.paneSideFor)
+      ? VS.views.split.paneSideFor(el) : "";
+    splitActionSide = paneSide;
+    let result;
+    try {
+      result = handler.call(viewActions && viewActions[name] ? viewActions : GLOBAL, el, e);
+    } catch (err) {
+      splitActionSide = "";
+      throw err;
+    }
+    if (result && typeof result.then === "function") {
+      const clear = () => { if (splitActionSide === paneSide) splitActionSide = ""; };
+      result.then(clear, clear);
+    } else if (paneSide) splitActionSide = "";
   });
 
   // Quiz question types (Settings): keep at least one switched on.

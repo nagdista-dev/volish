@@ -2745,5 +2745,8 @@
   "No videos yet": "لا فيديوهات بعد",
   "Split view": "تقسيم الشاشة",
   "First pane": "اللوح الأول",
-  "Second pane": "اللوح الثاني"
+  "Second pane": "اللوح الثاني",
+  "Split view needs a large screen": "تقسيم الشاشة يحتاج شاشة كبيرة",
+  "Open VOLISH on a wider screen to use two pages side by side. Here, one page at a time works best.": "افتح ڤوليش على شاشة أوسع لاستخدام صفحتين جنبًا إلى جنب. هنا، صفحة واحدة في كل مرة هي الأفضل.",
+  "Open {page}": "افتح {page}"
 }

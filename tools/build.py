@@ -318,7 +318,7 @@ def main() -> int:
     startup = bundle_url(bundle)
     (SITE_DIR / "index.html").write_text(
         render("", "VOLISH — Free App to Learn English for Arabic Speakers",
-               "Free app for Arabic speakers learning English: vocabulary with spaced review, reading articles and VoTube channels. No account, works offline.", "", startup),
+               "Free app for Arabic speakers learning English: vocabulary with spaced review, reading articles and VoTube channels, Courses, guided Paths and Notes. No account, works offline.", "", startup),
         encoding="utf-8")
     # The reading pages, sitemap and llms-full.txt are generated beside the
     # app, inside _site/.

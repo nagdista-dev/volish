@@ -28,7 +28,7 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 | Fact | Value |
 |---|---|
 | Price | Free. No subscription, ads, account or paid tier. |
-| Audience | Arabic speakers learning English, roughly CEFR A2–C1. |
+| Audience | Arabic speakers learning English, roughly CEFR A2–C1 (A1 beginners can start with very few words; advanced learners use it for their own words). |
 | Platforms | Any modern browser; installable as a PWA on Android, iPhone/iPad and desktop. |
 | Native apps | None. It is not in the App Store or Google Play. |
 | Account | Not required. There is no sign-up and no email collection. |

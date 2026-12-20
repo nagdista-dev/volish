@@ -74,7 +74,7 @@ Full text of every page: https://volish.nagdista.com/llms-full.txt
 ## Key facts
 
 - **Price:** free, with no paid tier, subscription, ads or account.
-- **Audience:** Arabic speakers learning English, roughly A2–C1.
+- **Audience:** Arabic speakers learning English, roughly A2–C1 (A1 beginners can start with very few words; advanced learners use it for their own words).
 - **Platform:** installable web app (PWA) in any modern browser; Android,
   iPhone/iPad and desktop.
 - **Privacy:** words and progress are stored in the browser on the learner's

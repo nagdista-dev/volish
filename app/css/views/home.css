@@ -575,7 +575,7 @@
 /* ── Word of the day: one fetched word, quiet under the stage ──── */
 .home-wotd { display: grid; gap: var(--s-3); min-width: 0; }
 .home-wotd-card {
-  display: grid; gap: var(--s-3); justify-items: start; min-width: 0;
+  display: grid; gap: var(--s-4); min-width: 0;
   padding: var(--s-4);
   background: var(--surface);
   border: 1px solid var(--line); border-radius: var(--r-lg);
@@ -586,11 +586,11 @@
    and example keep one LTR alignment in Arabic UI as well, labels seated
    over their blocks. The action row and source line stay outside it. */
 .home-wotd-main { display: grid; gap: var(--s-3); min-width: 0; }
-/* One measure for the English island, shared with the source line.
-   The card's justify-items:start (above) seats the stacked rows on
-   the start edge in both languages below 1024px; from there the two
-   zones below take over (island, then the ruled side column). */
-.home-wotd-main, .home-wotd-source { max-width: 40rem; }
+/* The island takes the card's full measure: capping it left the
+   card's far side empty (2026-12-20 rebuild). The two zones below
+   (island, then the ruled side column) divide the width between
+   them at every width from 600px up. */
+.home-wotd-main, .home-wotd-source { min-width: 0; }
 .home-wotd-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); min-width: 0; }
 .home-wotd-word {
   margin: 0; color: var(--ink);
@@ -612,7 +612,7 @@
 .home-wotd-ipa { font-family: var(--font-ipa); }
 .home-wotd-def {
   margin: 0; color: var(--ink-2);
-  font-size: var(--text-sm); line-height: var(--lh-normal);
+  font-size: var(--text-md); line-height: var(--lh-relaxed);
 }
 .home-wotd-ex {
   margin: 0; color: var(--ink-2);
@@ -637,31 +637,36 @@
   font-size: var(--text-sm); line-height: var(--lh-normal);
 }
 .home-wotd-act { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; min-width: 0; }
+.home-wotd-act .btn { flex: 1 1 160px; justify-content: center; }
 /* Actions and source share one side column: stacked under the island
    below 1024px, ruled beside it from there (the media block below). */
 .home-wotd-side { display: grid; gap: var(--s-3); justify-items: start; align-content: start; min-width: 0; }
 @media (min-width: 600px) {
   .home-wotd-card { padding: var(--s-5); }
-}
-@media (min-width: 1024px) {
-  .home-wotd-card { padding: var(--s-6); }
-  /* Two zones, the lookup page's pattern: the English island in the
-     first column, actions and source ruled beside it in the second,
-     so the card's wide measure is used instead of leaving its end
-     side empty. Loading/error cards have no island and keep the
-     stacked form. Both columns start on the card's top edge. */
+  .home-wotd-word { font-size: var(--text-xl); }
+  /* Two zones from the first breakpoint up, the lookup page's
+     pattern: the English island in the first column, actions and
+     source ruled beside it in the second, so the card's wide measure
+     is used instead of leaving its end side empty at any width.
+     Loading/error cards have no island and keep the stacked form.
+     Both columns start on the card's top edge. */
   .home-wotd-card:has(> .home-wotd-main) {
-    grid-template-columns: minmax(0, 1fr) 15rem;
+    grid-template-columns: minmax(0, 1fr) 13rem;
     grid-template-areas: "main side" "main side";
     column-gap: var(--s-5);
   }
   .home-wotd-main { grid-area: main; }
   .home-wotd-side {
-    grid-area: side; justify-self: stretch;
+    grid-area: side; justify-self: stretch; justify-items: stretch;
     border-inline-start: 1px solid var(--line); padding-inline-start: var(--s-4);
   }
-  .home-wotd-side .home-wotd-act { flex-direction: column; }
+  .home-wotd-side .home-wotd-act { flex-direction: column; align-items: stretch; }
+  .home-wotd-side .home-wotd-act .btn { flex: none; }
   .home-wotd-side .home-wotd-source { margin-top: auto; }
+}
+@media (min-width: 1024px) {
+  .home-wotd-card { padding: var(--s-6); }
+  .home-wotd-card:has(> .home-wotd-main) { grid-template-columns: minmax(0, 1fr) 15rem; }
 }
 
 /* ── The stage widens: the plan becomes the card's margin ─────── */

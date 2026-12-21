@@ -100,7 +100,7 @@
         case "notes": return VS.store.noteDocs ? VS.store.noteDocs().length : 0;
         case "todoOpen": return VS.store.todoTodayStats ? VS.store.todoTodayStats().open : 0;
         case "pairs": return VS.store.pairs ? VS.store.pairs().length : 0;
-        case "articles": return (window.VS_ARTICLES || []).length;
+        case "articles": return (VS.articlesFetch && VS.articlesFetch._count) || 0;
         default: return 0;
       }
     } catch (e) { return 0; }

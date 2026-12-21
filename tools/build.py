@@ -102,6 +102,7 @@ SCRIPTS = [
     "app/js/core/spelling.js",      # "Did you mean receive?" before a typo becomes a lesson
     "app/js/core/grammar.js",       # grammar check for Use it (LanguageTool, online, optional)
     "app/js/core/votube.js",        # Votube: the votubeOnline gate and public feed fetching
+    "app/js/core/articles-fetch.js", # Articles: live runtime fetchers + cache (views/articles.js)
     "app/js/core/share.js",         # words in a link: the Share with page (docs/SHARE.md)
     "app/js/core/learner-profile.js", # the learner's level + dialect (AI prompts read them)
     "app/js/core/paths.js",         # guided roadmaps: catalog + pure progress math (VS.paths)
@@ -289,7 +290,7 @@ def write_service_worker(site: Path, startup: str) -> None:
     # Fonts and the PDF maker live in the project too, so everything works offline.
     files += sorted("assets/fonts/" + p.name for p in (ROOT / "app" / "fonts").glob("*.woff2"))
     files += ["assets/vendor/html2pdf.bundle.min.js", "assets/vendor/qrcode.js", "assets/vendor/jsQR.js",
-              "assets/data/frequency.js", "assets/data/articles.js", "assets/flags.svg"]
+              "assets/data/frequency.js", "assets/flags.svg"]
     # Lazy screens (app.js LAZY): precached plain so first entry works offline.
     files += ["assets/js/views/word-image-measure.js", "assets/js/views/word-image-draw.js", "assets/js/views/word-image.js", "assets/js/views/quote-image.js", "assets/js/views/print.js", "assets/js/views/pairs.js",
               "assets/js/views/share.js", "assets/js/views/transfer.js",

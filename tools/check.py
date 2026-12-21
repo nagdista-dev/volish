@@ -452,17 +452,20 @@ def check_design_gate(errors: list[str]) -> None:
             errors.append("test_design_tokens.py crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
 
 
-def check_articles_tool(errors: list[str]) -> None:
-    """The Simple English Wikipedia shelf: offline fixture, no Arabic leaks."""
-    run = subprocess.run([sys.executable, str(ROOT / "tools" / "tests" / "test_articles.py")], capture_output=True, text=True)
-    if run.returncode:
-        fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
-        if fails:
-            errors.extend(fails)
-        else:
-            detail = (run.stderr or run.stdout).strip().splitlines()
-            errors.append("test_articles.py crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
-
+def check_articles_fetch(errors: list[str]) -> None:
+    """Articles runtime fetchers + worker (core/articles-fetch.js, workers/articles) behave as pinned."""
+    node = shutil.which("node")
+    if not node:
+        return
+    for name in ("test_articles_fetch.js", "test_articles_worker.js"):
+        run = subprocess.run([node, str(ROOT / "tools" / "tests" / name)], capture_output=True, text=True)
+        if run.returncode:
+            fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
+            if fails:
+                errors.extend(fails)
+            else:
+                detail = (run.stderr or run.stdout).strip().splitlines()
+                errors.append(name + " crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
 
 def check_pairs(errors: list[str]) -> None:
     """The AI comparison parser reads labelled answers and leaves odd input alone."""
@@ -2452,7 +2455,7 @@ def main(argv: list[str]) -> int:
     check_traps(errors)
     check_tapwords(errors)
     check_arabic_gate(errors)
-    check_articles_tool(errors)
+    check_articles_fetch(errors)
     check_pairs(errors)
     check_votube(errors)
     check_worker(errors)

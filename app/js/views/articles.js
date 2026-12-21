@@ -1,11 +1,12 @@
 /* views/articles.js — Articles, and one article at a time.
    ------------------------------------------------------------------
    Real articles, not graded readers. The app does not write them: it
-   collects them at build time from The Conversation (CC BY-ND 4.0, words
-   exactly as published) and, for lower-level readers, a hand-picked shelf
-   of Simple English Wikipedia pages (CC BY-SA 4.0, changes stated on each
-   page), with the credit and a link back. Photographs are left out,
-   because their licences are separate.
+   fetches them live in the browser (core/articles-fetch.js) from free
+   sources — Simple English Wikipedia and Wikijunior for learners,
+   English Wikinews, Global Voices and The Conversation (through our
+   worker) — each with its credit and a link back, and keeps the last
+   copy of each on this device for offline reading. Photographs are
+   left out, because their licences are separate.
 
    The reader's own copy, with a margin:
 
@@ -30,12 +31,13 @@
   "use strict";
   const { html, icon } = VS;
 
-  const ORDER = ["world", "politics", "business", "technology", "health", "environment", "education", "arts", "ethics"];
   let topic = "all";
-  /* The level row, independent of the topic row: all / easy (A1-B1) / b2 /
-     advanced (C1-C2) / saved. Saved is the learner's own shelf, answered by
-     savedList(); the bands are answered by levelOk() below. */
+  /* The level row, independent of the topic and source rows: all /
+     a1a2 (A1–A2, Wikijunior's declared band) / easier (A2–B1, Simple
+     English Wikipedia's declared band) / saved. Only declared bands
+     carry a badge or enter this filter. */
   let level = "all";
+  let src = "all";
   let query = "";
   let searchTimer = null;
   let searchFocusBack = false;
@@ -62,42 +64,30 @@
     prevHash = location.hash;
   });
 
-  const all = () => (Array.isArray(window.VS_ARTICLES) ? window.VS_ARTICLES : []);
-  const info = () => window.VS_ARTICLES_META || {};
+  const all = () => artState.articles;
   const find = (id) => all().find((a) => String(a.id) === String(id)) || null;
 
-  /* The Easier shelf (screen rebuild 7): pages a source wrote for people
-     learning English, plus anything the build rated A1-B1. The level badge
-     on each slip stays the build's estimate; the shelf is the door. */
+  /* Declared level bands (decision 8.2): a source either declares its
+     band or the piece carries none. The Easier door holds both bands. */
   const EASY_LEVELS = ["A1", "A2", "B1"];
   const isSimple = (a) => a && a.sourceKey === "simplewiki";
-  const isEasier = (a) => !!a && (isSimple(a) || EASY_LEVELS.includes(a.level));
+  const isEasier = (a) => !!a && (a.levelBand === "easier" || a.levelBand === "a1a2");
   const easierList = () => all().filter(isEasier);
-  const shelfOk = (key) => key === "saved" || key === "all" || !articlesReady()
-    || (key === "easy" ? easierList().length > 0 : all().some((a) => a.category === key));
 
-  /* The topic taxonomy has one source: tools/articles.py's FEEDS table,
-     stamped into VS_ARTICLES_META.categories at build time. An
-     older data file has no stamp, so fall back to ORDER with the labels
-     the pieces themselves carry. */
+  /* The topic taxonomy's one home is core/articles-fetch.js. */
   function taxonomy() {
-    const stamped = info().categories;
-    if (Array.isArray(stamped) && stamped.length) {
-      return stamped.filter((c) => c && c.key).map((c) => ({ key: c.key, label: c.label || c.key }));
-    }
-    return ORDER.map((key) => {
-      const one = all().find((a) => a.category === key);
-      return { key, label: one ? one.categoryName : key };
-    });
+    return (VS.articlesFetch && VS.articlesFetch.TAXONOMY) || [];
   }
   const topicOk = (key) => key === "all" || taxonomy().some((c) => c.key === key);
+  const srcOk = (key) => key === "all"
+    || (VS.articlesFetch && VS.articlesFetch.SOURCE_KEYS.includes(key));
 
   /* Does this piece sit on the level row's current choice? "saved" never
      reaches here — savedList() answers it. */
-  const levelOk = (a) => level === "easy" ? isEasier(a)
-    : level === "b2" ? a.level === "B2"
-    : level === "advanced" ? (a.level === "C1" || a.level === "C2")
+  const levelOk = (a) => level === "a1a2" ? a.levelBand === "a1a2"
+    : level === "easier" ? isEasier(a)
     : true;
+  const sourceOk = (a) => src === "all" || a.sourceKey === src;
 
   const searchTerms = () => query.toLowerCase().split(/\s+/).filter(Boolean);
   const haystack = (a) => [a.title, a.summary, a.author, a.source, a.categoryName]
@@ -109,23 +99,28 @@
     return terms.every((t) => hay.includes(t));
   };
 
-  const LEVELS = ["all", "easy", "b2", "advanced", "saved"];
-  /* One parse for the list and the reader: `?level=` + `?q=` are the new
-     doors, `?cat=easy|saved` from older links fold into the level row,
-     any other `?cat=` is a real topic. Unknown pieces fall back to all. */
+  const LEVELS = ["all", "a1a2", "easier", "saved"];
+  /* One parse for the list and the reader: `?level=` (declared bands),
+     `?src=`, `?cat=` and `?q=`. Older links fold in: `?cat=easy` and
+     `?level=easy` are the Easier band, `?cat=saved` is Saved, and the
+     retired b2/advanced bands (build-era estimates) fall back to all.
+     Unknown pieces fall back to all. */
   function parseShelf(queryString) {
     let p = new URLSearchParams();
     try { p = new URLSearchParams(String(queryString || "").replace(/^\?/, "")); }
     catch (e) { /* an unreadable query is the plain shelf */ }
     let lv = (p.get("level") || "").trim().toLowerCase();
     let tp = (p.get("cat") || "").trim().toLowerCase();
+    if (lv === "easy") lv = "easier";
     if (!LEVELS.includes(lv)) {
-      lv = tp === "easy" ? "easy" : tp === "saved" ? "saved" : "all";
+      lv = tp === "easy" ? "easier" : tp === "saved" ? "saved" : "all";
     }
     if (tp === "easy" || tp === "saved") tp = "all";
     if (!topicOk(tp)) tp = "all";
+    let sr = (p.get("src") || "").trim().toLowerCase();
+    if (!srcOk(sr)) sr = "all";
     const q = String(p.get("q") || "").trim().slice(0, 120);
-    return { topic: tp, level: lv, query: q };
+    return { topic: tp, level: lv, src: sr, query: q };
   }
 
   /* The address of the current shelf, shared by the list, the reader's
@@ -134,89 +129,87 @@
     const parts = [];
     if (level !== "all") parts.push("level=" + encodeURIComponent(level));
     if (topic !== "all") parts.push("cat=" + encodeURIComponent(topic));
+    if (src !== "all") parts.push("src=" + encodeURIComponent(src));
     if (query) parts.push("q=" + encodeURIComponent(query));
     return parts.length ? "?" + parts.join("&") : "";
   }
   const shelfHref = () => "#/articles" + shelfQueryString();
 
-  /* The article list loads after the first screen, like the frequency
-     list — it is no longer an eager <script>. It stays in the offline
-     precache, so a returning learner gets it from the cache. Online it is
-     refreshed whenever it is stale (below): the file is rebuilt daily
-     under one unversioned URL, and the service worker serves it network-
-     first, so a recheck is one small request, never a reinstall. */
-  let dataPromise = null;
-  let dataFailed = false;
+  /* Articles state: the shelf in hand and where it came from.
+     core/articles-fetch.js owns fetching and the on-device cache;
+     this view owns applying states and re-rendering when idle, so a
+     refresh landing mid-typing or mid-read never steals the moment. */
+  let artState = { articles: [], fetchedAt: 0, stale: false, sources: [], loaded: false, failedAll: false };
   let deferredRender = null;
-  let articlesLoadedAt = 0;
-  const ARTICLES_FRESH_MS = 15 * 60 * 1000;
-  const articlesReady = () => Array.isArray(window.VS_ARTICLES);
-
-  /* Reload the data file with a plain script element: VS.loadScript
-     resolves instantly once the global exists, so it cannot refetch.
-     The assignments run before onload fires; a failed reload leaves the
-     copy already in hand untouched (the script never executed). */
-  function reloadArticlesScript() {
-    return new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = "assets/data/articles.js";
-      s.onload = () => { s.remove(); resolve(true); };
-      s.onerror = () => { s.remove(); reject(new Error("articles reload failed")); };
-      document.head.appendChild(s);
+  const articlesReady = () => artState.loaded;
+  function applyState(state) {
+    if (!state) return;
+    artState = Object.assign({}, state, {
+      loaded: true,
+      failedAll: !state.articles.length && (state.sources || []).every((s) => !s.ok),
     });
+    if (VS.app && VS.app.bar) VS.app.bar();
   }
-
-  function ensureData() {
-    const ready = articlesReady();
-    const stale = ready && Date.now() - articlesLoadedAt > ARTICLES_FRESH_MS;
-    /* Fresh enough, or offline with a copy in hand: nothing to fetch.
-       Offline with no copy still goes through loadScript below, which
-       the service worker answers from its precache. */
-    if (ready && !(stale && navigator.onLine !== false)) return Promise.resolve(true);
-    if (dataFailed && !ready) return Promise.resolve(false);
-    if (!dataPromise) {
-      const firstLoad = !ready;
-      dataPromise = (firstLoad ? VS.loadScript("assets/data/articles.js", "VS_ARTICLES") : reloadArticlesScript())
-        .then(() => { dataPromise = null; articlesLoadedAt = Date.now(); return true; })
-        .catch(() => {
-          dataPromise = null;
-          if (firstLoad) dataFailed = true;
-          return articlesReady();
-        })
-        .then((ok) => {
-          // The rail's Articles row reads the shelf size: redraw the
-          // bars now it has landed, instead of at the next navigation.
-          if (ok && VS.app && VS.app.bar) VS.app.bar();
-          const here = VS.app && VS.app.current && VS.app.current();
-          const onReading = here === "articles" || here === "article";
-          const busy = (VS.app && VS.app.current && VS.app.current() === "word") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
-          if (!busy && (onReading || (ok && here === "library"))) VS.app.render();
-          else if (busy && (onReading || (ok && here === "library")) && !deferredRender) {
-            deferredRender = () => {
-              const nowHere = VS.app && VS.app.current && VS.app.current();
-              const nowBusy = (VS.app && VS.app.current && VS.app.current() === "word") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
-              if (!nowBusy && (nowHere === "articles" || nowHere === "article" || nowHere === "library")) {
-                document.removeEventListener("focusout", deferredRender);
-                deferredRender = null;
-                VS.app.render();
-              }
-            };
-            document.addEventListener("focusout", deferredRender);
-          }
-          return ok;
-        });
+  function rerenderWhenIdle() {
+    const here = VS.app && VS.app.current && VS.app.current();
+    const onReading = here === "articles" || here === "article";
+    if (!onReading && here !== "library") return;
+    const busy = (VS.app && VS.app.current && VS.app.current() === "word")
+      || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+    if (!busy) { VS.app.render(); return; }
+    if (!deferredRender) {
+      deferredRender = () => {
+        const nowHere = VS.app && VS.app.current && VS.app.current();
+        const nowBusy = (VS.app && VS.app.current && VS.app.current() === "word")
+          || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+        if (!nowBusy && (nowHere === "articles" || nowHere === "article" || nowHere === "library")) {
+          document.removeEventListener("focusout", deferredRender);
+          deferredRender = null;
+          VS.app.render();
+        }
+      };
+      document.addEventListener("focusout", deferredRender);
     }
-    return dataPromise;
+  }
+  function ensureData(opts) {
+    let pending;
+    try { pending = VS.articlesFetch.load(opts || {}); }
+    catch (e) { return Promise.resolve(false); }
+    return pending.then((state) => {
+      const firstLoad = !artState.loaded;
+      applyState(state);
+      if (state && state.fresh) {
+        state.fresh.then((fresh) => {
+          if (fresh && fresh.articles !== state.articles) {
+            applyState(fresh);
+            rerenderWhenIdle();
+          }
+        }).catch(() => {});
+      }
+      /* The first good state must paint even when it is the cached
+         shelf (stale): without this the view sits on its loading
+         line forever, because the fresh promise resolves to the
+         same articles and never looks changed. */
+      if (firstLoad || (state && !state.stale)) rerenderWhenIdle();
+      return true;
+    }).catch(() => false);
   }
   VS.loadArticles = ensureData;
   VS.actions = VS.actions || {};
-  VS.actions["article-retry"] = () => { dataFailed = false; VS.app.render(); };
+  VS.actions["article-retry"] = () => {
+    artState.loaded = false;
+    ensureData({ force: true }).then(() => VS.app.render());
+    VS.app.render();
+  };
   function dataLoading() {
     ensureData();
     return html`<div class="page articles-page view-enter"><p class="page" role="status">Loading articles…</p></div>`;
   }
   function dataFailedPage() {
-    return html`<div class="page articles-page view-enter"><div class="empty articles-empty"><h2>Articles couldn't load</h2><p>Articles need one connection to download. Check yours and try again.</p><button class="btn btn-primary" type="button" data-action="article-retry">Try again</button></div></div>`;
+    const off = !(VS.articlesFetch && VS.articlesFetch.online());
+    return html`<div class="page articles-page view-enter"><div class="empty articles-empty"><h2>${VS.t(off ? "Articles online is off" : "Articles couldn't load")}</h2><p>${VS.t(off
+      ? "Turn Articles online on in Settings to fetch fresh articles. Nothing has been downloaded yet on this device."
+      : "Articles need one connection to download. Check yours and try again.")}</p><button class="btn btn-primary" type="button" data-action="article-retry">Try again</button></div></div>`;
   }
 
   /* Reading settings live in the same place as every other preference, so
@@ -272,6 +265,7 @@
       const who = author(a);
       return html`<div class="reading-byline">From ${a.source || "Global Voices"}${who ? `, by ${who}` : ""}</div>`;
     }
+    if (!String(a.author || "").trim()) return html`<div class="reading-byline">From ${a.source}</div>`;
     const people = String(a.author || "").split(";").map((s) => s.trim()).filter(Boolean);
     const names = people.map((p) => p.split(",")[0].trim()).filter(Boolean);
     /* The top byline is a signpost. A long affiliation belongs in the
@@ -454,7 +448,7 @@
     try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
   }
   const listSig = () => {
-    try { return VS.sessions && VS.sessions.sigBrowse ? VS.sessions.sigBrowse("articles", { cat: topic, level, q: query }) : null; }
+    try { return VS.sessions && VS.sessions.sigBrowse ? VS.sessions.sigBrowse("articles", { cat: topic, level, q: query, src }) : null; }
     catch (e) { return null; }
   };
   function captureList() {
@@ -488,30 +482,48 @@
      says nothing on that level itself, or above B1, or with no level. */
   function fitNote(easierCount) {
     const mine = typeof VS.myLevel === "function" ? VS.myLevel() : "";
-    if (!easierCount || level === "easy" || !EASY_LEVELS.includes(mine)) return "";
+    if (!easierCount || level === "easier" || level === "a1a2" || !EASY_LEVELS.includes(mine)) return "";
     return html`
       <p class="articles-fit">${icon("info", "icon-sm")}<span>${VS.msg("Your level is {level}. Most articles here are harder;", { level: mine })}
-        <button class="articles-fit-link" type="button" data-action="article-level" data-value="easy">${VS.msg("start with {reads}", { reads: VS.uiCount(easierCount, "easier read") })}</button>.</span></p>`;
+        <button class="articles-fit-link" type="button" data-action="article-level" data-value="easier">${VS.msg("start with {reads}", { reads: VS.uiCount(easierCount, "easier read") })}</button>.</span></p>`;
   }
 
   /* One freshness line under the head, from the build stamp: the daily
      build is the refresh, so the date says when this copy arrived. */
   function freshLine() {
-    const fetched = String(info().fetched || "");
+    const at = artState.fetchedAt;
     const count = all().length;
-    if (!fetched || !count) return "";
+    if (!at || !count) return "";
+    const stamp = new Date(at).toISOString().slice(0, 10);
     const today = new Date().toISOString().slice(0, 10);
-    const line = fetched === today
+    const dateText = day(new Date(at).toISOString());
+    const line = stamp === today
       ? (VS.isAr() ? VS.msg("Updated today — {count} new articles", { count: VS.uiCount(count, "article") })
         : `Updated today — ${count} new ${count === 1 ? "article" : "articles"}`)
-      : (VS.isAr() ? VS.msg("Updated {date} — {count} articles", { date: day(fetched), count: VS.uiCount(count, "article") })
-        : `Updated ${day(fetched)} — ${count} ${count === 1 ? "article" : "articles"}`);
+      : (VS.isAr() ? VS.msg("Updated {date} — {count} articles", { date: dateText, count: VS.uiCount(count, "article") })
+        : `Updated ${dateText} — ${count} ${count === 1 ? "article" : "articles"}`);
     return html`<p class="articles-countline articles-fresh">${line}</p>`;
+  }
+
+  /* A quiet line when some sources could not refresh (or the learner
+     switched fetching off): what they see is the last good copy, and
+     Try again is right there. Announced politely, never a dead end. */
+  function failNote() {
+    if (!all().length) return "";
+    if (!VS.articlesFetch.online()) {
+      return html`<p class="articles-fresh-note">${icon("info", "icon-sm")}<span>${VS.t("Articles online is off. Showing the last copy fetched on this device.")}</span></p>`;
+    }
+    const failed = (artState.sources || []).filter((s) => !s.ok);
+    if (!failed.length) return "";
+    const names = failed.map((s) => VS.articlesFetch.SOURCE_NAMES[s.key] || s.key).join(", ");
+    return html`<p class="articles-fresh-note">${icon("info", "icon-sm")}<span>${VS.msg("Couldn't refresh {sources}. Showing the last copy.", { sources: names })}
+      <button class="articles-fit-link" type="button" data-action="article-retry">${VS.t("Try again")}</button></span></p>`;
   }
 
   /** Who wrote it, as a signpost: a person for The Conversation, the
       source itself for Simple English Wikipedia (written by volunteers). */
-  const signpost = (a) => isSimple(a) ? (a.source || "Simple English Wikipedia") : "By " + author(a);
+  const signpost = (a) => isSimple(a) ? (a.source || "Simple English Wikipedia")
+    : author(a) ? "By " + author(a) : (a.source || "");
   /** A wiki page has no publication day, only its last change. */
   const dated = (a) => isSimple(a) ? "Updated " + day(a.published) : day(a.published);
 
@@ -521,7 +533,7 @@
         <span class="article-byline">${signpost(a)}</span>
         ${isSimple(a) ? "" : html`<span class="article-meta-item">${a.source}</span>`}
         <span class="article-meta-item">${dated(a)}</span>
-        <span class="article-meta-item">${VS.msg("{count} min read", { count: VS.isAr() ? VS.uiCount(a.minutes, "minute") : a.minutes })}</span>
+        ${a.minutes ? html`<span class="article-meta-item">${VS.msg("{count} min read", { count: VS.isAr() ? VS.uiCount(a.minutes, "minute") : a.minutes })}</span>` : ""}
         ${a.level ? VS.ui.levelBadge({ level: a.level }) : ""}
       </p>`;
   }
@@ -554,21 +566,36 @@
   /* One line per source that is on the shelf: who wrote it, under which
      licence, and what the app changed. An older data file without a
      sources list still gets The Conversation's line. */
+  /* Per-source licence lines, built from the shelf actually in hand.
+     Keys match core/articles-fetch.js SOURCE_NAMES. */
+  const SOURCE_META = {
+    simplewiki: { name: "Simple English Wikipedia", url: "https://simple.wikipedia.org/",
+      license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/" },
+    wikinews: { name: "English Wikinews", url: "https://en.wikinews.org/",
+      license: "CC BY 2.5", licenseUrl: "https://creativecommons.org/licenses/by/2.5/" },
+    conversation: { name: "The Conversation", url: "https://theconversation.com/us",
+      license: "CC BY-ND 4.0", licenseUrl: "https://creativecommons.org/licenses/by-nd/4.0/" },
+    globalvoices: { name: "Global Voices", url: "https://globalvoices.org/",
+      license: "CC BY 3.0", licenseUrl: "https://creativecommons.org/licenses/by/3.0/" },
+    books: { name: "Wikibooks & Wikisource", url: "https://en.wikibooks.org/",
+      license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/" },
+  };
   function sourceLine() {
-    const m = info();
-    const sources = (Array.isArray(m.sources) && m.sources.length ? m.sources : [{
-      name: m.source || "The Conversation", url: m.sourceUrl || "https://theconversation.com/us",
-      license: m.license || "CC BY-ND 4.0", licenseUrl: m.licenseUrl || "https://creativecommons.org/licenses/by-nd/4.0/", count: 1,
-    }]).filter((x) => x && x.count);
-    const note = (x) => /wikipedia/i.test(x.name)
+    const counts = {};
+    all().forEach((a) => { counts[a.sourceKey] = (counts[a.sourceKey] || 0) + 1; });
+    const sources = VS.articlesFetch.SOURCE_KEYS
+      .filter((k) => counts[k] && SOURCE_META[k])
+      .map((k) => Object.assign({ key: k, count: counts[k] }, SOURCE_META[k]));
+    if (!sources.length) return "";
+    const note = (x) => x.key === "simplewiki"
       ? "Written in simple English by volunteers; pictures, tables and reference lists are left out."
-      : x.key === "globalvoices"
-        ? "Pictures, embeds and photo credits are left out; each article credits Global Voices at its head."
-        : /ND/.test(x.license || "")
-        ? "The words are not changed."
-        : /VOA|Voice of America/i.test(x.name || "")
-          ? "Written for learners by Voice of America; wire copy is left out."
-          : "Pictures and embeds are left out.";
+      : x.key === "wikinews"
+        ? "Written by citizen journalists; pictures are left out."
+        : x.key === "globalvoices"
+          ? "Pictures, embeds and photo credits are left out; each article credits Global Voices at its head."
+          : x.key === "books"
+            ? "Books open at their first chapters; pictures are left out."
+            : "The words are not changed.";
     return html`
       <div class="articles-source">
         ${icon("read", "icon-sm")}
@@ -582,11 +609,34 @@
       </div>`;
   }
 
+  /* Outward doors to CEFR-tagged practice at other sites. Their texts
+     stay theirs (closed licences); VOLISH links, never copies — the
+     same curated-outbound shape as Paths. One home for the list. */
+  const PRACTICE_DOORS = [
+    { label: "British Council · A1 reading", url: "https://learnenglish.britishcouncil.org/free-resources/reading/a1" },
+    { label: "British Council · A2 reading", url: "https://learnenglish.britishcouncil.org/free-resources/reading/a2" },
+    { label: "British Council · B1 reading", url: "https://learnenglish.britishcouncil.org/free-resources/reading/b1" },
+    { label: "British Council · B2 reading", url: "https://learnenglish.britishcouncil.org/free-resources/reading/b2" },
+    { label: "British Council · C1 reading", url: "https://learnenglish.britishcouncil.org/free-resources/reading/c1" },
+    { label: "Read in Levels — daily news at your level", url: "https://readinlevels.com/" },
+    { label: "Graded English — graded articles", url: "https://gradedenglish.com/" },
+    { label: "BBC Learning English", url: "https://www.bbc.com/learningenglish" },
+  ];
+  function practiceShelf() {
+    return html`
+      <section class="articles-practice" aria-labelledby="articlesPracticeTitle">
+        <h2 id="articlesPracticeTitle" class="articles-practice-title">Practice at your level</h2>
+        <ul class="articles-practice-list">
+          ${PRACTICE_DOORS.map((d) => html`<li><a class="articles-practice-link" href="${d.url}" target="_blank" rel="noopener">${icon("external", "icon-sm")}<span>${VS.t(d.label)}</span></a></li>`)}
+        </ul>
+      </section>`;
+  }
+
   function empty() {
     return html`
       <div class="empty articles-empty">
         <h2>Articles are empty</h2>
-        <p>Articles arrive with the site build. If you are offline, the last copy still works once it has been downloaded.</p>
+        <p>No articles could be fetched right now. Check your connection and try again — anything you saved stays on this device.</p>
         <a class="btn" href="#/library">${icon("home", "icon-sm")} Back to Library</a>
       </div>`;
   }
@@ -637,43 +687,51 @@
       topic = shelf.topic;
       level = shelf.level;
       query = shelf.query;
+      src = shelf.src;
       listPendingRestore = !!browseRecord(listSig());
       restoreScroll = returningFromArticle ? listScroll : 0;
       returningFromArticle = false;
     },
 
     render() {
-      if (!articlesReady()) return dataFailed ? dataFailedPage() : dataLoading();
-      if (!topicOk(topic)) topic = "all";
+      if (!articlesReady()) return dataLoading();
+      if (artState.failedAll) return dataFailedPage();
       const list = all();
       if (!list.length) return html`<div class="page articles-page view-enter">${empty()}</div>`;
 
       const counts = topics();
       const saved = savedList();
       const easier = easierList();
-      const hasB2 = list.some((a) => a.level === "B2");
-      const hasAdvanced = list.some((a) => a.level === "C1" || a.level === "C2");
+      const hasA1A2 = list.some((a) => a.levelBand === "a1a2");
+      const hasEasier = list.some((a) => a.levelBand === "easier");
       let pool = level === "saved" ? saved : list;
       if (level !== "saved") pool = pool.filter(levelOk);
-      /* Chip counts are scoped to the level row (and the search), not the
-         whole file: a topic with nothing at this level says 0 before it
-         is pressed, instead of promising its whole-file total. */
-      const scoped = query ? pool.filter(queryOk) : pool;
+      /* Topic counts scoped to level + source + search; source counts
+         scoped the other way (level + topic + search). A chip never
+         promises pieces the other rows have filtered out. */
+      const scoped = (query ? pool.filter(sourceOk).filter(queryOk) : pool.filter(sourceOk));
       const tally = {};
       scoped.forEach((a) => { tally[a.category] = (tally[a.category] || 0) + 1; });
       const filtered = topic === "all" ? scoped : scoped.filter((a) => a.category === topic);
+      let srcPool = level === "saved" ? saved : list;
+      if (level !== "saved") srcPool = srcPool.filter(levelOk);
+      if (topic !== "all") srcPool = srcPool.filter((a) => a.category === topic);
+      if (query) srcPool = srcPool.filter(queryOk);
+      const srcTally = {};
+      srcPool.forEach((a) => { srcTally[a.sourceKey] = (srcTally[a.sourceKey] || 0) + 1; });
+      const srcPresent = VS.articlesFetch.SOURCE_KEYS.filter((k) => srcTally[k] > 0 || k === src);
       const topicLabel = topic === "all" ? ""
         : (counts.find((c) => c.key === topic) || taxonomy().find((c) => c.key === topic) || { label: "" }).label;
       const kept = keptMap();
       const count = filtered.length;
       const head = level === "saved" ? "Saved"
-        : level === "easy" ? "Easier reads"
-        : level === "b2" ? "B2"
-        : level === "advanced" ? "Advanced"
+        : level === "easier" ? "Easier reads"
+        : level === "a1a2" ? "A1–A2 reads"
         : topicLabel;
       const countLine = VS.isAr()
         ? (level === "saved" ? VS.msg("{count} saved", { count: VS.uiCount(count, "article") })
-          : level === "easy" ? VS.msg("Easier reads — {count}", { count: VS.uiCount(count, "article") })
+          : level === "easier" ? VS.msg("Easier reads — {count}", { count: VS.uiCount(count, "article") })
+          : level === "a1a2" ? VS.msg("A1–A2 reads — {count}", { count: VS.uiCount(count, "article") })
           : head ? VS.msg("{head} — {count}", { head: VS.t(head), count: VS.uiCount(count, "article") })
           : VS.uiCount(count, "article"))
         : (head ? `${head} — ${count} ${count === 1 ? "article" : "articles"}`
@@ -715,6 +773,7 @@
           </header>
 
           ${freshLine()}
+          ${failNote()}
           ${fitNote(easier.length)}
 
           <label class="field articles-search-field">
@@ -727,11 +786,12 @@
           <div class="articles-filterbar">
             <div class="seg articles-levels" role="group" aria-label="${VS.t("Level")}">
               <button type="button" data-action="article-level" data-value="all" aria-pressed="${level === "all"}">All</button>
-              ${easier.length ? html`<button type="button" data-action="article-level" data-value="easy" aria-pressed="${level === "easy"}">
-                ${icon("book-open", "icon-sm")} ${VS.t("Easier A1–B1")}
+              ${hasA1A2 ? html`<button type="button" data-action="article-level" data-value="a1a2" aria-pressed="${level === "a1a2"}">
+                ${icon("book-open", "icon-sm")} ${VS.t("A1–A2")}
               </button>` : ""}
-              ${hasB2 ? html`<button type="button" data-action="article-level" data-value="b2" aria-pressed="${level === "b2"}">B2</button>` : ""}
-              ${hasAdvanced ? html`<button type="button" data-action="article-level" data-value="advanced" aria-pressed="${level === "advanced"}">${VS.t("Advanced C1–C2")}</button>` : ""}
+              ${hasEasier ? html`<button type="button" data-action="article-level" data-value="easier" aria-pressed="${level === "easier"}">
+                ${icon("book-open", "icon-sm")} ${VS.t("Easier A2–B1")}
+              </button>` : ""}
               <button type="button" data-action="article-level" data-value="saved" aria-pressed="${level === "saved"}">
                 ${icon("bookmark", "icon-sm")} ${VS.t("Saved")} (${saved.length})
               </button>
@@ -739,6 +799,10 @@
             <div class="chip-row articles-topics-row" role="group" aria-label="${VS.t("Topics")}">
               <button class="chip" type="button" data-action="article-topic" data-value="all" aria-pressed="${topic === "all"}">All articles <span class="chip-n">${scoped.length}</span></button>
               ${counts.map((c) => html`<button class="chip" type="button" data-action="article-topic" data-value="${c.key}" aria-pressed="${topic === c.key}">${VS.t(c.label)} <span class="chip-n">${tally[c.key] || 0}</span></button>`)}
+            </div>
+            <div class="chip-row articles-sources-row" role="group" aria-label="${VS.t("Sources")}">
+              <button class="chip" type="button" data-action="article-source" data-value="all" aria-pressed="${src === "all"}">All sources <span class="chip-n">${srcPool.length}</span></button>
+              ${srcPresent.map((k) => html`<button class="chip" type="button" data-action="article-source" data-value="${k}" aria-pressed="${src === k}">${VS.articlesFetch.SOURCE_NAMES[k]} <span class="chip-n">${srcTally[k] || 0}</span></button>`)}
             </div>
           </div>
 
@@ -748,6 +812,7 @@
             ${filtered.length ? filtered.map((a, i) => slip(a, kept[a.id] || 0, i === 0)) : emptyState}
           </div>
 
+          ${practiceShelf()}
           ${sourceLine()}
         </div>`;
     },
@@ -844,6 +909,7 @@
       const topicsRow = root.querySelector(".articles-topics-row");
       wireRow(topicsRow);
       wireRow(root.querySelector(".articles-levels"));
+      wireRow(root.querySelector(".articles-sources-row"));
       if (topicsRow) {
         const active = topicsRow.querySelector('[aria-pressed="true"]');
         if (active && topicsRow.scrollWidth > topicsRow.clientWidth + 1) {
@@ -899,7 +965,8 @@
          focus back on the pressed control (the re-render replaced it). */
       "article-level"(el) {
         level = el.dataset.value || "all";
-        if (level === "easy" && articlesReady() && !easierList().length) level = "all";
+        if (level === "a1a2" && articlesReady() && !all().some((a) => a.levelBand === "a1a2")) level = "all";
+        if (level === "easier" && articlesReady() && !easierList().length) level = "all";
         VS.replaceAddress(shelfHref());
         VS.app.render();
         window.scrollTo(0, 0);
@@ -919,10 +986,19 @@
       "article-reset"() {
         level = "all";
         topic = "all";
+        src = "all";
         VS.replaceAddress(shelfHref());
         VS.app.render();
         window.scrollTo(0, 0);
         const back = VS.$('[data-action="article-topic"][data-value="all"]');
+        if (back) back.focus({ preventScroll: true });
+      },
+      "article-source"(el) {
+        src = el.dataset.value || "all";
+        VS.replaceAddress(shelfHref());
+        VS.app.render();
+        window.scrollTo(0, 0);
+        const back = VS.$('[data-action="article-source"][data-value="' + src + '"]');
         if (back) back.focus({ preventScroll: true });
       },
       "article-clear-search"() {
@@ -1015,8 +1091,7 @@
   }
 
   function credit(a) {
-    const m = info();
-    const licenseUrl = a.licenseUrl || m.licenseUrl || "https://creativecommons.org/licenses/by-nd/4.0/";
+    const licenseUrl = a.licenseUrl || "https://creativecommons.org/licenses/by-nd/4.0/";
     if (isSimple(a)) {
       return html`
         <details class="reading-credit">
@@ -1030,7 +1105,7 @@
     return html`
       <details class="reading-credit">
         <summary>Source and licence</summary>
-        <p><b>${a.title}</b> by ${a.author} is republished from
+        <p><b>${a.title}</b>${a.author ? ` by ${a.author}` : ""} is republished from
           <a href="${a.url}" target="_blank" rel="noopener">${a.source}</a> under
           <a href="${licenseUrl}" target="_blank" rel="noopener">${a.license}</a>.
           Read the <a href="${a.url}" target="_blank" rel="noopener">original article</a> at ${a.source}.</p>
@@ -1095,12 +1170,13 @@
       topic = shelf.topic;
       level = shelf.level;
       query = shelf.query;
+      src = shelf.src;
       if (readerCapture) readerCapture.reset();
       readerPendingRestore = !!browseRecord(readerSig());
     },
 
     render(p) {
-      if (!articlesReady()) return dataFailed ? dataFailedPage() : dataLoading();
+      if (!articlesReady()) return dataLoading();
       const a = find(p.id);
       if (!a) {
         return html`
@@ -1118,7 +1194,8 @@
       const next = nextIn(a);
       const prefs = readPrefs();
       const shelfLabel = level === "saved" ? "Saved articles"
-        : level === "easy" ? "Easier reads"
+        : level === "easier" ? "Easier reads"
+        : level === "a1a2" ? "A1–A2 reads"
         : topic === "all" ? "Articles"
         : ((taxonomy().find((c) => c.key === topic) || {}).label || "Articles");
       return html`
@@ -1152,11 +1229,11 @@
               <div class="reading-head-actions">
                 ${saveButton(a, "reader")}
                 ${kept ? html`<span class="reading-kept-chip">${icon("wallet", "icon-sm")} ${VS.uiCount(kept, "word")} kept</span>` : ""}
-                <span class="reading-head-meta">${dated(a)} · ${VS.msg("{count} min read", { count: VS.isAr() ? VS.uiCount(a.minutes, "minute") : a.minutes })}</span>
+                <span class="reading-head-meta">${dated(a)}${a.minutes ? " · " + VS.msg("{count} min read", { count: VS.isAr() ? VS.uiCount(a.minutes, "minute") : a.minutes }) : ""}</span>
               </div>
             </header>
             <div class="reading-layout">
-              <div class="reading-body" lang="en" dir="ltr">${a.body.map((b, i) => paragraph(b, a, i === 0, a.body.slice(0, i).some((x) => x.t === "h2")))}</div>
+              <div class="reading-body" lang="en" dir="ltr">${Array.isArray(a.body) ? a.body.map((b, i) => paragraph(b, a, i === 0, a.body.slice(0, i).some((x) => x.t === "h2"))) : a._bodyGone ? html`<div class="empty"><h2>This article is no longer available here</h2><p>It may have been republished by a partner source we do not carry.</p></div>` : html`<p role="status">Loading article…</p>`}</div>
               ${margin(a)}
             </div>
           </article>
@@ -1196,6 +1273,19 @@
     mount(root, p) {
       const a = find(p.id);
       if (!a) return;
+      /* Bodies for the list-only sources arrive on open (single fetch,
+         then cached on this device); a partner piece the filter
+         refuses at body stage gets one honest line, not a blank. */
+      if (!Array.isArray(a.body) && !a._bodyGone) {
+        VS.articlesFetch.loadBody(a).then((full) => {
+          if (readerId !== String(p.id)) return;
+          if (full) Object.assign(a, full);
+          else a._bodyGone = true;
+          VS.app.render();
+        }).catch(() => {
+          if (readerId === String(p.id)) VS.app.render();
+        });
+      }
       readerId = String(p.id);
       const bar = root.querySelector(".reading-progress");
       const fill = bar ? bar.querySelector("i") : null;

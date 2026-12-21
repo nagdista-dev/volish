@@ -718,7 +718,7 @@
     const lastDoors = [lastHref("library", ""), lastHref("wallet", ""), lastHref("progress", ""),
       lastHref("articles", ""), lastHref("votube", ""), lastHref("courses", "")].join("|");
     const baseSig = [current.name, current.params.scope || "", due, totals.words, totals.streak || 0, modeNow,
-      (window.VS_ARTICLES || []).length, VS.navCount("learn"), searchValue, lastDoors].join("|");
+      ((VS.articlesFetch && VS.articlesFetch._count) || 0), VS.navCount("learn"), searchValue, lastDoors].join("|");
     const level = (VS.myLevel && VS.myLevel()) || "";
     const dialect = (VS.myDialect && VS.myDialect()) || null;
     const country = dialect ? dialect[0] : "";

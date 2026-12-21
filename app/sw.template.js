@@ -9,12 +9,9 @@
      this device has never opened.
    • Styles, scripts, icons: cache first (their URLs carry ?v=version,
      so a new build means new URLs and a fresh download).
-   • The articles data file is the one exception: network first like a
-     page, cache as fallback. It is rebuilt daily by the publish workflow
-     under one unversioned URL, so cache-first would strand an installed
-     copy on yesterday's reading list until the next service-worker
-     update happened to land; online it now always fetches today's file,
-     offline it serves the last fetched copy from this cache.
+   • Articles are fetched live by the app itself (core/articles-fetch.js)
+     and cached in their own Cache Storage cache; this worker only
+     caches the app shell.
    • Fonts and the PDF maker are part of the app (assets/fonts, assets/vendor):
      precached like everything else. The app talks to no other server.
    A new build changes CACHE, and the old cache is deleted on activate.
@@ -31,9 +28,14 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
+  /* The articles cache (core/articles-fetch.js, its own name) survives
+     deploys: it is learner-fetched content, and wiping it on every
+     build would cold-start the reading room each time. */
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys
+        .filter((k) => k !== CACHE && k !== "volish-articles-v1")
+        .map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -45,13 +47,6 @@ self.addEventListener("fetch", (event) => {
 
   if (url.origin !== location.origin) return;
 
-  /* The daily articles file: network first (see the header). The plain
-     fetch lets the HTTP cache revalidate by etag, so an unchanged file
-     costs a conditional request, not a full download. */
-  if (url.pathname.endsWith("assets/data/articles.js")) {
-    event.respondWith(networkFirst(req));
-    return;
-  }
   event.respondWith(req.mode === "navigate" ? networkFirst(req) : cacheFirst(req));
 });
 

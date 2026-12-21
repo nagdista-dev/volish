@@ -47,6 +47,36 @@
 .articles-levels button { display: inline-flex; align-items: center; gap: var(--gap-icon); }
 .articles-levels .icon { flex: none; }
 .articles-fresh { color: var(--ink-2); font-weight: 600; }
+/* A failed source (or fetching switched off) says so once, quietly,
+   with the retry in the same line — the fit-note shape. */
+.articles-fresh-note {
+  display: flex; align-items: flex-start; gap: var(--s-2);
+  margin: var(--s-3) 0 0; max-width: 60ch;
+  color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal);
+}
+.articles-fresh-note .icon { flex: none; width: var(--icon-sm); height: var(--icon-sm); margin-top: var(--s-05); color: var(--ink-2); }
+/* Outward CEFR practice doors: plain ruled links at the foot of the
+   index, opening the other sites in a new tab. */
+.articles-practice {
+  display: grid; gap: var(--s-2);
+  margin-top: var(--s-6); padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+}
+.articles-practice-title {
+  margin: 0; font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+}
+.articles-practice-list { display: grid; gap: var(--s-05); margin: 0; padding: 0; list-style: none; }
+.articles-practice-link {
+  display: flex; align-items: center; gap: var(--s-2);
+  min-height: var(--tap); padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-md);
+  color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; text-decoration: none;
+}
+.articles-practice-link .icon { flex: none; color: var(--ink-3); }
+@media (hover: hover) {
+  .articles-practice-link:hover { background: var(--surface-2); color: var(--ink); }
+}
 
 /* Level fit (rebuild 7): one quiet line, the same shape as the Paths
    note, with the Easier shelf as a link-styled button. */
@@ -604,7 +634,7 @@
 @media (max-width: 599px) {
   /* The chip row lives inside the filter bar here, so the phone bleed
      components.css gives it from the page edge would spill past the bar. */
-  .articles-topics-row { margin-inline: 0; padding-inline: var(--s-05); }
+  .articles-topics-row, .articles-sources-row { margin-inline: 0; padding-inline: var(--s-05); }
   .article-slip { padding: var(--s-4) 0; }
   .article-slip-deck { font-size: var(--text-sm); line-height: var(--lh-145); }
 

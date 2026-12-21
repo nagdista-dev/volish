@@ -17,7 +17,19 @@ So this script keeps The Conversation's words exactly as published. It only remo
 it cannot republish (photographs, which are separately licensed, and their
 captions), keeps the paragraph and heading structure, and stores the
 byline, date and canonical link next to the text. The reader shows that
-credit and links back to the original.
+credit and links back to the original. The US edition carries the deep
+shelf; the UK/AU/Africa/CA editions (same Atom feeds, same licence,
+globally numbered ids) top it up and add their unique sections. NZ
+section feeds are not used: all six return the same entries.
+
+For everyday reading across the web it also collects **Global Voices**
+(globalvoices.org), published under CC BY 3.0 (attribution at the head
+of the republished post, which the reader's byline carries). Only
+Global Voices' own stories are republished: anything the feed marks as
+a partner republication (partner texts Global Voices republishes under
+a content partnership) is left out, because the CC BY licence covers
+Global Voices' own work. Pictures, embeds and photo credits are left
+out, and the change is stated on every Global Voices page.
 
 For lower-level readers it also collects a short, hand-picked shelf from
 **Simple English Wikipedia** (written "for everyone, such as children and
@@ -47,6 +59,7 @@ publish workflow (a daily schedule) rather than in the browser.
 
 from __future__ import annotations
 
+import email.utils
 import json
 import re
 import sys
@@ -61,24 +74,41 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "app" / "data" / "articles.js"
 ATOM = "{http://www.w3.org/2005/Atom}"
 
-# section slug on theconversation.com/us → the label the app shows
-FEEDS = [
+# The one taxonomy: every topic key the app knows, in chip order, with
+# the label the app shows. The Conversation US sections are picked from
+# it (FEEDS); every other source reuses the same keys, and the build
+# stamps this table into the data file (meta.categories) so the app
+# never keeps a second copy. Keys are stable addresses: a saved ?cat=
+# link must keep meaning the same topic after the table grows.
+CATEGORIES = [
     ("world", "World"),
     ("politics", "Politics"),
     ("business", "Business"),
     ("technology", "Science & Tech"),
+    ("science", "Science"),
     ("health", "Health"),
     ("environment", "Environment"),
     ("education", "Education"),
     ("arts", "Culture"),
+    ("books", "Books & Ideas"),
     ("ethics", "Ethics"),
+    ("society", "Society"),
+    ("history", "History"),
+    ("sports", "Sports"),
 ]
+# section slug on theconversation.com/us → the label the app shows
+FEEDS = [(key, label) for key, label in CATEGORIES
+         if key in ("world", "politics", "business", "technology", "health",
+                    "environment", "education", "arts", "ethics")]
 # Simple English Wikipedia: a fixed, hand-picked shelf for A2–B1 readers.
-# Each title was checked live on simple.wikipedia.org on 2026-12-13 (all
-# 36 exist; "Exercise" and "Email" are redirects, so the canonical titles
-# are used). Chosen for everyday, culture-wide topics, at most about 16 KB
-# of wikitext each. The topic keys reuse the feeds' labels, so one Topics
-# index covers both sources.
+# The first 36 titles were checked live on 2026-12-13; the expansion was
+# checked the same way on 2026-12-21 (exists, and 120–1,800 usable words
+# after simple_blocks() — the bounds simple_article() enforces, so a
+# title that grows past the cap later drops out on its own: "Electricity"
+# did, reaching 1,999 usable words, and left the shelf). Canonical titles
+# are used where a name redirects ("William Shakespeare", "Swimming",
+# "Poetry"). Chosen for everyday, culture-wide topics. The topic keys
+# reuse the taxonomy, so one index covers every source.
 SIMPLE_WIKI = [
     ("Nile", "world"), ("Sahara", "world"), ("Petra", "world"),
     ("Great Pyramid of Giza", "world"), ("Ibn Battuta", "world"),
@@ -87,16 +117,30 @@ SIMPLE_WIKI = [
     ("Recycling", "environment"), ("Coral", "environment"),
     ("Honey bee", "environment"), ("Camel", "environment"),
     ("Date palm", "environment"), ("Earthquake", "environment"),
-    ("Volcano", "environment"),
+    ("Volcano", "environment"), ("Ocean", "environment"),
+    ("Forest", "environment"), ("Climate change", "environment"),
+    ("Photosynthesis", "science"), ("Moon", "science"),
+    ("Gravity", "science"), ("Whale", "science"), ("Penguin", "science"),
+    ("Elephant", "science"), ("Dog", "science"),
     ("Internet", "technology"), ("Mobile phone", "technology"),
     ("Robot", "technology"), ("Airplane", "technology"),
     ("Train", "technology"), ("Bicycle", "technology"),
-    ("E-mail", "technology"), ("Electricity", "technology"),
+    ("E-mail", "technology"), ("Television", "technology"),
     ("Physical exercise", "health"), ("Tooth", "health"),
-    ("Honey", "health"),
+    ("Honey", "health"), ("Physician", "health"), ("Hospital", "health"),
+    ("Medicine", "health"), ("Food", "health"), ("Fruit", "health"),
+    ("Vegetable", "health"),
     ("School", "education"), ("Library", "education"),
-    ("One Thousand and One Nights", "arts"), ("Association football", "arts"),
-    ("Tea", "arts"), ("Bread", "arts"),
+    ("One Thousand and One Nights", "arts"), ("Tea", "arts"),
+    ("Bread", "arts"),
+    ("Book", "books"), ("Novel", "books"), ("Poetry", "books"),
+    ("Author", "books"), ("William Shakespeare", "books"),
+    ("City", "society"), ("Village", "society"), ("Market", "society"),
+    ("Family", "society"), ("Wedding", "society"), ("Clothing", "society"),
+    ("Language", "society"),
+    ("Roman Empire", "history"), ("Printing press", "history"),
+    ("Association football", "sports"), ("Tennis", "sports"),
+    ("Running", "sports"), ("Swimming", "sports"),
     ("Money", "business"), ("Bank", "business"), ("Trade", "business"),
 ]
 SIMPLE_API = "https://simple.wikipedia.org/w/api.php"
@@ -116,7 +160,7 @@ MAX_WORDS = 1800       # a longer page is left out, never cut short
 ARABIC = re.compile("[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]")
 CONVERSATION_LICENSE_URL = "https://creativecommons.org/licenses/by-nd/4.0/"
 
-LABELS = dict(FEEDS)
+LABELS = dict(CATEGORIES)
 PER_TOPIC = 6          # newest six per topic: enough to choose from, small enough to cache
 TIMEOUT = 30
 USER_AGENT = (
@@ -251,7 +295,7 @@ def get(url: str) -> bytes:
         return response.read()
 
 
-def entry_article(entry: ET.Element, category: str, label: str) -> dict | None:
+def entry_article(entry: ET.Element, category: str, label: str, declared_level: str | None = None) -> dict | None:
     link = entry.find(f"{ATOM}link[@rel='alternate']")
     url = link.get("href", "") if link is not None else ""
     content = entry.findtext(f"{ATOM}content") or ""
@@ -287,22 +331,52 @@ def entry_article(entry: ET.Element, category: str, label: str) -> dict | None:
         "source": "The Conversation",
         "license": "CC BY-ND 4.0" if "Creative Commons" in rights else "All rights reserved",
         "licenseUrl": CONVERSATION_LICENSE_URL,
-        "level": reading_level(text),
+        # A source-declared level (a feed written for learners at a named
+        # band) outranks the Flesch estimate; the estimate is the fallback.
+        "level": declared_level or reading_level(text),
         "words": len(words),
         "minutes": max(1, round(len(words) / 200)),
         "body": body,
     }
 
 
-def fetch_topic(slug: str, label: str) -> list[dict]:
-    raw = get(f"https://theconversation.com/us/{slug}/articles.atom")
+def conv_feed_url(edition: str, slug: str) -> str:
+    return f"https://theconversation.com/{edition}/{slug}/articles.atom"
+
+
+# The edition plan (checked live 2026-12-21): the US edition carries the
+# deep shelf; UK/AU/Africa/CA top it up at the same licence, deduped on
+# the global numeric id. NZ's section feeds all return one identical
+# list, and /global/ only redirects to legacy topics — neither is used.
+CONV_EDITIONS = [
+    ("us", PER_TOPIC, ["world", "politics", "business", "technology", "health",
+                       "environment", "education", "arts", "ethics"]),
+    ("uk", 3, ["world", "politics", "business", "technology", "health",
+               "environment", "education", "arts"]),
+    ("au", 2, ["arts", "business", "education", "environment", "health",
+               "politics", "technology"]),
+    ("africa", 2, ["arts", "business", "education", "environment", "health",
+                   "politics", "technology"]),
+    ("ca", 2, ["arts", "business", "education", "environment", "health",
+               "politics", "technology"]),
+]
+# Sections only one edition publishes: (edition, feed slug, category, limit).
+CONV_EXTRA = [
+    ("au", "books", "books", 6),
+    ("africa", "climate", "environment", 4),
+    ("ca", "culture", "society", 4),
+]
+
+
+def fetch_topic(edition: str, slug: str, category: str, label: str, limit: int = PER_TOPIC) -> list[dict]:
+    raw = get(conv_feed_url(edition, slug))
     root = ET.fromstring(raw)
     out = []
-    for entry in root.findall(f"{ATOM}entry")[: PER_TOPIC * 2]:
-        article = entry_article(entry, slug, label)
+    for entry in root.findall(f"{ATOM}entry")[: limit * 2]:
+        article = entry_article(entry, category, label)
         if article:
             out.append(article)
-        if len(out) >= PER_TOPIC:
+        if len(out) >= limit:
             break
     return out
 
@@ -368,7 +442,7 @@ def first_sentence(blocks: list[dict[str, str]]) -> str:
     return ""
 
 
-def simple_article(page: dict, category: str, label: str) -> dict | None:
+def simple_article(page: dict, category: str, label: str, declared_level: str | None = None) -> dict | None:
     """One API page (formatversion=2) → one article, or None to skip it."""
     if not page or page.get("missing") or page.get("invalid"):
         return None
@@ -398,7 +472,7 @@ def simple_article(page: dict, category: str, label: str) -> dict | None:
         "license": SIMPLE_LICENSE,
         "licenseUrl": SIMPLE_LICENSE_URL,
         "changes": SIMPLE_CHANGES,
-        "level": reading_level(text),
+        "level": declared_level or reading_level(text),
         "words": len(words),
         "minutes": max(1, round(len(words) / 200)),
         "body": body,
@@ -433,6 +507,163 @@ def fetch_simple() -> tuple[list[dict], list[str]]:
     return out, failed
 
 
+# ── Global Voices ───────────────────────────────────────────────────
+# Topic feeds carry the full story in content:encoded under CC BY 3.0.
+# Only Global Voices' own stories are republished: partner texts it
+# republishes under a content partnership are excluded by phrase (their
+# onward licence is not stated), as are image-credit lines. The byline
+# placement the licence asks for (author + original at the top) is the
+# reader's job; GV_CHANGES states the rest.
+RSS_CONTENT = "{http://purl.org/rss/1.0/modules/content/}"
+RSS_DC = "{http://purl.org/dc/elements/1.1/}"
+GV_NAME = "Global Voices"
+GV_HOME = "https://globalvoices.org/"
+GV_LICENSE = "CC BY 3.0"
+GV_LICENSE_URL = "https://creativecommons.org/licenses/by/3.0/"
+GV_CHANGES = "Pictures, embeds and photo credits are left out."
+# (topic slug, category key, fragment the channel title must contain —
+# proof the slug still means this topic before anything is taken from it)
+GV_FEEDS = [
+    ("environment", "environment", "environment"),
+    ("arts-culture", "arts", "arts"),
+    ("health", "health", "health"),
+    ("technology", "technology", "technolog"),
+    ("science", "science", "science"),
+    ("politics", "politics", "politic"),
+    ("human-rights", "society", "human rights"),
+    ("education", "education", "education"),
+]
+GV_PER_FEED = 4
+GV_MIN_WORDS = 250
+GV_PARTNER = re.compile(
+    r"content partnership|republished by global voices|edited and republished|"
+    r"originally written by|originally published by|this article was published on", re.I)
+GV_CREDIT = re.compile(
+    r"used with permission|^image (courtesy|via|by)\b|^photo (by|via|courtesy)\b|"
+    r"^written by [^.!?]{1,60}\.?$", re.I)
+
+
+def _rss_date(value: str) -> str:
+    try:
+        return email.utils.parsedate_to_datetime(value).isoformat()
+    except Exception:  # noqa: BLE001 — an odd date sorts last, never crashes
+        return ""
+
+
+def gv_article(item: dict, category: str, label: str) -> dict | None:
+    """One RSS item dict → one article, or None (partner text, wrong size…)."""
+    title = clean(item.get("title") or "")
+    url = (item.get("link") or "").strip()
+    html_text = item.get("html") or ""
+    if not title or not url.startswith(GV_HOME) or not html_text:
+        return None
+    body = [b for b in blocks_from(html_text)
+            if not ARABIC.search(b["text"])
+            and not (len(b["text"]) <= 220 and GV_CREDIT.search(b["text"]))]
+    text = plain(body)
+    if GV_PARTNER.search(text):
+        return None
+    words = re.findall(r"[A-Za-z][A-Za-z'’-]*", text)
+    if len(words) < GV_MIN_WORDS or len(words) > MAX_WORDS:
+        return None
+    m = re.search(r"[?&]p=(\d+)", item.get("guid") or "") or re.search(r"/(\d+)\/?$", url)
+    slug = re.sub(r"[^a-z0-9]+", "-", url.rstrip("/").rsplit("/", 1)[-1].lower()).strip("-")
+    return {
+        "id": f"gv-{m.group(1) if m else slug}",
+        "title": title,
+        "summary": clean(item.get("description") or "")[:420] or first_sentence(body),
+        "category": category,
+        "categoryName": label,
+        "author": clean(item.get("creator") or ""),
+        "published": item.get("published") or "",
+        "url": url,
+        "source": GV_NAME,
+        "sourceKey": "globalvoices",
+        "license": GV_LICENSE,
+        "licenseUrl": GV_LICENSE_URL,
+        "changes": GV_CHANGES,
+        "level": reading_level(text),
+        "words": len(words),
+        "minutes": max(1, round(len(words) / 200)),
+        "body": body,
+    }
+
+
+def gv_feed(raw: bytes, category: str, label: str, limit: int = GV_PER_FEED) -> tuple[str, list[dict]]:
+    """One topic feed → (channel title, articles). Title checked by the caller."""
+    root = ET.fromstring(raw)
+    channel = clean(root.findtext("./channel/title") or "")
+    out: list[dict] = []
+    for el in root.findall("./channel/item"):
+        article = gv_article({
+            "title": el.findtext("title") or "",
+            "link": el.findtext("link") or "",
+            "guid": el.findtext("guid") or "",
+            "creator": el.findtext(f"{RSS_DC}creator") or "",
+            "description": el.findtext("description") or "",
+            "published": _rss_date(el.findtext("pubDate") or ""),
+            "html": el.findtext(f"{RSS_CONTENT}encoded") or "",
+        }, category, label)
+        if article:
+            out.append(article)
+        if len(out) >= limit:
+            break
+    return channel, out
+
+
+def fetch_gv() -> tuple[list[dict], list[str]]:
+    out: list[dict] = []
+    failed: list[str] = []
+    for slug, category, fragment in GV_FEEDS:
+        url = f"https://globalvoices.org/-/topic/{slug}/feed/"
+        try:
+            channel, articles = gv_feed(get(url), category, LABELS[category])
+        except Exception as error:  # noqa: BLE001 — one dead feed must not stop the rest
+            failed.append(f"{GV_NAME} / {slug}: {error}")
+            continue
+        if fragment not in channel.lower():
+            failed.append(f"{GV_NAME} / {slug}: unexpected channel {channel!r}")
+            continue
+        out.extend(articles)
+    return out, failed
+
+
+def _canon_url(url: str) -> str:
+    return (url or "").strip().lower().split("#")[0].split("?")[0].rstrip("/")
+
+
+def _norm_title(title: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", (title or "").lower()).strip()
+
+
+def dedupe(items: list[dict]) -> list[dict]:
+    """One copy of each piece, by id, canonical URL, then normalised title.
+
+    The id layer catches the same Conversation piece arriving from two
+    editions; the URL layer catches a feed that lists one page twice;
+    the title layer catches a cross-source republication of the same
+    piece under a different id. First copy wins (feeds are newest-first).
+    """
+    seen_id: set[str] = set()
+    seen_url: set[str] = set()
+    seen_title: set[str] = set()
+    out: list[dict] = []
+    for article in items:
+        aid = str(article.get("id") or "")
+        url = _canon_url(article.get("url") or "")
+        title = _norm_title(article.get("title") or "")
+        if (aid and aid in seen_id) or (url and url in seen_url) or (title and title in seen_title):
+            continue
+        if aid:
+            seen_id.add(aid)
+        if url:
+            seen_url.add(url)
+        if title:
+            seen_title.add(title)
+        out.append(article)
+    return out
+
+
 def previous(source: str) -> list[dict]:
     """The articles of one source from the file already on disk."""
     try:
@@ -445,29 +676,31 @@ def previous(source: str) -> list[dict]:
 
 def main(argv: list[str]) -> int:
     dry = "--dry" in argv
-    articles: list[dict] = []
-    seen: set[str] = set()
+    fetched: list[dict] = []
     failed: list[str] = []
-    conversation = 0
 
-    for slug, label in FEEDS:
-        try:
-            found = fetch_topic(slug, label)
-        except Exception as error:  # noqa: BLE001 — one dead feed must not stop the rest
-            failed.append(f"{slug}: {error}")
-            continue
-        fresh = 0
-        for article in found:
-            if article["id"] in seen:
+    for edition, limit, sections in CONV_EDITIONS:
+        got = 0
+        for slug in sections:
+            try:
+                found = fetch_topic(edition, slug, slug, LABELS[slug], limit)
+            except Exception as error:  # noqa: BLE001 — one dead feed must not stop the rest
+                failed.append(f"{edition}/{slug}: {error}")
                 continue
-            seen.add(article["id"])
-            articles.append(article)
-            fresh += 1
-        conversation += fresh
-        print(f"  {label:<15} {fresh} article(s)")
-    if not conversation:
+            fetched.extend(found)
+            got += len(found)
+        print(f"  The Conversation {edition:<8} {got} article(s)")
+    for edition, slug, category, limit in CONV_EXTRA:
+        try:
+            found = fetch_topic(edition, slug, category, LABELS[category], limit)
+        except Exception as error:  # noqa: BLE001 — one dead feed must not stop the rest
+            failed.append(f"{edition}/{slug}: {error}")
+            continue
+        fetched.extend(found)
+        print(f"  The Conversation {edition:<8} {len(found)} article(s) ({slug})")
+    if not fetched:
         kept = previous("The Conversation")
-        articles.extend(kept)
+        fetched.extend(kept)
         print(f"  The Conversation: nothing fetched, kept {len(kept)} from the last file")
 
     simple, simple_failed = fetch_simple()
@@ -477,7 +710,18 @@ def main(argv: list[str]) -> int:
         print(f"  {SIMPLE_NAME}: nothing fetched, kept {len(simple)} from the last file")
     else:
         print(f"  {SIMPLE_NAME:<15} {len(simple)} article(s)")
-    articles.extend(a for a in simple if a["id"] not in seen)
+    fetched.extend(simple)
+
+    gv, gv_failed = fetch_gv()
+    failed.extend(gv_failed)
+    if not gv:
+        gv = previous(GV_NAME)
+        print(f"  {GV_NAME}: nothing fetched, kept {len(gv)} from the last file")
+    else:
+        print(f"  {GV_NAME:<15} {len(gv)} article(s)")
+    fetched.extend(gv)
+
+    articles = dedupe(fetched)
 
     if not articles:
         print("No articles fetched; keeping the file already on disk.")
@@ -493,23 +737,28 @@ def main(argv: list[str]) -> int:
         "licenseUrl": "https://creativecommons.org/licenses/by-nd/4.0/",
         "fetched": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "count": len(articles),
+        "categories": [{"key": key, "label": label} for key, label in CATEGORIES],
         "sources": [
-            {"name": "The Conversation", "url": "https://theconversation.com/us",
+            {"key": "conversation", "name": "The Conversation", "url": "https://theconversation.com/us",
              "license": "CC BY-ND 4.0", "licenseUrl": CONVERSATION_LICENSE_URL,
              "count": sum(1 for a in articles if a.get("source") == "The Conversation")},
-            {"name": SIMPLE_NAME, "url": SIMPLE_HOME,
+            {"key": "simplewiki", "name": SIMPLE_NAME, "url": SIMPLE_HOME,
              "license": SIMPLE_LICENSE, "licenseUrl": SIMPLE_LICENSE_URL,
              "count": sum(1 for a in articles if a.get("source") == SIMPLE_NAME)},
+            {"key": "globalvoices", "name": GV_NAME, "url": GV_HOME,
+             "license": GV_LICENSE, "licenseUrl": GV_LICENSE_URL,
+             "count": sum(1 for a in articles if a.get("source") == GV_NAME)},
         ],
     }
     payload = json.dumps(articles, ensure_ascii=False, separators=(",", ":"))
     payload = payload.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
     page = (
         "/* app/data/articles.js — generated by tools/articles.py. Do not edit.\n"
-        "   Real articles from The Conversation (CC BY-ND 4.0, text unchanged) and\n"
-        "   Simple English Wikipedia (CC BY-SA 4.0, changes stated per article),\n"
-        "   each with its credit and a link to the original. Photographs are not\n"
-        "   included. */\n"
+        "   Real articles from The Conversation (CC BY-ND 4.0, text unchanged),\n"
+        "   Simple English Wikipedia (CC BY-SA 4.0, changes stated per article)\n"
+        "   and Global Voices (CC BY 3.0, own stories only, credited at the\n"
+        "   head), each with its credit and a link to the original.\n"
+        "   Photographs are not included. */\n"
         "window.VS_ARTICLES_META = " + json.dumps(meta, ensure_ascii=False) + ";\n"
         "window.VS_ARTICLES = " + payload + ";\n"
     )

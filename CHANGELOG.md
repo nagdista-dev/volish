@@ -107,6 +107,14 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- Small print, finished: the "Ask the AI" step's description is
+  translated at last (it was missing from the catalogue), the Add
+  words foot links are gone, the words/paste/text boxes start from
+  the same side as the page language instead of the left in Arabic,
+  dialect names read in the interface language everywhere (العربية
+  المصرية in Arabic, Egyptian Arabic in English), the empty-library
+  card takes the full page width, and its starter-words button is
+  translated. Ask-here's hover no longer washes its white copy out.
 - Wallet in Arabic now fits like it does in English: the three row
   doors stay on one line instead of the trash dropping underneath
   (the Arabic labels are wider), the word, its definition and the

@@ -400,7 +400,7 @@
               <p>Add your first word, or let VOLISH fill your library with five complete cards for your level.</p>
               <div class="row empty-actions">
                 <a class="btn btn-primary" href="#/add">${icon("plus")} Add a word</a>
-                <button class="btn" type="button" data-action="seed-starters">${icon("sparkles")} Get 5 starter words</button>
+                <button class="btn" type="button" data-action="seed-starters">${icon("sparkles")} ${VS.t("Get 5 starter words")}</button>
               </div>
               <p class="hint">Starter cards are real words — edit or delete them like any other.</p>
             </section>

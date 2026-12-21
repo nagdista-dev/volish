@@ -735,10 +735,6 @@
             ${chapterHead()}
             ${chapterBody()}
             ${recent()}
-            <footer class="add-foot">
-              <a class="add-foot-link" href="#/backup">${icon("folder", "icon-sm")} ${VS.t("Import a spreadsheet")}</a>
-              <p class="add-privacy">${icon("lock", "icon-sm")} ${VS.t("Only the English word is looked up online.")}</p>
-            </footer>
           </div>
         </div>`;
     },

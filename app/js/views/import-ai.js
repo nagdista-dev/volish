@@ -348,7 +348,7 @@
     return html`
       <label class="form-field">
         <span>English words <span class="hint">one per line, or separated by commas</span></span>
-        <textarea id="aiWords" rows="3" dir="ltr" data-ai-words spellcheck="false" autocapitalize="off"
+        <textarea id="aiWords" rows="3" dir="${VS.isAr() ? "rtl" : "ltr"}" data-ai-words spellcheck="false" autocapitalize="off"
           placeholder="resilient, deadline, take off">${st.ai.words}</textarea></label>`;
   }
   const AI_ONE = {
@@ -377,9 +377,9 @@
         ${n === 1 ? "" : html`<p class="ai-panel-desc">${VS.t(aiStepDesc(n))}</p>`}
       </div>`;
   }
-  /** The one way back: a quiet text button under the primary action. */
+  /** The one way back: a framed tonal button beside the primary. */
   const aiBack = (n, label) => html`
-    <button class="link-btn ai-back" type="button" data-action="ai-step" data-step="${n}">${VS.t(label)}</button>`;
+    <button class="btn btn-tonal ai-back" type="button" data-action="ai-step" data-step="${n}">${VS.t(label)}</button>`;
   function aiStepBody(n, ready) {
     if (n === 1) {
       const why = !VS.profileSet() ? "Choose your level and Arabic first"
@@ -416,12 +416,12 @@
     if (n === 3) return html`
       <div class="ai-paste">
         <div class="ai-thinking" aria-hidden="true"><i></i></div>
-        <textarea class="ai-fill-input" rows="4" dir="auto" data-ai-add aria-label="The AI's answer"
+        <textarea class="ai-fill-input" rows="4" dir="${VS.isAr() ? "rtl" : "ltr"}" data-ai-add aria-label="The AI's answer"
           placeholder="word: …&#10;arabic: …&#10;definition: …">${st.ai.answer}</textarea>
         <p class="ai-fill-status" aria-live="polite" hidden></p>
       </div>
       <div class="ai-next-row">
-        <button class="link-btn ai-stop" type="button" data-action="ai-open" data-to="here">${VS.t("Stop")}</button>
+        <button class="btn btn-tonal ai-stop" type="button" data-action="ai-open" data-to="here">${VS.t("Stop")}</button>
         <button class="btn btn-primary" type="button" data-action="ai-next" data-next="4">
           <span>Check the words</span>${icon("arrow-right", "icon-sm")}
         </button>

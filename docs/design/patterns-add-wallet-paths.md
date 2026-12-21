@@ -6,7 +6,8 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 
 - Three quiet doors on one page: Write, From text, With AI. The app's
   segmented control swaps one open chapter; a CSV/TSV is not a door here —
-  list import lives in Backup & export, linked from this page's foot.
+  list import lives in Backup & export. The page carries no foot links:
+  the doors, the chapter and the Just-added strip are the whole page.
 - One wide column on the shared page measure (`--content-max`, the
   Library page's own width) at every width — the head and the chapter
   share the page frame's edges. There is no words rail: the

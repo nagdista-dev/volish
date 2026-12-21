@@ -36,6 +36,9 @@
 }
 @media (hover: hover) {
   .ai-provider:hover:not(:disabled) { border-color: color-mix(in srgb, var(--provider, var(--brand)) 42%, var(--line)); background: color-mix(in srgb, var(--provider-soft, var(--brand-soft)) 55%, var(--surface)); }
+  /* Ask-here is the solid tile: its white copy must never sit on the
+     pale wash above — it deepens instead, like every primary button. */
+  .ai-provider.is-here:hover:not(:disabled) { border-color: var(--brand-fill-hover); background: var(--brand-fill-hover); }
 }
 .ai-provider-ico {
   display: grid; place-items: center; flex: none; width: var(--box-36); height: var(--box-36);

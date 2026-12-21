@@ -822,8 +822,6 @@
 /* Kept here because Home and the Library share one recovery door for a
    library with nothing in it. */
 .empty-home {
-  max-width: var(--narrow-max);
-  margin: 0 auto;
   padding: clamp(28px, 5vw, 44px) var(--s-5);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
@@ -846,6 +844,9 @@
   font-family: var(--font-body); font-weight: 600;
   font-size: var(--text-xl); line-height: var(--lh-tight); letter-spacing: var(--track-head);
 }
+.empty-home p { max-width: 62ch; }
+/* The card takes the page's full width like every other screen; only
+   its reading lines keep a measure, centred under the heading. */
 .empty-home .empty-actions { margin-top: var(--s-4); justify-content: center; }
 .empty-home .empty-actions .btn { margin-top: 0; }
 .empty-home .hint { margin-top: var(--s-3); }

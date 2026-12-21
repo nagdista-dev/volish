@@ -13,7 +13,7 @@ links to those owners instead of restating them.
 | The app chrome (buttons, headings, help, onboarding, splash, celebrations) | The learner's interface language: Modern Standard Arabic pre-selected at first run for a new learner, English if they tap it there, both changeable in Settings (`settings.lang`; existing learners stay English until they switch). Chrome copy is authored in pinned English literals and presented through the catalogue when Arabic is on — learning content never follows this switch |
 | App-supplied Arabic meaning | Exactly three places: the Library word card's "In Arabic" field, the lookup page when the learner opens it (Arabic primary, English definition secondary; short Arabic help line there only when a lookup fails or no gloss exists), and the card image exported from a word (the learner's Arabic meaning; the rest of the image is English) — D-019, enforced by `tools/check.py`. Interface-language Arabic is chrome only, never a fourth meaning home |
 | The learner's own Arabic (typed words, notes, sentences) | Shown as they wrote it |
-| Reading the learner's chosen dialect | English names only in the UI; the dialect anchors AI prompts for the stored Arabic meaning ([architecture/routes-and-first-run.md](architecture/routes-and-first-run.md) → First run) |
+| Reading the learner's chosen dialect | Dialect display names follow the interface language (Arabic names in the Arabic UI, English names in the English UI; founder ruling 2026-12-21 — the name is chrome, never the stored meaning's wording); the dialect anchors AI prompts for the stored Arabic meaning ([architecture/routes-and-first-run.md](architecture/routes-and-first-run.md) → First run) |
 | Marketing pages (`about.html`, `/ar/` and `/en/` guides) | Arabic by design (clear, warm MSA for all Arab countries; English terms in Latin script); `about.html` is currently Egyptian — whether to unify it is still open ([DOCS-AUDIT.md](DOCS-AUDIT.md) decision 9) |
 | TikTok photo-post slides + captions (marketing) | Egyptian Arabic gloss on designed marketing slides is allowed as a marketing layer (never claimed as in-app display); every slide carries the footer disclaimer `الشرح بالعربي للبوست ده بس. جوه ڤوليش التعريف والمثال بالإنجليزي.`; captions are Egyptian Arabic + `volish.nagdista.com` as plain text until a clickable bio link is verified live (2026-12-14: personal account, no link field). D-019 app rule unchanged |
 
@@ -111,8 +111,8 @@ sent to external chats, pasted card data, stored source phrases
 (`From the meaning of…` in `views/wallet.js` sourceLead, kept as
 data), the jsPDF print stamps (Latin-only canvas text), the static
 no-JS summary in `app/page.html`, and physical keycap glyphs
-(H/P/E, Enter). Dialect search still matches English names
-(behavior unchanged; display names localized).
+(H/P/E, Enter). Dialect search matches both the English and Arabic
+display names in either interface language.
 
 ## Claims (marketing and in-app)
 

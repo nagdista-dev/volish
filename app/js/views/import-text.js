@@ -220,7 +220,7 @@
           <div class="text-source-body">
             <label class="form-field">
               <span class="sr-only">English text</span>
-              <textarea dir="ltr" id="collectText" rows="${c.text ? 2 : 5}" spellcheck="false" lang="en" placeholder="${VS.t("An article, subtitles, an email…")}">${c.text}</textarea>
+              <textarea dir="${VS.isAr() ? "rtl" : "ltr"}" id="collectText" rows="${c.text ? 2 : 5}" spellcheck="false" lang="en" placeholder="${VS.t("An article, subtitles, an email…")}">${c.text}</textarea>
             </label>
           </div>
         </details>

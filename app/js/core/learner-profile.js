@@ -56,8 +56,10 @@
   };
   /* English country, ISO stamp and region for every dialect pick, plus an
      honest sublabel where the app can say something true about how that
-     Arabic is written. Display copy only: names and notes are English, and
-     the Arabic labels in VS.DIALECTS stay prompt-internal. */
+     Arabic is written. Display copy only: country names and notes are
+     English keys (catalogue-translated where they have entries), dialect
+     display names are catalogue keys served in the interface language,
+     and the Arabic labels in VS.DIALECTS stay prompt-internal. */
   VS.DIALECT_META = {
     msa: { country: "Clear Arabic", iso: "AR", region: null, note: "Neutral and understood in every country" },
     eg: { country: "Egypt", iso: "EG", region: "Nile Valley", note: "" },
@@ -96,8 +98,9 @@
      display name, with a plain name where the AI-name derivation reads like
      a sentence ("the Arabic used in Somalia" is shown as "Somali Arabic").
      Adding a dialect = one VS.DIALECTS row + one VS.DIALECT_META entry (+ a
-     row here only when the derived name is not already the display name) +
-     one <symbol> in app/flags.svg. Adding a level = one VS.LEVELS row + its
+     row here only when the derived name is not already the display name +
+     its ui-ar.json entry) + one <symbol> in app/flags.svg. Adding a
+     level = one VS.LEVELS row + its
      LEVEL_PROFILE caps below (and five starter cards in app/data/starters.js). */
   const DIALECT_DISPLAY = {
     msa: "Modern Standard Arabic",
@@ -106,9 +109,15 @@
     km: "Comorian Arabic",
     mr: "Mauritanian Arabic",
   };
+  /* Display names are catalogue keys: the English name above is the
+     key, and the Arabic interface serves its Arabic name from
+     ui-ar.json (العربية المصرية for eg) — one derivation for the chip,
+     the picker and Settings alike, so a dialect can never read in
+     English inside an Arabic sentence again. The derivation itself
+     stays untouched; only the serving changes. */
   const dialectDisplayName = (id) => {
-    if (DIALECT_DISPLAY[id]) return DIALECT_DISPLAY[id];
-    return dialectNameEn(VS.DIALECTS.find((d) => d[0] === id) || null);
+    const en = DIALECT_DISPLAY[id] || dialectNameEn(VS.DIALECTS.find((d) => d[0] === id) || null);
+    return en ? VS.t(en) : en;
   };
   VS.dialectDisplayName = dialectDisplayName;
   VS.profileSet = () => !!(VS.myLevel() && VS.myDialect());
@@ -153,8 +162,13 @@
     "ps", "sd", "ly", "tn", "dz", "ma", "mr", "so", "dj", "km", "msa",
   ];
   let _countries = null;
+  let _countriesAr = null;
   VS.countries = () => {
-    if (_countries) return _countries;
+    /* Display names follow the interface language now, so the cached
+       list is keyed by it — a language switch rebuilds it. */
+    const arNow = !!(VS.isAr && VS.isAr());
+    if (_countries && _countriesAr === arNow) return _countries;
+    _countriesAr = arNow;
     const metaOf = (value) => (VS.DIALECT_META || {})[value] || {};
     const list = COUNTRY_ORDER
       .map((value) => {
@@ -302,7 +316,7 @@
       ${VS.profileSet()
         ? html`<span class="me-chip-level" aria-hidden="true">${VS.myLevel()}</span>${VS.raw(VS.flagChip(d[0], "me-chip-flag"))}<span class="me-chip-text">${VS.raw(VS.msg("Written for {level} · {dialect}", {
           level: "<b>" + VS.escape(VS.t(LEVEL_NAMES[VS.myLevel()] || VS.myLevel())) + "</b>",
-          dialect: '<bdi dir="ltr">' + VS.escape(dialectDisplayName(d[0])) + "</bdi>",
+          dialect: '<bdi' + (VS.isAr && VS.isAr() ? "" : ' dir="ltr"') + '>' + VS.escape(dialectDisplayName(d[0])) + "</bdi>",
         }))}</span><span class="me-chip-edit">Change</span>`
         : html`${icon("target", "icon-sm")}<span class="me-chip-text">Choose your level and Arabic first</span><span class="me-chip-edit">Choose</span>`}
     </button>`;
@@ -313,8 +327,9 @@
      written to the settings until Save succeeds, so closing the sheet
      (Esc, backdrop, swipe-down, or the close button) discards silently —
      except on the very first run, when the two choices must be made
-     before anything else. All copy here is English; the Arabic labels
-     in VS.DIALECTS above stay prompt-internal and are never shown. */
+     before anything else. All copy here is English (catalogue-served);
+     the Arabic labels in VS.DIALECTS stay prompt-internal — what the
+     picker shows is the interface-language display name above. */
   let savedProfile = { level: "", dialect: "" };
   let draftProfile = { level: VS.DEFAULT_LEVEL, dialect: VS.DEFAULT_DIALECT };
   let filterRegion = "All";
@@ -448,9 +463,12 @@
   };
 
   /* Search haystack for one pick: its display name, country, region, ISO,
-     id, note and the Latin part of its AI name, all lowercased. The Arabic
-     gloss of the AI name is stripped (non-Latin runs become spaces), so
-     nothing Arabic from the prompt data can be matched or shown here. */
+     id, note and the Latin part of its AI name, all lowercased. In the
+     Arabic interface the display name is the Arabic one, so Arabic
+     queries match it while the Latin AI name keeps the English name
+     searchable either way. The Arabic gloss inside the AI name itself
+     is stripped (non-Latin runs become spaces) — prompt data is never
+     a search surface. */
   const dialectHaystack = (id) => {
     const d = VS.DIALECTS.find((x) => x[0] === id);
     const meta = VS.DIALECT_META[id] || {};

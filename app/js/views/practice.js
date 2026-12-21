@@ -242,7 +242,7 @@
       <p>Add your first word, or let VOLISH fill your library with five complete cards for your level.</p>
       <div class="practice-empty-actions">
         <a class="btn btn-primary" href="#/add">${icon("plus")} Add a word</a>
-        <button class="btn" type="button" data-action="practice-starters">${icon("sparkles")} Get 5 starter words</button>
+        <button class="btn" type="button" data-action="practice-starters">${icon("sparkles")} ${VS.t("Get 5 starter words")}</button>
       </div>
     </section>`;
 

@@ -331,8 +331,13 @@
   --switch-off: var(--ink-3);  /* an off switch's track: dark slate by day, a mid slate at night */
   --nav-row: 44px;             /* one row height at 1.0 scale */
   --nav-card-edge: transparent;/* night: a hairline so the card reads on black */
-  --dock-h: 60px;              /* phones; 64px from 600 (below) */
-  --dock-clear: calc(var(--dock-h) + 18px + env(safe-area-inset-bottom));
+  --dock-h: 56px;
+  --dock-max: 304px;
+  --r-dock: 24px;
+  --ease-dock-in: cubic-bezier(.16,.84,.29,1);
+  --ease-dock-out: cubic-bezier(.40,0,.65,.78);
+  --dock-gap: var(--s-3);
+  --dock-clear: calc(var(--dock-h) + var(--dock-gap) + 22px + env(safe-area-inset-bottom));
   --install-clear: 148px;       /* first-paint fallback for the foot room the persistent install bar reserves (shell-install.js measures its live height over this) */
   /* Right-rail widths on two-column screens: :root defaults are the
      narrow values; the 1024 overrides below retune them once the labelled
@@ -370,10 +375,7 @@
 
 /* One nav list, two projections: the dock below 1024 and the labelled
    paper rail from 1024. A 240px rail at 600 left only 360px of content,
-   so tablets keep the dock. --dock-h is 60 on phones, 64 on tablets. */
-@media (min-width: 600px) {
-  :root { --dock-h: 64px; }
-}
+   so tablets keep the dock. */
 @media (max-width: 599px) {
   :root { --word-pad: 20px; }
 }

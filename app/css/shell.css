@@ -376,53 +376,58 @@ main[data-view] { padding-inline-start: var(--rail-offset); }
   .nav-profile[aria-current="page"] > .icon { color: var(--hero-ink); }
 }
 
-/* ── The dock (<1024): five stops under the thumb ───────────────
-   Home, Library, Practice, Wallet, You. 60px on phones, 64px on
-   tablets, with the device's safe area below it. The row is centred
-   and capped at 520px on a tablet, while the paper shelf runs the
-   full width. The current stop is a blue icon tile plus heavier ink
-   — shape and weight, not colour alone. Practice carries the due
-   count: the one yellow mark in the margin. */
+/* ── The floating dock (<1024): five icon-only stops under the thumb ──
+   Accessible names and the Practice due-count stay on the original links.
+   The dock stays clear of the device safe area without moving page content. */
 .nav-dock { display: none; }
 @media (max-width: 1023px) {
   .nav-dock {
-    position: fixed; z-index: var(--z-bar); inset-inline: 0; bottom: 0;
+    position: fixed; z-index: var(--z-bar);
+    inset-inline: max(var(--s-4), calc((100% - var(--dock-max)) / 2));
+    bottom: calc(var(--dock-gap) + env(safe-area-inset-bottom));
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-    padding: 0 max(var(--s-1), calc((100% - 520px) / 2)) env(safe-area-inset-bottom);
+    height: var(--dock-h); box-sizing: border-box;
+    padding: var(--s-1) var(--s-15);
     background: var(--surface);
-    border-top: 1px solid var(--line);
-    box-shadow: 0 -10px 24px -26px rgb(var(--shadow-rgb) / .45);
+    border: 1px solid var(--line);
+    border-color: color-mix(in srgb, var(--line) 75%, var(--surface));
+    border-radius: var(--r-dock);
+    box-shadow: 0 7px 18px -8px rgb(var(--shadow-rgb) / .24), 0 2px 6px -4px rgb(var(--shadow-rgb) / .14);
+    transition: transform 350ms var(--ease-dock-in), opacity 230ms var(--ease-out);
   }
+  .nav-dock[data-scroll-hidden="true"] {
+    transform: translateY(calc(100% + var(--s-4) + env(safe-area-inset-bottom)));
+    opacity: 0; pointer-events: none;
+    transition-timing-function: var(--ease-dock-out), var(--ease-dock-out);
+    transition-duration: 275ms, 220ms;
+  }
+  .nav-dock:has(:focus-visible) { transform: none; opacity: 1; pointer-events: auto; }
   .dock-link {
-    min-width: 0; min-height: var(--dock-h);
-    display: grid; justify-items: center; align-content: center; gap: var(--s-05);
-    padding: var(--s-1) var(--s-05); color: var(--ink-3); text-decoration: none;
-    font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-tight);
-    letter-spacing: var(--track-head); transition: color var(--fast);
+    min-width: 0; min-height: 44px;
+    display: grid; place-items: center;
+    border-radius: var(--r-pill); color: var(--ink-2); text-decoration: none;
   }
   .dock-ico {
     position: relative; display: grid; place-items: center;
-    width: 42px; height: 26px; border-radius: var(--r-md);
+    width: 43px; height: 39px; border-radius: var(--r-pill);
     transition: background-color var(--fast), color var(--fast);
   }
-  .dock-ico .icon { width: 21px; height: 21px; }
-  .dock-link[aria-current="page"] { color: var(--ink); font-weight: 700; }
+  .dock-ico .icon { width: 22px; height: 22px; }
   .dock-link[aria-current="page"] .dock-ico {
-    background: var(--rail-current); color: var(--hero-ink);
+    background: var(--surface-2); color: var(--brand);
   }
   .dock-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
-  .dock-link[aria-current="page"]:focus-visible { outline-color: var(--hero-focus); }   /* white on the blue tile (was --brand ≈1:1, 2026-12-15) */
   @media (hover: hover) {
-    .dock-link:hover { color: var(--ink-2); }
-    .dock-link:hover .dock-ico { background: var(--surface-2); }
-    .dock-link[aria-current="page"]:hover { color: var(--ink); }
-    .dock-link[aria-current="page"]:hover .dock-ico {
-      background: var(--rail-current); color: var(--hero-ink);
-    }
+    .dock-link:not([aria-current="page"]):hover .dock-ico { background: var(--surface-2); }
   }
-  .dock-label { line-height: var(--lh-tight); }
+  @media (forced-colors: active) {
+    .dock-link[aria-current="page"] .dock-ico { outline: 1px solid Highlight; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-dock, .nav-dock[data-scroll-hidden="true"] { transition: none; }
+  }
   .dock-link .count {
-    position: absolute; top: -5px; inset-inline-end: -7px;
+    position: absolute; top: -1px; inset-inline-end: -4px;
     display: grid; place-items: center;
     min-width: 18px; height: 18px; padding: 0 5px;
     border: 2px solid var(--surface); border-radius: var(--r-sm);

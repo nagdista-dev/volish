@@ -635,14 +635,14 @@
       // yellow. Word totals would turn the shelf into a dashboard.
       const count = id === "practice" ? due : 0;
       const label = id === "practice" && due ? VS.t(item.label) + " — " + due + " " + VS.t("due today") : VS.navAriaLabel(item);
-      const inner = html`<span class="dock-ico" aria-hidden="true">${icon(item.icon)}${navCount(item, count, true)}</span><span class="dock-label">${VS.t(item.label)}</span>`;
+      const inner = html`<span class="dock-ico" aria-hidden="true">${icon(item.icon)}${navCount(item, count, true)}</span>`;
       return html`<a class="dock-link" data-nav-id="${item.id}" href="${VS.navHref(item)}" ${on ? VS.raw('aria-current="page"') : ""} aria-label="${label}">${inner}</a>`;
     });
     const you = VS.navItem("you");
     /* The dock has no Articles or Votube stop: like Settings and Progress,
        those pages live inside You, so You is their parent tab. */
     const youOn = ownCurrent && (VS.navOn(you) || VS.navOn("articles") || VS.navOn("votube") || VS.navOn("courses"));
-    items.push(html`<a class="dock-link" data-nav-id="${you.id}" href="${VS.navHref(you)}" ${youOn ? VS.raw('aria-current="page"') : ""} aria-label="${VS.navAriaLabel(you)}"><span class="dock-ico" aria-hidden="true">${icon(you.icon)}</span><span class="dock-label">${VS.t(you.label)}</span></a>`);
+    items.push(html`<a class="dock-link" data-nav-id="${you.id}" href="${VS.navHref(you)}" ${youOn ? VS.raw('aria-current="page"') : ""} aria-label="${VS.navAriaLabel(you)}"><span class="dock-ico" aria-hidden="true">${icon(you.icon)}</span></a>`);
     return html`${items}`;
   }
 
@@ -661,6 +661,38 @@
      tablets alike); from 1024 the labelled paper rail takes over.
      Ownership follows the width live. */
   const mqWide = window.matchMedia("(min-width: 1024px)");
+
+  // Keep the dock mounted and its focusable links intact while it slides.
+  // Accumulate short scroll deltas so reversing direction does not flicker.
+  function wireDockScroll() {
+    const dock = VS.$("#dockNav");
+    if (!dock) return;
+    const position = () => Math.max(0, window.scrollY);
+    let prev = position(), direction = 0, distance = 0, pending = false;
+    function show() { dock.removeAttribute("data-scroll-hidden"); }
+    function reset() { prev = position(); direction = 0; distance = 0; show(); }
+    function check() {
+      pending = false;
+      const y = position(), dy = y - prev;
+      prev = y;
+      if (mqWide.matches || y <= 8 || dock.querySelector(":focus-visible")) {
+        direction = 0; distance = 0; show(); return;
+      }
+      if (!dy) return;
+      const move = Math.sign(dy);
+      if (move !== direction) { direction = move; distance = 0; }
+      distance += Math.abs(dy);
+      if (move > 0 && distance >= 20) dock.dataset.scrollHidden = "true";
+      if (move < 0 && distance >= 10) show();
+    }
+    window.addEventListener("scroll", () => {
+      if (!pending) { pending = true; window.requestAnimationFrame(check); }
+    }, { passive: true });
+    window.addEventListener("hashchange", reset);
+    window.addEventListener("pageshow", reset);
+    mqWide.addEventListener("change", reset);
+    dock.addEventListener("focusin", show);
+  }
 
   function renderNav() {
     const totals = VS.store.totals();
@@ -1143,6 +1175,7 @@
        before go() so a hash change during boot still wins — go() re-reads
        the address when it runs. body.splashing is still on here, so this
        first go() skips View Transitions and takes the plain render path. */
+    wireDockScroll();
     window.addEventListener("hashchange", go);
     go();
     /* Only after the reveal, with the first screen in place, load the

@@ -383,6 +383,15 @@
   const goodIPA = (t) => /[a-zɑ-ʒˈˌəɪʊæɛɔʌθðŋʃʒ]{2}/i.test(String(t || "").replace(/[-./\s]/g, "")) && !/^\/?-|-\/?$/.test(t || "");
   const slashed = (t) => "/" + String(t).trim().replace(/^[\/\[]|[\/\]]$/g, "") + "/";
 
+  function dictionaryAudio(entries) {
+    const audio = {};
+    entries.flatMap((e) => e.phonetics || []).forEach((p) => {
+      const m = /-(us|uk)\.mp3$/.exec(p.audio || "");
+      if (m && !audio[m[1]] && /^https:\/\//.test(p.audio)) audio[m[1]] = p.audio;
+    });
+    return audio;
+  }
+
   async function dictionary(word) {
     let data = await getJSON("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word.toLowerCase()));
     // Proper nouns ("Wednesday") are listed with their capital.
@@ -397,12 +406,7 @@
     const ipa = (phonetics.find((p) => accent.test(p.audio || "")) || phonetics[0] || {}).text ||
       data.map((e) => e.phonetic).find(goodIPA);
     if (ipa) out.ipa = slashed(ipa);
-    // Real recordings (S5): the dictionary tags them -us / -uk. Played when online.
-    const audio = {};
-    data.flatMap((e) => e.phonetics || []).forEach((p) => {
-      const m = /-(us|uk)\.mp3$/.exec(p.audio || "");
-      if (m && !audio[m[1]] && /^https:\/\//.test(p.audio)) audio[m[1]] = p.audio;
-    });
+    const audio = dictionaryAudio(data);
     if (audio.us || audio.uk) out.audio = audio;
     // The main part of speech has the most senses ("borrow" is a verb, though a
     // rare noun is listed first); its FIRST sense is the most common one.
@@ -619,6 +623,39 @@
 
   VS.autofill = {
     enabled,
+    /** Only recorded pronunciation for a previously saved word; never enrich the card here. */
+    async pronunciation(word, signal) {
+      if (!enabled() || !navigator.onLine || VS.store.settings().recorded !== true) return {};
+      const res = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word.toLowerCase()), { signal });
+      if (!res.ok) return {};
+      const entries = await res.json();
+      if (!Array.isArray(entries)) return {};
+      // The dictionary CDN may reject an audio request. Use the original Commons
+      // file for an opt-in lookup, with only its public file ID sent to Commons.
+      const audio = dictionaryAudio(entries);
+      const ids = {};
+      for (const p of entries.flatMap((e) => e.phonetics || [])) {
+        const accent = /-(us|uk)\.mp3$/.exec(p.audio || "")?.[1];
+        const id = /^https:\/\/commons\.wikimedia\.org\/w\/index\.php\?curid=(\d+)$/.exec(p.sourceUrl || "")?.[1];
+        if (accent && id && !ids[accent]) ids[accent] = id;
+      }
+      if (!Object.keys(ids).length) return audio;
+      const url = "https://commons.wikimedia.org/w/api.php?action=query&prop=imageinfo&iiprop=url%7Cmime&format=json&formatversion=2&origin=*&pageids=" +
+        encodeURIComponent([...new Set(Object.values(ids))].join("|"));
+      try {
+        const source = await fetch(url, { signal });
+        if (!source.ok) return audio;
+        const pages = (await source.json()).query?.pages || [];
+        for (const [accent, id] of Object.entries(ids)) {
+          const info = pages.find((page) => String(page.pageid) === id && page.ns === 6)?.imageinfo?.[0];
+          if (/^(audio\/|application\/ogg$)/.test(info?.mime || "") &&
+              /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//.test(info?.url || "")) {
+            audio[accent] = info.url.split("?")[0];
+          }
+        }
+      } catch (e) { /* Keep the original dictionary URL if Commons is unavailable. */ }
+      return audio;
+    },
     /** Every meaning of a word, most common first (Edit → Other meanings). */
     async senses(word, context) { return (await lookup(word, context)).senses; },
     /** Arabic for one meaning that has none yet (picked in Other meanings): "" if it can't be found. */

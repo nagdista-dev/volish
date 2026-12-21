@@ -171,7 +171,7 @@
           ${VS.speech.supported ? "" : html`<p class="hint settings-hear-hint">This browser has no built-in voices, so words can't be read aloud.</p>`}
           ${row("Voice", "", seg(choice("voice", "us", "American"), choice("voice", "uk", "British")))}
           ${switchRow("sound", "Pronunciation", "Show the IPA and word stress.")}
-          ${switchRow("recorded", "Recorded voice", "Off by default. When on, a real person says the word from the dictionary while you're online. Offline — or for sentences — your browser's voice speaks.")}
+          ${switchRow("recorded", "Recorded voice", "Off by default. Play a dictionary recording online. If Auto-fill is on, finding a recording may send the English word to the dictionary and a public audio ID to Wikimedia Commons. Offline and for sentences, use the browser voice.")}
           ${switchRow("autoplay", "Say new words automatically", "")}
           ${row("Speaking speed", "", seg(choice("rate", 0.7, "Slow"), choice("rate", 0.9, "Normal"), choice("rate", 1.1, "Fast")))}
           ${switchRow("effects", "Sound effects", "")}

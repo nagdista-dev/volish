@@ -12,7 +12,9 @@
   const synth = window.speechSynthesis;
   const VOICE_START_MS = 750;
   const RECORDING_START_MS = 1000;
+  const RECORDING_LOOKUP_MS = 2000;
   const RETRY_START_MS = 1500;
+  let pendingRecording = null; // lookup for a word without stored audio
   let player = null;       // the recording waiting to start or playing
   let activeSpeech = null; // the utterance waiting to start or speaking
   let lastNotice = { text: "", at: 0 };
@@ -70,14 +72,34 @@
     return voices.sort((a, b) => score(b) - score(a));
   }
 
-  /** The recording for this text, if it is a library word that has one (and we're online). */
-  function recordingFor(text) {
-    const st = VS.store.settings();
-    if (st.recorded === false || !navigator.onLine || !VS.byId) return "";
-    const w = VS.findWord(text);
-    const a = w && w.audio;
-    if (!a) return "";
-    return (st.voice === "uk" ? a.uk || a.us : a.us || a.uk) || "";
+  function chooseRecording(audio) {
+    if (!audio) return "";
+    return (VS.store.settings().voice === "uk" ? audio.uk || audio.us : audio.us || audio.uk) || "";
+  }
+
+  function findRecording(word, text, button, rate, quiet) {
+    const controller = new AbortController();
+    if (button) button.classList.add("is-speaking");
+    const timer = setTimeout(() => finish(""), RECORDING_LOOKUP_MS);
+    const entry = { cancel };
+    pendingRecording = entry;
+    function cancel() {
+      if (pendingRecording !== entry) return false;
+      pendingRecording = null;
+      clearTimeout(timer);
+      controller.abort();
+      if (button) button.classList.remove("is-speaking");
+      return true;
+    }
+    function finish(url) {
+      if (!cancel() || !VS.store.settings().sound) return;
+      if (url && VS.store.settings().recorded === true && VS.autofill.enabled() && navigator.onLine) {
+        play(url, text, button, rate, quiet);
+      } else {
+        speak(text, button, rate, quiet);
+      }
+    }
+    VS.autofill.pronunciation(word, controller.signal).then((audio) => finish(chooseRecording(audio)), () => finish(""));
   }
 
   function speak(text, button, rate, quiet, retry = null) {
@@ -148,7 +170,7 @@
     }
   }
 
-  function play(url, text, button, rate, quiet) {
+  function play(url, text, button, rate, quiet, recover) {
     const audio = new Audio(url);
     const entry = { audio, done };
     player = entry;
@@ -168,7 +190,8 @@
       audio.pause();
       audio.removeAttribute("src");
       audio.load();
-      speak(text, button, rate, quiet);
+      if (recover) recover();
+      else speak(text, button, rate, quiet);
     }
     if (button) button.classList.add("is-speaking");
     audio.addEventListener("playing", () => {
@@ -195,12 +218,26 @@
         return;
       }
       this.stop();
-      const url = recordingFor(text);
-      if (url) { play(url, text, button, rate, quiet); return; }
+      const settings = VS.store.settings();
+      if (settings.recorded === true && navigator.onLine && VS.byId) {
+        const word = VS.findWord(text);
+        const url = chooseRecording(word?.audio);
+        // Do not look up sentences, autoplayed text, or words when Auto-fill is off.
+        const canLookUp = !quiet && /^[a-z]+(?:['-][a-z]+)*$/i.test(word?.word || "") &&
+          word.word.toLowerCase() === text.toLowerCase() && VS.autofill?.enabled();
+        const lookup = () => findRecording(word.word, text, button, rate, quiet);
+        if (url) {
+          const retry = canLookUp && /^https:\/\/api\.dictionaryapi\.dev\//.test(url) ? lookup : null;
+          play(url, text, button, rate, quiet, retry);
+          return;
+        }
+        if (canLookUp) { lookup(); return; }
+      }
       speak(text, button, rate, quiet);
     },
 
     stop() {
+      if (pendingRecording) pendingRecording.cancel();
       if (activeSpeech) {
         activeSpeech.done();
         synth.cancel();

@@ -28,16 +28,20 @@ function fixture(overrides = {}, voices = [remote, device, british], online = tr
     load() {}
     play() { return Promise.resolve(); }
   }
+  const lookups = [];
   const VS = { t: (s) => s, toast: (s) => notices.push(s), byId: {}, store: { settings: () => settings },
-    findWord: () => ({ audio: { us: "us.mp3", uk: "uk.mp3" } }) };
+    findWord: (word) => ({ word, audio: overrides.noSavedAudio ? null : { us: "us.mp3", uk: "uk.mp3" } }),
+    autofill: { enabled: () => settings.autofill !== false,
+      pronunciation: (word, signal) => new Promise((resolve) => lookups.push({ word, signal, resolve })) } };
+
   vm.runInNewContext(source, {
     window: { speechSynthesis: synth }, document: { querySelector: () => null }, navigator: { onLine: online },
-    VS, Audio, SpeechSynthesisUtterance: function (text) { this.text = text; },
+    VS, Audio, AbortController, SpeechSynthesisUtterance: function (text) { this.text = text; },
     setTimeout(fn, delay) { timers.set(++nextId, [now + delay, fn]); return nextId; },
     clearTimeout: (id) => timers.delete(id),
   });
   return { say: (text = "Incessant", btn, quiet) => VS.speech.say(text, btn, null, quiet), stop: () => VS.speech.stop(),
-    sent, notices, audios, synth, get canceled() { return canceled; }, get resumed() { return resumed; },
+    sent, notices, audios, lookups, synth, get canceled() { return canceled; }, get resumed() { return resumed; },
     tick(ms) {
       const target = now + ms;
       for (;;) {
@@ -133,4 +137,42 @@ const button = () => { const flags = new Set(); return { classList: { add: (c) =
   assert.equal(f.notices.length, 0);
   assert.equal(latest.flags.size, 0);
 }
-console.log("speech: all seven cases passed");
+(async () => {
+  const f = fixture({ recorded: true, noSavedAudio: true, voice: "uk" });
+  const btn = button();
+  f.say("Explain", btn);
+  assert.equal(f.lookups[0].word, "Explain");
+  assert.equal(f.sent.length, 0);
+  assert.ok(btn.flags.has("is-speaking"));
+  f.lookups[0].resolve({ us: "dictionary-us.mp3", uk: "dictionary-uk.mp3" });
+  await Promise.resolve();
+  assert.equal(f.audios[0].url, "dictionary-uk.mp3");
+  f.audios[0].events.playing();
+  f.audios[0].events.ended();
+  assert.equal(btn.flags.size, 0);
+
+  const canceled = fixture({ recorded: true, noSavedAudio: true });
+  canceled.say("Incessant");
+  canceled.say("Explain");
+  assert.equal(canceled.lookups[0].signal.aborted, true);
+  canceled.lookups[0].resolve({ us: "stale.mp3" });
+  await Promise.resolve();
+  assert.equal(canceled.audios.length, 0);
+  canceled.tick(2000);
+  assert.equal(canceled.lookups[1].signal.aborted, true);
+  assert.equal(canceled.sent[0].text, "Explain");
+
+  for (const [settings, text, quiet, online] of [
+    [{ recorded: false }, "Explain", false, true],
+    [{ autofill: false }, "Explain", false, true],
+    [{}, "Explain", false, false],
+    [{}, "Explain this sentence.", false, true],
+    [{}, "Explain", true, true],
+  ]) {
+    const off = fixture({ recorded: true, noSavedAudio: true, ...settings }, [device], online);
+    off.say(text, null, quiet);
+    assert.equal(off.lookups.length, 0);
+    assert.equal(off.sent[0].text, text);
+  }
+  console.log("speech: playback, cancellation, timeout and privacy cases passed");
+})().catch((error) => { console.error(error); process.exitCode = 1; });

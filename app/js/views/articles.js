@@ -9,10 +9,14 @@
 
    The reader's own copy, with a margin:
 
-     #/articles?cat=science   a daftar index: pick by interest, no folios,
-                              no feature plate, four controls at most
-     #/articles?cat=easy      the Easier shelf: pages written in simple
+     #/articles?cat=science   a daftar index: pick by interest and level, no
+                              folios, no feature plate, no rail at any width —
+                              a sticky level row over a topic-chip row, a live
+                              search, then editorial slips on hairlines
+     #/articles?level=easy    the Easier shelf: pages written in simple
                               words for learners, plus any piece rated A1-B1
+                              (?cat=easy and ?cat=saved from older links fold
+                              into the level row, so bookmarks keep working)
      #/articles/<id>          clean page text on the desk; tap any word to
                               hear it first, then look it up and keep it.
                               Kept words stay highlighted in the text and
@@ -28,6 +32,13 @@
 
   const ORDER = ["world", "politics", "business", "technology", "health", "environment", "education", "arts", "ethics"];
   let topic = "all";
+  /* The level row, independent of the topic row: all / easy (A1-B1) / b2 /
+     advanced (C1-C2) / saved. Saved is the learner's own shelf, answered by
+     savedList(); the bands are answered by levelOk() below. */
+  let level = "all";
+  let query = "";
+  let searchTimer = null;
+  let searchFocusBack = false;
   let onScroll = null;
   let mountedTimer = null;
   let onPrint = null, onAfterPrint = null;
@@ -64,6 +75,69 @@
   const easierList = () => all().filter(isEasier);
   const shelfOk = (key) => key === "saved" || key === "all" || !articlesReady()
     || (key === "easy" ? easierList().length > 0 : all().some((a) => a.category === key));
+
+  /* The topic taxonomy has one source: tools/articles.py's FEEDS table,
+     stamped into VS_ARTICLES_META.categories at build time. An
+     older data file has no stamp, so fall back to ORDER with the labels
+     the pieces themselves carry. */
+  function taxonomy() {
+    const stamped = info().categories;
+    if (Array.isArray(stamped) && stamped.length) {
+      return stamped.filter((c) => c && c.key).map((c) => ({ key: c.key, label: c.label || c.key }));
+    }
+    return ORDER.map((key) => {
+      const one = all().find((a) => a.category === key);
+      return { key, label: one ? one.categoryName : key };
+    });
+  }
+  const topicOk = (key) => key === "all" || taxonomy().some((c) => c.key === key);
+
+  /* Does this piece sit on the level row's current choice? "saved" never
+     reaches here — savedList() answers it. */
+  const levelOk = (a) => level === "easy" ? isEasier(a)
+    : level === "b2" ? a.level === "B2"
+    : level === "advanced" ? (a.level === "C1" || a.level === "C2")
+    : true;
+
+  const searchTerms = () => query.toLowerCase().split(/\s+/).filter(Boolean);
+  const haystack = (a) => [a.title, a.summary, a.author, a.source, a.categoryName]
+    .filter(Boolean).join(" ").toLowerCase();
+  const queryOk = (a) => {
+    const terms = searchTerms();
+    if (!terms.length) return true;
+    const hay = haystack(a);
+    return terms.every((t) => hay.includes(t));
+  };
+
+  const LEVELS = ["all", "easy", "b2", "advanced", "saved"];
+  /* One parse for the list and the reader: `?level=` + `?q=` are the new
+     doors, `?cat=easy|saved` from older links fold into the level row,
+     any other `?cat=` is a real topic. Unknown pieces fall back to all. */
+  function parseShelf(queryString) {
+    let p = new URLSearchParams();
+    try { p = new URLSearchParams(String(queryString || "").replace(/^\?/, "")); }
+    catch (e) { /* an unreadable query is the plain shelf */ }
+    let lv = (p.get("level") || "").trim().toLowerCase();
+    let tp = (p.get("cat") || "").trim().toLowerCase();
+    if (!LEVELS.includes(lv)) {
+      lv = tp === "easy" ? "easy" : tp === "saved" ? "saved" : "all";
+    }
+    if (tp === "easy" || tp === "saved") tp = "all";
+    if (!topicOk(tp)) tp = "all";
+    const q = String(p.get("q") || "").trim().slice(0, 120);
+    return { topic: tp, level: lv, query: q };
+  }
+
+  /* The address of the current shelf, shared by the list, the reader's
+     Back door and every article link (decision 11). Bare when plain. */
+  function shelfQueryString() {
+    const parts = [];
+    if (level !== "all") parts.push("level=" + encodeURIComponent(level));
+    if (topic !== "all") parts.push("cat=" + encodeURIComponent(topic));
+    if (query) parts.push("q=" + encodeURIComponent(query));
+    return parts.length ? "?" + parts.join("&") : "";
+  }
+  const shelfHref = () => "#/articles" + shelfQueryString();
 
   /* The article list (403 KB) loads after the first screen, like the
      frequency list — it is no longer an eager <script>. It stays in the
@@ -162,6 +236,12 @@
 
   function byline(a) {
     if (isSimple(a)) return html`<div class="reading-byline">From ${a.source || "Simple English Wikipedia"}, written by volunteers</div>`;
+    /* Global Voices asks for the attribution at the head of the piece, so
+       its name leads the byline instead of waiting for the foot credit. */
+    if (a.sourceKey === "globalvoices") {
+      const who = author(a);
+      return html`<div class="reading-byline">From ${a.source || "Global Voices"}${who ? `, by ${who}` : ""}</div>`;
+    }
     const people = String(a.author || "").split(";").map((s) => s.trim()).filter(Boolean);
     const names = people.map((p) => p.split(",")[0].trim()).filter(Boolean);
     /* The top byline is a signpost. A long affiliation belongs in the
@@ -307,73 +387,25 @@
     });
   }
 
-  function topics() {
-    const counts = {};
-    all().forEach((a) => { counts[a.category] = (counts[a.category] || 0) + 1; });
-    return ORDER.filter((key) => counts[key]).map((key) => {
-      const one = all().find((a) => a.category === key);
-      return { key, label: one.categoryName };
-    });
-  }
-
   function topicCounts() {
     const counts = {};
     all().forEach((a) => { counts[a.category] = (counts[a.category] || 0) + 1; });
     return counts;
   }
 
-  /* Topics live behind one button, not eleven chips: the sheet lists each
-     topic with its count, like a contents page's index. */
-  function topicsSheet(counts) {
+  /* The topic chips on screen: every taxonomy key the day's file actually
+     holds, in taxonomy order. A topic with nothing today drops off the row
+     by itself instead of opening an empty shelf. */
+  function topics() {
     const tally = topicCounts();
-    return html`
-      <dialog class="sheet articles-topics" id="topicsSheet" closedby="any" aria-labelledby="topicsSheetTitle">
-        <div class="sheet-head">
-          <h2 id="topicsSheetTitle">Topics</h2>
-          <button class="icon-btn" type="button" data-action="articles-topics-close" aria-label="Close topics">${icon("x")}</button>
-        </div>
-        <div class="sheet-body articles-topics-list">
-          <button class="articles-topic-option" type="button" data-action="article-topic" data-value="all" aria-pressed="${topic === "all"}">
-            <span>All articles</span><span class="articles-topic-count">${all().length}</span>
-          </button>
-          ${easierList().length ? html`<button class="articles-topic-option" type="button" data-action="article-topic" data-value="easy" aria-pressed="${topic === "easy"}">
-            <span>Easier reads</span><span class="articles-topic-count">${easierList().length}</span>
-          </button>` : ""}
-          ${counts.map((c) => html`
-            <button class="articles-topic-option" type="button" data-action="article-topic" data-value="${c.key}" aria-pressed="${topic === c.key}">
-              <span>${VS.t(c.label)}</span><span class="articles-topic-count">${tally[c.key] || 0}</span>
-            </button>`)}
-        </div>
-      </dialog>`;
-  }
-
-  /* Desktop rail: the learner's own shelf first, then the topic index.
-     Hidden below 1200px, where the controls row carries the same doors. */
-  function articlesRail(saved, counts) {
-    const tally = topicCounts();
-    return html`
-      <aside class="articles-rail" aria-label="Saved articles and topics">
-        <section class="articles-rail-sec">
-          <p class="articles-rail-title">${icon("bookmark", "icon-sm")} Saved by you</p>
-          ${saved.length ? html`<div class="articles-rail-list">${saved.map((a) => html`<a class="articles-rail-link" href="${articleHref(a)}">${a.title}</a>`)}</div>`
-            : html`<p class="articles-rail-empty">Nothing saved yet. The bookmark on any article keeps it here.</p>`}
-        </section>
-        <section class="articles-rail-sec">
-          <p class="articles-rail-title">Topics</p>
-          <div class="articles-rail-list">
-            <button class="articles-topic-row" type="button" data-action="article-topic" data-value="all" aria-pressed="${topic === "all"}"><span>All articles</span><span class="articles-topic-count">${all().length}</span></button>
-            ${easierList().length ? html`<button class="articles-topic-row" type="button" data-action="article-topic" data-value="easy" aria-pressed="${topic === "easy"}"><span>Easier reads</span><span class="articles-topic-count">${easierList().length}</span></button>` : ""}
-            ${counts.map((c) => html`<button class="articles-topic-row" type="button" data-action="article-topic" data-value="${c.key}" aria-pressed="${topic === c.key}"><span>${VS.t(c.label)}</span><span class="articles-topic-count">${tally[c.key] || 0}</span></button>`)}
-          </div>
-        </section>
-      </aside>`;
+    return taxonomy().filter((c) => tally[c.key]).map((c) => ({ key: c.key, label: c.label }));
   }
 
   /* Every door into the reader carries the shelf it was opened from
-     (decision 11), so Back — and a refresh mid-article — keeps it. "All"
-     stays bare, the listHref convention. */
+     (decision 11: topic, level and search alike), so Back — and a refresh
+     mid-article — keeps it. A plain shelf stays a bare link. */
   function articleHref(a) {
-    return "#/articles/" + a.id + (topic === "all" ? "" : "?cat=" + encodeURIComponent(topic));
+    return "#/articles/" + a.id + shelfQueryString();
   }
   VS._browse = Object.assign(VS._browse || {}, { articleHref });
 
@@ -392,7 +424,7 @@
     try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
   }
   const listSig = () => {
-    try { return VS.sessions && VS.sessions.sigBrowse ? VS.sessions.sigBrowse("articles", { cat: topic }) : null; }
+    try { return VS.sessions && VS.sessions.sigBrowse ? VS.sessions.sigBrowse("articles", { cat: topic, level, q: query }) : null; }
     catch (e) { return null; }
   };
   function captureList() {
@@ -422,14 +454,29 @@
   }
 
   /* A quiet line under the head when the learner's own level (the
-     profile popup) is A1-B1: the Easier shelf is the place to start. It
-     says nothing on that shelf itself, or above B1, or with no level. */
+     profile popup) is A1-B1: the Easier level is the place to start. It
+     says nothing on that level itself, or above B1, or with no level. */
   function fitNote(easierCount) {
-    const level = typeof VS.myLevel === "function" ? VS.myLevel() : "";
-    if (!easierCount || topic === "easy" || !EASY_LEVELS.includes(level)) return "";
+    const mine = typeof VS.myLevel === "function" ? VS.myLevel() : "";
+    if (!easierCount || level === "easy" || !EASY_LEVELS.includes(mine)) return "";
     return html`
-      <p class="articles-fit">${icon("info", "icon-sm")}<span>${VS.msg("Your level is {level}. Most articles here are harder;", { level })}
-        <button class="articles-fit-link" type="button" data-action="article-topic" data-value="easy">${VS.msg("start with {reads}", { reads: VS.uiCount(easierCount, "easier read") })}</button>.</span></p>`;
+      <p class="articles-fit">${icon("info", "icon-sm")}<span>${VS.msg("Your level is {level}. Most articles here are harder;", { level: mine })}
+        <button class="articles-fit-link" type="button" data-action="article-level" data-value="easy">${VS.msg("start with {reads}", { reads: VS.uiCount(easierCount, "easier read") })}</button>.</span></p>`;
+  }
+
+  /* One freshness line under the head, from the build stamp: the daily
+     build is the refresh, so the date says when this copy arrived. */
+  function freshLine() {
+    const fetched = String(info().fetched || "");
+    const count = all().length;
+    if (!fetched || !count) return "";
+    const today = new Date().toISOString().slice(0, 10);
+    const line = fetched === today
+      ? (VS.isAr() ? VS.msg("Updated today — {count} new articles", { count: VS.uiCount(count, "article") })
+        : `Updated today — ${count} new ${count === 1 ? "article" : "articles"}`)
+      : (VS.isAr() ? VS.msg("Updated {date} — {count} articles", { date: day(fetched), count: VS.uiCount(count, "article") })
+        : `Updated ${day(fetched)} — ${count} ${count === 1 ? "article" : "articles"}`);
+    return html`<p class="articles-countline articles-fresh">${line}</p>`;
   }
 
   /** Who wrote it, as a signpost: a person for The Conversation, the
@@ -442,19 +489,22 @@
     return html`
       <p class="article-meta">
         <span class="article-byline">${signpost(a)}</span>
+        ${isSimple(a) ? "" : html`<span class="article-meta-item">${a.source}</span>`}
         <span class="article-meta-item">${dated(a)}</span>
         <span class="article-meta-item">${VS.msg("{count} min read", { count: VS.isAr() ? VS.uiCount(a.minutes, "minute") : a.minutes })}</span>
         ${a.level ? VS.ui.levelBadge({ level: a.level }) : ""}
       </p>`;
   }
 
-  /* One contents slip: topic tab, title, deck, facts, and the learner's
-     own traces (Read, words kept). The title link's invisible overlay
-     makes the whole slip open; Save sits above the overlay. */
-  function slip(a, keptCount) {
+  /* One contents slip: topic as small coloured text, title, deck, facts,
+     and the learner's own traces (Read, words kept). The first slip of a
+     filtered list leads (`is-lead`): a larger title, still no box. The
+     title link's invisible overlay makes the whole slip open; Save sits
+     above the overlay. */
+  function slip(a, keptCount, lead) {
     const read = VS.store.articleIsRead(a.id);
     return html`
-      <article class="article-slip">
+      <article class="article-slip${lead ? " is-lead" : ""}">
         <div class="article-slip-top">
           <span class="article-slip-topic">${VS.t(a.categoryName)}</span>
           ${read ? html`<span class="article-read-state">${icon("check", "icon-sm")} ${VS.t("Read")}</span>` : ""}
@@ -482,7 +532,11 @@
     }]).filter((x) => x && x.count);
     const note = (x) => /wikipedia/i.test(x.name)
       ? "Written in simple English by volunteers; pictures, tables and reference lists are left out."
-      : "The words are not changed.";
+      : /ND/.test(x.license || "")
+        ? "The words are not changed."
+        : /VOA|Voice of America/i.test(x.name || "")
+          ? "Written for learners by Voice of America; wire copy is left out."
+          : "Pictures and embeds are left out.";
     return html`
       <div class="articles-source">
         ${icon("read", "icon-sm")}
@@ -511,7 +565,7 @@
         <span class="articles-saved-mark" aria-hidden="true">${icon("bookmark")}</span>
         <h2>No saved articles yet</h2>
         <p>Use Save on any article you want to come back to. It stays here, on this device — even offline.</p>
-        <button class="btn btn-primary" type="button" data-action="article-topic" data-value="all">Browse all articles</button>
+        <button class="btn btn-primary" type="button" data-action="article-level" data-value="all">Browse all articles</button>
       </div>`;
   }
 
@@ -531,11 +585,11 @@
       },
     });
     // On the shelf an unsave is also a removal from the list on screen.
-    if (topic === "saved" && !on) {
+    if (level === "saved" && !on) {
       VS.app.render();
       // The card that was just unsaved is gone; without a new stop, focus
       // falls to <body> and a keyboard user loses the shelf entirely.
-      const chip = VS.$(".chip-saved");
+      const chip = VS.$('[data-action="article-level"][data-value="saved"]');
       if (chip) chip.focus({ preventScroll: true });
     }
   }
@@ -544,8 +598,10 @@
     title: () => "Articles",
 
     start(params) {
-      const wanted = new URLSearchParams(params.query || "").get("cat") || "all";
-      topic = shelfOk(wanted) ? wanted : "all";
+      const shelf = parseShelf(params.query || "");
+      topic = shelf.topic;
+      level = shelf.level;
+      query = shelf.query;
       listPendingRestore = !!browseRecord(listSig());
       restoreScroll = returningFromArticle ? listScroll : 0;
       returningFromArticle = false;
@@ -553,28 +609,56 @@
 
     render() {
       if (!articlesReady()) return dataFailed ? dataFailedPage() : dataLoading();
-      if (!shelfOk(topic)) topic = "all";
+      if (!topicOk(topic)) topic = "all";
       const list = all();
       if (!list.length) return html`<div class="page articles-page view-enter">${empty()}</div>`;
 
       const counts = topics();
+      const tally = topicCounts();
       const saved = savedList();
       const easier = easierList();
-      const filtered = topic === "saved" ? saved : topic === "all" ? list
-        : topic === "easy" ? easier : list.filter((a) => a.category === topic);
-      const label = topic === "saved" || topic === "easy" ? "" : (counts.find((c) => c.key === topic) || { label: "" }).label;
+      const hasB2 = list.some((a) => a.level === "B2");
+      const hasAdvanced = list.some((a) => a.level === "C1" || a.level === "C2");
+      let pool = level === "saved" ? saved : list;
+      if (level !== "saved") pool = pool.filter(levelOk);
+      if (topic !== "all") pool = pool.filter((a) => a.category === topic);
+      const filtered = query ? pool.filter(queryOk) : pool;
+      const topicLabel = topic === "all" ? ""
+        : (counts.find((c) => c.key === topic) || taxonomy().find((c) => c.key === topic) || { label: "" }).label;
       const kept = keptMap();
       const count = filtered.length;
+      const head = level === "saved" ? "Saved"
+        : level === "easy" ? "Easier reads"
+        : level === "b2" ? "B2"
+        : level === "advanced" ? "Advanced"
+        : topicLabel;
       const countLine = VS.isAr()
-        ? (topic === "saved" ? VS.msg("{count} saved", { count: VS.uiCount(count, "article") })
-          : topic === "easy" ? VS.msg("Easier reads — {count}", { count: VS.uiCount(count, "article") })
-          : label ? VS.msg("{label} — {count}", { label: VS.t(label), count: VS.uiCount(count, "article") })
+        ? (level === "saved" ? VS.msg("{count} saved", { count: VS.uiCount(count, "article") })
+          : level === "easy" ? VS.msg("Easier reads — {count}", { count: VS.uiCount(count, "article") })
+          : head ? VS.msg("{head} — {count}", { head: VS.t(head), count: VS.uiCount(count, "article") })
           : VS.uiCount(count, "article"))
-        : (topic === "saved"
-          ? `${count} saved ${count === 1 ? "article" : "articles"}`
-          : topic === "easy" ? `Easier reads — ${count} ${count === 1 ? "article" : "articles"}`
-          : label ? `${label} — ${count} ${count === 1 ? "article" : "articles"}`
+        : (head ? `${head} — ${count} ${count === 1 ? "article" : "articles"}`
           : `${count} ${count === 1 ? "article" : "articles"}`);
+
+      const emptyState = query ? html`
+          <div class="empty articles-empty">
+            <h2>No articles match your search</h2>
+            <p>${VS.msg("Nothing matches “{q}”. Try another word, or clear the search to browse everything.", { q: query })}</p>
+            <button class="btn btn-primary" type="button" data-action="article-clear-search">Clear search</button>
+          </div>`
+        : level === "saved" ? savedEmpty()
+        : level !== "all" ? html`
+          <div class="empty articles-empty">
+            <h2>No articles at this level yet</h2>
+            <p>Try another level, or browse everything.</p>
+            <button class="btn btn-primary" type="button" data-action="article-level" data-value="all">Show all articles</button>
+          </div>`
+        : html`
+          <div class="empty articles-empty">
+            <h2>No articles in this topic yet</h2>
+            <p>Choose another topic.</p>
+            <button class="btn btn-primary" type="button" data-action="article-topic" data-value="all">All articles</button>
+          </div>`;
 
       return html`
         <div class="page articles-page view-enter">
@@ -584,36 +668,42 @@
             </div>
           </header>
 
+          ${freshLine()}
           ${fitNote(easier.length)}
 
-          <div class="articles-controls" role="group" aria-label="Filter articles">
-            <button class="articles-control" type="button" data-action="article-topic" data-value="all" aria-pressed="${topic === "all"}">All</button>
-            ${easier.length ? html`<button class="articles-control chip-easy" type="button" data-action="article-topic" data-value="easy" aria-pressed="${topic === "easy"}">
-              ${icon("book-open", "icon-sm")} Easier
-            </button>` : ""}
-            <button class="articles-control chip-saved" type="button" data-action="article-topic" data-value="saved" aria-pressed="${topic === "saved"}">
-              ${icon("bookmark", "icon-sm")} Saved${saved.length ? ` (${saved.length})` : ""}
-            </button>
-            <button class="articles-control articles-topics-btn" type="button" data-action="articles-topics-open" aria-haspopup="dialog" aria-controls="topicsSheet">
-              ${icon("text", "icon-sm")} ${label ? VS.t(label) : VS.t("Topics")} ${icon("chevron-down", "icon-sm")}
-            </button>
+          <label class="field articles-search-field">
+            ${icon("search", "icon-sm")}
+            <span class="sr-only">Search articles</span>
+            <input id="articlesSearch" type="search" value="${query}" placeholder="Search title, author or source" autocomplete="off"
+              autocapitalize="off" spellcheck="false" enterkeyhint="search" dir="auto">
+          </label>
+
+          <div class="articles-filterbar">
+            <div class="seg articles-levels" role="group" aria-label="${VS.t("Level")}">
+              <button type="button" data-action="article-level" data-value="all" aria-pressed="${level === "all"}">All</button>
+              ${easier.length ? html`<button type="button" data-action="article-level" data-value="easy" aria-pressed="${level === "easy"}">
+                ${icon("book-open", "icon-sm")} ${VS.t("Easier A1–B1")}
+              </button>` : ""}
+              ${hasB2 ? html`<button type="button" data-action="article-level" data-value="b2" aria-pressed="${level === "b2"}">B2</button>` : ""}
+              ${hasAdvanced ? html`<button type="button" data-action="article-level" data-value="advanced" aria-pressed="${level === "advanced"}">${VS.t("Advanced C1–C2")}</button>` : ""}
+              <button type="button" data-action="article-level" data-value="saved" aria-pressed="${level === "saved"}">
+                ${icon("bookmark", "icon-sm")} ${VS.t("Saved")} (${saved.length})
+              </button>
+            </div>
+            <div class="chip-row articles-topics-row" role="group" aria-label="${VS.t("Topics")}">
+              <button class="chip" type="button" data-action="article-topic" data-value="all" aria-pressed="${topic === "all"}">All articles <span class="chip-n">${list.length}</span></button>
+              ${counts.map((c) => html`<button class="chip" type="button" data-action="article-topic" data-value="${c.key}" aria-pressed="${topic === c.key}">${VS.t(c.label)} <span class="chip-n">${tally[c.key] || 0}</span></button>`)}
+            </div>
           </div>
 
-          <p class="articles-countline">${countLine}</p>
-          ${topic === "easy" ? html`<p class="articles-shelf-note">Pages written in simple words for people learning English. The level on each one is an estimate.</p>` : ""}
+          <p class="articles-countline" aria-live="polite">${countLine}</p>
+          ${level === "easy" ? html`<p class="articles-shelf-note">Pages written in simple words for people learning English. The level on each one is an estimate.</p>` : ""}
 
-          <div class="articles-layout">
-            <div class="articles-entries">
-              ${filtered.length
-                ? filtered.map((a) => slip(a, kept[a.id] || 0))
-                : topic === "saved" ? savedEmpty()
-                  : html`<p class="articles-none">No articles in this topic yet. Choose another one.</p>`}
-            </div>
-            ${articlesRail(saved, counts)}
+          <div class="articles-entries">
+            ${filtered.length ? filtered.map((a, i) => slip(a, kept[a.id] || 0, i === 0)) : emptyState}
           </div>
 
           ${sourceLine()}
-          ${topicsSheet(counts)}
         </div>`;
     },
 
@@ -650,34 +740,96 @@
           }
         });
       }
+      /* The topic row is one line: bring the chosen chip into its window
+         (scrolling the row only, never the page) and fade its far edge
+         while more topics sit off-screen. The scroll listener lives on
+         the row node itself, so a re-render retires it with the node. */
+      const topicsRow = root.querySelector(".articles-topics-row");
+      if (topicsRow) {
+        const fade = () => {
+          const over = topicsRow.scrollWidth > topicsRow.clientWidth + 1;
+          topicsRow.classList.toggle("is-overflow", over);
+          topicsRow.classList.toggle("is-end", !over
+            || Math.abs(topicsRow.scrollLeft) + topicsRow.clientWidth >= topicsRow.scrollWidth - 2);
+        };
+        fade();
+        topicsRow.addEventListener("scroll", fade, { passive: true });
+        const active = topicsRow.querySelector('[aria-pressed="true"]');
+        if (active && topicsRow.scrollWidth > topicsRow.clientWidth + 1) {
+          const rowRect = topicsRow.getBoundingClientRect();
+          const chipRect = active.getBoundingClientRect();
+          const delta = (chipRect.left - rowRect.left) - (topicsRow.clientWidth - chipRect.width) / 2;
+          topicsRow.scrollLeft += delta;
+          fade();
+        }
+      }
+      /* Live search: typing only schedules the re-render (debounced, so a
+         fast typist is not redrawn per keystroke), and the mount puts the
+         keyboard back in the field at the same caret — the full re-render
+         would otherwise drop focus to <body> mid-word. */
+      const searchEl = root.querySelector("#articlesSearch");
+      if (searchEl && !searchEl.dataset.bound) {
+        searchEl.dataset.bound = "true";
+        searchEl.addEventListener("input", () => {
+          if (searchTimer) window.clearTimeout(searchTimer);
+          searchTimer = window.setTimeout(() => {
+            searchTimer = null;
+            query = searchEl.value;
+            VS.replaceAddress(shelfHref());
+            searchFocusBack = true;
+            VS.app.render();
+          }, 180);
+        });
+        searchEl.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter") return;
+          e.preventDefault();
+          searchEl.blur();
+        });
+      }
+      if (searchFocusBack) {
+        searchFocusBack = false;
+        const s = root.querySelector("#articlesSearch");
+        if (s) {
+          s.focus({ preventScroll: true });
+          try { s.setSelectionRange(s.value.length, s.value.length); } catch (e) { /* a search field always allows it */ }
+        }
+      }
     },
 
     leave() {
       captureList();
       if (listCapture) listCapture.cancel();
+      if (searchTimer) { window.clearTimeout(searchTimer); searchTimer = null; }
       listScroll = window.scrollY;
       if (listBrowseScroll) { window.removeEventListener("scroll", listBrowseScroll); listBrowseScroll = null; }
     },
 
     actions: {
-      "article-topic"(el) {
-        const sheet = document.getElementById("topicsSheet");
-        if (sheet && sheet.open) sheet.close();
-        topic = el.dataset.value || "all";
-        const q = topic === "all" ? "" : "?cat=" + encodeURIComponent(topic);
-        VS.replaceAddress("#/articles" + q);
+      /* A filter change starts its shelf at the top and puts keyboard
+         focus back on the pressed control (the re-render replaced it). */
+      "article-level"(el) {
+        level = el.dataset.value || "all";
+        if (level === "easy" && articlesReady() && !easierList().length) level = "all";
+        VS.replaceAddress(shelfHref());
         VS.app.render();
-        // A new shelf starts at its top; scrollY alone would leave the reader
-        // stranded in the middle of a shorter list.
         window.scrollTo(0, 0);
+        const back = VS.$('[data-action="article-level"][data-value="' + level + '"]');
+        if (back) back.focus({ preventScroll: true });
       },
-      "articles-topics-open"() {
-        const d = document.getElementById("topicsSheet");
-        if (d && !d.open) d.showModal();
+      "article-topic"(el) {
+        topic = el.dataset.value || "all";
+        VS.replaceAddress(shelfHref());
+        VS.app.render();
+        window.scrollTo(0, 0);
+        const back = VS.$('[data-action="article-topic"][data-value="' + topic + '"]');
+        if (back) back.focus({ preventScroll: true });
       },
-      "articles-topics-close"() {
-        const d = document.getElementById("topicsSheet");
-        if (d && d.open) d.close();
+      "article-clear-search"() {
+        query = "";
+        VS.replaceAddress(shelfHref());
+        VS.app.render();
+        const s = VS.$("#articlesSearch");
+        if (s) s.focus({ preventScroll: true });
       },
       "article-save": saveAction,
     },
@@ -705,9 +857,9 @@
     return html`<p class="reading-p${first ? " reading-open" : ""}" data-sentence="${b.text}" data-source="${a.title}" data-kind="article">${VS.ui.tapWords(b.text, { all: true, tab: false, punctuation: true })}</p>`;
   }
 
-  /** Back keeps the shelf the learner came from: All, Saved, or a topic. */
+  /** Back keeps the shelf the learner came from: level, topic and search. */
   function listHref() {
-    return "#/articles" + (topic === "all" ? "" : "?cat=" + encodeURIComponent(topic));
+    return shelfHref();
   }
 
   /* The reader's place (decisions 9 + 11): the block at the top of the
@@ -781,7 +933,7 @@
           <a href="${a.url}" target="_blank" rel="noopener">${a.source}</a> under
           <a href="${licenseUrl}" target="_blank" rel="noopener">${a.license}</a>.
           Read the <a href="${a.url}" target="_blank" rel="noopener">original article</a> at ${a.source}.</p>
-        <p>Photographs are not included. The text is unchanged.</p>
+        <p>${a.changes || (/ND/.test(a.license || "") ? "Photographs are not included. The text is unchanged." : "Photographs and embeds are not included.")}</p>
       </details>`;
   }
 
@@ -831,14 +983,16 @@
     title: () => "Article",
     contentTitle: (p) => (find(p.id) || {}).title,
 
-    /* The shelf travels with the link (decision 11): ?cat= from the list,
-       the next-article door or a bookmark, validated exactly as the list
-       validates it. No cat (an old bare bookmark) is All, as a refresh of
-       a bare link has always meant. */
+    /* The shelf travels with the link (decision 11): the level/topic/search
+       params from the list, the next-article door or a bookmark, parsed
+       exactly as the list parses them. No params (an old bare bookmark) is
+       All, as a refresh of a bare link has always meant. */
     start(p) {
       readerId = p && p.id != null ? String(p.id) : "";
-      const wanted = new URLSearchParams((p && p.query) || "").get("cat") || "all";
-      topic = shelfOk(wanted) ? wanted : "all";
+      const shelf = parseShelf((p && p.query) || "");
+      topic = shelf.topic;
+      level = shelf.level;
+      query = shelf.query;
       if (readerCapture) readerCapture.reset();
       readerPendingRestore = !!browseRecord(readerSig());
     },
@@ -861,10 +1015,10 @@
       const kept = entries.length;
       const next = nextIn(a);
       const prefs = readPrefs();
-      const shelfLabel = topic === "saved" ? "Saved articles"
-        : topic === "easy" ? "Easier reads"
+      const shelfLabel = level === "saved" ? "Saved articles"
+        : level === "easy" ? "Easier reads"
         : topic === "all" ? "Articles"
-        : ((topics().find((c) => c.key === topic) || {}).label || "Articles");
+        : ((taxonomy().find((c) => c.key === topic) || {}).label || "Articles");
       return html`
         <div class="reading view-enter" ${VS.raw(readAttrs(prefs))}>
           <div class="reading-minihead">

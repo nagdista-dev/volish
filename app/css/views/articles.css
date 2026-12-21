@@ -1,9 +1,10 @@
 /* views/articles.css — Articles, and one page from it.
    ------------------------------------------------------------------
    Rebuilt as the reader's own copy with a margin. The index is a daftar
-   contents list: three controls, then slips with a solid topic tab, the
-   title, a two-line deck and the learner's own traces (Read, words kept).
-   No folios, no feature plate, no chip wall.
+   contents list: a search field, a sticky level row over a topic-chip
+   row, then editorial slips on hairlines — the topic as small coloured
+   text, the title, a two-line deck and the learner's own traces (Read,
+   words kept). No folios, no feature plate, no rail, no card boxes.
 
    The reader is clean page text directly on the desk paper — no sheet,
    no card box. Kept words wear the highlighter in the text and gather
@@ -17,28 +18,24 @@
 .articles-page { padding-bottom: var(--s-7); }
 
 
-.articles-controls {
-  display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2);
-  margin: var(--s-4) 0 0;
+/* Search, then the sticky filter bar: the level segmented row over the
+   topic chip row (both shared components), pinned inside this page only,
+   on the paper with one hairline under — the Library tools bar's shape.
+   It never covers a focused control: slips carry scroll-margin below. */
+.articles-search-field { margin-top: var(--s-4); }
+.articles-search-field input { font-size: var(--text-md); }
+.articles-filterbar {
+  position: sticky; top: env(safe-area-inset-top); z-index: var(--z-sticky);
+  display: grid; gap: var(--s-2);
+  margin: var(--s-4) calc(var(--s-3) * -1) 0; padding: var(--s-2) var(--s-3) var(--s-3);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
 }
-.articles-control {
-  display: inline-flex; align-items: center; gap: var(--s-15);
-  min-height: var(--tap); padding: 0 var(--s-4);
-  border: 1px solid var(--line); border-radius: var(--r-md);
-  background: var(--surface); color: var(--ink-2);
-  font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600;
-  cursor: pointer;
-  transition: background var(--fast), border-color var(--fast), color var(--fast);
-}
-@media (hover: hover) {
-  .articles-control:hover { border-color: var(--line-strong); background: var(--surface-hover); color: var(--ink); }
-}
-.articles-control[aria-pressed="true"] {
-  background: var(--logo-blue); border-color: var(--logo-blue); color: var(--logo-white);
-}
-.articles-control .icon { flex: none; }
-.articles-topics-btn { margin-inline-start: auto; }
-.chip-saved .icon { flex: none; }
+.articles-levels { margin: 0; }
+/* The shared .seg buttons are text-only elsewhere; these carry icons. */
+.articles-levels button { display: inline-flex; align-items: center; gap: var(--gap-icon); }
+.articles-levels .icon { flex: none; }
+.articles-fresh { color: var(--ink-2); font-weight: 600; }
 
 /* Level fit (rebuild 7): one quiet line, the same shape as the Paths
    note, with the Easier shelf as a link-styled button. */
@@ -59,7 +56,6 @@
   width: max(100%, var(--tap)); height: max(100%, var(--tap));
   transform: translate(-50%, -50%);
 }
-.chip-easy .icon { flex: none; }
 .articles-shelf-note {
   margin: var(--s-1) 0 0; max-width: 60ch;
   color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal);
@@ -70,44 +66,34 @@
   font-size: var(--text-sm); font-variant-numeric: tabular-nums;
 }
 
-/* Topics sheet: one option per row, count at the end edge. */
-.articles-topics { max-width: 100%; }
-.articles-topics-list { display: grid; gap: var(--s-1); }
-.articles-topic-option {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
-  min-height: var(--tap); padding: var(--s-2) var(--s-3);
-  border: 1px solid transparent; border-radius: var(--r-md);
-  background: transparent; color: var(--ink);
-  font-family: var(--font-body); font-size: var(--text-md); font-weight: 600;
-  text-align: left; cursor: pointer;
-}
-@media (hover: hover) {
-  .articles-topic-option:hover { background: var(--surface-2); }
-}
-.articles-topic-option[aria-pressed="true"] { border-color: var(--brand); background: var(--paper-card); }
-.articles-topic-count {
-  color: var(--ink-3); font-size: var(--text-sm); font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Contents slips: hairlines between entries, no card boxes. */
-.articles-layout { display: grid; grid-template-columns: minmax(0, 1fr); }
+/* Contents slips: hairlines between entries, no card boxes. The sticky
+   filter bar owns the top of the viewport while scrolling, so a slip the
+   keyboard or scroll-restore lands on clears it. */
 .articles-entries { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .article-slip {
   position: relative;
   display: grid; gap: var(--s-2);
   min-width: 0; padding: var(--s-5) 0;
   border-top: 1px solid var(--line);
+  scroll-margin-top: calc(var(--tap) * 3);
 }
 .articles-entries .article-slip:first-child { border-top: 0; }
+/* The lead slip: the newest matching piece, larger, still boxless. */
+.article-slip.is-lead { padding-top: var(--s-4); }
+.article-slip.is-lead .article-slip-title { font-size: var(--text-xl); max-width: 30ch; }
+@media (min-width: 1024px) {
+  .article-slip.is-lead .article-slip-title { font-size: var(--text-2xl); }
+}
+.article-slip.is-lead .article-slip-deck { -webkit-line-clamp: 3; line-clamp: 3; }
 .article-slip-top {
   display: flex; align-items: center; gap: var(--s-2);
 }
+/* The topic as a small coloured word, not a filled tab: the title is
+   the loudest thing on the slip. */
 .article-slip-topic {
-  padding: 3px var(--s-2);
-  background: var(--brand-fill); color: var(--on-brand);
-  border-radius: var(--r-xs);
-  font-size: var(--text-xs); font-weight: 700; line-height: var(--lh-compact);
+  color: var(--brand);
+  font-size: var(--text-xs); font-weight: 700; line-height: var(--lh-tight);
+  letter-spacing: var(--track-caps); text-transform: uppercase;
 }
 .article-read-state {
   display: inline-flex; align-items: center; gap: var(--s-1);
@@ -183,58 +169,7 @@
 }
 .article-save[aria-pressed="true"] .icon path { fill: currentColor; }
 
-/* Desktop rail (>=1200px only): saved shelf, then the topic index. */
-.articles-rail { display: none; }
-@media (min-width: 1200px) {
-  /* The topics sheet button is the below-1200 door; from here the
-     rail's own topic list is on screen, so both would duplicate. */
-  .articles-topics-btn { display: none; }
-  .articles-layout {
-    grid-template-columns: minmax(0, 1fr) var(--practice-rail-w);
-    gap: var(--s-7); align-items: start;
-  }
-  .articles-rail {
-    position: sticky; top: var(--s-5);
-    display: grid; gap: var(--s-6);
-    min-width: 0;
-  }
-}
-.articles-rail-sec { display: grid; gap: var(--s-2); min-width: 0; }
-.articles-rail-title {
-  display: flex; align-items: center; gap: var(--s-15);
-  margin: 0; color: var(--ink-2);
-  font-size: var(--text-xs); font-weight: 600; line-height: var(--lh-tight);
-}
-.articles-rail-list {
-  display: grid; gap: var(--s-05);
-  max-height: 40vh; overflow-y: auto;
-  min-width: 0;
-}
-.articles-rail-link {
-  padding: var(--s-2) var(--s-3);
-  border-radius: var(--r-md);
-  color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal);
-  text-decoration: none; overflow-wrap: break-word;
-}
-@media (hover: hover) {
-  .articles-rail-link:hover { background: var(--surface-2); color: var(--ink); }
-}
-.articles-rail-empty { margin: 0; color: var(--ink-3); font-size: var(--text-sm); line-height: var(--lh-relaxed); }
-.articles-topic-row {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
-  min-height: var(--tap); padding: var(--s-2) var(--s-3);
-  border: 1px solid transparent; border-radius: var(--r-md);
-  background: transparent; color: var(--ink-2);
-  font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600;
-  text-align: left; cursor: pointer;
-}
-@media (hover: hover) {
-  .articles-topic-row:hover { background: var(--surface-2); color: var(--ink); }
-}
-.articles-topic-row[aria-pressed="true"] { background: var(--logo-blue); color: var(--logo-white); }
-.articles-topic-row[aria-pressed="true"] .articles-topic-count { color: var(--logo-white); }
 
-.articles-none { margin: var(--s-5) 0; color: var(--ink-2); }
 .articles-empty { margin-top: var(--s-6); text-align: left; }
 .articles-saved-empty {
   display: grid; justify-items: start; gap: var(--s-1);
@@ -661,9 +596,9 @@
    Size choices below are the reader's own settings; the Normal setting
    gets a small lift on a phone, larger choices stay untouched. */
 @media (max-width: 599px) {
-  /* Four controls (All, Easier, Saved, Topics) fit one row at 375px. */
-  .articles-controls { gap: var(--s-15); }
-  .articles-control { padding: 0 var(--s-3); }
+  /* The chip row lives inside the filter bar here, so the phone bleed
+     components.css gives it from the page edge would spill past the bar. */
+  .articles-topics-row { margin-inline: 0; padding-inline: var(--s-05); }
   .article-slip { padding: var(--s-4) 0; }
   .article-slip-deck { font-size: var(--text-sm); line-height: var(--lh-145); }
 
@@ -683,7 +618,6 @@
   .reading-actions .reading-mark { flex-basis: 100%; }
 }
 @media (max-width: 374px) {
-  .chip-easy .icon, .chip-saved .icon { display: none; }
   .reading-aa-label { display: none; }
   .reading-aa { width: var(--tap); padding: 0; }
   .reading-pref .seg button { padding-inline: var(--s-15); font-size: var(--text-xs); }

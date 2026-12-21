@@ -1407,7 +1407,6 @@ TYPE_LABEL_EXEMPTIONS = {  # (file, selector needle) — label role, verified no
     ("app/css/overlays.css", ".toast-title"),                # <p> toast title (vs.js creates <p>)
     ("app/css/views/home.css", ".home-today-title"),         # <p> label (converted)
     ("app/css/views/home.css", ".home-mastery-head"),        # label row (non-heading)
-    ("app/css/views/articles.css", ".articles-rail-title"),  # <p> (converted)
     ("app/css/views/articles.css", ".reading-mini-title"),   # <span> mini label
     ("app/css/views/articles.css", ".reading-head-meta"),    # meta line under title (non-heading)
     ("app/css/views/articles.css", ".reading-contents-title"),  # <p> (converted)
@@ -1437,7 +1436,7 @@ TYPE_TABULAR_OK = {  # (file, selector needle) — enumerated 2026-12-15 (72 sit
     ("app/css/shell.css", ".boot-node em"), ("app/css/shell.css", ".nav-link .count"),
     ("app/css/shell.css", ".nav-profile-avatar"), ("app/css/shell.css", ".dock-link .count"),
     ("app/css/views/activities.css", ".match-bar"),
-    ("app/css/views/articles.css", ".articles-countline"), ("app/css/views/articles.css", ".articles-topic-count"),
+    ("app/css/views/articles.css", ".articles-countline"),
     ("app/css/views/articles.css", ".reading-progress-text"),
     ("app/css/views/data.css", ".data-facts dd"), ("app/css/views/data.css", ".data-picked-facts"),
     ("app/css/views/data.css", ".qr-count"),

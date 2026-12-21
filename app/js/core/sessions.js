@@ -139,7 +139,7 @@
     const p = isPlain(params) ? params : {};
     if (view === "library") return "library|" + canonicalPick(p.query || "");
     if (view === "wallet") return "wallet|" + (paramValue(p, "folder") || "all") + "|" + paramValue(p, "q");
-    if (view === "articles") return "articles|" + (paramValue(p, "cat") || "all");
+    if (view === "articles") return "articles|" + (paramValue(p, "cat") || "all") + "|" + (paramValue(p, "level") || "all") + "|" + paramValue(p, "q");
     if (view === "article") return "article|" + (p.id != null ? String(p.id) : paramValue(p, "id"));
     if (view === "votube") return "votube|" + (paramValue(p, "list") || "all");
     if (view === "votubeChannel") return "votubeChannel|" + (p.id != null ? String(p.id) : paramValue(p, "id"));

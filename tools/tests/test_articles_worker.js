@@ -95,6 +95,23 @@ globalThis.fetch = async (url, opts) => {
   const down = await res.json();
   eq("both feeds reported down", down.feeds.map((f) => f.ok), [false, false]);
 
+  /* Global Voices fallback routes: fixed queries, validated ids. */
+  canned = { status: 200, body: '[{"id":1}]' };
+  calls = [];
+  res = await worker.fetch(req("/gv-posts", PROD));
+  eq("gv-posts status", res.status, 200);
+  eq("gv-posts passthrough", await res.text(), '[{"id":1}]');
+  ok("gv-posts upstream is wp-json posts", /globalvoices\.org\/wp-json\/wp\/v2\/posts/.test(calls[0] || ""));
+
+  calls = [];
+  res = await worker.fetch(req("/gv-post?id=abc", PROD));
+  eq("gv-post bad id refused", res.status, 400);
+  eq("gv-post bad id zero upstream", calls.length, 0);
+
+  res = await worker.fetch(req("/gv-post?id=862046", PROD));
+  eq("gv-post status", res.status, 200);
+  ok("gv-post upstream is single post", /wp-json\/wp\/v2\/posts\/862046/.test(calls[0] || ""));
+
   if (failed) {
     console.log("test_articles_worker: " + failed + " FAIL(s) of " + cases + " cases");
     process.exit(1);

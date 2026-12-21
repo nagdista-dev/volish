@@ -166,6 +166,54 @@ function feedUrl(edition, section) {
   return "https://theconversation.com/" + edition + "/" + section + "/articles.atom";
 }
 
+/* Global Voices fallback: the app reads GV's WordPress REST API
+   directly when it can (CORS is open), but GV intermittently refuses
+   whole networks at the edge. These two fixed routes replay the
+   same trimmed queries from here, cached like the feeds above, so
+   the app has one more door that is not a general proxy: every
+   upstream URL is built in this worker from validated parts. */
+const GV_TOPIC_IDS = "250,239,257,276,287,259,247,279";
+function gvPostsUrl() {
+  return "https://globalvoices.org/wp-json/wp/v2/posts?per_page=15" +
+    "&categories=" + GV_TOPIC_IDS +
+    "&_fields=id,date,slug,title,link,excerpt,categories,author";
+}
+function gvPostUrl(id) {
+  return "https://globalvoices.org/wp-json/wp/v2/posts/" + id +
+    "?_fields=content,title,author,date,link,slug,title";
+}
+async function fetchJsonCached(url, freshMs) {
+  const store = cacheStore();
+  const key = new Request(url);
+  if (store) {
+    try {
+      const hit = await store.match(key);
+      if (hit) {
+        const at = Number(hit.headers.get("x-volish-fetched-at") || "0");
+        if (at && Date.now() - at < freshMs) return hit;
+      }
+    } catch (e) { /* a broken cache entry must not break reading */ }
+  }
+  const resp = await fetch(url, { headers: UPSTREAM_HEADERS, redirect: "follow" });
+  if (!resp.ok) throw new Error("upstream " + resp.status);
+  const text = await resp.text();
+  if (text.length > MAX_UPSTREAM_CHARS) throw new Error("upstream too large");
+  const out = new Response(text, {
+    headers: {
+      "content-type": "application/json",
+      "cache-control": "public, max-age=" + FEED_CACHE_SECONDS,
+      "x-volish-fetched-at": String(Date.now()),
+    },
+  });
+  if (store) {
+    try {
+      const put = store.put(key, out.clone());
+      if (put && put.catch) put.catch(() => {});
+    } catch (e) { /* caching is best-effort */ }
+  }
+  return out;
+}
+
 /* Resolve one section through the cache: fresh copy if younger than
    FEED_FRESH_MS, else one origin fetch (the last good copy answers
    when the origin fails). Returns the articles array. */
@@ -240,6 +288,40 @@ export default {
     }
     if (url.pathname === "/health") {
       return jsonResponse(200, { ok: true });
+    }
+    if (url.pathname === "/gv-posts") {
+      try {
+        const upstream = await fetchJsonCached(gvPostsUrl(), FEED_FRESH_MS);
+        const text = await upstream.text();
+        return new Response(text, {
+          status: 200,
+          headers: Object.assign({}, CORS_HEADERS, {
+            "content-type": "application/json",
+            "cache-control": "public, max-age=60, stale-while-revalidate=300",
+          }),
+        });
+      } catch (e) {
+        return jsonResponse(502, { error: "gv upstream failed" });
+      }
+    }
+    if (url.pathname === "/gv-post") {
+      const id = url.searchParams.get("id") || "";
+      if (!/^\d{1,10}$/.test(id)) {
+        return jsonResponse(400, { error: "bad id" });
+      }
+      try {
+        const upstream = await fetchJsonCached(gvPostUrl(id), FEED_CACHE_SECONDS * 1000);
+        const text = await upstream.text();
+        return new Response(text, {
+          status: 200,
+          headers: Object.assign({}, CORS_HEADERS, {
+            "content-type": "application/json",
+            "cache-control": "public, max-age=300, stale-while-revalidate=900",
+          }),
+        });
+      } catch (e) {
+        return jsonResponse(502, { error: "gv upstream failed" });
+      }
     }
     if (url.pathname !== "/conv") {
       return jsonResponse(404, { error: "not found" });

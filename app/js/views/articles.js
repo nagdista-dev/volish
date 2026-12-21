@@ -798,7 +798,7 @@
             </div>
             <div class="chip-row articles-topics-row" role="group" aria-label="${VS.t("Topics")}">
               <button class="chip" type="button" data-action="article-topic" data-value="all" aria-pressed="${topic === "all"}">All articles <span class="chip-n">${scoped.length}</span></button>
-              ${counts.map((c) => html`<button class="chip" type="button" data-action="article-topic" data-value="${c.key}" aria-pressed="${topic === c.key}">${VS.t(c.label)} <span class="chip-n">${tally[c.key] || 0}</span></button>`)}
+              ${counts.filter((c) => (tally[c.key] || 0) > 0 || c.key === topic).map((c) => html`<button class="chip" type="button" data-action="article-topic" data-value="${c.key}" aria-pressed="${topic === c.key}">${VS.t(c.label)} <span class="chip-n">${tally[c.key] || 0}</span></button>`)}
             </div>
             <div class="chip-row articles-sources-row" role="group" aria-label="${VS.t("Sources")}">
               <button class="chip" type="button" data-action="article-source" data-value="all" aria-pressed="${src === "all"}">All sources <span class="chip-n">${srcPool.length}</span></button>

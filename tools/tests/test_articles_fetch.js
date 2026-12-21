@@ -135,6 +135,20 @@ const gvFull = F.normalizeGvSingle(
   { title: "T", source: "Global Voices" });
 ok("gv single clean body kept", !!gvFull && gvFull.body.length === 1);
 eq("gv author read from the credit line", gvFull && gvFull.author, "Amina Hassan");
+const kidBook = F.normalizeRestBook({
+  id: "wb-x", title: "Wikijunior:Shapes", category: "science",
+  url: "https://en.wikibooks.org/wiki/Wikijunior:Shapes",
+  source: "Wikibooks (Wikijunior)", license: "CC BY-SA 4.0",
+  licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+}, "<p>" + WORDS.repeat(20) + "</p>");
+eq("kid book display title strips namespace", kidBook && kidBook.title, "Shapes");
+const classicBook = F.normalizeRestBook({
+  id: "ws-x", title: "Pride and Prejudice/Chapter 1", category: "books",
+  url: "https://en.wikisource.org/wiki/Pride_and_Prejudice/Chapter_1",
+  source: "Wikisource", license: "CC BY-SA 4.0",
+  licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+}, "<p>" + WORDS.repeat(20) + "</p>");
+eq("classic display title flattens chapter path", classicBook && classicBook.title, "Pride and Prejudice \u2013 Chapter 1");
 const gvPartner = F.normalizeGvSingle(
   { id: 8, title: { rendered: "P" }, content: { rendered:
       "<p>" + WORDS.repeat(20) + "</p><p>It is republished by Global Voices as part of a content partnership agreement.</p>" } },

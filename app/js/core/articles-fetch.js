@@ -370,6 +370,15 @@
     while (out.length && out[out.length - 1].t !== "p" && out.length > 1) out.pop();
     return out;
   }
+  /* Display title for a book page: drop the namespace prefix
+     ("Wikijunior:Shapes" → "Shapes") and flatten chapter paths
+     ("Pride and Prejudice/Chapter 1" → "Pride and Prejudice – Chapter 1"). */
+  function displayTitle(raw) {
+    let t = String(raw || "").trim();
+    const colon = t.indexOf(":");
+    if (colon > 0 && colon < 40 && !/\s/.test(t.slice(0, colon))) t = t.slice(colon + 1).trim();
+    return cleanText(t.replace(/\//g, " – "));
+  }
   function normalizeRestBook(entry, html) {
     const blocks = sliceBlocks(blocksFromHtml(html), 1500);
     const words = wordCount(blocks.map((b) => b.text).join("\n\n"));
@@ -377,7 +386,7 @@
     const cat = categoryOf(entry.category || "books");
     return {
       id: entry.id,
-      title: cleanText(entry.title),
+      title: displayTitle(entry.title),
       summary: firstSentence(blocks),
       category: cat,
       categoryName: categoryName(cat),
@@ -556,7 +565,11 @@
     const byId = new Map();
     /* Portals in parallel (one categorymembers + two batch calls
        each); sequentially this source alone blew the timeout. */
-    await Promise.all(WN_PORTALS.map(async ([cat]) => {
+    /* Two portals at a time: seven portals at once meant 21 queued
+       requests to one host and timeouts behind the browser's own
+       per-host connection limit. */
+    for (const slice of batches(WN_PORTALS, 2)) {
+    await Promise.all(slice.map(async ([cat]) => {
       const d = await fetchJson(wikiApiUrl("en.wikinews.org", {
         action: "query", format: "json", formatversion: 2,
         list: "categorymembers", cmtitle: "Category:" + cat,
@@ -583,16 +596,25 @@
         if (!byId.has(a.id)) byId.set(a.id, a);
       });
     }));
+    }
     return [...byId.values()];
   }
 
   async function fetchGv(priority) {
     const catIds = Object.keys(GV_TOPIC_IDS).join(",");
-    const d = await fetchJson(
-      "https://globalvoices.org/wp-json/wp/v2/posts?per_page=15" +
+    const listUrl = "https://globalvoices.org/wp-json/wp/v2/posts?per_page=15" +
       "&categories=" + encodeURIComponent(catIds) +
-      "&_fields=id,date,slug,title,link,excerpt,categories,author",
-      SOURCE_TIMEOUT_MS, priority);
+      "&_fields=id,date,slug,title,link,excerpt,categories,author";
+    let d;
+    try {
+      d = await fetchJson(listUrl, SOURCE_TIMEOUT_MS, priority);
+    } catch (e) {
+      /* GV intermittently refuses whole networks at its edge; the
+         worker replays the same trimmed query from its own egress. */
+      const base = workerBase();
+      if (!base) throw e;
+      d = await fetchJson(base + "/gv-posts", SOURCE_TIMEOUT_MS, priority);
+    }
     /* Author names in one batched users call (GV embeds none). */
     const authorNames = {};
     const authorIds = [...new Set((Array.isArray(d) ? d : []).map((p) => p.author).filter(Boolean))];
@@ -736,8 +758,19 @@
 
   let loadPromise = null;
 
+  /* One retry per source: transient timeouts under parallel load are
+     common, and a second attempt seconds later usually lands. */
+  async function fetchWithRetry(s, priority) {
+    try {
+      return await s.fetch(priority);
+    } catch (e) {
+      await new Promise((r) => setTimeout(r, 600));
+      return s.fetch(priority);
+    }
+  }
+
   async function runNetwork(priority) {
-    const results = await Promise.allSettled(SOURCES.map((s) => s.fetch(priority)));
+    const results = await Promise.allSettled(SOURCES.map((s) => fetchWithRetry(s, priority)));
     const sources = [];
     const byKey = {};
     results.forEach((r, i) => {
@@ -850,9 +883,16 @@
     } else if (article.sourceKey === "globalvoices") {
       const m = String(article.id).match(/^gv-(\d+)$/);
       if (!m) return null;
-      const post = await fetchJson(
-        "https://globalvoices.org/wp-json/wp/v2/posts/" + m[1] + "?_fields=content,title",
-        SOURCE_TIMEOUT_MS);
+      let post;
+      try {
+        post = await fetchJson(
+          "https://globalvoices.org/wp-json/wp/v2/posts/" + m[1] + "?_fields=content,title",
+          SOURCE_TIMEOUT_MS);
+      } catch (e) {
+        const base = workerBase();
+        if (!base) throw e;
+        post = await fetchJson(base + "/gv-post?id=" + m[1], SOURCE_TIMEOUT_MS);
+      }
       full = normalizeGvSingle(post, article);
       if (!full) return null;
     }

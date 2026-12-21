@@ -407,7 +407,39 @@
       return d && typeof d.content === "string" && d.content ? { text: d.content } : null;
     } catch (e) { return null; }
   }
-  VS._aiChat = { configOf: aiConfigOf, errorCode: aiErrorCode, sseChunk: aiSseChunk, providers: AI_PROVIDERS };
+  /* A /models payload → sorted model ids. Pure, pinned in tests:
+     providers return { data: [{ id }] }; anything stranger is no list. */
+  function aiModelIds(json) {
+    const data = json && Array.isArray(json.data) ? json.data : null;
+    if (!data) return [];
+    const ids = data.map((m) => (m && typeof m.id === "string" ? m.id.trim() : "")).filter(Boolean);
+    return [...new Set(ids)].sort((a, b) => a.localeCompare(b));
+  }
+
+  /* The provider's live model list for the Settings select: every model
+     the key can reach, so a learner who does not know a name still sees
+     them all. Resolves { ok, models }, never rejects. */
+  async function fetchModelsFor(cfg) {
+    if (!cfg.base || !cfg.key) return { ok: false, models: [] };
+    try {
+      const r = await fetch(cfg.base + "/models", { headers: { Authorization: "Bearer " + cfg.key } });
+      if (!r.ok) return { ok: false, models: [] };
+      return { ok: true, models: aiModelIds(await r.json()) };
+    } catch (e) { return { ok: false, models: [] }; }
+  }
+  async function aiFetchModels() {
+    return fetchModelsFor(VS.aiConfig());
+  }
+  VS.aiFetchModels = aiFetchModels;
+
+  /* The model to fall back on when the saved one is not offered: the
+     preset's own pick that the provider does carry, else its first. */
+  function healModelFor(cfg, models) {
+    if (!models || !models.length) return null;
+    const preset = aiPresetOf(cfg.provider);
+    return preset.models.find((m) => models.includes(m)) || models[0] || null;
+  }
+  VS._aiChat = { configOf: aiConfigOf, errorCode: aiErrorCode, sseChunk: aiSseChunk, providers: AI_PROVIDERS, modelIds: aiModelIds, healFor: healModelFor };
   /* The words for each failure code (sources; screens translate). One
      map so Settings' test button and every Ask-here flow say the same. */
   const AI_ERROR_SOURCES = {
@@ -435,45 +467,61 @@
     const onToken = opts && typeof opts.onToken === "function" ? opts.onToken : null;
     const signal = opts && opts.signal ? opts.signal : null;
     const headers = { "Content-Type": "application/json", Authorization: "Bearer " + cfg.key };
-    let res;
-    try {
-      res = await fetch(cfg.base + "/chat/completions", {
-        method: "POST", headers, signal: signal || undefined,
-        body: JSON.stringify({ model: cfg.model, messages: [{ role: "user", content: String(prompt || "") }], stream: true }),
-      });
-    } catch (e) {
-      throw aiErr(e && e.name === "AbortError" ? "aborted" : "offline");
-    }
-    if (!res.ok) throw aiErr(aiErrorCode(res.status));
-    let full = "";
-    try {
-      if (res.body && typeof res.body.getReader === "function") {
-        const reader = res.body.getReader();
-        const dec = new TextDecoder();
-        let buf = "";
-        for (;;) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buf += dec.decode(value, { stream: true });
-          let idx;
-          while ((idx = buf.indexOf("\n")) >= 0) {
-            const chunk = aiSseChunk(buf.slice(0, idx));
-            buf = buf.slice(idx + 1);
-            if (chunk && chunk.text) { full += chunk.text; if (onToken) onToken(chunk.text, full); }
-            if (chunk && chunk.done) break;
-          }
-        }
-      } else {
-        const j = await res.json();
-        full = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
-        if (onToken && full) onToken(full, full);
+    const runOnce = async (model) => {
+      let res;
+      try {
+        res = await fetch(cfg.base + "/chat/completions", {
+          method: "POST", headers, signal: signal || undefined,
+          body: JSON.stringify({ model, messages: [{ role: "user", content: String(prompt || "") }], stream: true }),
+        });
+      } catch (e) {
+        throw aiErr(e && e.name === "AbortError" ? "aborted" : "offline");
       }
+      if (!res.ok) throw aiErr(aiErrorCode(res.status));
+      let full = "";
+      try {
+        if (res.body && typeof res.body.getReader === "function") {
+          const reader = res.body.getReader();
+          const dec = new TextDecoder();
+          let buf = "";
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buf += dec.decode(value, { stream: true });
+            let idx;
+            while ((idx = buf.indexOf("\n")) >= 0) {
+              const chunk = aiSseChunk(buf.slice(0, idx));
+              buf = buf.slice(idx + 1);
+              if (chunk && chunk.text) { full += chunk.text; if (onToken) onToken(chunk.text, full); }
+              if (chunk && chunk.done) break;
+            }
+          }
+        } else {
+          const j = await res.json();
+          full = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
+          if (onToken && full) onToken(full, full);
+        }
+      } catch (e) {
+        if (e && e.code) throw e;
+        throw aiErr(signal && signal.aborted ? "aborted" : "failed");
+      }
+      if (!full.trim()) throw aiErr("empty");
+      return full;
+    };
+    try {
+      return await runOnce(cfg.model);
     } catch (e) {
-      if (e && e.code) throw e;
-      throw aiErr(signal && signal.aborted ? "aborted" : "failed");
+      /* The saved model name is not offered (renamed, deprecated, or a
+         stale pick from another provider): fetch the live list, switch
+         to a model the provider does carry, and ask once more — a
+         learner should never have to fix a model name by hand. */
+      if (!e || e.code !== "model" || (signal && signal.aborted)) throw e;
+      const list = await fetchModelsFor(cfg);
+      const pick = list.ok ? healModelFor(cfg, list.models) : null;
+      if (!pick) throw e;
+      if (VS.store && VS.store.setSetting) VS.store.setSetting("aiModel", pick);
+      return runOnce(pick);
     }
-    if (!full.trim()) throw aiErr("empty");
-    return full;
   }
   VS.aiChatRun = aiChatRun;
 
@@ -483,17 +531,36 @@
     const cfg = VS.aiConfig();
     if (!cfg.configured) return { ok: false, code: "notconfigured" };
     const headers = { Authorization: "Bearer " + cfg.key };
+    const ping = async (model) => {
+      const r = await fetch(cfg.base + "/chat/completions", {
+        method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, headers),
+        body: JSON.stringify({ model, messages: [{ role: "user", content: "ping" }], max_tokens: 1, stream: false }),
+      });
+      return r.ok ? { ok: true } : { ok: false, code: aiErrorCode(r.status) };
+    };
+    const healTo = async () => {
+      const list = await fetchModelsFor(cfg);
+      const pick = list.ok ? healModelFor(cfg, list.models) : null;
+      if (!pick) return { ok: false, code: "model" };
+      if (VS.store && VS.store.setSetting) VS.store.setSetting("aiModel", pick);
+      return ping(pick);
+    };
     try {
       const r = await fetch(cfg.base + "/models", { headers });
-      if (r.ok) return { ok: true };
+      if (r.ok) {
+        /* The list answered, but the saved name may not be on it
+           (renamed/deprecated): switch to one that is, then it is ready. */
+        let models = [];
+        try { models = aiModelIds(await r.json()); } catch (e) { models = []; }
+        if (models.length && !models.includes(cfg.model)) return healTo();
+        return { ok: true };
+      }
       if (r.status !== 404 && r.status !== 405) return { ok: false, code: aiErrorCode(r.status) };
     } catch (e) { return { ok: false, code: "offline" }; }
     try {
-      const r = await fetch(cfg.base + "/chat/completions", {
-        method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, headers),
-        body: JSON.stringify({ model: cfg.model, messages: [{ role: "user", content: "ping" }], max_tokens: 1, stream: false }),
-      });
-      return r.ok ? { ok: true } : { ok: false, code: aiErrorCode(r.status) };
+      const first = await ping(cfg.model);
+      if (first.ok || first.code !== "model") return first;
+      return healTo();
     } catch (e) { return { ok: false, code: "offline" }; }
   }
   VS.aiChatTest = aiChatTest;

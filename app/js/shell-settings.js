@@ -216,7 +216,9 @@
             ${row("Address", "The provider's API address. Presets fill this in; change it only for a custom endpoint.",
               html`<label class="field"><input dir="ltr" lang="en" id="settings-ai-base" data-ai-field="baseUrl" value="${st.aiBaseUrl || aiPreset.base}" placeholder="https://…" autocomplete="off" spellcheck="false"></label>`, "settings-row-wide")}
             ${row("Model", "The model name, exactly as the provider lists it.",
-              html`<label class="field"><input dir="ltr" lang="en" id="settings-ai-model" data-ai-field="model" value="${st.aiModel || aiPreset.models[0] || ""}" list="aiModelList" placeholder="deepseek-chat" autocomplete="off" spellcheck="false"></label><datalist id="aiModelList">${aiPreset.models.map((m) => html`<option value="${m}"></option>`)}</datalist>`, "settings-row-wide")}
+              aiPreset.id === "custom"
+                ? html`<label class="field"><input dir="ltr" lang="en" id="settings-ai-model" data-ai-field="model" value="${st.aiModel}" list="aiModelList" placeholder="llama3" autocomplete="off" spellcheck="false"></label><datalist id="aiModelList">${aiPreset.models.map((m) => html`<option value="${m}"></option>`)}</datalist>`
+                : html`<label class="pick"><select id="settings-ai-model-select" data-ai-field="model" aria-label="${VS.t("Model")}">${[...new Set([st.aiModel, ...aiPreset.models].filter(Boolean))].map((m) => html`<option value="${m}" ${(st.aiModel || aiPreset.models[0]) === m ? VS.raw("selected") : ""}>${VS.escape(m)}</option>`)}</select></label>`, "settings-row-wide")}
             ${row("API key", "Pasted once, stored only on this device. Without a key, Ask here stays off.",
               html`<label class="field"><input type="password" dir="ltr" lang="en" id="settings-ai-key" data-ai-field="key" value="${st.aiKey}" autocomplete="off" autocapitalize="none" spellcheck="false"></label>`, "settings-row-wide")}
             ${aiPreset.keyUrl ? html`<p class="hint">${VS.raw(VS.msg("No key yet? Get one from {name} (one-time, on their site), then paste it here.", { name: "<b>" + VS.escape(aiPreset.name) + "</b>" }))} <a href="${aiPreset.keyUrl}" target="_blank" rel="noopener">${VS.t("Get a key")}${icon("external", "icon-sm")}</a></p>` : ""}
@@ -322,6 +324,50 @@
      text fields quietly (no redraw — typing must never lose focus),
      while picking a provider refills its address and model, so that
      one redraws in place (focus returns to the select by its id). */
+  /* Fill the model select (or the custom datalist) with the provider's
+     live list, fetched with the saved key — every model the key can
+     reach, so nobody has to know a name by heart. The preset list
+     stands until the fetch lands, and a fetch that finishes after the
+     learner changed provider/key applies nothing. */
+  async function refreshAiModels() {
+    if (!VS.aiFetchModels || !VS.aiConfigured()) return;
+    const cfg = VS.aiConfig();
+    const r = await VS.aiFetchModels();
+    if (!r.ok || !r.models.length) return;
+    const now = VS.aiConfig();
+    if (now.base !== cfg.base || now.key !== cfg.key) return;
+    /* A saved name the provider no longer offers (renamed/deprecated)
+       heals itself here too: switch to a carried model and save it, so
+       Ask here never dead-ends on a stale name. */
+    let effective = now.model;
+    if (effective && !r.models.includes(effective) && VS._aiChat && VS._aiChat.healFor) {
+      const pick = VS._aiChat.healFor(now, r.models);
+      if (pick) { effective = pick; VS.store.setSetting("aiModel", pick); }
+    }
+    const sel = document.getElementById("settings-ai-model-select");
+    if (sel) {
+      const list = [...r.models];
+      if (effective && !list.includes(effective)) list.unshift(effective);
+      sel.textContent = "";
+      list.forEach((m) => {
+        const o = document.createElement("option");
+        o.value = m; o.textContent = m; o.selected = m === effective;
+        sel.appendChild(o);
+      });
+    }
+    const modelInput = document.getElementById("settings-ai-model");
+    if (modelInput && effective) modelInput.value = effective;
+    const dl = document.getElementById("aiModelList");
+    if (dl) {
+      dl.textContent = "";
+      r.models.forEach((m) => {
+        const o = document.createElement("option");
+        o.value = m;
+        dl.appendChild(o);
+      });
+    }
+  }
+
   let aiFieldsWired = false;
   function wireAiFields() {
     if (aiFieldsWired) return;
@@ -362,6 +408,7 @@
 
     mount(root) {
       wireAiFields();
+      refreshAiModels();
       if (!spying) { window.addEventListener("scroll", onScroll, { passive: true }); spying = true; }
       if (entered) return;
       entered = true;
@@ -396,6 +443,7 @@
             ? VS.msg("Connected — {model} is ready.", { model: VS.aiConfig().model })
             : VS.t(VS.aiErrorText(r.code));
         }
+        if (r.ok) refreshAiModels();
       },
       "settings-jump"(el) {
         const id = el && el.dataset.target;

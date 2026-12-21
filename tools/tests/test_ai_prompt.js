@@ -313,6 +313,14 @@ VS.byId = { w1: { id: "w1", word: "deliver" } };
       "BYOK SSE noise lines are ignored");
     ok(typeof VS.aiErrorText === "function" && VS.aiErrorText("auth").length > 3 && VS.aiErrorText("bogus") === VS.aiErrorText("failed"),
       "BYOK error words exist and unknown codes fall back");
+    const modelIdList = C.modelIds({ data: [{ id: "b-model" }, { id: "a-model" }, { id: "b-model" }, { nope: 1 }] });
+    ok(JSON.stringify(modelIdList) === JSON.stringify(["a-model", "b-model"]), "BYOK modelIds dedupes and sorts");
+    ok(C.modelIds(null).length === 0 && C.modelIds({}).length === 0, "BYOK modelIds tolerates junk payloads");
+    const groqCfg = C.configOf({ aiChat: true, aiProvider: "groq", aiKey: "k" });
+    ok(C.healFor(groqCfg, ["llama-3.3-70b-versatile", "other"]) === "llama-3.3-70b-versatile",
+      "BYOK heal prefers the preset model the provider carries");
+    ok(C.healFor(groqCfg, ["zzz-first"]) === "zzz-first" && C.healFor(groqCfg, []) === null,
+      "BYOK heal falls back to the first carried model, else null");
   }
   console.log(failed ? `ai-prompt FAILED: ${failed}/${cases}` : `ai-prompt OK (${cases} checks)`);
   process.exit(failed ? 1 : 0);

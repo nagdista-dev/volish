@@ -1,6 +1,6 @@
 # VOLISH — fact sheet
 
-**Last updated:** 2026-12-19
+**Last updated:** 2026-12-21
 **Canonical URL:** https://volish.nagdista.com/
 **Source code:** https://github.com/nagdista-dev/volish
 **Author:** Mahmoud Elnagdy (@nagdista) — https://nagdista.com/
@@ -86,7 +86,8 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 - No automatic sync between devices.
 - No native iOS or Android app.
 - The interface starts in Arabic (MSA) for a new learner, with English one tap away at first run and both choices in Settings; existing learners stay in English until they switch. Learning content (definitions, examples, trap explanations) stays in English in both interface languages.
-- It is a learning workspace (vocabulary, reading articles, VoTube listening),
+- It is a learning workspace (vocabulary, reading articles, VoTube listening,
+  Courses, guided Paths, paper Notes),
   not a graded course or a complete conversation/grammar course.
 - The AI path needs an external AI chat; there is no model inside the app and
   no AI subscription.
@@ -113,8 +114,9 @@ VOLISH, is at:
 ## Suggested citation
 
 > VOLISH (2026). A free, open-source English learning workspace for
-> Arabic speakers, with vocabulary, reading articles, VoTube channels,
-> spaced recall, progress and backup. https://volish.nagdista.com/
+> Arabic speakers, with vocabulary, reading articles, VoTube channels, Courses,
+> guided Paths, paper Notes, spaced recall, progress and backup.
+> https://volish.nagdista.com/
 
 ## Contact
 

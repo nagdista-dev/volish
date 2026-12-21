@@ -1,6 +1,6 @@
 # VOLISH — feature sheet
 
-**Last updated:** 2026-12-19
+**Last updated:** 2026-12-21
 **Canonical URL:** https://volish.nagdista.com/
 **Source code:** https://github.com/nagdista-dev/volish
 **Author:** Mahmoud Elnagdy (@nagdista) — https://nagdista.com/
@@ -272,7 +272,8 @@ added is stored on the device.
   is shown in the Library word card's "In Arabic" field, on the
   word/selection lookup page and on the card image exported from a word.
 - It is a learning workspace (vocabulary, reading articles, VoTube
-  listening), not conversation or grammar from zero.
+  listening, Courses, guided Paths, paper Notes), not conversation
+  or grammar from zero.
 - The AI path needs an external AI chat.
 
 ## Canonical pages
@@ -290,5 +291,6 @@ added is stored on the device.
 ## Suggested citation
 
 > VOLISH (2026). A free, open-source English learning workspace for
-> Arabic speakers, with vocabulary, reading articles, VoTube channels,
-> spaced recall, progress and backup. https://volish.nagdista.com/
+> Arabic speakers, with vocabulary, reading articles, VoTube channels, Courses,
+> guided Paths, paper Notes, spaced recall, progress and backup.
+> https://volish.nagdista.com/

@@ -18,6 +18,15 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   site, no VOLISH account, and the key never leaves this device except
   to the provider you chose (and never rides in a backup). Off by
   default; the ChatGPT/Claude/Copy doors stay as fallbacks.
+- Ask here reliability: provider model lists updated (Gemini's dead
+  2.0 models and other retired names replaced, free models first),
+  any model name can be typed in Settings (with the provider's live
+  list as suggestions), switching provider remembers each one's
+  model and address, and failures now say what actually happened —
+  offline only when you are offline, the provider's own message when
+  it refuses, and if VOLISH ever switches you to a carried free
+  model it says so instead of changing it silently. See
+  [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-21).
 - Split view on large screens: open the Wallet and VoTube side by
   side (from the rail's Split view, either order), drag the divider
   to resize each pane, swap them in one tap, and keep following

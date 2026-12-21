@@ -215,10 +215,10 @@
               html`<label class="pick"><select id="settings-ai-provider" data-ai-field="provider" aria-label="${VS.t("AI provider")}">${(VS.aiProviders || []).map((p) => html`<option value="${p.id}" ${p.id === aiPreset.id ? VS.raw("selected") : ""}>${VS.escape(p.name)}</option>`)}</select></label>`)}
             ${row("Address", "The provider's API address. Presets fill this in; change it only for a custom endpoint.",
               html`<label class="field"><input dir="ltr" lang="en" id="settings-ai-base" data-ai-field="baseUrl" value="${st.aiBaseUrl || aiPreset.base}" placeholder="https://…" autocomplete="off" spellcheck="false"></label>`, "settings-row-wide")}
-            ${row("Model", "The model name, exactly as the provider lists it.",
-              aiPreset.id === "custom"
-                ? html`<label class="field"><input dir="ltr" lang="en" id="settings-ai-model" data-ai-field="model" value="${st.aiModel}" list="aiModelList" placeholder="llama3" autocomplete="off" spellcheck="false"></label><datalist id="aiModelList">${aiPreset.models.map((m) => html`<option value="${m}"></option>`)}</datalist>`
-                : html`<label class="pick"><select id="settings-ai-model-select" data-ai-field="model" aria-label="${VS.t("Model")}">${[...new Set([st.aiModel, ...aiPreset.models].filter(Boolean))].map((m) => html`<option value="${m}" ${(st.aiModel || aiPreset.models[0]) === m ? VS.raw("selected") : ""}>${VS.escape(m)}</option>`)}</select></label>`, "settings-row-wide")}
+            ${row("Model", "Type any model name, or pick from the suggestions — they fill in from the provider when your key can reach it.",
+              html`<label class="field"><input dir="ltr" lang="en" id="settings-ai-model" data-ai-field="model" value="${st.aiModel || aiPreset.models[0] || ""}" list="aiModelList" placeholder="llama3" autocomplete="off" spellcheck="false"></label><datalist id="aiModelList">${[...new Set([st.aiModel, ...aiPreset.models].filter(Boolean))].map((m) => html`<option value="${m}"></option>`)}</datalist>`, "settings-row-wide")}
+            <p class="ai-fill-status" data-ai-model-hint role="status" hidden></p>
+            ${aiPreset.id === "custom" ? html`<p class="hint">${VS.t("Custom needs an OpenAI-compatible address (its base, like …/v1). A local app may also need to allow this site's origin.")}</p>` : ""}
             ${row("API key", "Pasted once, stored only on this device. Without a key, Ask here stays off.",
               html`<label class="field"><input type="password" dir="ltr" lang="en" id="settings-ai-key" data-ai-field="key" value="${st.aiKey}" autocomplete="off" autocapitalize="none" spellcheck="false"></label>`, "settings-row-wide")}
             ${aiPreset.keyUrl ? html`<p class="hint">${VS.raw(VS.msg("No key yet? Get one from {name} (one-time, on their site), then paste it here.", { name: "<b>" + VS.escape(aiPreset.name) + "</b>" }))} <a href="${aiPreset.keyUrl}" target="_blank" rel="noopener">${VS.t("Get a key")}${icon("external", "icon-sm")}</a></p>` : ""}
@@ -324,47 +324,50 @@
      text fields quietly (no redraw — typing must never lose focus),
      while picking a provider refills its address and model, so that
      one redraws in place (focus returns to the select by its id). */
-  /* Fill the model select (or the custom datalist) with the provider's
-     live list, fetched with the saved key — every model the key can
-     reach, so nobody has to know a name by heart. The preset list
-     stands until the fetch lands, and a fetch that finishes after the
-     learner changed provider/key applies nothing. */
+  /* Fill the model suggestions with the provider's live list,
+     fetched with the saved key — every model the key can reach, so
+     nobody has to know a name by heart. The preset suggestions stand
+     until the fetch lands, and a fetch that finishes after the
+     learner changed provider/key applies nothing.
+     The saved model is never rewritten here: opening Settings only
+     learns, it does not switch. When the saved name is not in the
+     live list the hint under the field says so plainly — any actual
+     switch happens on a real ask/test failure, announced there. */
   async function refreshAiModels() {
+    const hint = document.querySelector("[data-ai-model-hint]");
     if (!VS.aiFetchModels || !VS.aiConfigured()) return;
     const cfg = VS.aiConfig();
     const r = await VS.aiFetchModels();
-    if (!r.ok || !r.models.length) return;
     const now = VS.aiConfig();
-    if (now.base !== cfg.base || now.key !== cfg.key) return;
-    /* A saved name the provider no longer offers (renamed/deprecated)
-       heals itself here too: switch to a carried model and save it, so
-       Ask here never dead-ends on a stale name. */
-    let effective = now.model;
-    if (effective && !r.models.includes(effective) && VS._aiChat && VS._aiChat.healFor) {
-      const pick = VS._aiChat.healFor(now, r.models);
-      if (pick) { effective = pick; VS.store.setSetting("aiModel", pick); }
+    if (now.base !== cfg.base || now.key !== cfg.key || now.provider !== cfg.provider) return;
+    const shown = hint && hint.isConnected ? hint : document.querySelector("[data-ai-model-hint]");
+    if (!r.ok || !r.models.length) {
+      if (shown) {
+        shown.hidden = false;
+        shown.classList.remove("is-ok");
+        shown.textContent = VS.t("Couldn't load the provider's model list — you can still type any model name.");
+      }
+      return;
     }
-    const sel = document.getElementById("settings-ai-model-select");
-    if (sel) {
-      const list = [...r.models];
-      if (effective && !list.includes(effective)) list.unshift(effective);
-      sel.textContent = "";
-      list.forEach((m) => {
-        const o = document.createElement("option");
-        o.value = m; o.textContent = m; o.selected = m === effective;
-        sel.appendChild(o);
-      });
-    }
-    const modelInput = document.getElementById("settings-ai-model");
-    if (modelInput && effective) modelInput.value = effective;
+    const norm = VS._aiChat && VS._aiChat.normalizeModel
+      ? [...new Set(r.models.map((m) => VS._aiChat.normalizeModel(m, now.provider, now.base)).filter(Boolean))]
+      : [...r.models];
     const dl = document.getElementById("aiModelList");
     if (dl) {
       dl.textContent = "";
-      r.models.forEach((m) => {
+      norm.forEach((m) => {
         const o = document.createElement("option");
         o.value = m;
         dl.appendChild(o);
       });
+    }
+    if (shown) {
+      const offered = !now.model || norm.includes(now.model);
+      shown.hidden = false;
+      shown.classList.toggle("is-ok", offered);
+      shown.textContent = offered
+        ? VS.msg("Loaded {count} models from the provider.", { count: norm.length })
+        : VS.t("The saved model isn't in the provider's list — it may have been retired. Pick another, or keep it to try anyway.");
     }
   }
 
@@ -372,22 +375,53 @@
   function wireAiFields() {
     if (aiFieldsWired) return;
     aiFieldsWired = true;
+    const clean = (v) => (VS._aiChat && VS._aiChat.cleanField ? VS._aiChat.cleanField(v) : String(v || "").trim());
+    const rememberFromFields = () => {
+      if (!VS.aiRememberPref) return;
+      const st = VS.store.settings();
+      const modelEl = document.getElementById("settings-ai-model");
+      const baseEl = document.getElementById("settings-ai-base");
+      VS.aiRememberPref(st.aiProvider, modelEl ? modelEl.value : st.aiModel, baseEl ? baseEl.value : st.aiBaseUrl);
+    };
+    /* Text fields also save as they are typed (debounced, no redraw —
+       typing must never lose focus): a learner who pastes a key and
+       taps away on a phone without a blur would otherwise ask with
+       the previous value still saved. */
+    document.addEventListener("input", (e) => {
+      const f = e.target && e.target.closest ? e.target.closest("[data-ai-field]") : null;
+      if (!f || f.dataset.aiField === "provider") return;
+      clearTimeout(f._aiTimer);
+      f._aiTimer = setTimeout(() => {
+        if (!f.isConnected) return;
+        const name = { baseUrl: "aiBaseUrl", model: "aiModel", key: "aiKey" }[f.dataset.aiField];
+        if (name) VS.store.setSetting(name, clean(f.value));
+        if (f.dataset.aiField !== "key") rememberFromFields();
+      }, 600);
+    });
     document.addEventListener("change", (e) => {
       const f = e.target && e.target.closest ? e.target.closest("[data-ai-field]") : null;
       if (!f) return;
       const kind = f.dataset.aiField;
       if (kind === "provider") {
+        /* Remember what this provider had, then restore what the new
+           one had last time (or its preset) — switching away and back
+           must not throw away a hand-typed model or local address. */
+        rememberFromFields();
         const preset = (VS.aiProviders || []).find((p) => p.id === f.value) || (VS.aiProviders || [])[0];
+        const pref = VS.aiPrefFor ? VS.aiPrefFor(f.value) : { model: "", base: "" };
         VS.store.setSetting("aiProvider", f.value);
         if (preset) {
-          VS.store.setSetting("aiBaseUrl", preset.base);
-          VS.store.setSetting("aiModel", preset.models[0] || "");
+          VS.store.setSetting("aiBaseUrl", pref.base || preset.base);
+          const model = pref.model || preset.models[0] || "";
+          VS.store.setSetting("aiModel", VS._aiChat && VS._aiChat.normalizeModel
+            ? VS._aiChat.normalizeModel(model, f.value, pref.base || preset.base) : model);
         }
         if (VS.app && VS.app.redrawSettings) VS.app.redrawSettings();
         return;
       }
       const name = { baseUrl: "aiBaseUrl", model: "aiModel", key: "aiKey" }[kind];
-      if (name) VS.store.setSetting(name, String(f.value || "").trim());
+      if (name) VS.store.setSetting(name, clean(f.value));
+      if (kind !== "key") rememberFromFields();
     });
   }
 
@@ -439,9 +473,17 @@
         if (el && el.isConnected) el.disabled = false;
         if (status && status.isConnected) {
           status.classList.toggle("is-ok", r.ok);
-          status.textContent = r.ok
-            ? VS.msg("Connected — {model} is ready.", { model: VS.aiConfig().model })
-            : VS.t(VS.aiErrorText(r.code));
+          if (r.ok) {
+            let txt = VS.msg("Connected — {model} is ready.", { model: VS.aiConfig().model });
+            if (r.switchedTo) {
+              txt += " " + VS.msg("{from} was not found, so it switched to {to}.", { from: r.switchedFrom, to: r.switchedTo });
+            }
+            status.textContent = txt;
+          } else if (r.code === "notconfigured" && r.detail) {
+            status.textContent = r.detail;
+          } else {
+            status.textContent = VS.t(VS.aiErrorText(r.code)) + (r.detail ? " " + r.detail : "");
+          }
         }
         if (r.ok) refreshAiModels();
       },

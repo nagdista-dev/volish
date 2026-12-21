@@ -83,7 +83,7 @@
                 accent: "blue", voice: "us", recorded: false, recordedChosen: false, autoplay: true, newPerDay: 10, autofill: true, grammarOnline: "ask", theme: "light", speak: false, lang: "en",
                 readingSize: "md", readingFace: "serif", readingLead: "normal", readingMarks: true,
                 quizTypes: ["meaning", "wordmean", "gap", "listen"], votubeOnline: "ask", wotdOnline: true,
-                aiChat: false, aiProvider: "deepseek", aiBaseUrl: "", aiModel: "", aiKey: "" },
+                aiChat: false, aiProvider: "deepseek", aiBaseUrl: "", aiModel: "", aiKey: "", aiProviderPrefs: {} },
   };
 
   const unpack = (p) => (Array.isArray(p) ? p : [p.box || 0, p.due || "", p.right || 0, p.wrong || 0]);

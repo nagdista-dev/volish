@@ -358,43 +358,207 @@
      device only — exportJSON strips it, so it never travels in a backup
      (core/store-library.js). Nothing is sent until the learner taps
      "Ask here", and the Settings disclosure says exactly what leaves. */
+  /* Preset model lists are ordered cheapest/free first (2026-12-21
+     reliability pass): the first entry is the default a new learner
+     gets, and the healing fallback walks this order — a paid model is
+     never substituted silently. Names re-verified against each
+     provider's deprecation page (Gemini 2.0 shut down 2026-06-01,
+     DeepSeek legacy chat/reasoner discontinued 2026-07-24, Groq
+     Llama 3.x free tier shut 2026-08-16, OpenAI GPT-4o family
+     retiring 2027-01-14 in favour of gpt-6-luna). */
   const AI_PROVIDERS = [
     { id: "deepseek", name: "DeepSeek", base: "https://api.deepseek.com/v1", keyUrl: "https://platform.deepseek.com/api_keys",
-      models: ["deepseek-chat", "deepseek-reasoner"] },
+      models: ["deepseek-flash", "deepseek-v4-pro"] },
     { id: "openai", name: "OpenAI", base: "https://api.openai.com/v1", keyUrl: "https://platform.openai.com/api-keys",
-      models: ["gpt-4o-mini", "gpt-4.1-mini", "gpt-4o"] },
+      models: ["gpt-6-luna", "gpt-6.2-sol", "gpt-6.1-terra"] },
     { id: "openrouter", name: "OpenRouter", base: "https://openrouter.ai/api/v1", keyUrl: "https://openrouter.ai/keys",
-      models: ["openai/gpt-4o-mini", "google/gemini-2.0-flash-001", "meta-llama/llama-3.3-70b-instruct:free"] },
+      models: ["google/gemma-4-31b-it:free", "z-ai/glm-5.3:free", "openrouter/free", "nvidia/nemotron-3.5-lightning:free"] },
     { id: "gemini", name: "Google Gemini", base: "https://generativelanguage.googleapis.com/v1beta/openai/", keyUrl: "https://aistudio.google.com/apikey",
-      models: ["gemini-2.0-flash", "gemini-2.0-flash-lite"] },
+      models: ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash"] },
     { id: "groq", name: "Groq", base: "https://api.groq.com/openai/v1", keyUrl: "https://console.groq.com/keys",
-      models: ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"] },
+      models: ["openai/gpt-oss-20b", "openai/gpt-oss-120b"] },
     { id: "custom", name: "Custom", base: "", keyUrl: "",
       models: [] },
   ];
   VS.aiProviders = AI_PROVIDERS;
   const aiPresetOf = (id) => AI_PROVIDERS.find((p) => p.id === id) || AI_PROVIDERS[0];
 
+  /* Field cleaning: a paste from a provider's docs often carries
+     surrounding quotes. One home for it — config, settings saving and
+     tests all trim the same way. */
+  const cleanField = (v) => {
+    let s = String(v == null ? "" : v).trim();
+    if (s.length >= 2 && ((s[0] === '"' && s[s.length - 1] === '"') || (s[0] === "'" && s[s.length - 1] === "'"))) {
+      s = s.slice(1, -1).trim();
+    }
+    return s;
+  };
+  /* Gemini's OpenAI-compatible /models lists ids with a "models/"
+     prefix ("models/gemini-…") that its own /chat/completions then
+     rejects; the bare name is the wire name. Detected by preset id or
+     by a generativelanguage …/openai base. */
+  const isGeminiCompat = (providerOrBase) => {
+    const v = String(providerOrBase || "");
+    if (v === "gemini") return true;
+    try {
+      const u = new URL(v);
+      return u.hostname === "generativelanguage.googleapis.com" && /(^|\/)openai(\/|$)/.test(u.pathname);
+    } catch (e) { return false; }
+  };
+  const normalizeModelId = (model, providerOrBase, base) => {
+    const m = cleanField(model);
+    return isGeminiCompat(providerOrBase) || isGeminiCompat(base) ? m.replace(/^models\//, "") : m;
+  };
+  /* A pasted address may be the full endpoint (…/chat/completions),
+     miss its scheme, or use Gemini's native base without /openai.
+     Normalise to the base the runner appends routes to. Local hosts
+     stay http. */
+  function normalizeBaseUrl(raw, presetBase) {
+    let s = cleanField(raw || presetBase || "");
+    if (!s) return "";
+    s = s.replace(/\/(chat\/completions|models)\/?$/i, "");
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) {
+      s = (/^(localhost|127\.0\.0\.1|192\.168\.|10\.|\[::1\])/i.test(s) ? "http://" : "https://") + s;
+    }
+    try {
+      const u = new URL(s);
+      if (u.hostname === "generativelanguage.googleapis.com" && !/(^|\/)openai(\/|$)/.test(u.pathname)) {
+        u.pathname = u.pathname.replace(/\/+$/, "") + "/openai";
+      }
+      return (u.origin + u.pathname).replace(/\/+$/, "");
+    } catch (e) { return s.replace(/\/+$/, ""); }
+  }
+  /* Per-provider memory (model + address only — never the key):
+     switching provider and back must not lose a hand-entered custom
+     model or a local endpoint. Settings (shell-settings.js) and the
+     healing writes both go through rememberAiPref. */
+  const aiPrefsOf = (s) => {
+    const p = s && s.aiProviderPrefs;
+    return p && typeof p === "object" && !Array.isArray(p) ? p : {};
+  };
+  function aiPrefFor(providerId, s) {
+    const src = s || (VS.store ? VS.store.settings() : {});
+    const e = aiPrefsOf(src)[providerId];
+    return e && typeof e === "object"
+      ? { model: cleanField(e.model).slice(0, 300), base: cleanField(e.base).slice(0, 500) }
+      : { model: "", base: "" };
+  }
+  function rememberAiPref(providerId, model, base) {
+    if (!VS.store || typeof VS.store.setSetting !== "function" || !providerId) return;
+    const st = VS.store.settings() || {};
+    const prev = aiPrefFor(providerId, st);
+    const prefs = Object.assign({}, aiPrefsOf(st));
+    prefs[providerId] = {
+      model: cleanField(model != null ? model : prev.model).slice(0, 300),
+      base: cleanField(base != null ? base : prev.base).slice(0, 500),
+    };
+    try { VS.store.setSetting("aiProviderPrefs", prefs); } catch (e) { /* settings may be read-only in tests */ }
+  }
+  VS.aiPrefFor = (id) => aiPrefFor(id);
+  VS.aiRememberPref = rememberAiPref;
+
   /* Settings → the resolved endpoint. Pure over the settings object so
-     the tests can pin it without a store. */
+     the tests can pin it without a store. `missing` names exactly what
+     still blocks "Ask here", so the failure words can say it instead
+     of always blaming the key. */
   function aiConfigOf(s) {
     const preset = aiPresetOf(s && s.aiProvider);
-    const base = String((s && s.aiBaseUrl) || preset.base || "").trim().replace(/\/+$/, "");
-    const model = String((s && s.aiModel) || "").trim() || (preset.models[0] || "");
-    const key = String((s && s.aiKey) || "").trim();
+    const base = normalizeBaseUrl(cleanField((s && s.aiBaseUrl) || "") || preset.base, preset.base);
+    const model = normalizeModelId(cleanField((s && s.aiModel) || "") || (preset.models[0] || ""), preset.id, base);
+    const key = cleanField(s && s.aiKey);
     const on = !!s && s.aiChat === true;
-    return { on, provider: preset.id, providerName: preset.name, base, model, key,
-             configured: on && !!base && !!model && !!key };
+    const missing = [];
+    if (!on) missing.push("switch");
+    if (!base) missing.push("base");
+    if (!model) missing.push("model");
+    if (!key) missing.push("key");
+    return { on, provider: preset.id, providerName: preset.name, base, model, key, missing,
+             configured: missing.length === 0 };
   }
   VS.aiConfig = () => aiConfigOf(VS.store ? VS.store.settings() : {});
   VS.aiConfigured = () => VS.aiConfig().configured;
+  function aiMissingText(cfg) {
+    if (!cfg || !cfg.missing || !cfg.missing.length) return "";
+    const tr = (x) => (typeof VS.t === "function" ? VS.t(x) : x);
+    const labels = { switch: tr("Ask here is off"), base: tr("the provider address"), model: tr("a model"), key: tr("your AI key") };
+    const parts = cfg.missing.map((k) => labels[k]).filter(Boolean);
+    if (!parts.length) return "";
+    return typeof VS.msg === "function" ? VS.msg("Still needed: {what}.", { what: parts.join(", ") }) : "Still needed: " + parts.join(", ") + ".";
+  }
+  VS.aiMissingText = aiMissingText;
 
-  const aiErrorCode = (status) =>
-    status === 401 || status === 403 ? "auth"
+  /* Status → failure code, refined by the provider's own message
+     when it carries one: a 400 saying the model is not found is a
+     model failure (healable), and a context-length refusal is its
+     own honest word. Pure, pinned in tests. */
+  function aiErrorCode(status, detail) {
+    const d = String(detail || "").toLowerCase();
+    if (/context (length|window)|maximum (context|tokens)|too many tokens|exceeds?.*token|input.*too (long|large)|prompt is too long/.test(d)) return "context";
+    if (status === 400 && /(not found|no longer|does not exist|doesn't exist|not exist|unknown model|invalid.*model|model.*(not found|not exist|no longer))/.test(d)) return "model";
+    return status === 401 || status === 403 ? "auth"
     : status === 402 ? "balance"
     : status === 404 ? "model"
     : status === 429 ? "rate"
     : status >= 500 ? "server" : "failed";
+  }
+  /* The provider's error body → a short human line. Every major
+     provider reports { error: { message } } (Google/OpenAI/
+     OpenRouter/DeepSeek/Groq); Gemini safety refusals arrive as
+     promptFeedback.blockReason with no choices at all. Capped and
+     never fed headers, so a key cannot ride along. Pure, pinned. */
+  function aiErrorDetail(text) {
+    const raw = String(text || "").trim();
+    if (!raw) return "";
+    try {
+      const j = JSON.parse(raw);
+      const pf = j && j.promptFeedback && j.promptFeedback.blockReason;
+      if (pf) return ("The provider refused the prompt (" + pf + ").").slice(0, 500);
+      const e = j && j.error != null ? j.error : null;
+      const m = (e && typeof e === "object" && typeof e.message === "string" && e.message) ||
+        (typeof e === "string" && e) ||
+        (j && typeof j.message === "string" && j.message) ||
+        (j && typeof j.detail === "string" && j.detail) || "";
+      return String(m).replace(/\s+/g, " ").trim().slice(0, 500);
+    } catch (err) { return ""; }
+  }
+  /* A fetch failure → code. "offline" is reserved for the one case
+     that is provably offline (navigator.onLine === false): every
+     other TypeError is a browser that could not reach the provider
+     (CORS, blocker, DNS, VPN) and must not blame the connection. */
+  function aiNetCode(e, timedOut) {
+    if (timedOut || (e && e.name === "TimeoutError")) return "timeout";
+    if (e && e.name === "AbortError") return "aborted";
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return "offline";
+    return "network";
+  }
+  /* One AbortController fed by an optional caller signal and an
+     optional deadline, remembering which one fired — a caller stop
+     and our own timeout are different failures and say so. */
+  function aiFetchSignal(external, ms) {
+    const ctrl = new AbortController();
+    let timedOut = false;
+    const timer = ms ? setTimeout(() => { timedOut = true; ctrl.abort(); }, ms) : 0;
+    const onAbort = () => ctrl.abort();
+    if (external) {
+      if (external.aborted) ctrl.abort();
+      else external.addEventListener("abort", onAbort, { once: true });
+    }
+    return {
+      signal: ctrl.signal,
+      timedOut: () => timedOut,
+      cleanup: () => { if (timer) clearTimeout(timer); if (external) external.removeEventListener("abort", onAbort); },
+    };
+  }
+  /* Message content as text: a plain string, or the parts array some
+     compatible providers return. Reasoning fields are deliberately
+     not read — they are the model's scratch work, not its answer. */
+  function aiContentText(c) {
+    if (typeof c === "string") return c;
+    if (Array.isArray(c)) {
+      return c.map((p) => (typeof p === "string" ? p : (p && typeof p.text === "string" ? p.text : ""))).join("");
+    }
+    return "";
+  }
   /* One SSE line → { text } | { done } | null. Pure, pinned in tests. */
   function aiSseChunk(line) {
     const t = String(line || "").trim();
@@ -403,43 +567,73 @@
     if (data === "[DONE]") return { done: true };
     try {
       const j = JSON.parse(data);
-      const d = j && j.choices && j.choices[0] && j.choices[0].delta;
-      return d && typeof d.content === "string" && d.content ? { text: d.content } : null;
+      const ch = j && j.choices && j.choices[0];
+      const d = ch && (ch.delta || ch.message);
+      const text = d ? aiContentText(d.content) : (ch ? aiContentText(ch.text) : "");
+      return text ? { text } : null;
     } catch (e) { return null; }
   }
   /* A /models payload → sorted model ids. Pure, pinned in tests:
-     providers return { data: [{ id }] }; anything stranger is no list. */
-  function aiModelIds(json) {
+     providers return { data: [{ id }] }; anything stranger is no list.
+     For Gemini the ids come back "models/…" prefixed — stripped here
+     (second argument: provider id or base) so the list matches what
+     the chat endpoint accepts. */
+  function aiModelIds(json, geminiRef) {
     const data = json && Array.isArray(json.data) ? json.data : null;
     if (!data) return [];
-    const ids = data.map((m) => (m && typeof m.id === "string" ? m.id.trim() : "")).filter(Boolean);
+    const strip = isGeminiCompat(geminiRef);
+    const ids = data.map((m) => {
+      const id = m && typeof m.id === "string" ? m.id.trim() : "";
+      return strip ? id.replace(/^models\//, "") : id;
+    }).filter(Boolean);
     return [...new Set(ids)].sort((a, b) => a.localeCompare(b));
   }
 
-  /* The provider's live model list for the Settings select: every model
-     the key can reach, so a learner who does not know a name still sees
-     them all. Resolves { ok, models }, never rejects. */
-  async function fetchModelsFor(cfg) {
-    if (!cfg.base || !cfg.key) return { ok: false, models: [] };
+  /* The provider's live model list: every model the key can reach, so
+     a learner who does not know a name still sees them all. Bounded
+     by a deadline (an unbounded fetch left Settings' test spinning
+     forever). Resolves { ok, models, code?, detail?, status? },
+     never rejects. */
+  async function fetchModelsFor(cfg, opts) {
+    if (!cfg.base || !cfg.key) return { ok: false, models: [], code: "notconfigured" };
+    const o = opts || {};
+    const t = aiFetchSignal(o.signal || null, o.timeoutMs || 15000);
     try {
-      const r = await fetch(cfg.base + "/models", { headers: { Authorization: "Bearer " + cfg.key } });
-      if (!r.ok) return { ok: false, models: [] };
-      return { ok: true, models: aiModelIds(await r.json()) };
-    } catch (e) { return { ok: false, models: [] }; }
+      const r = await fetch(cfg.base + "/models", { headers: { Authorization: "Bearer " + cfg.key }, signal: t.signal });
+      const text = await r.text().catch(() => "");
+      if (!r.ok) {
+        const detail = aiErrorDetail(text);
+        return { ok: false, models: [], status: r.status, code: aiErrorCode(r.status, detail), detail };
+      }
+      let json = null;
+      try { json = JSON.parse(text); } catch (e) { /* not JSON: no list */ }
+      return { ok: true, models: aiModelIds(json, cfg.provider === "gemini" ? cfg.provider : cfg.base) };
+    } catch (e) {
+      return { ok: false, models: [], code: aiNetCode(e, t.timedOut()) };
+    } finally { t.cleanup(); }
   }
   async function aiFetchModels() {
     return fetchModelsFor(VS.aiConfig());
   }
   VS.aiFetchModels = aiFetchModels;
 
-  /* The model to fall back on when the saved one is not offered: the
-     preset's own pick that the provider does carry, else its first. */
+  /* The model to fall back on when the saved one is not offered:
+     the preset's own picks in their curated (free/cheap-first)
+     order that the provider does carry, else a ":free" variant the
+     provider lists, else null. Never an arbitrary first-of-list
+     (that was an embedding or image model more often than a chat
+     model) and never a paid upgrade substituted for a free pick. */
   function healModelFor(cfg, models) {
-    if (!models || !models.length) return null;
+    if (!cfg || !models || !models.length) return null;
+    const norm = [...new Set(models.map((m) => normalizeModelId(m, cfg.provider, cfg.base)).filter(Boolean))];
     const preset = aiPresetOf(cfg.provider);
-    return preset.models.find((m) => models.includes(m)) || models[0] || null;
+    const hit = preset.models.map((m) => normalizeModelId(m, cfg.provider, cfg.base)).find((m) => norm.includes(m));
+    if (hit) return hit;
+    return norm.find((m) => /:free$/.test(m) || m === "openrouter/free") || null;
   }
-  VS._aiChat = { configOf: aiConfigOf, errorCode: aiErrorCode, sseChunk: aiSseChunk, providers: AI_PROVIDERS, modelIds: aiModelIds, healFor: healModelFor };
+  VS._aiChat = { configOf: aiConfigOf, errorCode: aiErrorCode, errorDetail: aiErrorDetail, netCode: aiNetCode,
+    sseChunk: aiSseChunk, contentText: aiContentText, providers: AI_PROVIDERS, modelIds: aiModelIds, healFor: healModelFor,
+    normalizeBase: normalizeBaseUrl, normalizeModel: normalizeModelId, cleanField, prefsOf: aiPrefsOf, prefFor: aiPrefFor };
   /* The words for each failure code (sources; screens translate). One
      map so Settings' test button and every Ask-here flow say the same. */
   const AI_ERROR_SOURCES = {
@@ -450,12 +644,16 @@
     rate: "The provider is busy right now — try again in a minute.",
     server: "The provider hit a problem — try again.",
     offline: "No connection — check your internet and try again.",
+    network: "Couldn't reach the provider from this browser — check your connection, or try another provider in Settings.",
+    timeout: "The provider took too long — try again.",
+    context: "That prompt is too long for this model — use fewer words, or pick a bigger model in Settings.",
+    refused: "The provider refused that prompt.",
     empty: "The AI answered with nothing — ask again.",
     aborted: "Stopped.",
     failed: "The AI could not be asked — try again.",
   };
   VS.aiErrorText = (code) => AI_ERROR_SOURCES[code] || AI_ERROR_SOURCES.failed;
-  const aiErr = (code) => Object.assign(new Error(code), { code });
+  const aiErr = (code, detail) => Object.assign(new Error(code), { code, detail: detail || "" });
 
   /* Ask the configured provider with one prompt. Streams when the
      provider streams (onToken per chunk); resolves the full answer.
@@ -463,64 +661,106 @@
      aborted/empty/failed) — the UI maps codes to words. */
   async function aiChatRun(prompt, opts) {
     const cfg = VS.aiConfig();
-    if (!cfg.configured) throw aiErr("notconfigured");
-    const onToken = opts && typeof opts.onToken === "function" ? opts.onToken : null;
-    const signal = opts && opts.signal ? opts.signal : null;
+    if (!cfg.configured) throw aiErr("notconfigured", aiMissingText(cfg));
+    const o = opts || {};
+    const onToken = typeof o.onToken === "function" ? o.onToken : null;
+    const onSwitch = typeof o.onSwitch === "function" ? o.onSwitch : null;
+    const external = o.signal || null;
     const headers = { "Content-Type": "application/json", Authorization: "Bearer " + cfg.key };
-    const runOnce = async (model) => {
+    const runOnce = async (model, stream) => {
+      const t = aiFetchSignal(external, o.timeoutMs || 0);
       let res;
       try {
         res = await fetch(cfg.base + "/chat/completions", {
-          method: "POST", headers, signal: signal || undefined,
-          body: JSON.stringify({ model, messages: [{ role: "user", content: String(prompt || "") }], stream: true }),
+          method: "POST", headers, signal: t.signal,
+          body: JSON.stringify({ model, messages: [{ role: "user", content: String(prompt || "") }], stream: !!stream }),
         });
       } catch (e) {
-        throw aiErr(e && e.name === "AbortError" ? "aborted" : "offline");
+        const code = t.timedOut() ? "timeout" : (external && external.aborted) ? "aborted" : aiNetCode(e, false);
+        t.cleanup();
+        throw aiErr(code);
       }
-      if (!res.ok) throw aiErr(aiErrorCode(res.status));
+      if (!res.ok) {
+        const detail = aiErrorDetail(await res.text().catch(() => ""));
+        t.cleanup();
+        throw aiErr(aiErrorCode(res.status, detail), detail);
+      }
       let full = "";
       try {
-        if (res.body && typeof res.body.getReader === "function") {
+        if (stream && res.body && typeof res.body.getReader === "function") {
           const reader = res.body.getReader();
           const dec = new TextDecoder();
           let buf = "";
+          const takeLine = (line) => {
+            const chunk = aiSseChunk(line);
+            if (chunk && chunk.text) { full += chunk.text; if (onToken) onToken(chunk.text, full); }
+            return !!(chunk && chunk.done);
+          };
           for (;;) {
             const { done, value } = await reader.read();
             if (done) break;
             buf += dec.decode(value, { stream: true });
             let idx;
             while ((idx = buf.indexOf("\n")) >= 0) {
-              const chunk = aiSseChunk(buf.slice(0, idx));
+              const finished = takeLine(buf.slice(0, idx));
               buf = buf.slice(idx + 1);
-              if (chunk && chunk.text) { full += chunk.text; if (onToken) onToken(chunk.text, full); }
-              if (chunk && chunk.done) break;
+              if (finished) break;
             }
           }
+          /* A final chunk without a trailing newline is still text —
+             providers that close without one used to lose their tail. */
+          buf += dec.decode();
+          if (buf.trim()) takeLine(buf);
         } else {
-          const j = await res.json();
-          full = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
+          const text = await res.text();
+          let j = null;
+          try { j = JSON.parse(text); } catch (e) { /* handled below as empty */ }
+          const choice = j && j.choices && j.choices[0];
+          full = aiContentText(choice && choice.message ? choice.message.content : (choice && choice.text)) || "";
           if (onToken && full) onToken(full, full);
+          const reason = j && j.promptFeedback && j.promptFeedback.blockReason;
+          if (!full.trim() && reason) throw aiErr("refused", "The provider refused the prompt (" + reason + ").");
         }
       } catch (e) {
-        if (e && e.code) throw e;
-        throw aiErr(signal && signal.aborted ? "aborted" : "failed");
+        if (e && e.code) { t.cleanup(); throw e; }
+        const code = t.timedOut() ? "timeout" : (external && external.aborted) ? "aborted" : "failed";
+        t.cleanup();
+        throw aiErr(code);
       }
+      t.cleanup();
       if (!full.trim()) throw aiErr("empty");
       return full;
     };
+    /* One attempt at a model: stream first (the answer lands live),
+       and when streaming itself is what failed — an empty answer or
+       an unreadable stream — ask once more without it. Deterministic
+       refusals (auth/model/rate/context) never retry. */
+    const attempt = async (model) => {
+      try {
+        return await runOnce(model, true);
+      } catch (e) {
+        if (e && (e.code === "empty" || e.code === "failed") && !(external && external.aborted)) {
+          return runOnce(model, false);
+        }
+        throw e;
+      }
+    };
     try {
-      return await runOnce(cfg.model);
+      return await attempt(cfg.model);
     } catch (e) {
       /* The saved model name is not offered (renamed, deprecated, or a
          stale pick from another provider): fetch the live list, switch
-         to a model the provider does carry, and ask once more — a
-         learner should never have to fix a model name by hand. */
-      if (!e || e.code !== "model" || (signal && signal.aborted)) throw e;
-      const list = await fetchModelsFor(cfg);
+         to a carried free/cheap model, save it, say so through
+         onSwitch, and ask once more — the learner is never switched
+         silently, and never to a paid model they did not pick. */
+      if (!e || e.code !== "model" || (external && external.aborted)) throw e;
+      const list = await fetchModelsFor(cfg, { signal: external });
       const pick = list.ok ? healModelFor(cfg, list.models) : null;
-      if (!pick) throw e;
+      if (!pick || pick === cfg.model) throw e;
       if (VS.store && VS.store.setSetting) VS.store.setSetting("aiModel", pick);
-      return runOnce(pick);
+      rememberAiPref(cfg.provider, pick, cfg.base);
+      if (onSwitch) { try { onSwitch({ from: cfg.model, to: pick }); } catch (err) { /* the UI notice must not lose the answer */ } }
+      return attempt(pick);
     }
   }
   VS.aiChatRun = aiChatRun;
@@ -529,39 +769,53 @@
      one, else a one-token ping. Resolves { ok, code? }, never rejects. */
   async function aiChatTest() {
     const cfg = VS.aiConfig();
-    if (!cfg.configured) return { ok: false, code: "notconfigured" };
-    const headers = { Authorization: "Bearer " + cfg.key };
+    if (!cfg.configured) return { ok: false, code: "notconfigured", detail: aiMissingText(cfg) };
+    const headers = { "Content-Type": "application/json", Authorization: "Bearer " + cfg.key };
     const ping = async (model) => {
-      const r = await fetch(cfg.base + "/chat/completions", {
-        method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, headers),
-        body: JSON.stringify({ model, messages: [{ role: "user", content: "ping" }], max_tokens: 1, stream: false }),
-      });
-      return r.ok ? { ok: true } : { ok: false, code: aiErrorCode(r.status) };
+      const t = aiFetchSignal(null, 15000);
+      try {
+        const r = await fetch(cfg.base + "/chat/completions", {
+          method: "POST", headers, signal: t.signal,
+          body: JSON.stringify({ model, messages: [{ role: "user", content: "ping" }], max_tokens: 16, stream: false }),
+        });
+        if (r.ok) return { ok: true };
+        const detail = aiErrorDetail(await r.text().catch(() => ""));
+        return { ok: false, code: aiErrorCode(r.status, detail), detail };
+      } catch (e) {
+        return { ok: false, code: aiNetCode(e, t.timedOut()) };
+      } finally { t.cleanup(); }
     };
-    const healTo = async () => {
-      const list = await fetchModelsFor(cfg);
-      const pick = list.ok ? healModelFor(cfg, list.models) : null;
-      if (!pick) return { ok: false, code: "model" };
-      if (VS.store && VS.store.setSetting) VS.store.setSetting("aiModel", pick);
-      return ping(pick);
-    };
-    try {
-      const r = await fetch(cfg.base + "/models", { headers });
-      if (r.ok) {
-        /* The list answered, but the saved name may not be on it
-           (renamed/deprecated): switch to one that is, then it is ready. */
-        let models = [];
-        try { models = aiModelIds(await r.json()); } catch (e) { models = []; }
-        if (models.length && !models.includes(cfg.model)) return healTo();
-        return { ok: true };
+    /* Switch (and say so) to a carried free/cheap model, then prove
+       that one answers. The result carries switchedFrom/switchedTo
+       so Settings can announce the change instead of hiding it. */
+    const healTo = async (models) => {
+      const pick = healModelFor(cfg, models);
+      if (!pick || pick === cfg.model) {
+        return { ok: false, code: "model", detail: "The provider's list does not include this model." };
       }
-      if (r.status !== 404 && r.status !== 405) return { ok: false, code: aiErrorCode(r.status) };
-    } catch (e) { return { ok: false, code: "offline" }; }
-    try {
-      const first = await ping(cfg.model);
-      if (first.ok || first.code !== "model") return first;
-      return healTo();
-    } catch (e) { return { ok: false, code: "offline" }; }
+      if (VS.store && VS.store.setSetting) VS.store.setSetting("aiModel", pick);
+      rememberAiPref(cfg.provider, pick, cfg.base);
+      const r = await ping(pick);
+      return Object.assign({}, r, { switchedFrom: cfg.model, switchedTo: pick });
+    };
+    const list = await fetchModelsFor(cfg);
+    if (list.ok) {
+      /* The list answered, but the saved name may not be on it
+         (renamed/deprecated): switch to one that is, then it is ready. */
+      const offered = list.models.map((m) => normalizeModelId(m, cfg.provider, cfg.base));
+      if (offered.length && !offered.includes(cfg.model)) return healTo(list.models);
+      return { ok: true };
+    }
+    /* A provider without a /models route (404/405 there) can still
+       prove the chat endpoint directly; every other list failure is
+       already the honest answer (auth, unreachable, timeout…). */
+    if (list.status !== 404 && list.status !== 405) {
+      return { ok: false, code: list.code || "failed", detail: list.detail || "" };
+    }
+    const first = await ping(cfg.model);
+    if (first.ok || first.code !== "model") return first;
+    const again = await fetchModelsFor(cfg);
+    return healTo(again.models || []);
   }
   VS.aiChatTest = aiChatTest;
 })();

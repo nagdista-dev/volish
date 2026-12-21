@@ -21,7 +21,7 @@ global.document = { addEventListener() {} };
    and the prompts below must exclude meanings from the real VS.words. */
 require(path.join(__dirname, "..", "..", "app", "js", "core", "vs.js"));
 global.VS = global.window.VS;
-global.VS.store = { settings: () => settings };
+global.VS.store = { settings: () => settings, setSetting: (n, v) => { settings[n] = v; } };
 global.VS.importer = { TYPES: ["Noun", "Verb", "Adjective", "Adverb", "Phrase", "Phrasal Verb", "Idiom"] };
 global.VS.icon = () => "";
 require(path.join(__dirname, "..", "..", "app", "js", "core", "learner-profile.js"));
@@ -279,7 +279,7 @@ VS.byId = { w1: { id: "w1", word: "deliver" } };
   ok(C && typeof C.configOf === "function", "BYOK helpers exposed");
   if (C) {
     let c = C.configOf({});
-    ok(c.provider === "deepseek" && c.base === "https://api.deepseek.com/v1" && c.model === "deepseek-chat" && !c.configured,
+    ok(c.provider === "deepseek" && c.base === "https://api.deepseek.com/v1" && c.model === "deepseek-flash" && !c.configured,
       "BYOK defaults to the DeepSeek preset, unconfigured");
     c = C.configOf({ aiChat: true, aiKey: "k" });
     ok(c.configured === true && c.key === "k", "BYOK configured with switch + key");
@@ -297,7 +297,8 @@ VS.byId = { w1: { id: "w1", word: "deliver" } };
     c = C.configOf({ aiChat: true, aiProvider: "groq", aiKey: "k" });
     const groq = C.providers.find((p) => p.id === "groq");
     ok(c.base === "https://api.groq.com/openai/v1" && c.configured && groq.keyUrl === "https://console.groq.com/keys" &&
-       groq.models.includes("llama-3.3-70b-versatile"), "BYOK Groq preset resolves with its keys page");
+       groq.models.includes("openai/gpt-oss-20b") && !groq.models.includes("llama-3.3-70b-versatile"),
+      "BYOK Groq preset resolves with its keys page and current models");
     const ids = C.providers.map((p) => p.id);
     ok(new Set(ids).size === ids.length && ids.includes("deepseek") && ids.includes("openai") && ids.includes("custom"),
       "BYOK presets are unique and cover deepseek/openai/custom");
@@ -317,10 +318,109 @@ VS.byId = { w1: { id: "w1", word: "deliver" } };
     ok(JSON.stringify(modelIdList) === JSON.stringify(["a-model", "b-model"]), "BYOK modelIds dedupes and sorts");
     ok(C.modelIds(null).length === 0 && C.modelIds({}).length === 0, "BYOK modelIds tolerates junk payloads");
     const groqCfg = C.configOf({ aiChat: true, aiProvider: "groq", aiKey: "k" });
-    ok(C.healFor(groqCfg, ["llama-3.3-70b-versatile", "other"]) === "llama-3.3-70b-versatile",
+    ok(C.healFor(groqCfg, ["openai/gpt-oss-120b", "other"]) === "openai/gpt-oss-120b",
       "BYOK heal prefers the preset model the provider carries");
-    ok(C.healFor(groqCfg, ["zzz-first"]) === "zzz-first" && C.healFor(groqCfg, []) === null,
-      "BYOK heal falls back to the first carried model, else null");
+    ok(C.healFor(groqCfg, ["zzz-first"]) === null && C.healFor(groqCfg, []) === null,
+      "BYOK heal never falls back to an arbitrary first-of-list model");
+    ok(C.healFor(C.configOf({ aiChat: true, aiProvider: "openrouter", aiKey: "k" }),
+      ["some/paid-model", "other/model:free"]) === "other/model:free",
+      "BYOK heal takes a :free variant over an unknown paid model");
+    /* Reliability pass (2026-12-21): normalization, honest codes. */
+    ok(C.normalizeBase("https://api.deepseek.com/v1/chat/completions") === "https://api.deepseek.com/v1",
+      "BYOK base pasted as the full chat endpoint loses its tail");
+    ok(C.normalizeBase("api.groq.com/openai/v1/") === "https://api.groq.com/openai/v1",
+      "BYOK base without a scheme gains https");
+    ok(C.normalizeBase("localhost:11434/v1") === "http://localhost:11434/v1",
+      "BYOK local base stays http");
+    ok(C.normalizeBase("https://generativelanguage.googleapis.com/v1beta") === "https://generativelanguage.googleapis.com/v1beta/openai",
+      "BYOK Gemini native base gains /openai");
+    ok(C.normalizeModel("models/gemini-3.8-flash", "gemini") === "gemini-3.8-flash" &&
+       C.normalizeModel("models/gemini-3.8-flash", "https://generativelanguage.googleapis.com/v1beta/openai/") === "gemini-3.8-flash" &&
+       C.normalizeModel("models/gemini-3.8-flash", "openai") === "models/gemini-3.8-flash",
+      "BYOK Gemini ids lose the models/ prefix only for Gemini");
+    c = C.configOf({ aiChat: true, aiProvider: "gemini", aiModel: "models/gemini-3.8-flash", aiKey: "k" });
+    ok(c.model === "gemini-3.8-flash", "BYOK saved Gemini model is normalised on resolve");
+    c = C.configOf({ aiChat: true, aiProvider: "openai", aiKey: " \"sk-pasted\" " });
+    ok(c.key === "sk-pasted", "BYOK pasted key loses surrounding quotes and spaces");
+    c = C.configOf({ aiChat: false, aiProvider: "custom", aiKey: "k" });
+    ok(!c.configured && c.missing.includes("switch") && c.missing.includes("base") && c.missing.includes("model") && !c.missing.includes("key"),
+      "BYOK missing names each blocking piece, not just the key");
+    const gemini = C.providers.find((p) => p.id === "gemini");
+    ok(gemini.models[0] === "gemini-3.5-flash-lite" && !gemini.models.some((m) => m.includes("2.0")),
+      "BYOK Gemini preset is current and free-first (2.0 shut down 2026-06-01)");
+    const orPreset = C.providers.find((p) => p.id === "openrouter");
+    ok(orPreset.models.every((m) => m.endsWith(":free") || m === "openrouter/free"),
+      "BYOK OpenRouter preset defaults are all free variants");
+    ok(C.errorCode(400, "models/gemini-2.0-flash is not found for API version v1beta") === "model",
+      "BYOK a 400 naming a missing model is a model failure");
+    ok(C.errorCode(400, "The prompt is too long: exceeds the maximum context length") === "context",
+      "BYOK a context-length refusal gets its own code");
+    ok(C.errorDetail('{"error":{"message":"API key expired. Please renew."}}') === "API key expired. Please renew.",
+      "BYOK provider error message is read from the body");
+    ok(C.errorDetail('{"promptFeedback":{"blockReason":"SAFETY"}}').includes("SAFETY") &&
+       C.errorDetail("<html>Bad Gateway</html>") === "" && C.errorDetail("") === "",
+      "BYOK safety refusals surface; non-JSON bodies stay empty");
+    ok(C.netCode(new TypeError("Failed to fetch"), false) === "network",
+      "BYOK a browser fetch TypeError is unreachable, not offline");
+    ok(C.netCode({ name: "TimeoutError" }, false) === "timeout" && C.netCode({ name: "AbortError" }, true) === "timeout",
+      "BYOK timeouts are told apart from a learner stop");
+    const chunkArr = C.sseChunk('data: {"choices":[{"delta":{"content":[{"type":"text","text":"hel"}]}}]}');
+    ok(chunkArr && chunkArr.text === "hel", "BYOK SSE parts-array content reads as text");
+    ok(C.sseChunk('data: {"choices":[{"delta":{"reasoning_content":"thinking…"}}]}') === null,
+      "BYOK SSE reasoning-only chunks stay out of the answer");
+    ok(typeof VS.aiErrorText("network") === "string" && VS.aiErrorText("network").includes("reach") &&
+       typeof VS.aiErrorText("context") === "string" && typeof VS.aiErrorText("timeout") === "string",
+      "BYOK new failure words exist");
+    /* Four surfaces, one runner: heal on a real 404 must save the
+       free pick, announce it, and still answer; a stream failure
+       must fall back to a plain JSON ask; an SSE tail without a
+       trailing newline must not be lost. */
+    settings.aiChat = true; settings.aiProvider = "gemini"; settings.aiBaseUrl = "";
+    settings.aiModel = "gemini-2.0-flash"; settings.aiKey = "k"; settings.aiProviderPrefs = {};
+    const enc = new TextEncoder();
+    const readerOf = (parts) => {
+      let i = 0;
+      return { read: async () => (i < parts.length ? { done: false, value: enc.encode(parts[i++]) } : { done: true, value: undefined }) };
+    };
+    const realFetch = global.fetch;
+    let calls = [];
+    global.fetch = async (url, opts) => {
+      calls.push({ url: String(url), body: opts && opts.body ? JSON.parse(opts.body) : null });
+      if (String(url).endsWith("/models")) {
+        return { ok: true, status: 200, text: async () => JSON.stringify({ data: [{ id: "models/gemini-3.8-flash" }, { id: "models/gemini-3.5-flash-lite" }] }) };
+      }
+      const bod = JSON.parse(opts.body);
+      if (bod.model === "gemini-2.0-flash") {
+        return { ok: false, status: 404, text: async () => JSON.stringify({ error: { message: "models/gemini-2.0-flash is not found" } }) };
+      }
+      return { ok: true, status: 200, body: { getReader: () => readerOf([
+        'data: {"choices":[{"delta":{"content":"hel"}}]}\n',
+        'data: {"choices":[{"delta":{"content":"lo"}}]}',
+      ]) } };
+    };
+    let switched = null;
+    const healedAnswer = await VS.aiChatRun("word: borrow", { onSwitch: (sw) => { switched = sw; } });
+    ok(healedAnswer === "hello", "BYOK streamed answer survives a missing final newline");
+    ok(switched && switched.from === "gemini-2.0-flash" && switched.to === "gemini-3.5-flash-lite" &&
+       settings.aiModel === "gemini-3.5-flash-lite",
+      "BYOK heal saves the free preset pick and announces the switch");
+    calls = [];
+    global.fetch = async (url, opts) => {
+      const bod = JSON.parse(opts.body);
+      calls.push({ stream: bod.stream });
+      if (bod.stream) return { ok: true, status: 200, body: { getReader: () => readerOf(["data: {}\n"]) } };
+      return { ok: true, status: 200, text: async () => JSON.stringify({ choices: [{ message: { content: [{ type: "text", text: "json hi" }] } }] }) };
+    };
+    settings.aiModel = "gemini-3.5-flash-lite";
+    const jsonAnswer = await VS.aiChatRun("word: borrow", {});
+    ok(jsonAnswer === "json hi" && calls.length === 2 && calls[0].stream === true && calls[1].stream === false,
+      "BYOK an empty stream falls back to one non-stream ask");
+    global.fetch = async () => ({ ok: false, status: 401, text: async () => JSON.stringify({ error: { message: "API key expired" } }) });
+    let authErr = null;
+    try { await VS.aiChatRun("word: borrow", {}); } catch (e) { authErr = e; }
+    ok(authErr && authErr.code === "auth" && authErr.detail.includes("expired"),
+      "BYOK auth failures carry the provider's own words");
+    global.fetch = realFetch;
   }
   console.log(failed ? `ai-prompt FAILED: ${failed}/${cases}` : `ai-prompt OK (${cases} checks)`);
   process.exit(failed ? 1 : 0);

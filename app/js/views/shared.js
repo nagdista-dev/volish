@@ -430,7 +430,9 @@
     const cfg = VS.aiConfig();
     const ctrl = new AbortController();
     aiHereController = ctrl;
-    const killer = setTimeout(() => ctrl.abort(), 120000);
+    /* The deadline lives inside aiChatRun (timeoutMs) so a slow
+       provider is reported as a timeout, never confused with the
+       learner tapping Stop. */
     const btn = o.el && o.el.isConnected ? o.el : null;
     const savedHtml = btn ? btn.innerHTML : null;
     if (btn) { btn.innerHTML = String(html`<span class="ai-provider-copy"><b>${VS.t("Stop")}</b></span>`); btn.setAttribute("aria-busy", "true"); }
@@ -445,10 +447,31 @@
     setStatus(VS.msg("Asking {model}…", { model: cfg.model }), false);
     const box = o.into || null;
     const before = box ? box.value : "";
+    let streamed = false;
+    let lastDraftAt = 0;
     try {
       const answer = await VS.aiChatRun(prompt, {
         signal: ctrl.signal,
-        onToken: (t, full) => { if (box) box.value = full; },
+        timeoutMs: 120000,
+        onSwitch: (sw) => {
+          const msg = VS.msg("{from} was not found, so this answer used {to} instead. Change it in Settings if you want.", { from: sw.from, to: sw.to });
+          setStatus(msg, false);
+          VS.toast(msg);
+        },
+        onToken: (t, full) => {
+          if (!box) return;
+          streamed = true;
+          box.value = full;
+          /* Let the surface's own draft handlers see the partial
+             answer as it streams (throttled): a refresh or a closed
+             panel mid-answer must not throw away what already
+             arrived. */
+          const now = Date.now();
+          if (now - lastDraftAt > 900) {
+            lastDraftAt = now;
+            box.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        },
       });
       if (box) {
         box.value = answer;
@@ -458,13 +481,20 @@
       return true;
     } catch (e) {
       const code = (e && e.code) || "failed";
-      if (box && code !== "aborted") box.value = before;
-      const msg = VS.t(VS.aiErrorText(code));
-      setStatus(msg, false);
-      VS.toast(msg);
+      /* A partial answer that already streamed stays in the box as a
+         draft the learner can keep or clear — only a failure before
+         the first token restores what was there before. */
+      const partialKept = !!(streamed && box && box.value && box.value !== before);
+      if (box && !partialKept && code !== "aborted") box.value = before;
+      if (box && partialKept) box.dispatchEvent(new Event("input", { bubbles: true }));
+      const main = code === "notconfigured" && e && e.detail
+        ? e.detail
+        : VS.t(VS.aiErrorText(code));
+      const detail = e && e.detail && code !== "notconfigured" ? e.detail : "";
+      setStatus(detail ? main + " " + detail : main, false);
+      VS.toast(main);
       return false;
     } finally {
-      clearTimeout(killer);
       if (btn && savedHtml !== null) { btn.innerHTML = savedHtml; btn.removeAttribute("aria-busy"); }
       aiHereController = null;
     }

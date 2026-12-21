@@ -120,6 +120,47 @@ the library scrolls to its list on entry, and `VS.celebrateAdded` marks the
 new rows, so the library is the next thing the learner sees. `app.js`'s `nudgeWanted()` reads `#aiFlow`'s `data-ai-step` and
 suppresses the install sheet while the wizard is past step 1; `showStep` also
 removes a sheet that is already open.
+### Ask here (BYOK) failure handling
+
+"Ask here" (`core/ai-prompt.js`, runner in `views/shared.js`
+`VS.aiRunHere`) is one OpenAI-compatible path for every provider
+preset (DeepSeek, OpenAI, OpenRouter, Gemini, Groq) plus Custom.
+Settings holds one key (never exported, never logged), one provider,
+and a per-provider memory of model+address (`aiProviderPrefs`, no
+key) so switching provider and back never loses a hand-typed model.
+The 2026-12-21 reliability ruling (see DECISIONS) pins how failures
+behave; the matrix below is the contract tests and manual QA check.
+
+| Scenario | Handling |
+| --- | --- |
+| Switch off / no key / custom base or model empty | `notconfigured` names the exact missing pieces (`VS.aiMissingText`), not just "add your key" |
+| Address pasted as the full endpoint, schemeless, or Gemini native without `/openai/` | `normalizeBaseUrl` repairs it visibly in the field |
+| Gemini `/models` ids carry a `models/` prefix the chat endpoint rejects | ids normalised (list, comparison, wire) for Gemini only |
+| Saved model retired/renamed/typo (real 404, or a 400 whose message says not found) | Heal once to a carried model in curated preset order — free/cheap first, then a `:free` variant — never an arbitrary first-of-list and never a silent paid upgrade. The switch is saved **and announced** (`onSwitch` in Ask here; `switchedFrom/To` from Test connection). Opening Settings never rewrites the saved model; it only fills suggestions and hints when the saved name is absent from the live list |
+| `/models` unreachable, 404/405, empty, or full of non-chat models | Suggestions fall back to the preset; the model field is free text with a datalist for every provider, so any name can be typed regardless |
+| Provider rejects the stream, answers empty, or closes without a trailing newline | One non-stream retry; the SSE buffer is flushed at close; `delta.content` string-or-parts is read, `reasoning_content` ignored |
+| Offline (`navigator.onLine === false`) | `offline` — the only case given that word |
+| Fetch TypeError (CORS, blocker, DNS, VPN, local-origin refusal, mixed content) | `network`: names the unreachable provider with a next step; the Copy/Open doors always remain |
+| Slow/hanging provider, incl. the 120 s Ask deadline | `timeout`, distinct from the learner tapping Stop (`aborted`); a partial streamed answer stays in the box as a draft, and surfaces save drafts during streaming instead of only on completion |
+| 401/403 key refused, expired, referrer-restricted, project/billing gated | `auth` + the provider's capped `error.message` shown in the status line |
+| 402 balance / quota exhausted | `balance`/`rate` + provider detail; no substitution to another paid model |
+| 429 free-tier rate limits (per project/model, per-day `:free` caps) | `rate` + detail; one heal retry at most, never a retry loop |
+| 400 context length (many words / long notes on a small model) | `context`: fewer words or a bigger model |
+| Safety refusal (empty choices + `promptFeedback`) | `refused` with the block reason from the provider body |
+| 5xx / unsupported region | `server` + detail, try again later; no healing |
+| Backup restored on a new device | Key is stripped by design (`exportJSON`); provider/model/prefs ride along, and `notconfigured` then asks only for the key |
+
+Preset model lists are ordered cheapest/free first and re-verified
+against each provider's deprecation page whenever they are touched
+(Gemini 2.0 shut 2026-06-01; DeepSeek legacy names discontinued
+2026-07-24; Groq free-tier Llama 3.x shut 2026-08-16; OpenAI GPT-4o
+family retiring 2027-01-14). A provider may still reroute an alias
+name server-side (e.g. `deepseek-flash` tracking the newest Flash);
+that substitution is the provider's, not VOLISH's, and cannot be
+announced from here. Every models/test fetch carries a 15 s deadline;
+the test ping asks for 16 tokens so thinking models are not failed
+for an empty one-token answer.
+
 ## Installable app (PWA)
 
 `manifest.webmanifest` names the app and its icons (`tools/build_icons.py`

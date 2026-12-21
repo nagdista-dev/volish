@@ -454,3 +454,18 @@ be reviewed — only you can see this app" (free queue). Shipped
 `c46db00`: snippet-tail parity (FAQ answers ×4, limits ×6, citations,
 llms parenthetical) + offline daily-5 reword; live-verified, IndexNow
 200/200, Reviewer PASS.
+2026-12-21 evening addendum (21:00 slot): GSC via Brave — indexed 9
+unchanged; AR URLs still last crawled Dec 14, 2026; performance to
+Dec 19 unchanged (clicks 1, impressions 57, avg position 7.2).
+Websearch (n=1/query, labeled — NOT Google EG): brand EN → VOLISH
+first (facts.md snippet refreshed; pricing/features.md still stale);
+generic Arabic `تطبيق تعلم الانجليزية للعرب` → VOLISH absent.
+Perplexity generic recommendation probe: BLOCKED by sign-in wall
+(n=0 tonight; morning brand probe correct+cited stands). AlternativeTo
+(Brave): /software/volish/about/ returned HTTP 404 this check vs the
+200 "waiting to be reviewed" banner Dec 19/20 — indeterminate; verify
+via My submissions next run before claiming any status. Shipped
+`ece8e04`: guide-body trio parity (best card + limit distinguisher,
+memorize Applying sub + few-words closing, vs-Anki 3-home fix + trio +
+limit distinguisher, EN/AR); dates → 2026-12-21; live-verified,
+IndexNow 200/200, Reviewer PASS.

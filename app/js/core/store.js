@@ -49,6 +49,7 @@
     lastBackup: "",                                // date of the last full backup download
     backupNudgeIgnored: "",                        // date the learner hid the weekly backup reminder
     communityHiddenAt: "",                         // date the learner hid the community invitation
+    installNudgeSnoozeUntil: 0,                   // local install nudge dismissal deadline
     storageBarHiddenAt: "",                        // date the learner snoozed the storage notice (7 days)
     wallet: [],                                    // words met in an example, kept for later: [{ id, word, sentence, source, added, folder }]
     walletFolders: BUILTIN_FOLDERS.map((f) => ({ ...f })),   // General and Shared are built in; the rest are the learner's

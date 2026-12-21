@@ -108,12 +108,10 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
   `danger`/`remove`/`reset`/`go` tones in core/vs.js say how much is at
   stake, each with its own mark). Never `confirm()`/`alert()`.
 - Toasts and the update bar float above navigation, never over a primary
-  button. The install bar is permanent while the app runs uninstalled in
-  a browser on a phone or tablet (founder ruling 2026-12-16): no close
-  button, its height reserved at the page foot, gone only on a large
-  fine-pointer screen (≥1024px), when installed/standalone, and while an
-  activity, the card studio, the AI review bar or a focused field owns
-  the foot.
+  button. The non-modal install nudge reserves its height above the dock
+  on uninstalled phones and tablets. Later or a horizontal swipe hides
+  it for 24 hours. It yields to other footer notices and controls, while
+  large fine-pointer screens use the browser's install affordance.
 
 ## Accessibility and motion
 
@@ -126,8 +124,7 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
   and the highlighter meaningful. Full keyboard control stays (`n`, `/`,
   `Space`, `1`–`4`, `Enter`).
 - Motion: opacity and transform only, under a second — except the boot
-  splash and celebration rain. Nothing loops except the listening mic
-  and the install bar's pulse (founder ruling 2026-12-16).
+  splash and celebration rain. The install nudge never pulses.
   ([design/motion-and-celebrations.md](design/motion-and-celebrations.md) → Motion.)
 - Durations come from tokens (`--fast`, `--base`, `--slow`, `--draw`) on one
   easing; text about to be read never fades in piece by piece, and nothing

@@ -1,5 +1,5 @@
 /* shell-install.js — the installable app: service-worker registration,
-   the new-version bar, and the permanent install bar. Extracted from
+   the new-version bar, and the install nudge. Extracted from
    app.js in the 2026-12-09 reorganization; app.js keeps routing and calls
    VS.installNudgeSync() after each render. The current route is read
    via VS.app.current(). */
@@ -55,22 +55,11 @@
     VS.toast("VOLISH is installed.");
   });
 
-  /* ── The permanent install bar ─────────────────────────────────
-     Founder ruling 2026-12-16: on a phone or tablet the invitation
-     never goes away. Whoever opens VOLISH in a browser — not
-     installed, not standalone — sees the bar on every screen, every
-     visit, with no close button; installing the app is the only way
-     it leaves. Large fine-pointer screens (≥1024px, the labelled
-     rail band) are the one exemption: there the browser's own
-     install affordance lives. The bar is a non-modal region, never
-     a dialog: the page stays operable (no focus trap, and Settings
-     stays reachable on browsers with no install prompt, where the
-     manual instructions are the way in). It yields only where it
-     would cover the screen's one primary bar — an activity in
-     progress, the card studio, the AI review bar, a focused field
-     (the keyboard owns the foot then) and the guided AI steps past
-     the first. Its height is reserved at the page foot in
-     overlays.css, so it never covers a primary action. */
+  /* The compact install nudge is non-modal. A native action is shown
+     only when the browser provides it; otherwise show its manual route.
+     Dismissal is local, lasts a day, and never disables Settings. */
+  const snoozeKey = "installNudgeSnoozeUntil";
+  let snoozeUntil = 0;
   const smallScreen = () => !matchMedia("(min-width: 1024px) and (pointer: fine)").matches;
 
   function nudgeWanted() {
@@ -79,7 +68,8 @@
     // the wizard's own pinned actions between steps.
     const flow = document.querySelector("#aiFlow");
     const aiBusy = !!flow && Number(flow.dataset.aiStep) > 1;
-    return !isStandalone() && !installedNow && smallScreen()
+    return Date.now() >= Math.max(snoozeUntil, Number(VS.store.settings()[snoozeKey]) || 0)
+      && !isStandalone() && !installedNow && smallScreen()
       && route && route !== "start" && route !== "image" && route !== "quote" && !aiBusy
       && document.body.dataset.mode !== "activity";
   }
@@ -91,19 +81,70 @@
 
   function nudgeMarkup() {
     const native = !!installPrompt && !isIOS;
-    const title = isIOS ? "Add it to your Home Screen" : native ? "Keep it on your home screen" : "Keep it one tap away";
-    const text = native
-      ? "Your words open full screen and still work offline. Free, no account."
-      : isIOS
-        ? "Tap Share, then Add to Home Screen. It opens full screen and still works offline."
-        : "Use your browser menu → Install app / Add to Home screen. It opens full screen and still works offline.";
+    const title = native ? "Install VOLISH" : "Add to Home Screen";
+    const text = native ? "Works offline" : isIOS ? "Tap Share, then Add to Home Screen." : "Use your browser menu to add it to your home screen.";
     return html`
       <span class="install-nudge-ico" aria-hidden="true">${VS.brandMark}</span>
       <div class="install-nudge-copy">
         <p class="install-nudge-title" id="installNudgeTitle">${VS.t(title)}</p>
         <p class="install-nudge-text" id="installNudgeText">${VS.t(text)}</p>
       </div>
-      ${native && html`<button class="btn btn-primary" type="button" data-action="install-now">${VS.t("Install app")}</button>`}`;
+      ${native && html`<button class="btn btn-primary" type="button" data-action="install-now">${VS.t("Install")}</button>`}
+      <button class="toast-dismiss" type="button" data-action="dismiss-install-nudge">${VS.t("Later")}</button>`;
+  }
+
+  async function dismissNudge(el, direction = 0) {
+    if (!el || el.dataset.leaving) return;
+    snoozeUntil = Date.now() + 24 * 60 * 60 * 1000;
+    VS.store.setSetting(snoozeKey, snoozeUntil);
+    el.dataset.leaving = "true";
+    el.inert = true;
+    delete el.dataset.dragging;
+    if (direction) el.style.setProperty("--install-swipe", direction * (window.innerWidth + el.offsetWidth) + "px");
+    const animation = matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? Promise.resolve()
+      : new Promise((done) => {
+        el.addEventListener("transitionend", (e) => { if (e.target === el && e.propertyName === "opacity") done(); });
+        setTimeout(done, 500);
+      });
+    // Commit before removing the nudge, so an immediate refresh honours the dismissal.
+    await Promise.all([animation, VS.store.flush().catch(() => {})]);
+    el.remove();
+  }
+
+  function installSwipe(el) {
+    let drag = null;
+    function clear() {
+      drag = null;
+      delete el.dataset.dragging;
+      el.style.removeProperty("--install-swipe");
+    }
+    el.addEventListener("pointerdown", (e) => {
+      if (!e.isPrimary || e.button !== 0 || e.target.closest("button, a") || el.dataset.leaving) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, active: false };
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (!drag || drag.id !== e.pointerId) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.active) {
+        if (Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx)) { clear(); return; }
+        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+        drag.active = true;
+        el.dataset.dragging = "true";
+        el.setPointerCapture(e.pointerId);
+      }
+      el.style.setProperty("--install-swipe", dx + "px");
+    });
+    el.addEventListener("pointerup", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      const dismiss = drag.active && Math.abs(dx) >= Math.min(92, el.offsetWidth * .26);
+      if (dismiss) { drag = null; dismissNudge(el, Math.sign(dx)); }
+      else clear();
+    });
+    el.addEventListener("pointercancel", () => { if (drag) clear(); });
+    el.addEventListener("lostpointercapture", (e) => { if (e.target === el && drag) clear(); });
+    el.addEventListener("pointerleave", () => { if (drag && !drag.active) clear(); });
   }
 
   // The bar's content keys on the prompt state and the interface
@@ -139,6 +180,7 @@
     el.setAttribute("aria-describedby", "installNudgeText");
     el.innerHTML = String(nudgeMarkup());
     barKey = key;
+    installSwipe(el);
     document.body.appendChild(el);
     measureBar();
   }
@@ -190,19 +232,22 @@
         if (VS.app.current() === "settings") VS.app.redrawSettings();
       });
     },
-    "install-now"(el) {
-      if (!installPrompt) return;               // the bar stays; nothing to prompt with
+    "dismiss-install-nudge"(el) { dismissNudge(el.closest(".install-nudge")); },
+    async "install-now"(el) {
+      if (!installPrompt || isIOS) return;
       const prompt = installPrompt;
       el.disabled = true;
-      prompt.prompt();
-      prompt.userChoice.then((choice) => {
-        installPrompt = null;
+      try {
+        await prompt.prompt();
+        const choice = await prompt.userChoice;
         if (choice && choice.outcome === "accepted") installedNow = true;
-        syncInstallNudge();       // dismissed: the bar rebuilds with the manual text
-      }).catch(() => {
-        installPrompt = null;
+      } catch (_) {
+        // If the prompt is no longer usable, fall back to browser instructions.
+      } finally {
+        if (installPrompt === prompt) installPrompt = null;
+        el.disabled = false;
         syncInstallNudge();
-      });
+      }
     },
   });
 })();

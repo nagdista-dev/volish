@@ -111,10 +111,10 @@ their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
   Settings and first run alike — one place to change who the AI writes for.
 - Start over lives in Settings and Backup & move ([backup-page.md](backup-page.md)): backup first, then type
   RESET. The update bar floats above the dock, never over a primary
-  button. The install bar sits above the dock permanently while the app
-  is uninstalled in a browser on a phone or tablet (2026-12-16), its
-  height reserved at the foot; it yields only to an activity in
-  progress, the card studio, the AI review bar and a focused field.
+  button. The compact install nudge sits above the dock on uninstalled
+  phones or tablets, with its height reserved at the foot. Later or a
+  horizontal swipe hides it for a day; other footer notices and task
+  controls take priority.
 ### Settings (`#/settings`)
 
 - See [settings-page.md](settings-page.md) (rebuilt 2026-12-13).

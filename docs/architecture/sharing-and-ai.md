@@ -169,10 +169,10 @@ renders them from `app/favicon.svg`). `tools/build.py` writes `sw.js` from
 and the PDF maker included. Pages load network-first;
 versioned styles and scripts load cache-first. The service worker only runs
 over http(s); opened as a file the app works without it. While the app runs
-uninstalled in a browser on a phone or tablet, a permanent install bar sits
-above the dock with no close button (`shell-install.js`, founder ruling
-2026-12-16): it leaves only when the app is installed or opened standalone,
-or on a large fine-pointer screen (≥1024px), and it yields while an
-activity, the card studio, the AI review bar or a focused field owns the
-foot. It is a non-modal region, so the page behind it stays operable and
-the manual install instructions in the bar remain followable.
+uninstalled in a browser on a phone or tablet, a non-modal install nudge
+sits above the dock (`shell-install.js`). It offers a native Install action
+only when the browser supplies a prompt; on iPhone and iPad it explains
+Share → Add to Home Screen. Later or a horizontal swipe snoozes the nudge
+for 24 hours without changing Settings' install row. The nudge yields when
+a notice or task owns the foot, and does not appear on large fine-pointer
+screens or in the installed app.

@@ -635,7 +635,7 @@
       // yellow. Word totals would turn the shelf into a dashboard.
       const count = id === "practice" ? due : 0;
       const label = id === "practice" && due ? VS.t(item.label) + " — " + due + " " + VS.t("due today") : VS.navAriaLabel(item);
-      const inner = html`<span class="dock-ico" aria-hidden="true">${icon(item.icon)}${navCount(item, count, true)}</span>`;
+      const inner = html`<span class="dock-ico" aria-hidden="true">${icon(id === "home" ? "volish-home" : item.icon)}${navCount(item, count, true)}</span>`;
       return html`<a class="dock-link" data-nav-id="${item.id}" href="${VS.navHref(item)}" ${on ? VS.raw('aria-current="page"') : ""} aria-label="${label}">${inner}</a>`;
     });
     const you = VS.navItem("you");

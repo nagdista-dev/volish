@@ -4,36 +4,34 @@
    load order preserved (see tools/build.py STYLES). */
 
 /* ── Overlays ──────────────────────────────────────────────────── */
-/* Install bar: permanent on phones and tablets (founder ruling
-   2026-12-16). While VOLISH runs in a browser — not installed, not
-   standalone — the bar sits above the dock on every screen with no
-   close button; installing is the only way it leaves. Non-modal on
-   purpose: the page stays operable (no focus trap, Settings stays
-   reachable where no install prompt exists), and the page foot
-   reserves its height (--install-clear) so it never covers a
-   primary action. Hidden only on wide fine-pointer screens
-   (≥1024px, where the browser's own install affordance lives),
-   where another bar owns the foot (an activity's answers, the
-   studio's export bar, the AI review bar), and while a field is
-   focused (the keyboard owns the foot then). A region, not a live
-   region: persistent chrome is met in the tab order, never
-   announced over the lesson. */
+/* Non-modal install nudge: same surface and spacing as other overlays.
+   Its measured height keeps the end of the page clear. */
 .install-nudge {
   position: fixed; top: auto; z-index: var(--z-float); inset-inline: var(--s-3);
   bottom: calc(var(--dock-clear) + var(--s-2));
-  width: min(var(--sheet-narrow), calc(100vw - 24px));
+  width: min(var(--sheet-narrow), calc(100vw - var(--sheet-gutter)));
   margin-inline: auto;
-  display: flex; align-items: center; gap: var(--s-3);
-  padding: var(--s-3);
+  display: flex; align-items: center; gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background: var(--surface); color: var(--ink);
   box-shadow: var(--shadow-2);
   transform-origin: center bottom;
-  animation: nudge-in var(--base) var(--ease) both;
+  translate: var(--install-swipe, 0px) 0;
+  touch-action: pan-y pinch-zoom;
+  transition: opacity var(--fast) var(--ease-out), translate var(--base) var(--ease-out);
+  animation: nudge-in var(--base) var(--ease);
 }
+.install-nudge[data-dragging] { transition: none; user-select: none; }
+.install-nudge[data-leaving] { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .install-nudge { transition: none; animation: none; } }
 @keyframes nudge-in { from { opacity: 0; transform: translateY(14px) scale(.985); } }
 @media (min-width: 1024px) and (pointer: fine) { .install-nudge { display: none; } }
+/* The storage/update bars and actionable toasts take priority at the foot. */
+body:has(.update-bar) .install-nudge,
+body.has-undo .install-nudge,
+body.has-notice .install-nudge,
 body:has(.activity) .install-nudge,
 body:has(.studio-canvas) .install-nudge,
 body:has(.ai-add-bar) .install-nudge,
@@ -52,38 +50,13 @@ body:has(input:focus, textarea:focus, select:focus) .install-nudge { display: no
     scroll-padding-bottom: calc(var(--dock-clear) + var(--install-clear));
   }
 }
-.install-nudge-ico {
-  display: grid; place-items: center; width: var(--tap); height: var(--tap); flex: none;
-  border-radius: var(--r-lg); background: var(--surface-2);
-}
-.install-nudge-ico .brand-mark { width: var(--tap); height: var(--tap); border-radius: var(--r-sm); }
+.install-nudge-ico { display: grid; place-items: center; flex: none; }
+.install-nudge-ico .brand-mark { width: var(--s-6); height: var(--s-6); }
 .install-nudge-copy { flex: 1; min-width: 0; }
 .install-nudge-title { font-family: var(--font-body); font-weight: 600; font-size: var(--text-md); line-height: var(--lh-tight); }
 .install-nudge-text { margin-top: var(--s-1); color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-compact); }
 .install-nudge .btn { flex: none; white-space: nowrap; }
-/* The pulse (founder ruling 2026-12-16, amended same day): the bar is
-   permanent, so it carries the app's second loop besides the mic — a
-   slow heartbeat on the Install button (and the brand mark where it
-   shows) that says "not installed yet" while nothing else on the page
-   moves. Transform only, on the token easing; paused while the button
-   is hovered, focused or pressed so the press lands still; base.css
-   turns every animation off under reduced motion. The cycle is
-   token-derived (8 × --draw ≈ 4.5s) and the bump lives in its first
-   fifth, so most of the time the bar is perfectly still. */
-@keyframes install-pulse {
-  0%, 100% { transform: scale(1); }
-  10% { transform: scale(1.06); }
-  20% { transform: scale(1); }
-}
-.install-nudge .btn,
-.install-nudge-ico { animation: install-pulse calc(var(--draw) * 8) var(--ease) infinite; }
-.install-nudge .btn:hover,
-.install-nudge .btn:focus-visible,
-.install-nudge .btn:active { animation-play-state: paused; }
-@media (max-width: 599px) { .install-nudge-ico { display: none; } }
-/* Manual phones have no Install button to pulse (iOS, Firefox): the
-   brand mark stays and carries the heartbeat instead. */
-@media (max-width: 599px) { .install-nudge:not(:has(.btn)) .install-nudge-ico { display: grid; } }
+.install-nudge .toast-dismiss { margin-inline-start: 0; width: auto; padding-inline: var(--s-1); font-size: var(--text-sm); white-space: nowrap; }
 
 /* Toast / notification card (core/vs.js VS.toast + VS.notify): the study-desk
    card. #toast itself is the card (role=region, NOT a live region — the

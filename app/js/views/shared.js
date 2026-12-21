@@ -172,7 +172,7 @@
     body.innerHTML = String(html`
       <div class="word-edit-wrap">
         <div class="word-edit-head">
-          <h1 id="wordCardTitle" tabindex="-1">Edit <span lang="en">“${VS.cap(w.word)}”</span></h1>
+          <h1 id="wordCardTitle" tabindex="-1">${VS.t("Edit")} <span lang="en">“${VS.cap(w.word)}”</span></h1>
           <p class="hint">Nothing changes until you press Save.</p>
         </div>
         <form class="word-edit" data-edit-id="${w.id}">
@@ -548,24 +548,24 @@
     <details class="ai-fill ${wide ? "is-wide" : ""}">
       <summary>
         <span class="ai-fill-ico">${icon("sparkles", "icon-sm")}</span>
-        <span class="ai-fill-title"><b>Fill it in with AI</b><small>Free with ChatGPT, Claude or Gemini</small></span>
+        <span class="ai-fill-title"><b>${VS.t("Fill it in with AI")}</b><small>${VS.t("Free with ChatGPT, Claude or Gemini")}</small></span>
         ${icon("chevron-right", "icon-sm ai-fill-chev")}
       </summary>
       <div class="ai-fill-body">
         ${VS.levelPick()}
         <div class="ai-step">
           <span class="ai-step-n" aria-hidden="true">1</span>
-          <div class="ai-step-copy"><b>Ask the AI</b><span>With your key it answers here — or open a chat with the prompt already typed, or copy it for Gemini.</span></div>
+          <div class="ai-step-copy"><b>${VS.t("Ask the AI")}</b><span>With your key it answers here — or open a chat with the prompt already typed, or copy it for Gemini.</span></div>
         </div>
         ${VS.aiAsk({ openAction: "ai-fill-open", copyAction: action, id })}
         <div class="ai-step">
           <span class="ai-step-n" aria-hidden="true">2</span>
-          <div class="ai-step-copy"><b>Paste its answer</b><span>The fields fill in by themselves.</span></div>
+          <div class="ai-step-copy"><b>${VS.t("Paste its answer")}</b><span>${VS.t("The fields fill in by themselves.")}</span></div>
         </div>
-        <textarea class="ai-fill-input" rows="3" dir="auto" ${VS.raw(paste)} aria-label="The AI's answer"
+        <textarea class="ai-fill-input" rows="3" dir="auto" ${VS.raw(paste)} aria-label="${VS.t("The AI's answer")}"
           placeholder="arabic: …&#10;definition: …&#10;example: …"></textarea>
         <p class="ai-fill-status" aria-live="polite" hidden></p>
-        <p class="ai-fill-foot">Nothing is saved until you press <b>${done}</b>.</p>
+        <p class="ai-fill-foot">${VS.raw(VS.msg("Nothing is saved until you press {done}.", { done: "<b>" + VS.escape(VS.t(done)) + "</b>" }))}</p>
       </div>
     </details>`;
   /** The result line under the paste box, and the brief "Copied" on the button. */
@@ -575,8 +575,8 @@
     status.hidden = !hasText;
     status.classList.toggle("is-ok", filled.length > 0);
     status.innerHTML = filled.length
-      ? String(html`${icon("check", "icon-sm")}<span><b>${VS.uiCount(filled.length, "field")} filled in</b> — ${filled.join(", ")}. Check them below.</span>`)
-      : "Nothing usable yet — paste the whole answer.";
+      ? String(html`${icon("check", "icon-sm")}<span>${VS.raw(VS.msg("{count} filled in — {fields}. Check them below.", { count: "<b>" + VS.escape(VS.uiCount(filled.length, "field")) + "</b>", fields: filled.map((l) => VS.t(l)).join(", ") }))}</span>`)
+      : VS.t("Nothing usable yet — paste the whole answer.");
   };
   VS.aiCopied = (btn) => {
     if (!btn) return;
@@ -584,7 +584,7 @@
     btn.classList.add("is-done");
     if (label) {
       if (!label.dataset.rest) label.dataset.rest = label.textContent;
-      label.textContent = "Copied";
+      label.textContent = VS.t("Copied");
     }
     clearTimeout(btn._t);
     btn._t = setTimeout(() => {
@@ -625,35 +625,35 @@
       status.hidden = !hasText;
       status.classList.toggle("is-ok", labels.length > 0);
       status.innerHTML = labels.length
-        ? String(html`${icon("check", "icon-sm")}<span><b>${VS.uiCount(labels.length, "field")} ready</b> — ${labels.join(", ")}. Press Update word to apply.</span>`)
-        : "Nothing usable yet — paste the whole answer.";
+        ? String(html`${icon("check", "icon-sm")}<span>${VS.raw(VS.msg("{count} ready — {fields}. Press Update word to apply.", { count: "<b>" + VS.escape(VS.uiCount(labels.length, "field")) + "</b>", fields: labels.map((l) => VS.t(l)).join(", ") }))}</span>`)
+        : VS.t("Nothing usable yet — paste the whole answer.");
     }
     if (btn) btn.disabled = !labels.length;
   };
   VS.aiQuick = (w) => html`
     <div class="word-ai-wrap">
       <div class="word-edit-head">
-        <h1 id="wordCardTitle" tabindex="-1">Fill in <span lang="en">“${VS.cap(w.word)}”</span> with AI</h1>
-        <p class="hint">Ask an AI, paste its answer, and this word updates. Nothing changes until you press Update.</p>
+        <h1 id="wordCardTitle" tabindex="-1">${VS.raw(VS.msg("Fill in “{word}” with AI", { word: "<span lang=\"en\">“" + VS.escape(VS.cap(w.word)) + "”</span>" }))}</h1>
+        <p class="hint">${VS.t("Ask an AI, paste its answer, and this word updates. Nothing changes until you press Update.")}</p>
       </div>
       <div class="word-ai">
         ${VS.levelPick()}
         <div class="ai-step">
           <span class="ai-step-n" aria-hidden="true">1</span>
-          <div class="ai-step-copy"><b>Ask the AI</b><span>With your key it answers here — or open a chat with the prompt already typed, or copy it for Gemini.</span></div>
+          <div class="ai-step-copy"><b>${VS.t("Ask the AI")}</b><span>With your key it answers here — or open a chat with the prompt already typed, or copy it for Gemini.</span></div>
         </div>
         ${VS.aiAsk({ openAction: "ai-fill-open", copyAction: "ai-copy", id: w.id })}
         <div class="ai-step">
           <span class="ai-step-n" aria-hidden="true">2</span>
-          <div class="ai-step-copy"><b>Paste its answer</b><span>We read it and show what will change.</span></div>
+          <div class="ai-step-copy"><b>${VS.t("Paste its answer")}</b><span>${VS.t("We read it and show what will change.")}</span></div>
         </div>
-        <textarea class="ai-fill-input" rows="4" dir="auto" data-ai-quick aria-label="The AI's answer"
+        <textarea class="ai-fill-input" rows="4" dir="auto" data-ai-quick aria-label="${VS.t("The AI's answer")}"
           placeholder="arabic: …&#10;definition: …&#10;example: …"></textarea>
         <p class="ai-fill-status" aria-live="polite" hidden></p>
-        <p class="ai-fill-foot">Nothing is saved until you press <b>Update word</b>.</p>
+        <p class="ai-fill-foot">${VS.raw(VS.msg("Nothing is saved until you press {done}.", { done: "<b>" + VS.escape(VS.t("Update word")) + "</b>" }))}</p>
         <div class="row">
-          <button class="btn btn-primary" type="button" data-action="word-ai-apply" data-id="${w.id}" disabled>Update word</button>
-          <button class="btn btn-quiet" type="button" data-action="word-ai-cancel" data-id="${w.id}">Cancel</button>
+          <button class="btn btn-primary" type="button" data-action="word-ai-apply" data-id="${w.id}" disabled>${VS.t("Update word")}</button>
+          <button class="btn btn-quiet" type="button" data-action="word-ai-cancel" data-id="${w.id}">${VS.t("Cancel")}</button>
         </div>
       </div>
     </div>`;
@@ -971,7 +971,7 @@
         const hit = VS.findIn(w, t, true);
         return html`<li><span class="more-ex-text tap-line" data-sentence="${t}" data-source="${w.word}">${hit
           ? html`${VS.ui.tapWords(hit.before)}<mark class="mark">${hit.answer}</mark>${VS.ui.tapWords(hit.after)}`
-          : VS.ui.tapWords(t)}</span>${VS.ui.speakButton(t, "Hear this sentence")}</li>`;
+          : VS.ui.tapWords(t)}</span>${VS.ui.speakButton(t, VS.t("Hear this sentence"))}</li>`;
       })}</ul>
       <p class="hint more-ex-credit">Sentences from <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR).</p>`);
   };
@@ -2155,7 +2155,7 @@
       const tricky = e.wrong >= 3 && e.wrong > e.right / 2 && e.box < 4;
       const missing = !(w.definition && w.example && w.arabic && w.ipa);
       const answers = e.right + e.wrong;
-      const nextRecall = s === "new" ? "not yet" : whenText(e.due);
+      const nextRecall = s === "new" ? VS.t("not yet") : whenText(e.due);
       // The word's forms by type — mirrors formsHint in core/practice.js
       // (private there): verbs inflect, a single countable noun takes its
       // plural, anything else has nothing honest to list.
@@ -2199,14 +2199,14 @@
       if (w.type) metaParts.push(html`<span>${VS.t(w.type)}</span>`);
       if (w.level) metaParts.push(html`<b class="word-meta-level ${VS.levelGroup(w.level)}">${w.level}</b>`);
       if (band) metaParts.push(html`<span>${VS.t(band.label)}</span>`);
-      if (tricky) metaParts.push(html`<span>Tricky</span>`);
+      if (tricky) metaParts.push(html`<span>${VS.t("Tricky")}</span>`);
       const dot = () => html`<span aria-hidden="true"> · </span>`;
       // Every trap source on one part of the page: AVOID struck through,
       // SAY in ink, the why aligned with the sentences. No icons, no tiles.
       const mistakesBody = html`<div class="word-mistakes">${traps.map((t) => html`
         <div class="word-mistake">
-          ${t.wrong ? html`<b class="word-mistake-lab is-avoid">AVOID</b><span class="pen-wrong" dir="ltr" lang="en">${t.wrong}</span>` : ""}
-          ${t.right ? html`<b class="word-mistake-lab is-say">SAY</b><span class="word-mistake-right" dir="ltr" lang="en">${t.right}</span>` : ""}
+          ${t.wrong ? html`<b class="word-mistake-lab is-avoid">${VS.t("AVOID")}</b><span class="pen-wrong" dir="ltr" lang="en">${t.wrong}</span>` : ""}
+          ${t.right ? html`<b class="word-mistake-lab is-say">${VS.t("SAY")}</b><span class="word-mistake-right" dir="ltr" lang="en">${t.right}</span>` : ""}
           ${t.why ? html`<p class="word-mistake-why" dir="${VS.ui.textDir(t.why)}" lang="en" data-sentence="${t.why}" data-source="${w.word}" data-kind="mistake">${VS.ui.mixed(t.why, { tap: true })}</p>` : ""}
         </div>`)}</div>`;
       // The hook's own headword wears the mark, as in the example and the
@@ -2220,43 +2220,55 @@
       const aroundBody = html`<dl class="word-around">${around.map(([label, list]) => html`
         <div class="word-around-row"><dt>${VS.t(label)}</dt><dd dir="ltr" lang="en">${list.map((p, i) => html`${i ? " · " : ""}${phraseBtn(p)}`)}</dd></div>`)}</dl>`;
       const soundsBody = html`${tips.map((t) => html`<p class="word-sound-line" dir="ltr" lang="en"><b>${t.title}.</b> ${t.text}</p>`)}`;
+      /* A stored source may carry the old baked-in English lead ("From
+         the example for …"); strip the known leads so the localized
+         "From" never doubles, and a bare Word-of-the-day reads localized. */
+      const cleanMetSource = (src) => {
+        const t = String(src || "").trim()
+          .replace(/^From the example for\s+/, "")
+          .replace(/^From the meaning of\s+/, "")
+          .replace(/^From the memory hook for\s+/, "")
+          .replace(/^From a mistake to avoid for\s+/, "")
+          .replace(/^From the article\s+/, "");
+        return t === "Word of the day" ? VS.t("Word of the day") : t;
+      };
       const metHit = w.context ? VS.findIn(w, w.context, true) : null;
       const whereBody = w.context ? html`
         <blockquote class="word-met-quote" dir="auto">${metHit ? html`${metHit.before}<mark class="mark">${metHit.answer}</mark>${metHit.after}` : w.context}</blockquote>
-        ${w.source ? html`<p class="word-met-source">From <span class="met-source"${VS.isArabicTyping(w.source) ? VS.raw(' lang="ar" dir="rtl"') : ""}>${w.source}</span></p>` : ""}`
-        : html`<p class="word-band-note">Add the sentence where you first saw this word. It becomes your first cue in Recall.</p>
-          <button class="btn btn-tonal" type="button" data-action="word-edit" data-id="${w.id}">Add where you met it</button>`;
+        ${w.source ? html`<p class="word-met-source">${VS.t("From")} <span class="met-source"${VS.isArabicTyping(w.source) ? VS.raw(' lang="ar" dir="rtl"') : ""}>${cleanMetSource(w.source)}</span></p>` : ""}`
+        : html`<p class="word-band-note">${VS.t("Add the sentence where you first saw this word. It becomes your first cue in Recall.")}</p>
+          <button class="btn btn-tonal" type="button" data-action="word-edit" data-id="${w.id}">${VS.t("Add where you met it")}</button>`;
       const mineBody = html`
-        ${mine.length ? VS.ui.mine(w, true, false) : html`<p class="word-band-note">No sentences yet — write one and it can come back in Recall.</p>`}
+        ${mine.length ? VS.ui.mine(w, true, false) : html`<p class="word-band-note">${VS.t("No sentences yet — write one and it can come back in Recall.")}</p>`}
         <a class="btn btn-tonal word-write" href="#/word/write?id=${encodeURIComponent(w.id)}">${icon("pen", "icon-sm")} ${VS.t(mine.length ? "Write another sentence" : "Write a sentence")}</a>`;
       const recallBody = html`
         <div class="word-recall-head">
-          <span>Recall path</span>
-          <b>${s === "new" ? "Not started" : VS.msg("Day {box} of 6", { box: e.box })}</b>
+          <span>${VS.t("Recall path")}</span>
+          <b>${s === "new" ? VS.t("Not started") : VS.msg("Day {box} of 6", { box: e.box })}</b>
         </div>
         ${VS.ui.ruler(e.box)}
-        ${s === "new" ? html`<p class="word-band-note word-recall-note">One right answer starts this word's 1 · 3 · 7 · 14 · 30 · 60 path.</p>` : ""}
+        ${s === "new" ? html`<p class="word-band-note word-recall-note">${VS.t("One right answer starts this word's 1 · 3 · 7 · 14 · 30 · 60 path.")}</p>` : ""}
         <div class="word-recall-foot">
-          <span class="word-recall-score">${answers ? VS.msg("{right} right · {wrong} wrong", { right: e.right, wrong: e.wrong }) : "No answers yet"}</span>
-          ${s === "new" ? "" : html`<button class="link-btn word-reset-btn" type="button" data-action="forget" data-id="${w.id}">Reset progress</button>`}
+          <span class="word-recall-score">${answers ? VS.msg("{right} right · {wrong} wrong", { right: e.right, wrong: e.wrong }) : VS.t("No answers yet")}</span>
+          ${s === "new" ? "" : html`<button class="link-btn word-reset-btn" type="button" data-action="forget" data-id="${w.id}">${VS.t("Reset progress")}</button>`}
         </div>`;
       const noteBody = html`
         ${VS.ui.noteBox(w)}
         <div class="word-tags-line">
-          <span class="word-tags-label">Tags</span>
+          <span class="word-tags-label">${VS.t("Tags")}</span>
           ${w.tags.length ? html`<span class="word-tags-list">${VS.ui.tags(w)}</span>` : ""}
-          <button class="link-btn word-tag-add-btn" type="button" data-action="word-tag-add" aria-expanded="false" aria-controls="wordTagForm">+ Add tag</button>
+          <button class="link-btn word-tag-add-btn" type="button" data-action="word-tag-add" aria-expanded="false" aria-controls="wordTagForm">${VS.t("+ Add tag")}</button>
         </div>
         <div class="word-tag-form" id="wordTagForm" hidden>
-          <input class="word-tag-input" name="tag" type="text" maxlength="40" autocomplete="off" placeholder="New tag" aria-label="New tag">
-          <button class="btn btn-tonal" type="button" data-action="word-tag-add-confirm" data-id="${w.id}">Add tag</button>
-          <button class="btn btn-quiet" type="button" data-action="word-tag-add-cancel">Cancel</button>
+          <input class="word-tag-input" name="tag" type="text" maxlength="40" autocomplete="off" placeholder="${VS.t("New tag")}" aria-label="${VS.t("New tag")}">
+          <button class="btn btn-tonal" type="button" data-action="word-tag-add-confirm" data-id="${w.id}">${VS.t("Add tag")}</button>
+          <button class="btn btn-quiet" type="button" data-action="word-tag-add-cancel">${VS.t("Cancel")}</button>
         </div>`;
       const meaningBody = html`
         ${w.definition
           ? html`<p class="word-definition" dir="ltr" lang="en">${VS.ui.defTap(w)}</p>`
-          : html`<p class="word-band-note">No definition yet.
-              <button class="link-btn" type="button" data-action="word-edit" data-id="${w.id}">Add a definition</button></p>`}
+          : html`<p class="word-band-note">${VS.t("No definition yet.")}
+              <button class="link-btn" type="button" data-action="word-edit" data-id="${w.id}">${VS.t("Add a definition")}</button></p>`}
         ${VS.autofill.enabled() ? html`<button class="link-btn word-other" type="button" data-action="meaning-list" data-id="${w.id}" aria-expanded="false">${VS.t(w.definition ? "Other meanings" : "Find a meaning")}</button>` : ""}
         <div class="meanings" aria-live="polite"></div>`;
       const example = w.example
@@ -2265,11 +2277,11 @@
             <blockquote dir="auto">“${VS.ui.exampleTap(w)}”</blockquote>
           </figure>
           <div class="word-ex-tools">
-            <button class="word-hear" type="button" data-action="speak" data-say="${w.example}" aria-label="Hear the sentence">${icon("volume", "icon-sm")}<span>Hear it</span></button>
+            <button class="word-hear" type="button" data-action="speak" data-say="${w.example}" aria-label="${VS.t("Hear the sentence")}">${icon("volume", "icon-sm")}<span>${VS.t("Hear it")}</span></button>
             ${VS.ui.moreExamples(w)}
           </div>`
-        : html`<p class="hint word-no-ex">No example yet.
-            <button class="link-btn" type="button" data-action="word-edit" data-id="${w.id}">Add an example</button></p>`;
+        : html`<p class="hint word-no-ex">${VS.t("No example yet.")}
+            <button class="link-btn" type="button" data-action="word-edit" data-id="${w.id}">${VS.t("Add an example")}</button></p>`;
       // The Practise menu, word-scoped: the same five doors as the Library's
       // menu over this one word. Match needs two words, so it stays out;
       // Recall rides the cards door (there is no word-scoped recall route).
@@ -2291,15 +2303,15 @@
       const mixOther = mixPair ? (VS.wordKey(mixPair.a) === VS.wordKey(w.word) ? mixPair.b : mixPair.a) : "";
       const mixDoor = mixPair
         ? html`<a class="btn btn-quiet word-menu-item" href="#/pairs/${encodeURIComponent(mixPair.id)}"><span class="word-menu-ico">${icon("swap", "icon-sm")}</span><span class="word-menu-text">${VS.msg("Compare with “{word}”", { word: mixOther })}</span></a>`
-        : html`<a class="btn btn-quiet word-menu-item" href="#/pairs/new?one=${encodeURIComponent(w.word)}"><span class="word-menu-ico">${icon("swap", "icon-sm")}</span><span class="word-menu-text">Compare with a word you mix up</span></a>`;
+        : html`<a class="btn btn-quiet word-menu-item" href="#/pairs/new?one=${encodeURIComponent(w.word)}"><span class="word-menu-ico">${icon("swap", "icon-sm")}</span><span class="word-menu-text">${VS.t("Compare with a word you mix up")}</span></a>`;
       const moreMenu = html`
         <details class="word-menu word-more">
-          <summary class="icon-btn word-more-btn" aria-expanded="false" aria-label="More actions" title="More actions">${icon("more")}</summary>
+          <summary class="icon-btn word-more-btn" aria-expanded="false" aria-label="${VS.t("More actions")}" title="${VS.t("More actions")}">${icon("more")}</summary>
           <div class="word-menu-panel word-more-panel">
-            <button class="btn btn-quiet word-menu-item" type="button" data-action="word-image" data-id="${w.id}"><span class="word-menu-ico">${icon("image", "icon-sm")}</span><span class="word-menu-text">Card image</span></button>
-            <a class="btn btn-quiet word-menu-item" href="#/share?ids=${encodeURIComponent(w.id)}"><span class="word-menu-ico">${icon("share", "icon-sm")}</span><span class="word-menu-text">Share</span></a>
+            <button class="btn btn-quiet word-menu-item" type="button" data-action="word-image" data-id="${w.id}"><span class="word-menu-ico">${icon("image", "icon-sm")}</span><span class="word-menu-text">${VS.t("Card image")}</span></button>
+            <a class="btn btn-quiet word-menu-item" href="#/share?ids=${encodeURIComponent(w.id)}"><span class="word-menu-ico">${icon("share", "icon-sm")}</span><span class="word-menu-text">${VS.t("Share")}</span></a>
             ${mixDoor}
-            <button class="btn btn-danger-quiet word-menu-item word-menu-danger" type="button" data-action="word-delete" data-id="${w.id}" aria-label="${VS.msg("Delete “{word}”", { word: w.word })}"><span class="word-menu-ico">${icon("trash", "icon-sm")}</span><span class="word-menu-text">Delete</span></button>
+            <button class="btn btn-danger-quiet word-menu-item word-menu-danger" type="button" data-action="word-delete" data-id="${w.id}" aria-label="${VS.msg("Delete “{word}”", { word: w.word })}"><span class="word-menu-ico">${icon("trash", "icon-sm")}</span><span class="word-menu-text">${VS.t("Delete")}</span></button>
           </div>
         </details>`;
       const hero = html`
@@ -2310,7 +2322,7 @@
                 <h1 class="word-card-title word-hero-word" id="wordCardTitle" tabindex="-1"><mark class="mark" lang="en">${VS.cap(w.word)}</mark></h1>
                 <div class="word-title-tools">
                   ${VS.ui.speakButton(w.word, `Hear “${w.word}”`)}
-                  <button class="link-btn word-slow" type="button" data-action="speak" data-say="${w.word}" data-rate="0.7" aria-label="${VS.msg("Hear “{word}” slowly", { word: w.word })}">Slow</button>
+                  <button class="link-btn word-slow" type="button" data-action="speak" data-say="${w.word}" data-rate="0.7" aria-label="${VS.msg("Hear “{word}” slowly", { word: w.word })}">${VS.t("Slow")}</button>
                 </div>
               </div>
               ${sense ? html`<p class="word-sense">${sense.toLowerCase().replace(/\bi\b/g, "I")}</p>` : ""}
@@ -2321,14 +2333,14 @@
               </p>
             </div>
             <div class="word-hero-ar">
-              <p class="word-ar-label">In Arabic</p>
+              <p class="word-ar-label">${VS.t("In Arabic")}</p>
               ${VS.ui.arabicLine(w) || html`<p class="word-ar-empty">${VS.t(VS.autofill.pending(w.id) ? (navigator.onLine ? "Filling in…" : "Fills in when online") : "No Arabic meaning yet.")}</p>`}
             </div>
           </div>
           <div class="word-hero-actions">
             ${practiseMenu("word-practise-hero")}
-            <button class="btn btn-tonal" type="button" data-action="word-edit" data-id="${w.id}">Edit</button>
-            ${missing ? html`<button class="link-btn word-ai-btn" type="button" data-action="word-ai" data-id="${w.id}">${icon("sparkles", "icon-sm")} Fill in with AI</button>` : ""}
+            <button class="btn btn-tonal" type="button" data-action="word-edit" data-id="${w.id}">${VS.t("Edit")}</button>
+            ${missing ? html`<button class="link-btn word-ai-btn" type="button" data-action="word-ai" data-id="${w.id}">${icon("sparkles", "icon-sm")} ${VS.t("Fill in with AI")}</button>` : ""}
             ${moreMenu}
           </div>
           ${VS.ui.checkLine(w)}
@@ -2359,7 +2371,7 @@
       return html`
         <div class="word-card">
           <div class="word-back-row">
-            <button class="word-back" type="button" data-action="word-close">${icon("arrow-left", "icon-sm")} Back</button>
+            <button class="word-back" type="button" data-action="word-close">${icon("arrow-left", "icon-sm")} ${VS.t("Back")}</button>
           </div>
           <div class="word-card-toast" role="status" aria-live="polite" hidden>
             ${icon("info", "icon-sm")}
@@ -2370,7 +2382,7 @@
             ${hero}
             <div class="word-rail">
               <p class="word-rail-word" lang="en">${VS.cap(w.word)}</p>
-              <nav class="word-chapter-nav" aria-label="On this page">
+              <nav class="word-chapter-nav" aria-label="${VS.t("On this page")}">
                 <div class="word-chapter-links">
                   ${chapters.map(([id, label], i) => html`<a class="word-chapter-link${i === 0 ? " is-active" : ""}" href="#${id}" data-spy="${id}"${i === 0 ? VS.raw(' aria-current="location"') : ""}>${VS.t(label)}</a>`)}
                 </div>
@@ -2391,7 +2403,7 @@
               </div>
               <aside class="word-memory-register" id="word-memory" data-spy="word-memory" aria-labelledby="wordMemoryTitle">
                 <header class="word-memory-head">
-                  <h2 class="word-memory-title" id="wordMemoryTitle">Your memory</h2>
+                  <h2 class="word-memory-title" id="wordMemoryTitle">${VS.t("Your memory")}</h2>
                   <p class="word-memory-fact">${VS.msg("Added {date}", { date: VS.ui.dateText(w.added) })}</p>
                 </header>
                 ${memSec("where", "Where you met it", whereBody)}
@@ -2399,17 +2411,17 @@
                 ${memSec("recall", "Recall", recallBody)}
                 ${memSec("note", "Note and tags", noteBody)}
                 <footer class="word-memory-foot">
-                  <span class="word-memory-foot-label">Next recall</span>
+                  <span class="word-memory-foot-label">${VS.t("Next recall")}</span>
                   <b class="word-memory-foot-value">${nextRecall}</b>
                 </footer>
               </aside>
             </div>
           </div>
-          ${prevW || nextW ? html`<nav class="word-prevnext" aria-label="More words">
-            ${prevW ? html`<a class="word-prev" href="#/word?id=${encodeURIComponent(prevW.id)}" aria-label="${VS.msg("Previous word: {word}", { word: prevW.word })}"><span class="word-prevnext-label">${icon("arrow-left", "icon-sm")} Previous</span><span class="word-prevnext-word" lang="en">${VS.cap(prevW.word)}</span></a>` : ""}
-            ${nextW ? html`<a class="word-next" href="#/word?id=${encodeURIComponent(nextW.id)}" aria-label="${VS.msg("Next word: {word}", { word: nextW.word })}"><span class="word-prevnext-label">Next ${icon("chevron-right", "icon-sm")}</span><span class="word-prevnext-word" lang="en">${VS.cap(nextW.word)}</span></a>` : ""}
+          ${prevW || nextW ? html`<nav class="word-prevnext" aria-label="${VS.t("More words")}">
+            ${prevW ? html`<a class="word-prev" href="#/word?id=${encodeURIComponent(prevW.id)}" aria-label="${VS.msg("Previous word: {word}", { word: prevW.word })}"><span class="word-prevnext-label">${icon("arrow-left", "icon-sm")} ${VS.t("Previous")}</span><span class="word-prevnext-word" lang="en">${VS.cap(prevW.word)}</span></a>` : ""}
+            ${nextW ? html`<a class="word-next" href="#/word?id=${encodeURIComponent(nextW.id)}" aria-label="${VS.msg("Next word: {word}", { word: nextW.word })}"><span class="word-prevnext-label">${VS.t("Next")} ${icon("chevron-right", "icon-sm")}</span><span class="word-prevnext-word" lang="en">${VS.cap(nextW.word)}</span></a>` : ""}
           </nav>` : ""}
-          <p class="word-shortcuts">H hear · P practise · E edit · ← → previous or next word</p>
+          <p class="word-shortcuts">${VS.t("H hear · P practise · E edit · ← → previous or next word")}</p>
         </div>`;
     },
 

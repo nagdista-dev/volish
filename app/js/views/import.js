@@ -643,7 +643,7 @@
       if (d.tag) st.ai.tags = d.tag;
       d.items.forEach((e) => { st.ai.ctx[e.word.toLowerCase()] = {
         id: e.id, context: e.sentence || "", arabic: e.arabic || "",
-        source: e.source ? (e.kind === "meaning" ? "From the meaning of " : "From the example for ") + VS.cap(e.source) : "",
+        source: e.source ? VS.cap(e.source) : "",
       }; });
       Object.assign(st.ai, { words: d.items.map((e) => e.word).join("\n"), answer: "", rows: [], step: 1, via: "" });
       st.ai.mode = VS.importAi.AI_TAB_MODE[st.tab];

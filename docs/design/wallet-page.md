@@ -19,23 +19,34 @@ the sentence that made them tap), or sent by a friend into Shared.
 ## Intended visual hierarchy (reading order)
 
 1. **The words waiting** — page head (`h1` Wallet + live count line), then
-   each slip's word (`h3`, card-title role), its English definition (or the
-   Arabic slip's "comes next" line), and the kept sentence with the word
-   marked. This is the content the learner came to check.
-2. **The one next step per slip** — `Add to words` (tonal, the row's only
-   framed action) / `Find the English` for an Arabic slip, then
-   `Make with AI` demoted to a quiet ghost button, then the quiet remove
-   icon (44px touch target, accessible name, confirm + Undo). The keep
-   panel's `Save` is the page's only solid primary. The head's bulk
-   `Make all with AI` is likewise a quiet button, subordinate to the
-   words themselves.
-3. **Keeping place** — folder chips (current = pinned logo-blue reversal),
-   search / Show / Sort / Select tools, the meta line (folder pill, source,
-   saved day), and the end line with Clear.
+   each slip's word (`h3`, card-title role) and its English definition (or
+   the Arabic slip's "comes next" line). This is the content the learner
+   came to check. The kept sentence is **not** shown in the list
+   (2026-12-21 founder ruling): rows stay one definition tall like the
+   Library's; the sentence remains stored — it is searched, and it rides
+   along as context when the word is added or made with AI.
+2. **The next step per slip** — `Add to words` (tonal: the row's primary
+   door, brand border and text) / `Find the English` for an Arabic slip,
+   then `Make with AI` as a neutral framed button (`.btn`), equally
+   button-shaped but without the brand role, then remove as a framed
+   44×44 square (white surface, line border; bad-soft + bad edge on
+   hover/focus; accessible name, confirm + Undo). The keep panel's
+   `Save` is the page's only solid primary. The head's bulk
+   `Make all with AI` is likewise a neutral framed button. (The
+   2026-12-16 "quiet ghost" treatment was retired 2026-12-21: a
+   transparent-background, borderless button read as plain text — the
+   founder's test is that every door **feels like a button** at rest,
+   on touch most of all, where there is no hover to reveal it.)
+3. **Keeping place** — folder chips (plain text at rest; current =
+   pinned logo-blue reversal), search / Show / Sort / Select tools, the
+   meta line (folder name as a plain move door, source, saved day), and
+   the end line with Clear.
 
-Colour stays semantic: brand = actions only, `--mark` (highlighter) =
-memory only (the word inside its kept sentence), red only on destructive
-hover/focus/confirm, green unused (no right/wrong here).
+Colour stays semantic: brand = actions only, red only on destructive
+hover/focus/confirm, green unused (no right/wrong here). `--mark`
+(highlighter) no longer appears on this page — its last use was the
+word inside the kept sentence, retired with the sentence's display
+above; it keeps its meaning everywhere else.
 
 ## Grid and filter model (2026-12-16 continuation)
 
@@ -44,6 +55,23 @@ panel, the tools and the ruled list all span it edge to edge at every
 width (the keep panel's former `--card-max` cap left it ending short of
 the tools/list right edge on desktop). From 1024px the folder rail
 (`--wallet-rail-w`) takes the left column; nothing else changes width.
+
+**Pages, not boxes (2026-12-21).** Neither the keep panel nor the list
+wears `.card` any more: no white surface, border, radius or shadow
+wraps a section — both sit on `--paper`, and the list bleeds one step
+(`--s-3`) past the column edge exactly like the Library's table, so
+words line up under the title while a row's lift (hover/focus-within
+to `--surface`, hairlines hidden beside it) has room. Only real
+controls are boxed (fields, picks, buttons), every row door in one
+white-and-line language with the tonal brand border alone marking
+`Add to words`. The sticky bulk bar keeps its `.card` + `--shadow-2`
+lift: it floats over scrolling rows. On phones the rows stay ruled on
+the paper at every width — Wallet's documented exception to the
+Library's phone cards (≤680px), because its rows carry actions and a
+card per word stacked tall boxes again (founder ruling 2026-12-21).
+Column tracks flex to use the width (word 1.1fr, folder 1fr, listen
+fixed, actions a sized range wide enough for all three doors on one
+line; at 600–1023px the word track flexes instead).
 
 **Folders, Show, Sort, Search are four different jobs, kept:**
 
@@ -69,15 +97,19 @@ and the composer compacts — words first, controls second.
   the new slip flashes (accent soft fill, reduced-motion safe) and focus
   returns to the word field. Saving to a folder other than the one on
   screen switches the view to that folder so the word is seen, not hidden.
-  The optional sentence box can be hidden again before saving.
+  The sentence box is always showing under the word field (2026-12-21:
+  the reveal link was retired — the box is just there, a plain field
+  like the word field above it), so the sentence is typed in the same
+  breath as the word or left empty.
 - **Find:** from two words in the folder: search (word, Arabic, sentence,
   source), Show quick-filter with counts, Sort — all in-memory, refocused
   after re-render. `/` focuses search, Esc in search clears it. On phones
   the search box sticks to the top of the viewport while the list
   scrolls under it.
-- **Act on a slip:** hear it (English only), expand a clamped sentence,
-  move folders via the meta pill, Add to words / Make with AI (Arabic slips
-  go to From Arabic), or remove (confirm + Undo).
+- **Act on a slip:** hear it (English only), move folders via the meta
+  name, Add to words / Make with AI (Arabic slips go to From Arabic), or
+  remove (confirm + Undo). The kept sentence is not displayed here
+  (2026-12-21); it still travels with the word into Add / Make with AI.
 - **Act on many:** Select mode ticks lead each row; the bulk bar stays
   visible (sticky above the dock on phones, no hidden horizontal scroll),
   disabled until something is ticked; every bulk action ends the mode
@@ -171,15 +203,45 @@ only (slips settle in on arrival from the .4 floor, capped stagger —
   the island reset still applies wherever nothing more specific speaks.
   Verified on Wallet plus the neighbouring screens by
   `tools/type_measure.py --check`.
-- **Parallel forms composed (2026-12-16 unification):** the keep panel
-  and the bulk bar wear `.card` for their surface (the bulk bar keeps
-  its deeper shadow); the labelled selects share one `.pick` wrapper in
+- **Parallel forms composed (2026-12-16 unification):** the bulk bar
+  wears `.card` for its surface (the bulk bar keeps its deeper shadow;
+  the keep panel's `.card` was removed in the 2026-12-21 de-box below);
+  the labelled selects share one `.pick` wrapper in
   `forms.css` — Library's Sort field and Wallet's picks are modifiers
   keeping their measured label type, padding and select floors; the
   first-time ways markers are the shared `.step-n` in this page's pill
   variant. Verified against seeded before/after screenshots (empty
   page, list, select mode at 390/768/1024/1280) plus the type gate at
   every width — the composed forms render identically.
+- **Pages, not boxes (2026-12-21, founder ruling):** the 2026-12-20
+  rebuild described itself as "the Library's reading pattern" but kept
+  `.card` on the keep panel and the whole list, so the page read as
+  white boxes with shadows stacked on the paper — the exact failure
+  the screen-rebuilds rule ("pages, not boxes") and the Library's own
+  comment ("Not a boxed sheet") exist to prevent. Removed:
+  `.card` from both (Library bleed, ruled rows, hover/focus lift);
+  folder chips' white fill+border at rest (current stays logo-blue);
+  the phone sticky search's `--shadow-1` (paper ground + stronger
+  bottom edge instead); the speak button's grey fill and the folder
+  pill's grey fill (one white-and-line door language, meta as plain
+  text). Retired with it: the kept sentence's display in the list
+  (column, clamp, toggle and its resize tidy all gone — the sentence
+  stays stored, searched, and sent with Add / Make with AI), and the
+  keep panel's "Add the sentence…" reveal link (the sentence field is
+  always visible, a plain `.field` twin of the word field; its former
+  `--surface-2` inset slab went the same day it first showed). Doors
+  must feel like buttons at rest (founder's test, touch first):
+  `Make with AI` (slip and head) moved from `.btn-quiet` to the neutral
+  framed `.btn` — the bulk bar already had that shape and read
+  instantly as a button — and both trash doors (slip remove, folder
+  delete in the sheet) became framed 44px squares; `Add to words`
+  keeps the tonal brand role alone. The folder chip that opens the
+  manage sheet was renamed "+ New folder" → "Folders" (folder icon):
+  the sheet creates, renames **and deletes**, and a learner who made a
+  folder could not find the delete door behind a "New folder" label.
+  Column tracks flex (word/folder 1fr; actions range widened) so the
+  width is used instead of clustering fixed tracks at the start edge
+  with the third door wrapping under the first.
 - **Follow-ups (not shipped):** first-folder creation from the
   first-time page (folder nav is hidden at zero words by design);
   a bulk Add route with Auto-fill off; composing the parallel shared
@@ -235,3 +297,29 @@ audit of this page is not sufficient evidence.
   findings (sticky-search confinement, chip mask cascade, sentence
   toggle after search, dynamic-string catalogue gaps, focus index) were
   fixed and re-verified above.
+
+## Verification record (2026-12-21 de-box)
+
+- `python3 tools/build.py` — 0 errors; design-tokens warning ratchet
+  remains 39 (no literal shadow added: the phone sticky search
+  separates with paper ground + bottom edge instead).
+- Browser type gate (`tools/type_measure.py --screens wallet --check
+  --widths 320,375,768,1024,1280`): **0 failures** at every width in
+  Light and Night (the same day's full run reported 16 failures, all
+  on the start screen's sr-only level inputs — a screen this change
+  does not touch; Wallet itself measured clean in both runs).
+- Visual before/after: stock `tools/screenshots.py --profile-dir
+  tools/.screenshots/profile-seed wallet` at all seven widths
+  (375/600/768/1024/1200/1280/1440) for the first-time page, plus the
+  seeded list state (6 slips in a "System Design" folder) rendered in
+  the connected browser. DOM/computed checks on the seeded list:
+  keep panel and table carry no `.card` class and compute transparent
+  backgrounds; header reads Word/Listen/Folder/Actions; zero sentence
+  cells; every `Make with AI` door computes white surface + 1px solid
+  border; the remove door is 44×44 with border; the sentence field is
+  visible with no toggle present; the manage chip reads "Folders";
+  no horizontal overflow. Screenshot comparison confirmed the
+  founder's three complaints fixed in the render itself: no boxed
+  sheets, column tracks filling the width with all three doors on one
+  line, and one white-and-line button language with no grey fills
+  left in the rows.

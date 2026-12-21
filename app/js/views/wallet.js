@@ -41,7 +41,6 @@
 
   const st = {
     q: "",                 // the search box
-    sentence: false,       // whether "where you met it" is open
     folder: "all",         // "all" or a folder id
     draft: "",             // the pocket's typed word, kept across folder switches
     draftSentence: "",     // …and its optional sentence
@@ -107,7 +106,6 @@
   const arNameAttrs = (t) => (VS.isArabicTyping(t) ? VS.raw('lang="ar" dir="rtl"') : "");
   let folderRO = null;            // watches the chip row for the edge fade
   let walletKeyHandler = null;    // "/" and Esc-in-search, removed on leave
-  let walletResizeHandler = null; // sentence-toggle tidy on resize, removed on leave
   let walletRootEl = null;        // the mount root holding walletChange, removed on leave
 
   /* Clear the search now, not after the debounce: the timer dies, the module
@@ -189,15 +187,6 @@
   }
   function selectedEntries() {
     return snapshot().all.filter((e) => st.selIds.has(e.id));
-  }
-
-  /** The kept sentence with the kept word highlighted, the way a teacher
-      would underline it. Falls back to the plain sentence when the form
-      in the sentence is too different to find. */
-  function sentence(e) {
-    const hit = VS.findIn({ word: e.word }, e.sentence, true);
-    if (!hit) return html`${e.sentence}`;
-    return html`${hit.before}<mark class="mark">${hit.answer}</mark>${hit.after}`;
   }
 
   /** Put a looked-up English meaning on a slip that is already on screen. */
@@ -304,9 +293,6 @@
         <div class="wallet-cell wallet-cell-listen">
           ${isArabic ? "" : VS.ui.speakButton(e.word, `Hear “${e.word}”`)}
         </div>
-        <div class="wallet-cell wallet-cell-sentence">
-          ${e.sentence ? html`<div class="wallet-sentence-wrap"><blockquote class="wallet-sentence" ${VS.isArabicTyping(e.sentence) ? VS.raw('lang="ar" dir="rtl"') : VS.raw('dir="auto"')}>“${sentence(e)}”</blockquote></div>${html`<button class="link-btn wallet-sentence-toggle" type="button" data-action="wallet-sentence-toggle" data-id="${e.id}" aria-expanded="false">${VS.t("Show full sentence")}</button>`}` : html`<span class="wallet-cell-empty" aria-hidden="true">—</span>`}
-        </div>
         <div class="wallet-cell wallet-cell-meta">
           <p class="wallet-meta">
             <button class="wallet-folder-tag" type="button" data-action="wallet-move" data-id="${e.id}"
@@ -328,10 +314,10 @@
                   ? "Add it to your words now. Its meaning, Arabic and example fill in by themselves, and you can edit it any time."
                   : "Open the Add form with this word filled in (Auto-fill is off)"}">
                 ${icon("plus", "icon-sm")}<span>Add to words</span></button>
-              <button class="btn btn-quiet" type="button" data-action="wallet-ai" data-id="${e.id}"
+              <button class="btn" type="button" data-action="wallet-ai" data-id="${e.id}"
                 title="Ask ChatGPT or Claude for its Arabic, definition and example, then check it and add it">
                 ${icon("bolt", "icon-sm")}<span>Make with AI</span></button>`}
-          <button class="icon-btn wallet-remove" type="button" data-action="wallet-remove" data-id="${e.id}"
+          <button class="icon-btn btn wallet-remove" type="button" data-action="wallet-remove" data-id="${e.id}"
             aria-label="${VS.msg("Remove “{word}” from your wallet", { word: e.word })}" title="Remove from your wallet">${icon("trash", "icon-sm")}</button>
         </div>`}
       </li>`;
@@ -353,23 +339,6 @@
     st.selIds.forEach((id) => { if (!alive.has(id)) st.selIds.delete(id); });
     const list = st.folder === "all" ? all : all.filter((e) => e.folder === st.folder);
     return { all, list, counts };
-  }
-
-  /* The sentence toggle exists on every kept sentence; hide it when the
-     clamp is not actually cutting anything at this width/text size, so a
-     short sentence never promises a reveal that changes nothing — and a
-     sentence clamped at any width always has its way back. Slips hidden
-     by search are skipped outright, before any measuring (filter()
-     re-runs this after showing them again). */
-  function tidySentenceToggles(rootEl) {
-    (rootEl || document).querySelectorAll(".wallet-slip").forEach((li) => {
-      if (li.hidden) return;
-      const quote = li.querySelector(".wallet-sentence");
-      const toggle = li.querySelector(".wallet-sentence-toggle");
-      if (!quote || !toggle || li.classList.contains("is-open")) return;
-      if (!quote.clientHeight) return;
-      toggle.hidden = quote.scrollHeight <= quote.clientHeight + 1;
-    });
   }
 
   /** The search box: hide the slips that match neither the word, its Arabic nor its sentence.
@@ -418,7 +387,6 @@
       selBtn.textContent = VS.t(allSel ? "Clear selection" : "Select all shown");
       selBtn.setAttribute("aria-pressed", allSel ? "true" : "false");
     }
-    tidySentenceToggles(root);
   }
 
   /** The bulk bar: on screen for the whole of select mode, so the learner
@@ -481,7 +449,7 @@
       <span class="wallet-folder-n">${n}</span>
       <button class="icon-btn" type="button" data-action="wallet-folder-rename" data-id="${f.id}"
         aria-label="${VS.msg("Rename “{name}”", { name: folderName(f.id) })}" title="Rename">${icon("pen", "icon-sm")}</button>
-      ${builtin ? "" : html`<button class="icon-btn wallet-folder-del" type="button" data-action="wallet-folder-delete" data-id="${f.id}"
+      ${builtin ? "" : html`<button class="icon-btn btn wallet-folder-del" type="button" data-action="wallet-folder-delete" data-id="${f.id}"
         aria-label="${VS.msg("Delete “{name}”", { name: folderName(f.id) })}" title="Delete">${icon("trash", "icon-sm")}</button>`}
     </li>`;
   }
@@ -820,7 +788,6 @@
       if (browseCapture) browseCapture.cancel();
       if (walletQTimer) { clearTimeout(walletQTimer); walletQTimer = null; }
       if (walletKeyHandler) { window.removeEventListener("keydown", walletKeyHandler); walletKeyHandler = null; }
-      if (walletResizeHandler) { window.removeEventListener("resize", walletResizeHandler); walletResizeHandler = null; }
       if (walletRootEl) { walletRootEl.removeEventListener("change", walletChange); walletRootEl = null; }
       if (browseScrollHandler) { (browseScrollTarget || window).removeEventListener("scroll", browseScrollHandler); browseScrollHandler = null; }
       browseScroller = null; browseScrollTarget = null;
@@ -870,13 +837,13 @@
             </div>
             <div class="page-head-actions">
               ${n > 1 ? html`
-                <button class="btn btn-quiet" type="button" data-action="wallet-ai-all"
+                <button class="btn" type="button" data-action="wallet-ai-all"
                   title="One prompt for ${n > 30 ? "the 30 newest words" : "every word"} ${inAll ? "here" : "in " + name}, each with its sentence">
                   ${icon("bolt", "icon-sm")}<span>${VS.msg("Make {count} with AI", { count: n > 30 ? "30" : VS.t("all") })}</span></button>` : ""}
             </div>
           </header>
 
-          <form class="card wallet-keep" data-form="wallet-keep" autocomplete="off" novalidate>
+          <form class="wallet-keep" data-form="wallet-keep" autocomplete="off" novalidate>
             <label class="wallet-keep-label" for="walletKeepWord">Keep a word for later</label>
             <div class="wallet-keep-row">
               <span class="field wallet-keep-field">
@@ -885,17 +852,15 @@
               </span>
               <button class="btn btn-primary wallet-keep-btn" type="submit">${icon("plus", "icon-sm")}<span>Save</span></button>
             </div>
-            ${st.sentence ? html`
-              <label class="field wallet-keep-sentence"><span class="sr-only">Where you met it (optional)</span>
-                <textarea name="sentence" rows="2" dir="auto" maxlength="300" placeholder="The sentence where you met it (optional)">${st.draftSentence}</textarea></label>` : ""}
+            <label class="field wallet-keep-sentence"><span class="sr-only">Where you met it (optional)</span>
+              <textarea name="sentence" rows="2" dir="auto" maxlength="300" placeholder="The sentence where you met it (optional)">${st.draftSentence}</textarea></label>
             <div class="wallet-keep-foot">
               <label class="pick wallet-dest"><span>Saves to</span>
                 <select data-wallet-dest>
                   ${folders().map((f) => html`<option value="${f.id}" dir="auto" ${VS.isArabicTyping(folderName(f.id)) ? VS.raw('lang="ar"') : ""} ${f.id === effDest ? VS.raw("selected") : ""}>${folderName(f.id)}</option>`)}
                 </select></label>
-              ${st.sentence ? html`<button class="link-btn wallet-keep-more" type="button" data-action="wallet-keep-less">Hide the sentence box</button>` : html`<button class="link-btn wallet-keep-more" type="button" data-action="wallet-keep-more">Add the sentence where you met it</button>`}
+              <p class="wallet-keep-note" id="walletKeepNote">Arabic is kept exactly as you write it.</p>
             </div>
-            <p class="wallet-keep-note" id="walletKeepNote">Arabic is kept exactly as you write it.</p>
           </form>
 
           ${showFolders ? html`
@@ -906,7 +871,7 @@
                 <a class="chip wallet-folder-chip" href="${folderHref(f.id)}" ${st.folder === f.id ? VS.raw('aria-current="true"') : ""}>
                   <span class="wallet-folder-name" ${arNameAttrs(folderName(f.id))}>${folderName(f.id)}</span><span class="chip-n">${counts.by[f.id] || 0}</span></a>`)}
               <button class="chip wallet-folder-new" type="button" data-action="wallet-folders">
-                ${icon("plus", "icon-sm")}<span>New folder</span></button>
+                ${icon("folder", "icon-sm")}<span>Folders</span></button>
             </nav>` : ""}
 
           <div class="wallet-main">
@@ -937,9 +902,9 @@
                     ${st.selecting && view.length ? html`<button class="link-btn wallet-select-shown" type="button" data-action="wallet-select-shown" aria-pressed="${allViewSel ? "true" : "false"}">${allViewSel ? "Clear selection" : "Select all shown"}</button>` : ""}
                   </div>
                 </div>` : ""}
-              <div class="card wallet-table">
+              <div class="wallet-table">
                 <div class="wallet-cols" aria-hidden="true">
-                  <span>${VS.t("Word")}</span><span>${VS.t("Listen")}</span><span>${VS.t("Where you met it")}</span><span>${VS.t("Folder")}</span><span>${VS.t("Actions")}</span>
+                  <span>${VS.t("Word")}</span><span>${VS.t("Listen")}</span><span>${VS.t("Folder")}</span><span>${VS.t("Actions")}</span>
                 </div>
                 <ol class="wallet-slip-list">${view.map((e, i) => slip(e, i))}</ol>
               </div>
@@ -1010,7 +975,7 @@
             st.selIds.clear();
             st.selecting = false;
           }
-          st.q = ""; st.qf = "all"; st.sort = "new"; st.sentence = false; st.draft = ""; st.draftSentence = "";
+          st.q = ""; st.qf = "all"; st.sort = "new"; st.draft = ""; st.draftSentence = "";
           if (walletQTimer) { clearTimeout(walletQTimer); walletQTimer = null; }
           qInUrl = "";
           if (!inSplit()) VS.replaceAddress(VS.cleanPath() + walletQUrl(st.folder, ""));
@@ -1021,12 +986,6 @@
           if (again) again.focus();
         });
       }
-      const tidyToggles = () => tidySentenceToggles(root);
-      tidyToggles();
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(tidyToggles).catch(() => {});
-      if (walletResizeHandler) { window.removeEventListener("resize", walletResizeHandler); walletResizeHandler = null; }
-      walletResizeHandler = tidyToggles;
-      window.addEventListener("resize", tidyToggles);
       const q = root.querySelector("[data-wallet-q]");
       if (q) {
         q.addEventListener("input", () => {
@@ -1131,24 +1090,6 @@
     },
 
     actions: {
-      "wallet-keep-more"() {
-        const input = document.querySelector("[data-form='wallet-keep'] [name='word']");
-        if (input) st.draft = input.value;
-        st.sentence = true;
-        VS.app.render();
-        const t = document.querySelector("[data-form='wallet-keep'] [name='sentence']");
-        if (t) t.focus();
-      },
-
-      "wallet-keep-less"() {
-        const box = document.querySelector("[data-form='wallet-keep'] [name='sentence']");
-        if (box) st.draftSentence = box.value;   // keep what was typed if they reopen it
-        st.sentence = false;
-        VS.app.render();
-        const input = document.querySelector("[data-form='wallet-keep'] [name='word']");
-        if (input) input.focus();
-      },
-
       "wallet-folders"() { openFolderSheet(); },
       "wallet-folders-close"() { closeFolderSheet(); },
       "wallet-folder-rename"(el) {
@@ -1226,14 +1167,6 @@
           ? document.querySelector(".wallet-select:not([hidden])") || document.querySelector("[data-action='wallet-select-mode']")
           : document.querySelector(".wallet-select-btn");
         if (target) target.focus({ preventScroll: true });
-      },
-
-      "wallet-sentence-toggle"(el) {
-        const slipEl = el.closest(".wallet-slip");
-        if (!slipEl) return;
-        const open = slipEl.classList.toggle("is-open");
-        el.setAttribute("aria-expanded", open ? "true" : "false");
-        el.textContent = VS.t(open ? "Show less" : "Show full sentence");
       },
 
       "wallet-select-shown"() {

@@ -17,8 +17,9 @@
    Rebuilt 2026-12-20 as one clean sheet per section (rows ruled apart
    inside a single surface, not a card per task — the Wallet's slip
    language stays the Wallet's): a large square tick, words first,
-   then a quiet labelled action strip. From the rail's width the
-   suggestions leave the column for a sticky side rail. */
+   then a quiet labelled action strip. Suggestions ride as quick-add
+   chips under the add box (the founder's tidier shape, 2026-12-21 —
+   the sticky side rail they briefly had is gone). */
 (function () {
   "use strict";
   const { html, icon } = VS;
@@ -322,6 +323,11 @@
                 </div>
               </form>
 
+              ${currentSuggestions.length ? html`
+                <div class="todo-suggest-chips" role="group" aria-label="${VS.t("Suggested for today")}">
+                  ${currentSuggestions.map((s, i) => html`<button class="chip" type="button" data-action="todo-add-suggest" data-idx="${i}" aria-label="${VS.msg("Add {title} to your list", { title: s.title })}">${icon("plus", "icon-sm")}<span dir="auto">${s.title}</span></button>`)}
+                </div>` : ""}
+
               ${openToday.length ? html`
                 <section class="todo-section" aria-labelledby="todoTodayTitle">
                   <div class="todo-section-head">
@@ -359,23 +365,6 @@
                 </div>` : ""}
             </div>
 
-            ${currentSuggestions.length ? html`
-              <aside class="todo-side" aria-labelledby="todoSuggestTitle">
-                <section class="todo-section" aria-labelledby="todoSuggestTitle">
-                  <h2 class="todo-section-title" id="todoSuggestTitle">${VS.t("Suggested for today")}</h2>
-                  <ul class="todo-suggest-list">
-                    ${currentSuggestions.map((s, i) => html`
-                      <li class="todo-suggest">
-                        <span class="todo-suggest-ico" aria-hidden="true">${icon(s.icon || "list-check")}</span>
-                        <div class="todo-suggest-main">
-                          <p class="todo-suggest-title" dir="auto">${s.title}</p>
-                          <p class="todo-suggest-note" dir="auto">${s.note}${s.minutes ? " · " + VS.uiCount(s.minutes, "minute") : ""}</p>
-                        </div>
-                        <button class="btn btn-tonal todo-suggest-add" type="button" data-action="todo-add-suggest" data-idx="${i}" aria-label="${VS.msg("Add {title} to your list", { title: s.title })}">${icon("plus", "icon-sm")}<span>${VS.t("Add")}</span></button>
-                      </li>`)}
-                  </ul>
-                </section>
-              </aside>` : ""}
           </div>
 
           <dialog class="sheet" id="todoEditSheet" aria-labelledby="todoEditTitle">

@@ -4,8 +4,8 @@
    words first, then a quiet labelled action strip. Scoped to this
    view's own layout; shared pieces (page head, fields, buttons,
    chips, progress, sheets, empty state) stay in their component
-   files. From the rail's width the suggestions leave the column for
-   a sticky side rail, the Home/Practice pattern. */
+   files. One column at every width: suggestions are quick-add chips
+   under the add box (2026-12-21 — the brief sticky side rail is gone). */
 
 .todo-page { min-width: 0; }
 .todo-head { margin-bottom: var(--s-4); }
@@ -16,7 +16,6 @@
    for Arabic fields (2026-12-20 alignment fix). */
 :root[lang="ar"] .todo-section-title,
 :root[lang="ar"] .todo-title,
-:root[lang="ar"] .todo-suggest-title,
 :root[lang="ar"] .todo-banner-text {
   line-height: var(--lh-arabic);
 }
@@ -32,15 +31,10 @@
 .todo-banner-text { margin: 0; flex: 1 1 220px; font-weight: 600; color: var(--ink); }
 .todo-banner-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 
-/* ── Layout: one column on a phone, list + side rail from 1024px ── */
+/* ── Layout: one column at every width ─────────────────────────── */
 
 .todo-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); align-items: start; min-width: 0; }
 .todo-main { display: grid; gap: var(--s-5); min-width: 0; align-content: start; }
-.todo-side { min-width: 0; }
-@media (min-width: 1024px) {
-  .todo-layout { grid-template-columns: minmax(0, 1fr) 320px; }
-  .todo-side { position: sticky; top: var(--s-4); }
-}
 
 /* ── Quick add: input row, then day and time chips ───────────────── */
 
@@ -120,34 +114,10 @@
 .todo-done-title { display: inline; margin: 0; }
 .todo-done-box .todo-list { border-top: 1px solid var(--hairline); }
 
-/* ── Suggestions: cream cards, distinct from the sheet ───────────── */
-
-.todo-suggest-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
-.todo-suggest {
-  display: flex; align-items: center; gap: var(--s-3); min-width: 0;
-  padding: var(--s-3) var(--s-4);
-  background: var(--paper-card); border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-}
-.todo-suggest-ico {
-  flex: none; display: grid; place-items: center;
-  width: var(--tap); height: var(--tap); border-radius: var(--r-md);
-  background: var(--brand-soft); color: var(--brand);
-}
-.todo-suggest-main { flex: 1 1 auto; min-width: 0; }
-.todo-suggest-title {
-  margin: 0; color: var(--ink);
-  font-size: var(--text-md); font-weight: 600; line-height: var(--lh-normal);
-  overflow-wrap: anywhere;
-}
-.todo-suggest-note {
-  margin: var(--s-05) 0 0; color: var(--ink-2);
-  font-size: var(--text-sm); line-height: var(--lh-normal); overflow-wrap: anywhere;
-}
-.todo-suggest-add { flex: none; }
-@media (min-width: 600px) and (max-width: 1023px) {
-  .todo-suggest-list { grid-template-columns: 1fr 1fr; }
-}
+/* ── Suggestions: quick-add chips under the add box ────────────────
+   The same chip row as the empty state's quick starts, start-aligned
+   in the main column (2026-12-21 — the side cream cards are gone). */
+.todo-suggest-chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 
 /* ── Empty state and the edit sheet ──────────────────────────────── */
 

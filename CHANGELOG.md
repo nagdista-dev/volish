@@ -107,6 +107,9 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- Add words now uses the Library page's own full width, and its three
+  doors carry one-line outcomes (One word · From any text · All at
+  once) that fit every phone width without wrapping ragged.
 - Adding with AI opens simpler, in Arabic and English alike: the
   three starting points (your words, a topic, Arabic) are now choices
   with their outcome written on them inside the first step instead of

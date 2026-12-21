@@ -7,8 +7,9 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 - Three quiet doors on one page: Write, From text, With AI. The app's
   segmented control swaps one open chapter; a CSV/TSV is not a door here —
   list import lives in Backup & export, linked from this page's foot.
-- One wide centred column (`--activity-wide`, 860px) at every width —
-  the head and the chapter share its edge. There is no words rail: the
+- One wide column on the shared page measure (`--content-max`, the
+  Library page's own width) at every width — the head and the chapter
+  share the page frame's edges. There is no words rail: the
   library list lives on the Library page, and words added on this
   screen return as a quiet "Just added" strip right under the chapter
   (rendered only after this session adds a word, redrawn by id as

@@ -4,9 +4,10 @@
    control picks one open chapter: Write · From text · With AI. Each
    chapter is the page's whole working area — its own title and
    description above the work itself, never a grid of tiles or a stack
-   of boxes. The page is one wide centred column (--activity-wide) at
-   every width: a form page with one job at a time reads better wide
-   than squeezed beside a rail. Words added on this screen return as
+   of boxes. The page is one wide column on the shared page measure
+   (--content-max, the Library's own edges) at every width: a form
+   page with one job at a time reads better wide than squeezed beside
+   a rail. Words added on this screen return as
    a quiet "Just added" strip right under the chapter, where the
    learner just acted; the library list itself lives on its own page,
    never mirrored here.
@@ -128,9 +129,9 @@
 
   /* ── The three doors and the open chapter ──────────────────────── */
   const CHAPTERS = [
-    { tab: "type", name: "Write", ico: "pen", note: "the fastest way in" },
-    { tab: "text", name: "From text", ico: "text", note: "Tap the words you don't know" },
-    { tab: "ai", name: "With AI", ico: "bot", note: "a full set at once" },
+    { tab: "type", name: "Write", ico: "pen", note: "One word" },
+    { tab: "text", name: "From text", ico: "text", note: "From any text" },
+    { tab: "ai", name: "With AI", ico: "bot", note: "All at once" },
   ];
   const isAiTab = (t) => t in VS.importAi.AI_TAB_MODE;
   const chapterOf = (tab) => (tab in { ai: 1, "ai-topic": 1, "ai-ar": 1 } ? "ai" : tab);

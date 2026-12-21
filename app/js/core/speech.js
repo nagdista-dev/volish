@@ -1,21 +1,19 @@
 /* core/speech.js — pronunciation: a real recording when there is one, the
    browser's voice otherwise.
    ------------------------------------------------------------------
-   Browser voices need no key and no network, but on many phones they are
-   robotic — and a learner copies what they hear. So for a word in the
-   library that auto-fill found a recording for (a person saying it, from
-   the dictionary — American or British, Settings → Accent), the app plays
-   that recording while online. Offline, or if it fails to load, the
-   browser's voice speaks instead, so a button never stays silent.
-   Sentences (examples) always use the browser's voice.
+   A dictionary recording is used when enabled, available and online.
+   If playback fails or stalls before it starts, fall back to speech.
+   Device voices need no network and are preferred within the selected
+   accent. Sentences always use speech synthesis.
    ------------------------------------------------------------------ */
 (function () {
   "use strict";
 
   const synth = window.speechSynthesis;
-  let voice = null;
-  let voiceFor = "";
-  let player = null;       // the recording playing now
+  const VOICE_START_MS = 750;
+  const RECORDING_START_MS = 1000;
+  const RETRY_START_MS = 1500;
+  let player = null;       // the recording waiting to start or playing
   let activeSpeech = null; // the utterance waiting to start or speaking
   let lastNotice = { text: "", at: 0 };
 
@@ -61,20 +59,16 @@
     if (note && note.dataset.kind === "delay") note.hidden = true;
   }
 
-  /** The best voice for the chosen accent (Settings → Accent): natural voices first. */
-  function pickVoice() {
-    if (!synth) return null;
-    const want = VS.store.settings().voice === "uk" ? /en[-_]GB/i : /en[-_]US/i;
-    const voices = synth.getVoices().filter((v) => /^en[-_]/i.test(v.lang));
-    voiceFor = VS.store.settings().voice;
-    return (
-      voices.find((v) => /natural|neural|google|premium|enhanced/i.test(v.name) && want.test(v.lang)) ||
-      voices.find((v) => want.test(v.lang)) ||
-      voices.find((v) => /en[-_](US|GB)/i.test(v.lang)) ||
-      voices[0] || null
-    );
+  // A device voice starts without a network round trip. Keep the chosen
+  // accent ahead of other English accents and rank quality within each group.
+  function voicesFor(lang) {
+    const want = new RegExp("^" + lang.replace("-", "[-_]") + "(?:$|[-_])", "i");
+    const natural = /natural|neural|premium|enhanced/i;
+    const voices = synth.getVoices().filter((v) =>
+      /^en(?:$|[-_])/i.test(v.lang) && (navigator.onLine !== false || v.localService !== false));
+    const score = (v) => (want.test(v.lang) ? 4 : 0) + (v.localService === true ? 2 : 0) + (natural.test(v.name) ? 1 : 0);
+    return voices.sort((a, b) => score(b) - score(a));
   }
-  if (synth) synth.addEventListener?.("voiceschanged", () => { voice = pickVoice(); });
 
   /** The recording for this text, if it is a library word that has one (and we're online). */
   function recordingFor(text) {
@@ -86,61 +80,103 @@
     return (st.voice === "uk" ? a.uk || a.us : a.us || a.uk) || "";
   }
 
-  function speak(text, button, rate, quiet) {
-    if (!synth) return;
+  function speak(text, button, rate, quiet, retry = null) {
+    if (!synth) {
+      if (!quiet) notice(VS.t("This browser has no voice. Open the app in Chrome, Edge or Safari to hear words."));
+      return;
+    }
+    const lang = VS.store.settings().voice === "uk" ? "en-GB" : "en-US";
+    const voices = voicesFor(lang);
+    const selected = retry
+      ? voices.find((v) => v.localService === true && v.voiceURI !== retry.voiceURI)
+      : voices[0];
     const u = new SpeechSynthesisUtterance(text);
-    if (!voice || voiceFor !== VS.store.settings().voice) voice = pickVoice();
-    if (voice) u.voice = voice;
-    u.lang = voice ? voice.lang : "en-US";
+    if (selected) u.voice = selected;
+    u.lang = selected ? selected.lang : lang;
     u.rate = rate || VS.store.settings().rate;
     if (button) button.classList.add("is-speaking");
     let started = false;
-    let delayTimer = 0;
-    const entry = { u, done: null };
-    const done = () => {
-      clearTimeout(delayTimer);
-      if (button) button.classList.remove("is-speaking");
-      if (activeSpeech === entry) activeSpeech = null;
+    let timer = 0;
+    const entry = {
+      done() {
+        if (activeSpeech !== entry) return;
+        activeSpeech = null;
+        clearTimeout(timer);
+        if (button) button.classList.remove("is-speaking");
+      },
     };
-    entry.done = done;
-    u.onstart = () => { started = true; clearTimeout(delayTimer); hideDelayNote(); };
-    u.onend = done;
+    const canRetry = () => !retry && (selected || voicesFor(lang).some((v) => v.localService === true));
+    function restart() {
+      entry.done();
+      synth.cancel();
+      speak(text, button, rate, quiet, { voiceURI: selected?.voiceURI });
+    }
+    u.onstart = () => {
+      if (activeSpeech !== entry) return;
+      started = true;
+      clearTimeout(timer);
+      hideDelayNote();
+    };
+    u.onend = entry.done;
     u.onerror = (e) => {
-      done();
+      if (activeSpeech !== entry) return;
       const code = e && e.error;
-      // A new word, a closed card or the learner tapping again: not a failure.
-      if (code === "canceled" || code === "interrupted") return;
-      if (!quiet) notice(reasonFor(code));
+      if (!started && canRetry() && ["network", "voice-unavailable", "language-unavailable", "synthesis-failed"].includes(code)) {
+        restart();
+        return;
+      }
+      entry.done();
+      // An interrupted pronunciation cannot change a newer button or show a stale error.
+      if (code !== "canceled" && code !== "interrupted" && !quiet) notice(reasonFor(code));
     };
-    // Some browsers queue a voice and then never start it. Say so, gently,
-    // instead of leaving the learner tapping a silent button.
-    delayTimer = setTimeout(() => {
-      if (!started && !quiet) notice(VS.t("The voice is still waking up. Give it a second, then tap again."), null, "delay");
-    }, 1500);
+    timer = setTimeout(() => {
+      if (activeSpeech !== entry || started) return;
+      if (canRetry()) { restart(); return; }
+      entry.done();
+      synth.cancel();
+      if (!quiet) notice(reasonFor(), null, "delay");
+    }, retry || !selected ? RETRY_START_MS : VOICE_START_MS);
     activeSpeech = entry;
     try {
+      // Some engines stay paused after waking or switching tabs. Don't cancel
+      // an idle engine before a fresh tap; that can interrupt its cold start.
+      if (synth.paused) synth.resume();
       synth.speak(u);
     } catch (err) {
-      done();
+      entry.done();
       if (!quiet) notice(VS.t("The voice engine refused. Tap again — if it stays quiet, restart the browser."));
     }
   }
 
   function play(url, text, button, rate, quiet) {
     const audio = new Audio(url);
-    player = audio;
+    const entry = { audio, done };
+    player = entry;
     // Speaking speed applies to recordings too (Normal = 0.9 = as recorded).
     audio.playbackRate = Math.max(0.6, Math.min(1.4, (rate || VS.store.settings().rate) / 0.9));
     audio.preservesPitch = true;
-    let fell = false;
-    const done = () => { if (button) button.classList.remove("is-speaking"); };
-    const fallback = () => {
-      if (fell || player !== audio) return;
-      fell = true; player = null; done();
+    const timer = setTimeout(fallback, RECORDING_START_MS);
+    function done() {
+      if (player !== entry) return false;
+      player = null;
+      clearTimeout(timer);
+      if (button) button.classList.remove("is-speaking");
+      return true;
+    }
+    function fallback() {
+      if (!done()) return;
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
       speak(text, button, rate, quiet);
-    };
+    }
     if (button) button.classList.add("is-speaking");
-    audio.addEventListener("ended", () => { if (player === audio) player = null; done(); });
+    audio.addEventListener("playing", () => {
+      if (player !== entry) return;
+      clearTimeout(timer);
+      hideDelayNote();
+    });
+    audio.addEventListener("ended", done);
     audio.addEventListener("error", fallback);
     audio.play().catch(fallback);
   }
@@ -161,17 +197,21 @@
       this.stop();
       const url = recordingFor(text);
       if (url) { play(url, text, button, rate, quiet); return; }
-      if (!synth) {
-        if (!quiet) notice(VS.t("This browser has no voice. Open the app in Chrome, Edge or Safari to hear words."));
-        return;
-      }
       speak(text, button, rate, quiet);
     },
 
     stop() {
-      if (activeSpeech) { activeSpeech.done(); activeSpeech = null; }
-      if (synth) synth.cancel();
-      if (player) { player.pause(); player = null; }
+      if (activeSpeech) {
+        activeSpeech.done();
+        synth.cancel();
+      }
+      if (player) {
+        const { audio, done } = player;
+        done();
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.load();
+      }
     },
 
     /** Say a new word on its own — only if "Say new words automatically" is on. */

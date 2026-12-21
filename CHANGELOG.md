@@ -107,6 +107,14 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- Adding with AI opens simpler, in Arabic and English alike: the
+  three starting points (your words, a topic, Arabic) are now choices
+  with their outcome written on them inside the first step instead of
+  a second row of tabs, the level-and-dialect line sits quietly above
+  the flow, the steps carry action names (Choose a starting point ·
+  How to ask · Paste its answer · Check, then add), and Next waits
+  disabled with its reason written under it until your starting point
+  is usable.
 - Wallet now reads as a page, not a stack of boxes: the keep panel and
   the word list sit straight on the paper with ruled rows like the
   Library — no white card, border or shadow around either, and on

@@ -165,8 +165,11 @@
   function chapterHead() {
     const key = chapterOf(st.tab);
     const copy = chapterCopy[key]();
+    /* With AI carries its own task headings inside the flow, so the
+       chapter title and hint stand down to screen-reader text there —
+       one voice at a time, never the same sentence twice. */
     return html`
-      <div class="add-chapter-head">
+      <div class="${isAiTab(st.tab) ? "sr-only" : "add-chapter-head"}">
         <h2 class="add-h2" id="addModeTitle" tabindex="-1">${VS.t(copy.title)}</h2>
         <p class="add-intro">${VS.t(copy.hint)}</p>
       </div>`;
@@ -830,6 +833,16 @@
           const txt = hint.querySelector("[data-ai-hint-text]");
           if (txt && !ready) txt.textContent = VS.t(why);
         }
+        /* Step 1's own gate, same voice: Next waits for a usable start,
+           with the reason written where the eye lands. */
+        const nextBtn = VS.$('[data-action="ai-next"][data-next="2"]', root);
+        if (nextBtn) nextBtn.disabled = !ready;
+        const nextHint = VS.$("[data-ai-next-hint]", root);
+        if (nextHint) {
+          nextHint.hidden = ready;
+          const ntxt = nextHint.querySelector("[data-ai-next-hint-text]");
+          if (ntxt && !ready) ntxt.textContent = VS.t(why);
+        }
       };
       const words = VS.$("[data-ai-words]", root);
       if (words) words.addEventListener("input", () => { st.ai.words = words.value; saveAiDraft(); wake(); });
@@ -1023,6 +1036,11 @@
         if (st.tab === "type") {
           const input = VS.$("#addWord");
           if (input) input.focus({ preventScroll: true });
+        } else if (isAiTab(st.tab)) {
+          /* The chapter head stands down in With AI: land on the mode
+             choice the learner is actually here to make. */
+          const card = VS.$('[data-action="add-ai-mode"][aria-pressed="true"]');
+          if (card) card.focus({ preventScroll: true });
         } else {
           const title = VS.$("#addModeTitle");
           if (title) title.focus({ preventScroll: true });
@@ -1041,8 +1059,10 @@
         st.tab = v;
         st.lastAi = v;
         VS.app.render();
-        const title = VS.$("#addModeTitle");
-        if (title) title.focus({ preventScroll: true });
+        /* The render replaced the card under the learner's hand:
+           put focus back on the choice just made. */
+        const card = VS.$(`[data-action="add-ai-mode"][data-value="${v}"]`);
+        if (card) card.focus({ preventScroll: true });
       },
       "ai-add"() {
         const globalTags = VS.parseTags(st.ai.tags);

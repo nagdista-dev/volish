@@ -344,7 +344,7 @@
     if (m === "arabic") return html`
       <label class="form-field">
         <span>Arabic words <span class="hint">one per line</span></span>
-        <textarea rows="3" dir="rtl" lang="ar" data-ai-in="ar" placeholder="Arabic words, one per line">${st.ai.ar}</textarea></label>`;
+        <textarea rows="3" dir="rtl" lang="ar" data-ai-in="ar">${st.ai.ar}</textarea></label>`;
     return html`
       <label class="form-field">
         <span>English words <span class="hint">one per line, or separated by commas</span></span>
@@ -359,7 +359,8 @@
   const AI_STEP_TITLES = ["", "", "Ask the AI", "Paste its answer", "Check, then add"];
   /* The stepper's own short names — the same words the steps carry, so the
      learner can always see where they are and tap back to a finished step. */
-  const AI_STEP_LABELS = ["Start", "Ask the AI", "Paste its answer", "Check, then add"];
+  const AI_STEP_LABELS = ["Choose a starting point", "How to ask", "Paste its answer", "Check, then add"];
+  const AI_MODE_ICONS = { ai: "text", "ai-topic": "book", "ai-ar": "translate" };
   const AI_STEP_DESCS = {
     2: "With your key it answers here without leaving VOLISH — one complete card per meaning.",
     3: "Copy the AI's reply and paste it here — no tags needed.",
@@ -368,23 +369,38 @@
   const aiStepTitle = (n) => (n === 1 ? AI_ONE[st.ai.mode][0] : AI_STEP_TITLES[n]);
   const aiStepDesc = (n) => (n === 1 ? AI_ONE[st.ai.mode][1] : AI_STEP_DESCS[n]);
   function aiStepHead(n) {
+    /* Step 1's description lives on its mode cards now — the head is
+       just the task name, so nothing is said twice on the way in. */
     return html`
       <div class="ai-panel-head">
         <h3 class="ai-panel-title" id="aiStepTitle${n}" tabindex="-1">${VS.t(aiStepTitle(n))}</h3>
-        <p class="ai-panel-desc">${VS.t(aiStepDesc(n))}</p>
+        ${n === 1 ? "" : html`<p class="ai-panel-desc">${VS.t(aiStepDesc(n))}</p>`}
       </div>`;
   }
   /** The one way back: a quiet text button under the primary action. */
   const aiBack = (n, label) => html`
     <button class="link-btn ai-back" type="button" data-action="ai-step" data-step="${n}">${VS.t(label)}</button>`;
   function aiStepBody(n, ready) {
-    if (n === 1) return html`
+    if (n === 1) {
+      const why = !VS.profileSet() ? "Choose your level and Arabic first"
+        : st.ai.mode === "topic" ? "Type a topic first."
+        : st.ai.mode === "arabic" ? "Type the Arabic words first." : "Type your words first.";
+      return html`
+      <div class="ai-modes" role="group" aria-label="${VS.t("What the AI starts from")}">
+        ${AI_MODES.map(([v, label]) => html`
+          <button type="button" class="ai-mode-card" data-action="add-ai-mode" data-value="${v}" aria-pressed="${st.tab === v}">
+            ${icon(AI_MODE_ICONS[v])}
+            <span class="ai-mode-card-copy"><b>${VS.t(label)}</b><small>${VS.t(AI_ONE[AI_TAB_MODE[v]][1])}</small></span>
+          </button>`)}
+      </div>
       ${aiStepOne()}
+      <p class="ai-ask-hint" data-ai-next-hint role="status" ${ready ? VS.raw("hidden") : ""}>${icon("info", "icon-sm")}<span data-ai-next-hint-text>${VS.t(why)}</span></p>
       <div class="ai-next-row">
-        <button class="btn btn-primary" type="button" data-action="ai-next" data-next="2">
-          <span>Next: ask the AI</span>${icon("arrow-right", "icon-sm")}
+        <button class="btn btn-primary" type="button" data-action="ai-next" data-next="2" ${ready ? "" : VS.raw(" disabled")}>
+          <span>Next: how to ask</span>${icon("arrow-right", "icon-sm")}
         </button>
       </div>`;
+    }
     if (n === 2) {
       const why = !VS.profileSet() ? "Choose your level and Arabic first"
         : st.ai.mode === "topic" ? "Type a topic first."
@@ -481,13 +497,7 @@
     const itemState = (n) => (n < step ? "is-done" : n === step ? "is-current" : "");
     return html`
       <div class="ai-work">
-        <div class="ai-start">
-          <div class="ai-profile">${VS.levelPick()}</div>
-          <div class="seg ai-source-list" role="group" aria-label="What the AI starts from">
-            ${AI_MODES.map(([v, label]) => html`
-              <button type="button" data-action="add-ai-mode" data-value="${v}" aria-pressed="${st.tab === v}">${VS.t(label)}</button>`)}
-          </div>
-        </div>
+        <div class="ai-profile">${VS.levelPick()}</div>
 
         <div class="ai-add" id="aiFlow" data-ai-step="${step}">
           <p class="sr-only" data-ai-live aria-live="polite"></p>

@@ -104,8 +104,12 @@ the remaining Gate 1 work: screen by screen, in this priority order.
     width, the Newest-words rail removed (words added on the screen
     return as a "Just added" strip), doors and chapter full column
     width, a named clickable stepper for the AI flow, and the missing
-    step-1 reason written under the ask buttons. Behaviour, drafts and
-    handoffs unchanged; spec in
+    step-1 reason written under the ask buttons. A second pass the
+    same day rebuilt the AI flow's first step around the learner:
+    starting points as outcome cards inside the step, the profile as
+    one quiet data line, action-named steps, and Next gated with its
+    reason written under it. Behaviour, drafts and handoffs unchanged;
+    spec in
     [design/patterns-add-wallet-paths.md](../design/patterns-add-wallet-paths.md) → Add words.
 15. **Share words** [15]. Rebuild the share page professionally for
     every screen: choose, title, send by link/QR/message/file.

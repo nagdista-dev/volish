@@ -16,15 +16,23 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   chapters, the AI wizard and the From-text passage/picks sit on the
   paper itself, separated by fields, hairlines and spacing — no card
   chrome around the work, never a grid of tiles.
-- The AI flow is a checklist, not a form: a named stepper (Start ·
-  Ask the AI · Paste its answer · Check, then add) carries the four
-  stops, finished steps tappable back, only the current step open;
-  copying or opening a chat moves to Paste, a paste that parses at least one
-  word moves to Check, and typing never moves steps by itself. While
-  step 1 is incomplete the reason stands written under the ask buttons,
-  never only in a button title; and with no AI key set, Ask-here
-  itself stands disabled, its reason in its own subline and in that
-  hint, while the chat doors stay open. While an Ask-here run is live the flow
+- The AI flow is a checklist, not a form: a named stepper (Choose a
+  starting point · How to ask · Paste its answer · Check, then add)
+  carries the four stops, finished steps tappable back, only the
+  current step open; copying or opening a chat moves to Paste, a paste
+  that parses at least one word moves to Check, and typing never moves
+  steps by itself. Step 1 is one decision per region: the profile
+  stands as one quiet data line above the flow (`VS.levelPick()`
+  scoped borderless at its use site, unset state keeping its note
+  wash), the three starting points are choice cards inside the step
+  carrying their outcome line (never a second tab track), the chapter
+  title/hint stand down to screen-reader text on With AI tabs, and
+  Next — named for its destination — waits disabled, with the missing
+  input's reason written under it, until step 1 is usable. While
+  step 1 is incomplete the reason also stands written under the ask
+  buttons, never only in a button title; and with no AI key set,
+  Ask-here itself stands disabled, its reason in its own subline,
+  while the chat doors stay open. While an Ask-here run is live the flow
   wears its thinking state — the runner's status in the paste line, an
   indeterminate bar above the box (the one looping motion on this
   page, founder-requested 2026-12-21; transform only, still under

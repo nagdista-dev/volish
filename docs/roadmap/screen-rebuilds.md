@@ -100,6 +100,13 @@ the remaining Gate 1 work: screen by screen, in this priority order.
     week, mastered growth, accuracy, streak — nothing else competing.
 14. **Add words** [14]. Use the page fully as the simple way in: remove
     what is not important, and make adding with AI easy end to end.
+    **Done 2026-12-21 (in review):** one wide centred column at every
+    width, the Newest-words rail removed (words added on the screen
+    return as a "Just added" strip), doors and chapter full column
+    width, a named clickable stepper for the AI flow, and the missing
+    step-1 reason written under the ask buttons. Behaviour, drafts and
+    handoffs unchanged; spec in
+    [design/patterns-add-wallet-paths.md](../design/patterns-add-wallet-paths.md) → Add words.
 15. **Share words** [15]. Rebuild the share page professionally for
     every screen: choose, title, send by link/QR/message/file.
 16. **Practice activities - Spell, Quiz, Match, Recall** [18]. Make each

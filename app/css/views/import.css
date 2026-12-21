@@ -1,44 +1,53 @@
 /* views/import.css — Add words: one quiet page, three ways in.
    ----------------------------------------------------------------
    This is a form page, not a dashboard: a page title, a three-part
-   segmented control, one open chapter, then the recent words. Every
+   segmented control, one open chapter, then the page foot. Every
    surface is the shared .card; every field is the shared .form-field;
    the selected tab is the app's solid logo-blue reversal. No custom
-   input anatomy, no numbered contents, no highlighter underline.
+   input anatomy, no highlighter underline.
 
-   The page measure is deliberately narrow (one job at a time), the
-   spacing rhythm is the app's 4px scale, and every value comes from
-   tokens.css. Only the two canonical phone/desktop splits are used. */
+   The page measure is one wide centred column (--activity-wide, the
+   desk width Match and Pairs already use) at every width: wide enough
+   for the AI review rows and the paste box, narrow enough to read.
+   No side rail — the library list lives on its own page, and words
+   added here return only as the "Just added" strip. The spacing
+   rhythm is the app's 4px scale, and every value comes from
+   tokens.css. Only the canonical phone/desktop splits are used. */
 
 .add-page {
   display: grid;
   gap: var(--s-5);
+  justify-items: center;
 }
-
-/* The page sits on the app's own grid, like Home and Library: a single
-   working column on a phone, then the working column and a words rail
-   once the app's rail appears (1024px). */
-.add-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-5);
-  min-width: 0;
-}
+/* Head and working column share one edge: the measure is the column's,
+   centred in the page frame, never the full --content-max width. */
+.add-page > * { width: min(100%, var(--activity-wide)); min-width: 0; }
 .add-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); min-width: 0; align-content: start; }
-.add-aside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); min-width: 0; align-content: start; }
 
 /* ── Page head ─────────────────────────────────────────────────── */
 
-/* ── The three doors: the app's segmented control ───────────────── */
-.add-tabs { width: 100%; max-width: var(--form-narrow); }
+/* ── The three doors: the app's segmented control, full column ──── */
+.add-tabs { width: 100%; }
 .add-tabs button {
-  flex: 1 1 0; min-width: 0; min-height: var(--tap);
-  padding-inline: var(--s-2);
-  font-size: var(--text-sm);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--s-05);
+  flex: 1 1 0; min-width: 0; min-height: calc(var(--tap) + var(--s-3));
+  padding: var(--s-2);
+  font-size: var(--text-sm); font-weight: 600;
 }
+.add-door-top { display: inline-flex; align-items: center; gap: var(--s-2); }
+.add-tabs button .icon { flex: none; }
+/* What the door gives you, under its name — the choice is made before
+   opening anything, not after. */
+.add-door-note {
+  font-size: var(--text-xs); font-weight: 400; line-height: var(--lh-tight);
+  color: var(--ink-3); white-space: normal;
+}
+.add-tabs button[aria-pressed="true"] .add-door-note { color: inherit; opacity: .85; }
 
 /* ── The open chapter ──────────────────────────────────────────── */
-.add-chapter-head { display: grid; gap: var(--s-1); min-width: 0; }
+.add-chapter-head { display: grid; gap: var(--s-2); min-width: 0; }
+.add-chapter-head .add-h2 { font-size: var(--text-xl); line-height: var(--lh-tight); }
 .add-h2:focus { outline: none; }
 .add-h2:focus-visible {
   outline: 2px solid var(--focus-ring); outline-offset: 3px;
@@ -46,24 +55,16 @@
 }
 .add-intro {
   margin: 0; color: var(--ink-2);
-  font-size: var(--text-sm); font-weight: 400; line-height: var(--lh-145);
-  max-width: 58ch;
+  font-size: var(--text-sm); font-weight: 400; line-height: var(--lh-relaxed);
+  max-width: 62ch;
 }
 
-/* One surface for the chapter's working area. */
-.add-card { padding: var(--s-4); }
+/* The chapter's working area sits on the page itself — fields and
+   hairlines do the separating, no card chrome around the work. */
+.add-area { min-width: 0; }
 @media (min-width: 600px) {
   .add-page { gap: var(--s-6); }
-  .add-grid { gap: var(--s-6); }
   .add-main { gap: var(--s-5); }
-  .add-card { padding: var(--s-5); }
-}
-@media (min-width: 1024px) {
-  .add-grid { grid-template-columns: minmax(0, 1fr) 260px; gap: var(--s-5); align-items: start; }
-  .add-aside { gap: var(--s-5); }
-}
-@media (min-width: 1200px) {
-  .add-grid { grid-template-columns: minmax(0, 1fr) 300px; gap: var(--s-6); }
 }
 
 /* ── 01 Write ──────────────────────────────────────────────────── */
@@ -74,8 +75,9 @@
   color: var(--ink-2); font-size: var(--text-xs); font-weight: 600;
 }
 .write-field .write-input {
-  min-height: calc(var(--tap) + var(--s-3));
-  font-size: var(--text-lg); font-weight: 600;
+  min-height: calc(var(--tap) + var(--s-4));
+  font-family: var(--font-word);
+  font-size: var(--text-xl); font-weight: 600;
 }
 .write-field .write-input::placeholder { font-weight: 400; color: var(--ink-3); }
 .write-help {
@@ -115,18 +117,24 @@
 }
 .write-more-grid .is-wide { grid-column: 1 / -1; }
 @media (min-width: 600px) {
-  .write-submit { width: auto; min-width: 180px; justify-self: start; }
+  .write-submit { width: auto; min-width: 220px; justify-self: start; }
   .write-more-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .write-more-grid .is-wide { grid-column: 1 / -1; }
 }
 
-/* ── Recent words: a plain list of real words ───────────────────── */
-.add-sec { display: grid; gap: var(--s-2); min-width: 0; }
-.add-sec-head {
+/* ── Just added: the session's confirmation strip ─────────────────
+   Rendered only after this screen adds a word. Word chips link to the
+   word in the Library; the strip never mirrors the library list. */
+.add-added {
+  display: grid; gap: var(--s-3); min-width: 0;
+  padding-block: var(--s-4);
+  border-block: 1px solid var(--line);
+}
+.add-added-head {
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--s-3);
 }
-/* .add-sec-head h2 takes the base section role — no size override. */
+.add-added-head h2 { margin: 0; }
 .add-sec-link {
   display: inline-flex; align-items: center;
   min-height: var(--tap);
@@ -136,38 +144,29 @@
 @media (hover: hover) {
   .add-sec-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
-.add-list {
+.add-added-list {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2);
   margin: 0; padding: 0; list-style: none;
-  overflow: hidden;
 }
-.add-list li + li { border-top: 1px solid var(--line); }
-.add-row {
-  display: flex; align-items: center; gap: var(--s-3);
-  min-height: var(--s-8); padding: var(--s-2) var(--s-4);
-  color: inherit; text-decoration: none;
+.add-added-chip {
+  display: inline-flex; align-items: baseline; gap: var(--s-2);
+  min-height: var(--tap); padding: var(--s-15) var(--s-3);
+  border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: var(--surface-2); color: var(--ink); text-decoration: none;
 }
-.add-row-main { display: grid; gap: 1px; min-width: 0; flex: 1; }
-.add-row-word {
-  color: var(--ink); font-size: var(--text-md); font-weight: 600;
-  overflow-wrap: anywhere;
+.add-added-chip b {
+  font-family: var(--font-word);
+  font-size: var(--text-md); font-weight: 600; overflow-wrap: anywhere;
 }
-.add-row-meta {
-  color: var(--ink-3); font-size: var(--text-xs); font-weight: 500;
-}
-.add-row-chev { flex: none; color: var(--ink-3); }
-.add-row .badge { flex: none; }
+.add-added-chip small { color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; }
 @media (hover: hover) {
-  .add-row:hover .add-row-word { color: var(--brand); }
+  .add-added-chip:hover { border-color: var(--line-strong); }
+  .add-added-chip:hover b { color: var(--brand); }
 }
+.add-added-more { color: var(--ink-3); font-size: var(--text-sm); font-weight: 600; }
 .add-learn-row { padding-top: var(--s-1); }
-.add-empty { padding: var(--s-4); }
-.add-empty p {
-  margin: 0; color: var(--ink-2);
-  font-size: var(--text-sm); line-height: var(--lh-relaxed);
-}
-.add-empty b { color: var(--ink); }
 @media (min-width: 600px) {
-  .add-row { padding-inline: var(--s-5); }
+  .add-added { padding-block: var(--s-5); }
 }
 
 /* ── Foot ──────────────────────────────────────────────────────── */
@@ -192,6 +191,13 @@
   line-height: var(--lh-normal);
 }
 .add-privacy .icon { flex: none; width: var(--icon-xs); height: var(--icon-xs); }
+@media (min-width: 600px) {
+  .add-foot {
+    display: flex; align-items: center; flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+  }
+  .add-privacy { margin-inline-start: auto; }
+}
 
 /* ── 02 From text ──────────────────────────────────────────────── */
 .text-work { display: grid; gap: var(--s-4); min-width: 0; }
@@ -224,7 +230,7 @@
 
 .text-passage {
   display: grid; gap: var(--s-3); min-width: 0;
-  padding: var(--s-4);
+  padding-block: var(--s-1);
   align-content: start;
 }
 .text-passage-head {
@@ -277,7 +283,8 @@
 
 .text-picks {
   display: grid; gap: var(--s-3); min-width: 0;
-  padding: var(--s-4);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
   align-content: start;
 }
 .text-picks-head {
@@ -318,12 +325,6 @@
 }
 .collect-source { max-width: 100%; }
 .collect-actions .btn { width: 100%; min-height: calc(var(--tap) + var(--s-2)); }
-.text-done {
-  display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap;
-  margin: 0; color: var(--good);
-  font-size: var(--text-sm); font-weight: 600;
-}
-.text-done a { color: var(--brand); }
 .text-capture > summary {
   display: flex; align-items: center; gap: var(--s-2);
   min-height: var(--tap);
@@ -340,40 +341,91 @@
 
 @media (min-width: 600px) {
   .text-source-body { padding-bottom: var(--s-4); }
-  .text-passage { padding: var(--s-5); }
-  .text-picks { padding: var(--s-5); }
+  .text-passage { padding-block: var(--s-2); }
+  .text-picks { padding-top: var(--s-4); }
   .collect-actions .btn { width: auto; min-width: 200px; }
+}
+/* On a wide screen the passage and its picks sit side by side inside
+   the one column — the picking stays visible while the words are tapped. */
+@media (min-width: 1024px) {
+  .text-parts { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+  .text-picks {
+    border-top: 0; border-inline-start: 1px solid var(--line);
+    padding-top: var(--s-1); padding-inline-start: var(--s-5);
+  }
 }
 
 /* ── 03 With AI ────────────────────────────────────────────────── */
 .ai-work { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); min-width: 0; }
-.ai-start { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); min-width: 0; }
-.ai-source-list { width: 100%; max-width: var(--form-narrow); min-width: 0; }
+/* One context row: who the AI writes for (left, one line, Change at
+   its far edge) and what it starts from (right), wrapping to two full
+   rows on a phone — never a lone chip over a half-empty band. */
+.ai-start { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-width: 0; }
+/* The mode switch hugs its labels at the row's far edge: it is a
+   sub-choice under the chapter doors, never a second full-width tab
+   track stacked beneath them. */
+.ai-source-list { flex: 0 1 auto; margin-inline-start: auto; min-width: 0; }
 .ai-source-list button {
-  flex: 1 1 0; min-width: 0; min-height: var(--tap);
-  padding-inline: var(--s-2);
+  flex: 0 1 auto; min-width: 0; min-height: var(--tap);
+  padding-inline: var(--s-3);
   overflow: hidden; text-overflow: ellipsis;
 }
-.ai-profile { display: flex; justify-content: flex-start; max-width: var(--form-narrow); min-width: 0; }
-.ai-profile .me-chip { width: 100%; min-width: 0; gap: var(--s-2); }
+.ai-profile { flex: 0 1 auto; display: flex; min-width: 0; }
+.ai-profile .me-chip { min-width: 0; min-height: var(--tap); gap: var(--s-2); }
 .ai-profile .me-chip-text {
-  white-space: normal; overflow: visible; text-overflow: clip;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   line-height: var(--lh-145);
 }
 
-.add-card.ai-add { padding: var(--s-4); }
-.ai-progress {
+/* The wizard sits on the page below the context row: spacing alone
+   separates them, no card around the steps. */
+.ai-add { padding-top: var(--s-4); min-width: 0; }
+/* The stepper: four named stops on a real sequence. A finished step
+   wears a check, the current step wears its name in ink, and every
+   stop is a button — going back is tapping where you were. On phones
+   only the current name shows; the numbers carry the rest. */
+.ai-steps {
+  position: relative;
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--s-1);
+  gap: var(--s-1); margin: 0 0 var(--s-1); padding: 0; list-style: none;
 }
-.ai-progress-seg {
-  height: 4px; border-radius: var(--r-xs);
-  background: var(--line);
+/* One line through the dots' centres, first to last: the sequence
+   reads as a path, not four floating numbers. */
+.ai-steps::before {
+  content: ""; position: absolute;
+  top: calc(var(--s-2) + 14px); inset-inline: 0;
+  height: 2px; border-radius: var(--r-xs); background: var(--line);
 }
-.ai-progress-seg.is-done, .ai-progress-seg.is-current { background: var(--brand-fill); }
-.ai-caption {
-  margin: var(--s-2) 0 0;
-  color: var(--ink-3); font-size: var(--text-xs); font-weight: 500;
+.ai-step-item { min-width: 0; }
+.ai-step-btn {
+  display: grid; justify-items: center; align-content: start; gap: var(--s-1);
+  width: 100%; min-height: var(--tap); padding: var(--s-2) var(--s-1);
+  border: 0; border-radius: var(--r-md); background: transparent;
+  color: var(--ink-3); font: inherit; cursor: pointer; text-align: center;
+}
+.ai-step-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.ai-step-dot {
+  position: relative;
+  display: grid; place-items: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--line); background: var(--paper);
+  color: var(--ink-3); font-size: var(--text-xs); font-weight: 700;
+}
+.ai-step-dot .icon { width: var(--icon-sm); height: var(--icon-sm); }
+.ai-step-label {
+  font-size: var(--text-xs); font-weight: 600; line-height: var(--lh-tight);
+  overflow-wrap: anywhere;
+}
+.ai-step-item.is-done .ai-step-btn { color: var(--ink-2); }
+.ai-step-item.is-done .ai-step-dot { border-color: var(--brand-fill); background: var(--brand-fill); color: var(--on-brand); }
+.ai-step-item.is-current .ai-step-btn { color: var(--ink); }
+.ai-step-item.is-current .ai-step-dot { border-color: var(--brand-fill); color: var(--brand); }
+@media (hover: hover) {
+  .ai-step-btn:hover { background: var(--surface-2); }
+}
+@media (max-width: 599px) {
+  .ai-step-label { display: none; }
+  .ai-step-item.is-current .ai-step-label { display: block; }
 }
 .ai-panels { padding-top: var(--s-3); min-width: 0; }
 .ai-panel { display: grid; gap: var(--s-4); min-width: 0; }
@@ -410,6 +462,16 @@
   margin: 0; color: var(--ink-3);
   font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-normal);
 }
+/* Why the ask buttons are waiting, written where the eye lands — the
+   same calm note voice as the paste status below it. */
+.ai-ask-hint {
+  display: flex; align-items: flex-start; gap: var(--s-2); width: 100%;
+  margin: 0; padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm); background: var(--note-soft); color: var(--note-ink);
+  font-size: var(--text-sm); font-weight: 500; line-height: var(--lh-normal);
+}
+.ai-ask-hint[hidden] { display: none; }
+.ai-ask-hint .icon { flex: none; margin-top: var(--s-05); }
 .ai-alt .link-btn {
   min-height: var(--tap); padding: 0 var(--s-1);
   color: var(--brand); font-size: inherit; font-weight: 600;
@@ -421,13 +483,31 @@
   font-size: max(16px, var(--text-md));
 }
 .ai-paste .ai-fill-status { margin: 0; }
+/* While Ask-here runs: an indeterminate bar above the paste box (its
+   motion lives in motion.css §11), the status line names the model,
+   and Stop stays reachable. The walk to Check waits for the answer. */
+.ai-thinking {
+  display: none; height: 4px; border-radius: var(--r-xs);
+  background: var(--surface-2); overflow: hidden;
+}
+.ai-add.is-asking .ai-thinking { display: block; }
+.ai-thinking i {
+  display: block; height: 100%; width: 38%;
+  border-radius: inherit; background: var(--brand-fill);
+}
+.ai-stop { display: none; }
+.ai-add.is-asking .ai-stop { display: inline-flex; }
 
 @media (min-width: 600px) {
-  .add-card.ai-add { padding: var(--s-5); }
+  .ai-add { padding-top: var(--s-5); }
   .ai-in-row { grid-template-columns: minmax(0, 1fr) 140px; align-items: end; }
   .ai-next-row { grid-auto-flow: column; justify-content: start; align-items: center; }
   .ai-next-row .btn { min-width: 200px; }
   .ai-next-row .ai-back { margin-inline-start: var(--s-2); }
+  /* A wide screen earns a taller paste box: answers run long, and the
+     box is the whole of step 3. */
+  .ai-paste .ai-fill-input { min-height: 190px; }
+  .ai-work textarea[data-ai-words], .ai-work textarea[data-ai-in="ar"] { min-height: 110px; }
 }
 
 /* Step 4: the proof sheet */

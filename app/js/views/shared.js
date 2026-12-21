@@ -522,10 +522,14 @@
     const off = disabled ? VS.raw(" disabled") : "";
     const t = (fallback) => title || fallback;
     const cfg = VS.aiConfig ? VS.aiConfig() : null;
+    /* No key, no run: Ask-here stands disabled with its reason written
+       in its own subline, never a live button that yanks the learner
+       to Settings mid-flow. The chat doors stay usable either way. */
+    const hereOff = (disabled || !(cfg && cfg.configured)) ? VS.raw(" disabled") : "";
     return html`
       <div class="ai-ask" role="group" aria-label="Ask an AI">
-        <button class="btn btn-primary ai-provider is-here" type="button" data-action="${openAction}" data-to="here"${more}${off} title="${t("Ask here with your own AI key")}">
-          <span class="ai-provider-ico">${icon("sparkles", "icon-sm")}</span>
+        <button class="btn btn-primary ai-provider is-here" type="button" data-action="${openAction}" data-to="here"${more}${hereOff} title="${t("Ask here with your own AI key")}">
+          <span class="ai-provider-ico">${icon("bot")}</span>
           <span class="ai-provider-copy"><b>${VS.t("Ask here")}</b><small>${cfg && cfg.configured ? VS.msg("With your key · {model}", { model: cfg.model }) : VS.t("Add your key in Settings")}</small></span>
         </button>
         <button class="btn ai-provider is-chatgpt" type="button" data-action="${openAction}" data-to="chatgpt"${more}${off} title="${t("Open ChatGPT with the prompt ready")}">
@@ -547,7 +551,7 @@
   VS.aiFill = ({ action, id, paste, done, wide }) => html`
     <details class="ai-fill ${wide ? "is-wide" : ""}">
       <summary>
-        <span class="ai-fill-ico">${icon("sparkles", "icon-sm")}</span>
+        <span class="ai-fill-ico">${icon("bot")}</span>
         <span class="ai-fill-title"><b>${VS.t("Fill it in with AI")}</b><small>${VS.t("Free with ChatGPT, Claude or Gemini")}</small></span>
         ${icon("chevron-right", "icon-sm ai-fill-chev")}
       </summary>
@@ -2340,7 +2344,7 @@
           <div class="word-hero-actions">
             ${practiseMenu("word-practise-hero")}
             <button class="btn btn-tonal" type="button" data-action="word-edit" data-id="${w.id}">${VS.t("Edit")}</button>
-            ${missing ? html`<button class="link-btn word-ai-btn" type="button" data-action="word-ai" data-id="${w.id}">${icon("sparkles", "icon-sm")} ${VS.t("Fill in with AI")}</button>` : ""}
+            ${missing ? html`<button class="link-btn word-ai-btn" type="button" data-action="word-ai" data-id="${w.id}">${icon("bot", "icon-sm")} ${VS.t("Fill in with AI")}</button>` : ""}
             ${moreMenu}
           </div>
           ${VS.ui.checkLine(w)}

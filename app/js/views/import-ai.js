@@ -357,6 +357,9 @@
     arabic: ["Which Arabic words?", "The AI finds the natural English for each one."],
   };
   const AI_STEP_TITLES = ["", "", "Ask the AI", "Paste its answer", "Check, then add"];
+  /* The stepper's own short names — the same words the steps carry, so the
+     learner can always see where they are and tap back to a finished step. */
+  const AI_STEP_LABELS = ["Start", "Ask the AI", "Paste its answer", "Check, then add"];
   const AI_STEP_DESCS = {
     2: "With your key it answers here without leaving VOLISH — one complete card per meaning.",
     3: "Copy the AI's reply and paste it here — no tags needed.",
@@ -383,20 +386,26 @@
         </button>
       </div>`;
     if (n === 2) {
-      const title = ready ? "" : VS.profileSet() ? "Fill in step 1 first" : "Choose your level and Arabic first";
+      const why = !VS.profileSet() ? "Choose your level and Arabic first"
+        : st.ai.mode === "topic" ? "Type a topic first."
+        : st.ai.mode === "arabic" ? "Type the Arabic words first." : "Type your words first.";
+      const title = ready ? "" : why;
       return html`
         ${VS.aiAsk({ openAction: "ai-open", copyAction: "add-ai-copy", disabled: !ready, title })}
+        <p class="ai-ask-hint" data-ai-hint role="status" ${ready ? VS.raw("hidden") : ""}>${icon("info", "icon-sm")}<span data-ai-hint-text>${VS.t(why)}</span></p>
         <p class="ai-alt">Already have the answer?
           <button class="link-btn" type="button" data-action="ai-step" data-step="3" data-via="paste">Paste it</button></p>
         <div class="ai-next-row">${aiBack(1, "Change the words")}</div>`;
     }
     if (n === 3) return html`
-      <div class="ai-fill ai-paste">
+      <div class="ai-paste">
+        <div class="ai-thinking" aria-hidden="true"><i></i></div>
         <textarea class="ai-fill-input" rows="4" dir="auto" data-ai-add aria-label="The AI's answer"
           placeholder="word: …&#10;arabic: …&#10;definition: …">${st.ai.answer}</textarea>
         <p class="ai-fill-status" aria-live="polite" hidden></p>
       </div>
       <div class="ai-next-row">
+        <button class="link-btn ai-stop" type="button" data-action="ai-open" data-to="here">${VS.t("Stop")}</button>
         <button class="btn btn-primary" type="button" data-action="ai-next" data-next="4">
           <span>Check the words</span>${icon("arrow-right", "icon-sm")}
         </button>
@@ -424,12 +433,18 @@
     }
     if (!root) return;
     root.dataset.aiStep = String(n);
-    VS.$$(".ai-progress-seg", root).forEach((seg, i) => {
-      seg.classList.toggle("is-done", i + 1 < n);
-      seg.classList.toggle("is-current", i + 1 === n);
+    VS.$$(".ai-step-item", root).forEach((item, i) => {
+      const done = i + 1 < n, current = i + 1 === n;
+      item.classList.toggle("is-done", done);
+      item.classList.toggle("is-current", current);
+      const btn = item.querySelector("[data-action='ai-step']");
+      if (btn) {
+        if (current) btn.setAttribute("aria-current", "step");
+        else btn.removeAttribute("aria-current");
+      }
+      const dot = item.querySelector(".ai-step-dot");
+      if (dot) dot.innerHTML = done ? String(icon("check", "icon-sm")) : String(i + 1);
     });
-    const caption = VS.$(".ai-caption", root);
-    if (caption) caption.textContent = VS.msg("Step {n} of {total}", { n, total: 4 });
     VS.$$(".ai-panel", root).forEach((panel) => {
       panel.hidden = Number(panel.id.replace("aiStepPanel", "")) !== n;
     });
@@ -463,7 +478,7 @@
     st.ai.step = Math.min(4, Math.max(1, Number(st.ai.step) || 1));
     const step = st.ai.step;
     const ready = aiReady();
-    const segState = (n) => (n < step ? "is-done" : n === step ? "is-current" : "");
+    const itemState = (n) => (n < step ? "is-done" : n === step ? "is-current" : "");
     return html`
       <div class="ai-work">
         <div class="ai-start">
@@ -474,12 +489,17 @@
           </div>
         </div>
 
-        <div class="card add-card ai-add" id="aiFlow" data-ai-step="${step}">
+        <div class="ai-add" id="aiFlow" data-ai-step="${step}">
           <p class="sr-only" data-ai-live aria-live="polite"></p>
-          <div class="ai-progress" aria-hidden="true">
-            ${[1, 2, 3, 4].map((n) => html`<span class="ai-progress-seg ${segState(n)}"></span>`)}
-          </div>
-          <p class="ai-caption">${VS.msg("Step {n} of {total}", { n: step, total: 4 })}</p>
+          <ol class="ai-steps">
+            ${[1, 2, 3, 4].map((n) => html`
+              <li class="ai-step-item ${itemState(n)}">
+                <button class="ai-step-btn" type="button" data-action="ai-step" data-step="${n}"${n === step ? VS.raw(' aria-current="step"') : ""}>
+                  <span class="ai-step-dot" aria-hidden="true">${n < step ? icon("check", "icon-sm") : n}</span>
+                  <span class="ai-step-label">${VS.t(AI_STEP_LABELS[n - 1])}</span>
+                </button>
+              </li>`)}
+          </ol>
           <div class="ai-panels">
             ${[1, 2, 3, 4].map((n) => html`
               <div class="ai-panel" id="aiStepPanel${n}" role="group" aria-labelledby="aiStepTitle${n}" ${n === step ? "" : VS.raw("hidden")}>

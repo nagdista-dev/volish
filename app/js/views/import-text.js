@@ -154,7 +154,7 @@
     const known = list.some((t) => t.word && VS.findWord(t.text));
     return html`
       <div class="text-parts">
-        <section class="card text-passage" aria-label="The passage">
+        <section class="text-passage" aria-label="The passage">
           <div class="text-passage-head">
             <p class="text-passage-label">Tap the words you don't know</p>
             <span class="text-passage-count">${VS.uiCount(total, "word")}</span>
@@ -170,7 +170,7 @@
           ${known ? html`<p class="text-known">Dotted words are already in your library.</p>` : ""}
         </section>
 
-        <aside class="card text-picks" aria-label="Picked words">
+        <aside class="text-picks" aria-label="Picked words">
           <div class="text-picks-head">
             <h3 class="text-picks-title">Picked words${phrases.length ? html` <span class="pill">${phrases.length}</span>` : ""}</h3>
             ${phrases.length ? html`<button class="link-btn text-picks-clear" type="button" data-action="collect-clear">Clear</button>` : ""}
@@ -225,7 +225,6 @@
           </div>
         </details>
         <div id="collectPick">${collectPick()}</div>
-        ${c.done ? html`<p class="text-done" role="status">${icon("check", "icon-sm")}<span>${c.done}</span><a href="#/new/cards">Learn them</a></p>` : ""}
         ${matchMedia("(min-width: 600px)").matches ? bookmarklet() : ""}
       </div>`;
   }

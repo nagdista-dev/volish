@@ -910,7 +910,7 @@
 
           <details class="ai2" id="noteAi2">
             <summary class="ai2-head" aria-label="Write it with AI — ask the AI">
-              <span class="ai2-ico" aria-hidden="true">${icon("sparkles", "icon-sm")}</span>
+              <span class="ai2-ico" aria-hidden="true">${icon("bot", "icon-sm")}</span>
               <span class="ai2-head-copy">
                 <b>Write it with AI</b>
                 <small>A teacher's draft for this sheet — free with ChatGPT, Claude or Gemini.</small>
@@ -1227,7 +1227,7 @@
           title: "Put the AI's version on this sheet?",
           body: "The writing now on the sheet is replaced. Your title stays, and nothing is saved until you look it over.",
           confirmLabel: "Put it on the page",
-          tone: "go", icon: "sparkles",
+          tone: "go", icon: "bot",
         });
         if (!yes) return;
         /* The replaced writing gets a persistent Undo strip, not a

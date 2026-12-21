@@ -64,9 +64,9 @@
   .ai-ask { grid-template-columns: 1fr 1fr; }
   .ai-provider.is-copy { grid-column: 1 / -1; }
 }
-/* From 1024px the row can still sit in a narrow column (Add's main column
-   beside Newest words at 1024–1199): wrap to two cards and a full-width
-   Copy instead of squeezing three until the labels run over the icons. */
+/* From 1024px the row can still sit in a narrow column (the AI fill-in
+   panel on a word page): wrap to two cards and a full-width Copy
+   instead of squeezing three until the labels run over the icons. */
 @media (min-width: 1024px) {
   .ai-ask { display: flex; flex-wrap: wrap; }
   .ai-ask > .ai-provider { flex: 1 1 11rem; }

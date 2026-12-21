@@ -7,12 +7,28 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 - Three quiet doors on one page: Write, From text, With AI. The app's
   segmented control swaps one open chapter; a CSV/TSV is not a door here —
   list import lives in Backup & export, linked from this page's foot.
-- From 1024px the working chapter sits beside a "Your words" rail (260px,
-  300px from 1200px); below 1024px the rail follows the chapter. The
-  chapter is one shared `.card`, never a grid of tiles.
-- The AI flow is a checklist, not a form: only the current step is open;
+- One wide centred column (`--activity-wide`, 860px) at every width —
+  the head and the chapter share its edge. There is no words rail: the
+  library list lives on the Library page, and words added on this
+  screen return as a quiet "Just added" strip right under the chapter
+  (rendered only after this session adds a word, redrawn by id as
+  auto-fill settles each one). The page reads as one page, not boxes:
+  chapters, the AI wizard and the From-text passage/picks sit on the
+  paper itself, separated by fields, hairlines and spacing — no card
+  chrome around the work, never a grid of tiles.
+- The AI flow is a checklist, not a form: a named stepper (Start ·
+  Ask the AI · Paste its answer · Check, then add) carries the four
+  stops, finished steps tappable back, only the current step open;
   copying or opening a chat moves to Paste, a paste that parses at least one
-  word moves to Check, and typing never moves steps by itself.
+  word moves to Check, and typing never moves steps by itself. While
+  step 1 is incomplete the reason stands written under the ask buttons,
+  never only in a button title; and with no AI key set, Ask-here
+  itself stands disabled, its reason in its own subline and in that
+  hint, while the chat doors stay open. While an Ask-here run is live the flow
+  wears its thinking state — the runner's status in the paste line, an
+  indeterminate bar above the box (the one looping motion on this
+  page, founder-requested 2026-12-21; transform only, still under
+  reduced motion), Check disabled, and Stop on screen.
 - One card per meaning in every prompt. `sense` is required (two to four
   English words) and never blank beside a headword; a dash (`—`) means
   "nothing honest to say", never an empty field for the AI to fill.

@@ -107,6 +107,35 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- Wallet now reads as a page, not a stack of boxes: the keep panel and
+  the word list sit straight on the paper with ruled rows like the
+  Library — no white card, border or shadow around either, and on
+  phones the rows stay ruled on the paper instead of becoming cards.
+  The width is used too: the word and folder columns flex to fill the
+  row instead of clustering at the start edge with the third door
+  wrapping underneath. The kept sentence no longer shows in the list
+  (it stays stored, searchable, and travels with the word into Add /
+  Make with AI), and the keep panel's sentence box is always there
+  now — a plain field under the word field, no reveal link to hunt
+  for. Every door feels like a button again: Make with AI is a framed
+  button like the bulk bar's, and the remove and folder-delete trash
+  icons are framed squares. The chip that opens folder management is
+  labelled "Folders" now, because that sheet is also where a folder
+  you no longer need is deleted, its words moving to General. See
+  [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-21).
+- Add words rebuilt as one wide centred column you read as a page,
+  not a stack of boxes: the Newest words rail is gone (words you add
+  return as a small "Just added" strip on the page itself), the three
+  ways in span the full column, the form and the AI steps sit on the
+  paper separated by hairlines, and adding with AI carries a named
+  stepper — Start, Ask the AI, Paste its answer, Check — with the
+  reason the ask buttons are waiting written under them instead of
+  hidden in a tooltip. Asking here now shows its thinking while it
+  runs: the model named in the status line, a moving bar, and Stop on
+  screen — and until a key is set it stands disabled with its reason
+  on the tile, every AI door in the app wearing the robot mark. Same
+  behaviour, drafts and wallet handoffs; nothing about how words are
+  saved changed.
 - About page rewritten in Arabic: VOLISH now opens as the free,
   open-source English-learning workspace it is — not a flashcard app —
   with a short hero and the full feature catalogue up front (wallet,

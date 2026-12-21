@@ -417,7 +417,7 @@
             <p class="page-desc pairs-saved">${dateLine(p)}</p>
           </div>
           <div class="page-head-actions pairs-actions">
-            <a class="btn btn-tonal" href="${again}">${icon("sparkles", "icon-sm")} Ask again with AI</a>
+            <a class="btn btn-tonal" href="${again}">${icon("bot", "icon-sm")} Ask again with AI</a>
             <button class="btn btn-quiet" type="button" data-action="pair-copy" data-id="${p.id}">
               ${icon("copy", "icon-sm")} Copy</button>
             <a class="btn btn-quiet" href="${again}&edit=1">${icon("pen", "icon-sm")} Edit</a>

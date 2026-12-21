@@ -471,3 +471,12 @@ html:active-view-transition-type(backward)::view-transition-new(root) { animatio
   .added-word { background-size: 100% 100%; animation: none !important; }
   .just-added { animation: none; background-color: var(--mark-soft); }
 }
+
+/* 11. Asking here: the thinking bar (founder request, 2026-12-21).
+   The one loop that answers a tap whose answer has not arrived yet:
+   it runs only while an Ask-here run is live (.is-asking on the flow,
+   import.css), transform only, drawn twice over --draw per pass.
+   Reduced motion stills it through the global rule in system.css; the
+   status line beside it still carries the state in words. */
+@keyframes ai-think { from { transform: translateX(-110%); } to { transform: translateX(280%); } }
+.ai-thinking i { animation: ai-think calc(var(--draw) * 2) var(--ease) infinite; }

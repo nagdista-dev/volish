@@ -1,10 +1,15 @@
 /* views/import.js — "Add words": one quiet page, three ways in.
    ----------------------------------------------------------------
-   The page opens on its title and lede, then the app's segmented control
-   picks one open chapter: Write · From text · With AI. Each chapter is the
-   page's whole working area — its own title and description above one
-   shared .card, never a grid of tiles. From 1024px the working column sits
-   beside a "Your words" rail; below it the rail follows the chapter.
+   The page opens on its title and live count, then the app's segmented
+   control picks one open chapter: Write · From text · With AI. Each
+   chapter is the page's whole working area — its own title and
+   description above the work itself, never a grid of tiles or a stack
+   of boxes. The page is one wide centred column (--activity-wide) at
+   every width: a form page with one job at a time reads better wide
+   than squeezed beside a rail. Words added on this screen return as
+   a quiet "Just added" strip right under the chapter, where the
+   learner just acted; the library list itself lives on its own page,
+   never mirrored here.
 
    01 Write      one field, the page's one job. Type it and press Enter; the
                  app fills the rest in (core/autofill.js). "Add details
@@ -123,9 +128,9 @@
 
   /* ── The three doors and the open chapter ──────────────────────── */
   const CHAPTERS = [
-    { tab: "type", name: "Write" },
-    { tab: "text", name: "From text" },
-    { tab: "ai", name: "With AI" },
+    { tab: "type", name: "Write", ico: "pen", note: "the fastest way in" },
+    { tab: "text", name: "From text", ico: "text", note: "Tap the words you don't know" },
+    { tab: "ai", name: "With AI", ico: "bot", note: "a full set at once" },
   ];
   const isAiTab = (t) => t in VS.importAi.AI_TAB_MODE;
   const chapterOf = (tab) => (tab in { ai: 1, "ai-topic": 1, "ai-ar": 1 } ? "ai" : tab);
@@ -153,7 +158,7 @@
       <div class="seg add-tabs" role="group" aria-label="Ways to add words">
         ${CHAPTERS.map((c) => html`
           <button type="button" data-action="add-chapter" data-value="${c.tab}"
-            aria-pressed="${current === c.tab ? "true" : "false"}">${VS.t(c.name)}</button>`)}
+            aria-pressed="${current === c.tab ? "true" : "false"}"><span class="add-door-top">${icon(c.ico, "icon-sm")}<span>${VS.t(c.name)}</span></span><span class="add-door-note">${VS.t(c.note)}</span></button>`)}
       </div>`;
   }
 
@@ -172,7 +177,7 @@
     const auto = VS.autofill.enabled();
     const filled = DETAILS.some((k) => st.form[k]);
     return html`
-      <div class="card add-card">
+      <div class="add-area">
         <form class="add-write-form" data-form="one-word" autocomplete="off">
           <div class="add-line write-line">
             <label class="form-field write-field">
@@ -542,43 +547,35 @@
     }).catch(() => { /* a lost draft loses nothing else */ });
   }
 
-  /* ── Recent words: a plain list of real words, not a ledger ───── */
+  /* ── Just added on this screen: a quiet confirmation strip, shown
+     only after this session adds a word, so the page never opens on a
+     mirror of the library. Auto-fill redraws it by id (below) as each
+     word settles. ─────────────────────────────────────────────────── */
   function recent() {
     const seen = new Set();
     const words = [];
-    const push = (w) => { if (w && !seen.has(w.id)) { seen.add(w.id); words.push(w); } };
-    st.recent.map((id) => VS.byId[id]).forEach(push);
-    if (words.length < 6) VS.allWords().slice().reverse().forEach(push);
-    if (!words.length) return html`
-      <section class="add-sec" id="recentBox" aria-label="Your words">
-        <div class="add-sec-head"><h2>Your words</h2></div>
-        <div class="card add-empty">
-          <p><b>No words yet.</b> Your first word starts the chain — it comes back tomorrow, then after 3 days and a week.</p>
-        </div>
-      </section>`;
+    st.recent.map((id) => VS.byId[id]).filter(Boolean).forEach((w) => {
+      if (!seen.has(w.id)) { seen.add(w.id); words.push(w); }
+    });
+    if (!words.length) return "";
     return html`
-      <section class="add-sec" id="recentBox" aria-labelledby="recent-title">
-        <div class="add-sec-head">
-          <h2 id="recent-title">${VS.t(st.recent.length ? "Just added" : "Newest words")}</h2>
-          <a class="add-sec-link" href="#/library">All words</a>
+      <section class="add-added" id="recentBox" aria-labelledby="added-title">
+        <div class="add-added-head">
+          <h2 id="added-title">${VS.t("Just added")}</h2>
+          <a class="add-sec-link" href="#/library">${VS.t("All words")}</a>
         </div>
-        <ul class="card add-list">
-          ${words.slice(0, 5).map((w) => {
+        <ul class="add-added-list">
+          ${words.slice(0, 6).map((w) => {
             const waiting = VS.autofill.pending(w.id);
             const s = VS.store.status(w.id);
-            const meta = [w.type ? VS.t(w.type) : "", w.level].filter(Boolean).join(", ");
             const state = waiting ? "Adding…" : s === "new" ? "New" : s === "learning" ? "Learning" : "Mastered";
             return html`<li>
-              <a class="add-row" href="#/library?q=${encodeURIComponent(w.word)}">
-                <span class="add-row-main">
-                  <b class="add-row-word" lang="en">${VS.cap(w.word)}</b>
-                  <small class="add-row-meta">${meta || VS.t("Word")}</small>
-                </span>
-                <span class="badge">${VS.t(state)}</span>
-                <span class="add-row-chev" aria-hidden="true">${icon("chevron-right", "icon-sm")}</span>
+              <a class="add-added-chip" href="#/library?q=${encodeURIComponent(w.word)}">
+                <b lang="en">${VS.cap(w.word)}</b><small>${VS.t(state)}</small>
               </a>
             </li>`;
           })}
+          ${words.length > 6 ? html`<li class="add-added-more" aria-hidden="true">+${words.length - 6}</li>` : ""}
         </ul>
         ${VS.newLeftToday() && VS.store.newWords().length ? html`
           <div class="add-learn-row">
@@ -729,20 +726,15 @@
             </div>
           </header>
 
-          <div class="add-grid">
-            <div class="add-main">
-              ${chapterNav()}
-              ${chapterHead()}
-              ${chapterBody()}
-            </div>
-
-            <aside class="add-aside">
-              ${recent()}
-              <footer class="add-foot">
-                <a class="add-foot-link" href="#/backup">${icon("folder", "icon-sm")} ${VS.t("Import a spreadsheet")}</a>
-                <p class="add-privacy">${icon("lock", "icon-sm")} ${VS.t("Only the English word is looked up online.")}</p>
-              </footer>
-            </aside>
+          <div class="add-main">
+            ${chapterNav()}
+            ${chapterHead()}
+            ${chapterBody()}
+            ${recent()}
+            <footer class="add-foot">
+              <a class="add-foot-link" href="#/backup">${icon("folder", "icon-sm")} ${VS.t("Import a spreadsheet")}</a>
+              <p class="add-privacy">${icon("lock", "icon-sm")} ${VS.t("Only the English word is looked up online.")}</p>
+            </footer>
           </div>
         </div>`;
     },
@@ -818,12 +810,26 @@
       const askBtns = VS.$$(".ai-ask .ai-provider", root);
       const wake = () => {
         const ready = VS.importAi.aiReady();
-        const why = !VS.profileSet() ? "Choose your level and Arabic first" : st.ai.mode === "words" ? "Type a word first" : "Fill in step 1 first";
+        const why = !VS.profileSet() ? "Choose your level and Arabic first"
+          : st.ai.mode === "topic" ? "Type a topic first."
+          : st.ai.mode === "arabic" ? "Type the Arabic words first." : "Type your words first.";
         askBtns.forEach((btn) => {
           if (!btn.dataset.tip) btn.dataset.tip = btn.title;
-          btn.disabled = !ready;
-          btn.title = ready ? btn.dataset.tip : why;
+          /* Ask-here also waits for a key: disabled, with the reason on
+             its own subline and in the hint below — never a live door
+             to a Settings redirect in the middle of the flow. */
+          const noKey = btn.dataset.to === "here" && !VS.aiConfigured();
+          btn.disabled = !ready || noKey;
+          btn.title = !ready ? why : noKey ? VS.t("Add your key in Settings") : btn.dataset.tip;
         });
+        /* The reason is also written on the page, where the eye lands:
+           a disabled button's title alone never reaches most learners. */
+        const hint = VS.$("[data-ai-hint]", root);
+        if (hint) {
+          hint.hidden = ready;
+          const txt = hint.querySelector("[data-ai-hint-text]");
+          if (txt && !ready) txt.textContent = VS.t(why);
+        }
       };
       const words = VS.$("[data-ai-words]", root);
       if (words) words.addEventListener("input", () => { st.ai.words = words.value; saveAiDraft(); wake(); });
@@ -949,11 +955,27 @@
           st.ai.via = "In VOLISH";
           saveAiDraft();
           /* Step 3 first, so the answer streams into its paste box in
-             view; the done callback walks on to the review like a paste. */
-          if (VS.aiConfigured()) VS.importAi.showStep(3, { note: "In VOLISH", focus: "paste" });
+             view; the done callback walks on to the review like a paste.
+             While it runs the flow wears the thinking state: the runner's
+             "Asking…" lands in step 3's status line (passed in — the
+             step-2 button sits in no status panel), the bar above the
+             box moves, Check waits, and Stop stays on screen. */
+          const configured = VS.aiConfigured();
+          if (configured) VS.importAi.showStep(3, { note: "In VOLISH", focus: "paste" });
+          const flow = VS.$("#aiFlow");
+          const into = VS.$("[data-ai-add]");
+          const checkBtn = VS.$('[data-action="ai-next"][data-next="4"]');
+          if (configured && flow) flow.classList.add("is-asking");
+          if (configured && checkBtn) checkBtn.disabled = true;
+          if (configured && into) into.setAttribute("aria-busy", "true");
           VS.aiRunHere(VS.importAi.aiPromptNow(), {
             el, into: VS.$("[data-ai-add]"),
+            statusEl: configured ? VS.$(".ai-paste .ai-fill-status") : null,
             onDone: () => { if (st.ai.rows.length) VS.importAi.showStep(4, { note: VS.importAi.aiStepNote(), focus: "review" }); },
+          }).then(() => {
+            if (flow) flow.classList.remove("is-asking");
+            if (checkBtn) checkBtn.disabled = false;
+            if (into) into.removeAttribute("aria-busy");
           });
           return;
         }

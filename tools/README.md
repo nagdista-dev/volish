@@ -14,7 +14,7 @@ generates lands in `_site/` — that tree is what GitHub Pages publishes.
 |---|---|
 | `build.py` | Generates `_site/index.html` and `_site/sw.js` from `../app/page.html` and `../app/sw.template.js`, builds the guides into `_site/`, copies the static app/website files, then runs the checks |
 | `build_guides.py` | Generates the 12 Arabic/English reading pages from `../website/content/` (shell: `../website/guide.html`), plus `_site/sitemap.xml` and `_site/llms-full.txt` |
-| `articles.py` | Refreshes `app/data/articles.js` from The Conversation feed (keeps the last file if the feed is unreachable) |
+| `articles-fetch.js` (app) + `../workers/articles/` | Articles are fetched live in the browser (app/js/core/articles-fetch.js); the Worker only reads The Conversation feeds that send no CORS headers. No build-time collector remains. |
 | `check.py` | Validates app data and behaviour before shipping; runs `tests/test_*.js` |
 | `seo_check.py` | Verifies the generated pages in `_site/`, sitemap, hreflang, JSON-LD and discovery files |
 

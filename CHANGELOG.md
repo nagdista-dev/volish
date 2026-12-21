@@ -14,12 +14,15 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   any width — a sticky level row (All / Easier A1–B1 / B2 / Advanced /
   Saved) over scrolling topic chips, live search, a lead article and
   ruled editorial rows, with level + topic + search combinable in the
-  link. The reading shelf grows from one source to three (The
-  Conversation's UK/AU/Africa/CA editions, a 69-page Simple English
-  Wikipedia shelf, and Global Voices' own stories under CC BY), 218
-  articles across 14 topics and every level, refreshed online-first:
-  open Articles with a connection and you get the newest daily copy,
-  offline the last one fetched. See
+  link. Articles now load live in your browser instead of coming
+  bundled: Simple English Wikipedia, English Wikinews, Global Voices,
+  The Conversation (through a small reader service) and public-domain
+  books — hundreds of pieces across 16 topics, with only source-
+  declared levels badged and a source filter beside the topic chips,
+  plus outward practice doors for CEFR-graded reading elsewhere.
+  Refreshing Articles always shows the newest copy; offline, the last
+  fetched articles stay on this device, and Settings → Articles online
+  can stop the fetching. See
   [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-21).
 - Ask here with your own AI key (BYOK): paste any provider's API key
   (DeepSeek, OpenAI, OpenRouter, Gemini, Groq, or a custom endpoint)

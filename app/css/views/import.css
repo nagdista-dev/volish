@@ -484,6 +484,12 @@
   font-size: max(16px, var(--text-md));
 }
 .ai-paste .ai-fill-status { margin: 0; }
+/* While a run is live, Stop sits beside the Asking line it stops;
+   otherwise the wrapper vanishes (display:contents) and the status
+   line lays out exactly as before. */
+.ai-paste-status { display: contents; }
+.ai-add.is-asking .ai-paste-status { display: flex; align-items: center; gap: var(--s-3); }
+.ai-add.is-asking .ai-paste-status .ai-fill-status { flex: 1; }
 /* While Ask-here runs: an indeterminate bar above the paste box (its
    motion lives in motion.css §11), the status line names the model,
    and Stop stays reachable. The walk to Check waits for the answer. */
@@ -504,7 +510,6 @@
   .ai-in-row { grid-template-columns: minmax(0, 1fr) 140px; align-items: end; }
   .ai-next-row { grid-auto-flow: column; justify-content: start; align-items: center; }
   .ai-next-row .btn-primary { min-width: 200px; }
-  .ai-next-row .ai-back { margin-inline-start: var(--s-2); }
   /* A wide screen earns a taller paste box: answers run long, and the
      box is the whole of step 3. */
   .ai-paste .ai-fill-input { min-height: 190px; }

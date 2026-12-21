@@ -418,14 +418,16 @@
         <div class="ai-thinking" aria-hidden="true"><i></i></div>
         <textarea class="ai-fill-input" rows="4" dir="${VS.isAr() ? "rtl" : "ltr"}" data-ai-add aria-label="The AI's answer"
           placeholder="word: …&#10;arabic: …&#10;definition: …">${st.ai.answer}</textarea>
-        <p class="ai-fill-status" aria-live="polite" hidden></p>
+        <div class="ai-paste-status">
+          <p class="ai-fill-status" aria-live="polite" hidden></p>
+          <button class="btn btn-tonal ai-stop" type="button" data-action="ai-open" data-to="here">${VS.t("Stop")}</button>
+        </div>
       </div>
       <div class="ai-next-row">
-        <button class="btn btn-tonal ai-stop" type="button" data-action="ai-open" data-to="here">${VS.t("Stop")}</button>
+        ${aiBack(2, "Back to the prompt")}
         <button class="btn btn-primary" type="button" data-action="ai-next" data-next="4">
           <span>Check the words</span>${icon("arrow-right", "icon-sm")}
         </button>
-        ${aiBack(2, "Back to the prompt")}
       </div>`;
     return html`
       <div class="ai-review" id="aiReview">${aiReview()}</div>

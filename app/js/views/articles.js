@@ -139,20 +139,50 @@
   }
   const shelfHref = () => "#/articles" + shelfQueryString();
 
-  /* The article list (403 KB) loads after the first screen, like the
-     frequency list — it is no longer an eager <script>. It stays in the
-     offline precache, so a returning learner gets it from the cache. */
+  /* The article list loads after the first screen, like the frequency
+     list — it is no longer an eager <script>. It stays in the offline
+     precache, so a returning learner gets it from the cache. Online it is
+     refreshed whenever it is stale (below): the file is rebuilt daily
+     under one unversioned URL, and the service worker serves it network-
+     first, so a recheck is one small request, never a reinstall. */
   let dataPromise = null;
   let dataFailed = false;
   let deferredRender = null;
+  let articlesLoadedAt = 0;
+  const ARTICLES_FRESH_MS = 15 * 60 * 1000;
   const articlesReady = () => Array.isArray(window.VS_ARTICLES);
+
+  /* Reload the data file with a plain script element: VS.loadScript
+     resolves instantly once the global exists, so it cannot refetch.
+     The assignments run before onload fires; a failed reload leaves the
+     copy already in hand untouched (the script never executed). */
+  function reloadArticlesScript() {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "assets/data/articles.js";
+      s.onload = () => { s.remove(); resolve(true); };
+      s.onerror = () => { s.remove(); reject(new Error("articles reload failed")); };
+      document.head.appendChild(s);
+    });
+  }
+
   function ensureData() {
-    if (articlesReady()) return Promise.resolve(true);
-    if (dataFailed) return Promise.resolve(false);
+    const ready = articlesReady();
+    const stale = ready && Date.now() - articlesLoadedAt > ARTICLES_FRESH_MS;
+    /* Fresh enough, or offline with a copy in hand: nothing to fetch.
+       Offline with no copy still goes through loadScript below, which
+       the service worker answers from its precache. */
+    if (ready && !(stale && navigator.onLine !== false)) return Promise.resolve(true);
+    if (dataFailed && !ready) return Promise.resolve(false);
     if (!dataPromise) {
-      dataPromise = VS.loadScript("assets/data/articles.js", "VS_ARTICLES")
-        .then(() => { dataPromise = null; return true; })
-        .catch(() => { dataPromise = null; dataFailed = true; return false; })
+      const firstLoad = !ready;
+      dataPromise = (firstLoad ? VS.loadScript("assets/data/articles.js", "VS_ARTICLES") : reloadArticlesScript())
+        .then(() => { dataPromise = null; articlesLoadedAt = Date.now(); return true; })
+        .catch(() => {
+          dataPromise = null;
+          if (firstLoad) dataFailed = true;
+          return articlesReady();
+        })
         .then((ok) => {
           // The rail's Articles row reads the shelf size: redraw the
           // bars now it has landed, instead of at the next navigation.
@@ -532,7 +562,9 @@
     }]).filter((x) => x && x.count);
     const note = (x) => /wikipedia/i.test(x.name)
       ? "Written in simple English by volunteers; pictures, tables and reference lists are left out."
-      : /ND/.test(x.license || "")
+      : x.key === "globalvoices"
+        ? "Pictures, embeds and photo credits are left out; each article credits Global Voices at its head."
+        : /ND/.test(x.license || "")
         ? "The words are not changed."
         : /VOA|Voice of America/i.test(x.name || "")
           ? "Written for learners by Voice of America; wire copy is left out."
@@ -598,6 +630,9 @@
     title: () => "Articles",
 
     start(params) {
+      /* Opening the list rechecks a stale copy online; the fresh load
+         re-renders this view when it lands (ensureData's handler). */
+      ensureData();
       const shelf = parseShelf(params.query || "");
       topic = shelf.topic;
       level = shelf.level;
@@ -988,6 +1023,7 @@
        exactly as the list parses them. No params (an old bare bookmark) is
        All, as a refresh of a bare link has always meant. */
     start(p) {
+      ensureData();
       readerId = p && p.id != null ? String(p.id) : "";
       const shelf = parseShelf((p && p.query) || "");
       topic = shelf.topic;

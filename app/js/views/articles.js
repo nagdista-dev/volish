@@ -649,15 +649,19 @@
       if (!list.length) return html`<div class="page articles-page view-enter">${empty()}</div>`;
 
       const counts = topics();
-      const tally = topicCounts();
       const saved = savedList();
       const easier = easierList();
       const hasB2 = list.some((a) => a.level === "B2");
       const hasAdvanced = list.some((a) => a.level === "C1" || a.level === "C2");
       let pool = level === "saved" ? saved : list;
       if (level !== "saved") pool = pool.filter(levelOk);
-      if (topic !== "all") pool = pool.filter((a) => a.category === topic);
-      const filtered = query ? pool.filter(queryOk) : pool;
+      /* Chip counts are scoped to the level row (and the search), not the
+         whole file: a topic with nothing at this level says 0 before it
+         is pressed, instead of promising its whole-file total. */
+      const scoped = query ? pool.filter(queryOk) : pool;
+      const tally = {};
+      scoped.forEach((a) => { tally[a.category] = (tally[a.category] || 0) + 1; });
+      const filtered = topic === "all" ? scoped : scoped.filter((a) => a.category === topic);
       const topicLabel = topic === "all" ? ""
         : (counts.find((c) => c.key === topic) || taxonomy().find((c) => c.key === topic) || { label: "" }).label;
       const kept = keptMap();
@@ -682,6 +686,13 @@
             <button class="btn btn-primary" type="button" data-action="article-clear-search">Clear search</button>
           </div>`
         : level === "saved" ? savedEmpty()
+        : level !== "all" && topic !== "all" ? html`
+          <div class="empty articles-empty">
+            <h2>No articles at this level in this topic yet</h2>
+            <p>Try another level, or another topic.</p>
+            <button class="btn btn-primary" type="button" data-action="article-level" data-value="all">Show all levels</button>
+            <button class="btn" type="button" data-action="article-reset">All articles</button>
+          </div>`
         : level !== "all" ? html`
           <div class="empty articles-empty">
             <h2>No articles at this level yet</h2>
@@ -726,7 +737,7 @@
               </button>
             </div>
             <div class="chip-row articles-topics-row" role="group" aria-label="${VS.t("Topics")}">
-              <button class="chip" type="button" data-action="article-topic" data-value="all" aria-pressed="${topic === "all"}">All articles <span class="chip-n">${list.length}</span></button>
+              <button class="chip" type="button" data-action="article-topic" data-value="all" aria-pressed="${topic === "all"}">All articles <span class="chip-n">${scoped.length}</span></button>
               ${counts.map((c) => html`<button class="chip" type="button" data-action="article-topic" data-value="${c.key}" aria-pressed="${topic === c.key}">${VS.t(c.label)} <span class="chip-n">${tally[c.key] || 0}</span></button>`)}
             </div>
           </div>
@@ -792,15 +803,11 @@
         fade();
         row.addEventListener("scroll", fade, { passive: true });
         let dragX = 0, dragLeft = 0, dragging = false, dragMoved = false;
-        row.addEventListener("pointerdown", (e) => {
-          if (e.pointerType === "touch" || e.button !== 0) return;
-          dragging = true;
-          dragMoved = false;
-          dragX = e.clientX;
-          dragLeft = row.scrollLeft;
-          try { row.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
-        });
-        row.addEventListener("pointermove", (e) => {
+        /* No pointer capture on the row: capturing would retarget the
+           click to the row and swallow every chip press. The drag
+           instead listens on the window until it ends, so a plain click
+           still lands on its button untouched. */
+        const onDragMove = (e) => {
           if (!dragging) return;
           const dx = e.clientX - dragX;
           if (Math.abs(dx) > 6) {
@@ -808,13 +815,24 @@
             row.classList.add("is-dragging");
             row.scrollLeft = dragLeft - dx;
           }
-        });
+        };
         const endDrag = () => {
           dragging = false;
           row.classList.remove("is-dragging");
+          window.removeEventListener("pointermove", onDragMove);
+          window.removeEventListener("pointerup", endDrag);
+          window.removeEventListener("pointercancel", endDrag);
         };
-        row.addEventListener("pointerup", endDrag);
-        row.addEventListener("pointercancel", endDrag);
+        row.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "touch" || e.button !== 0) return;
+          dragging = true;
+          dragMoved = false;
+          dragX = e.clientX;
+          dragLeft = row.scrollLeft;
+          window.addEventListener("pointermove", onDragMove);
+          window.addEventListener("pointerup", endDrag);
+          window.addEventListener("pointercancel", endDrag);
+        });
         /* A drag that moved is not a tap on the chip it started over. */
         row.addEventListener("click", (e) => {
           if (!dragMoved) return;
@@ -894,6 +912,17 @@
         VS.app.render();
         window.scrollTo(0, 0);
         const back = VS.$('[data-action="article-topic"][data-value="' + topic + '"]');
+        if (back) back.focus({ preventScroll: true });
+      },
+      /* The empty shelf's full reset: level and topic both back to all
+         (the search text stays — clearing it has its own door above). */
+      "article-reset"() {
+        level = "all";
+        topic = "all";
+        VS.replaceAddress(shelfHref());
+        VS.app.render();
+        window.scrollTo(0, 0);
+        const back = VS.$('[data-action="article-topic"][data-value="all"]');
         if (back) back.focus({ preventScroll: true });
       },
       "article-clear-search"() {

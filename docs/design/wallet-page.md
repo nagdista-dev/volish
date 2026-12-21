@@ -242,6 +242,30 @@ only (slips settle in on arrival from the .4 floor, capped stagger —
   Column tracks flex (word/folder 1fr; actions range widened) so the
   width is used instead of clustering fixed tracks at the start edge
   with the third door wrapping under the first.
+- **Arabic pass (2026-12-21, founder-reported in the Arabic UI):** the
+  English-first verification above missed four Arabic-only defects,
+  each found in the founder's own screenshots and fixed the same day:
+  (1) the Arabic door labels measure 394px together («أضف إلى
+  كلماتك» + «أنشئ بالذكاء الاصطناعي» + trash + gaps), wider than the
+  shared actions range, so the trash wrapped under the doors in
+  Arabic at desktop widths too — `:root[lang="ar"]` table tracks now
+  take the width from the folder track (measured in the Arabic UI at
+  both container bands); (2) word, definition and column head did not
+  share an edge in RTL — the head cell's forced-LTR island aligned
+  English words to the far edge while headers/definitions align to
+  inline-start — now all three align to inline-start, English words
+  and definitions carry `dir="ltr"` (punctuation/bidi order), and the
+  Arabic headword keeps its own rtl treatment; (3) folder deletion
+  opened the shared confirm dialog over the folders sheet with a body
+  sentence hardcoded in English — it now confirms inline in its own
+  sheet row (the rename row's pattern, focus to Cancel, back to the
+  trash door on cancel), both sentences through the catalogue;
+  (4) responsive: phone doors flex from a 100px basis (the trash no
+  longer wraps under them at 320–375px) and the 600–1023px actions
+  track is `minmax(0, auto)` so a narrow container wraps doors
+  inside the row instead of overflowing the page. The column head's
+  block padding stepped to `--s-2` with the rest of the measured
+  rhythm (12px section gaps verified in the Arabic render).
 - **Follow-ups (not shipped):** first-folder creation from the
   first-time page (folder nav is hidden at zero words by design);
   a bulk Add route with Auto-fill off; composing the parallel shared
@@ -323,3 +347,14 @@ audit of this page is not sufficient evidence.
   sheets, column tracks filling the width with all three doors on one
   line, and one white-and-line button language with no grey fills
   left in the rows.
+- Arabic pass (same day): seeded Arabic-UI renders in the connected
+  browser (6 slips, "System Design" folder) — word/definition/header
+  right edges measured identical (1089px), all three doors on one
+  line in Arabic (trash top == Add top), no horizontal overflow;
+  folders sheet opened, inline delete confirm screenshotted in
+  Arabic (translated body, no stacked dialog), Cancel restored the
+  row with focus back on its trash door, and the confirmed delete
+  removed the test folder. Type gate re-run on the final build
+  (`--screens wallet`, 320/375/768/1024/1280 × Light/Night):
+  **0 failures**. Test data was removed from the browser profile
+  afterwards (6 slips + folder deleted, language restored).

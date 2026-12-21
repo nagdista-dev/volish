@@ -49,6 +49,7 @@
     rename: "",            // the folder id being renamed in the sheet
     renameName: "",
     renameError: "",
+    confirmDelete: "",     // the folder id whose inline delete confirm is showing
     moveIds: [],           // every slip the move sheet holds (one or many)
     sort: "new",           // in-memory slip order: newest | oldest | A–Z
     qf: "all",             // in-memory quick filter: all | en | ar | sentence | meaning
@@ -197,7 +198,7 @@
     const had = slip.querySelector(".wallet-def");
     if (had) { had.textContent = definition; return; }
     const head = slip.querySelector(".wallet-slip-head");
-    if (head) head.insertAdjacentHTML("afterend", String(html`<p class="wallet-def">${definition}</p>`));
+    if (head) head.insertAdjacentHTML("afterend", String(html`<p class="wallet-def" dir="ltr">${definition}</p>`));
   }
 
   /**
@@ -284,11 +285,11 @@
           aria-label="${VS.msg("Select “{word}”", { word: e.word })}" ${picked ? VS.raw("checked") : ""}></label>` : ""}
         <div class="wallet-slip-body wallet-cell-word">
           <div class="wallet-slip-head">
-            <h3 class="wallet-word ${isArabic ? "is-arabic" : ""}" ${isArabic ? VS.raw('lang="ar" dir="rtl"') : VS.raw('lang="en"')}>${VS.cap(e.word)}</h3>
+            <h3 class="wallet-word ${isArabic ? "is-arabic" : ""}" ${isArabic ? VS.raw('lang="ar" dir="rtl"') : VS.raw('lang="en" dir="ltr"')}>${VS.cap(e.word)}</h3>
           </div>
           ${isArabic
             ? html`<p class="wallet-next">${VS.t("Its English comes next: ask the AI for it.")}</p>`
-            : e.definition ? html`<p class="wallet-def">${e.definition}</p>` : ""}
+            : e.definition ? html`<p class="wallet-def" dir="ltr">${e.definition}</p>` : ""}
         </div>
         <div class="wallet-cell wallet-cell-listen">
           ${isArabic ? "" : VS.ui.speakButton(e.word, `Hear “${e.word}”`)}
@@ -429,6 +430,26 @@
 
   function folderRow(f, n) {
     const builtin = f.id === "general" || f.id === "shared";
+    /* Inline delete confirm (2026-12-21): the row itself asks, in the
+       sheet — no dialog stacked over another. Both sentences go
+       through the catalogue; the old hardcoded English body leaked
+       into the Arabic UI verbatim. */
+    if (st.confirmDelete === f.id) {
+      const nameHtml = "<span" + (VS.isArabicTyping(f.name) ? ' lang="ar" dir="rtl"' : "") + ">" + VS.escape(folderName(f.id)) + "</span>";
+      const body = n
+        ? VS.msg("{words} in it move to {general}. Nothing is lost, and your other folders are not touched.", { words: VS.uiCount(n, "word"), general: folderName("general") })
+        : VS.t("The folder is empty. Nothing is lost, and your other folders are not touched.");
+      return html`<li class="wallet-folder-row is-confirming" data-folder="${f.id}">
+        <div class="wallet-folder-confirm" role="group" aria-label="${VS.msg("Delete “{word}”?", { word: f.name })}">
+          <p class="wallet-confirm-main">${VS.raw(VS.msg("Delete “{word}”?", { word: nameHtml }))}</p>
+          <p class="wallet-confirm-body">${body}</p>
+          <div class="row wallet-folder-row-actions">
+            <button class="btn btn-danger-quiet" type="button" data-action="wallet-folder-delete-yes" data-id="${f.id}">Delete folder</button>
+            <button class="btn btn-quiet" type="button" data-action="wallet-folder-delete-no" data-id="${f.id}">Cancel</button>
+          </div>
+        </div>
+      </li>`;
+    }
     if (st.rename === f.id) {
       return html`<li class="wallet-folder-row is-renaming" data-folder="${f.id}">
         <form class="wallet-folder-rename" data-form="wallet-folder-rename">
@@ -484,7 +505,7 @@
     dlg.className = "sheet wallet-sheet";
     dlg.setAttribute("aria-labelledby", "walletFoldersTitle");
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-    dlg.addEventListener("close", () => { st.rename = ""; st.renameError = ""; });
+    dlg.addEventListener("close", () => { st.rename = ""; st.renameError = ""; st.confirmDelete = ""; });
     dlg.addEventListener("input", (e) => {
       if (e.target.matches("[data-new-folder]")) { st.createName = e.target.value; st.createError = ""; }
       if (e.target.matches("[data-rename-input]")) { st.renameName = e.target.value; st.renameError = ""; }
@@ -519,6 +540,7 @@
     st.rename = "";
     st.renameName = "";
     st.renameError = "";
+    st.confirmDelete = "";
     const dlg = ensureFolderDialog();
     drawFolders();
     dlg.showModal();
@@ -531,6 +553,7 @@
     if (dlg && dlg.open) dlg.close();
     st.rename = "";
     st.renameError = "";
+    st.confirmDelete = "";
   }
 
   function createFolder() {
@@ -1095,6 +1118,7 @@
       "wallet-folder-rename"(el) {
         const f = VS.store.walletFolder(el.dataset.id);
         if (!f) return;
+        st.confirmDelete = "";
         st.rename = f.id;
         st.renameName = f.name;
         st.renameError = "";
@@ -1106,22 +1130,28 @@
         st.renameError = "";
         drawFolders(`[data-action="wallet-folder-rename"][data-id="${id}"]`);
       },
-      async "wallet-folder-delete"(el) {
+      "wallet-folder-delete"(el) {
         const f = VS.store.walletFolder(el.dataset.id);
         if (!f) return;
-        const n = snapshot().counts.by[f.id] || 0;
+        st.confirmDelete = f.id;
+        st.rename = "";
+        st.renameError = "";
+        drawFolders(`[data-action="wallet-folder-delete-no"][data-id="${f.id}"]`);
+      },
+
+      "wallet-folder-delete-no"(el) {
+        const id = el.dataset.id;
+        st.confirmDelete = "";
+        drawFolders(`[data-action="wallet-folder-delete"][data-id="${id}"]`);
+      },
+
+      "wallet-folder-delete-yes"(el) {
+        const f = VS.store.walletFolder(el.dataset.id);
+        if (!f) return;
         const general = folderName("general");
-        const yes = await VS.confirm({
-          title: VS.msg("Delete “{word}”?", { word: f.name }),
-          body: n
-            ? `${VS.uiCount(n, "word")} in it move to ${general}. Nothing is lost, and your other folders are not touched.`
-            : "The folder is empty. Nothing is lost, and your other folders are not touched.",
-          confirmLabel: "Delete folder",
-          tone: "remove", icon: "folder",
-        });
-        if (!yes) return;
+        st.confirmDelete = "";
         const r = VS.store.walletFolderDelete(f.id);
-        if (!r.ok) { VS.toast(folderError(r.error)); return; }
+        if (!r.ok) { VS.toast(folderError(r.error)); drawFolders("[data-new-folder]"); return; }
         if (st.folder === f.id) {
           st.folder = "all";
           st.selIds.clear();

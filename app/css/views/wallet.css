@@ -198,7 +198,7 @@
    edge, so every row's word starts at the same x and the speak
    buttons form one column — the table's alignment contract. An
    Arabic headword keeps its own rtl direction and right alignment. */
-.wallet-slip-head { display: flex; align-items: center; gap: var(--s-2); min-width: 0; direction: ltr; }
+.wallet-slip-head { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
 .wallet-slip-head .speak-btn { flex: none; margin-inline-start: auto; }
 /* One button language per row (2026-12-21): every door is a white
    surface with a line border — the Library row's speak treatment —
@@ -217,6 +217,14 @@
   color: var(--ink);
 }
 .wallet-word[dir="rtl"] { text-align: right; }
+/* The word, its definition and the column head all start at the
+   same edge in both directions (measured 2026-12-21 in the Arabic
+   UI: the head's forced-LTR island put English words at the cell's
+   far edge from their own header). The English island rules above
+   (dir=ltr on the word) keep word-internal order; alignment follows
+   the page direction like the Library's rows. */
+[dir="rtl"] .wallet-word { text-align: right; }
+[dir="rtl"] .wallet-def { text-align: right; }
 /* An Arabic headword is Plex at the scaled card step, never the Latin tracking. */
 .wallet-word.is-arabic {
   font-family: var(--font-arabic);
@@ -277,12 +285,12 @@
    Arabic labels over each other). */
 @container (max-width: 599px) {
   .wallet-actions { gap: var(--s-2); }
-  .wallet-actions .btn { flex: 1 1 140px; justify-content: center; min-width: 0; padding-inline: var(--s-2); white-space: normal; text-align: center; }
+  .wallet-actions .btn { flex: 1 1 100px; justify-content: center; min-width: 0; padding-inline: var(--s-2); white-space: normal; text-align: center; }
   .wallet-actions .wallet-remove { margin-inline-start: 0; flex: none; }
 }
 @container (min-width: 600px) {
   .wallet-slip {
-    grid-template-columns: minmax(170px, 1fr) 56px auto;
+    grid-template-columns: minmax(150px, 1fr) 56px minmax(0, auto);
     grid-template-areas: "word listen actions" "meta meta actions";
     align-items: center;
   }
@@ -298,7 +306,7 @@
   .wallet-cols {
     display: grid; grid-template-columns: var(--wallet-cols);
     gap: var(--s-3); align-items: baseline;
-    padding-block: var(--s-3); padding-inline: var(--s-3);
+    padding-block: var(--s-2); padding-inline: var(--s-3);
     border-bottom: 1px solid var(--line-strong);
     color: var(--ink-3); font-size: var(--text-xs); font-weight: 600;
     line-height: var(--lh-tight); letter-spacing: var(--track-caps); text-transform: uppercase;
@@ -311,6 +319,17 @@
 }
 @container (min-width: 1200px) {
   .wallet-table { --wallet-cols: minmax(190px, 1.1fr) 56px minmax(160px, 1fr) minmax(300px, 370px); }
+}
+/* Arabic doors are wider ("أضف إلى كلماتك" + "أنشئ بالذكاء
+   الاصطناعي" measured 394px with gaps at text-sm): the shared
+   actions range wrapped the trash under the doors in Arabic UI, so
+   the Arabic table takes its width from the folder track instead —
+   measured 2026-12-21 in the Arabic UI, both bands. */
+@container (min-width: 1024px) {
+  :root[lang="ar"] .wallet-table { --wallet-cols: minmax(150px, 1.1fr) 56px minmax(115px, 1fr) minmax(400px, 432px); }
+}
+@container (min-width: 1200px) {
+  :root[lang="ar"] .wallet-table { --wallet-cols: minmax(180px, 1.1fr) 56px minmax(150px, 1fr) minmax(400px, 440px); }
 }
 :root[lang="ar"] .wallet-cols { letter-spacing: 0; text-transform: none; line-height: var(--lh-arabic); }
 
@@ -455,6 +474,13 @@ li.wallet-folder-row .icon-btn { flex: none; }
 }
 li.wallet-folder-row.is-renaming { display: block; padding: var(--s-3) 0; }
 .wallet-folder-rename { display: grid; gap: var(--s-2); }
+/* Inline delete confirmation (2026-12-21): the row itself becomes
+   the confirm — no dialog stacked over the sheet. Mirrors the
+   rename row's block shape above. */
+li.wallet-folder-row.is-confirming { display: block; padding: var(--s-3) 0; }
+.wallet-folder-confirm { display: grid; gap: var(--s-2); }
+.wallet-confirm-main { margin: 0; color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-compact); }
+.wallet-confirm-body { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal); overflow-wrap: anywhere; }
 .wallet-folder-row-actions { gap: var(--s-2); }
 
 /* ── The move sheet ──────────────────────────────────────────────

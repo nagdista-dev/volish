@@ -107,6 +107,14 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- Wallet in Arabic now fits like it does in English: the three row
+  doors stay on one line instead of the trash dropping underneath
+  (the Arabic labels are wider), the word, its definition and the
+  column head start at the same edge, and on phones the doors share
+  one line at 320px too. Deleting a folder now confirms inside its
+  own row in the folders sheet instead of opening a dialog over it,
+  with its explanation properly translated — it used to show in
+  English in the Arabic interface.
 - Add words now uses the Library page's own full width, and its three
   doors carry one-line outcomes (One word · From any text · All at
   once) that fit every phone width without wrapping ragged.

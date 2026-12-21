@@ -30,9 +30,10 @@ rendered without `aria-current`:
   heading whose items link the Articles and Votube pages themselves.
 - **The rail (≥1024px).** Fixed at the inline start, `15rem` wide, the
   page's own paper with a hairline at its edge. Top to bottom: the wordmark,
-  Home, Study (Practice,
-  Recall, Learn new words), Your words (Library, Wallet), Explore
-  (Articles, Votube), then Settings pinned at the foot above the profile
+  Home, Study (To-do first — the learner's plan for today — then Practice,
+  Recall, Learn new words, Split view), Your words (Library, Wallet,
+  Words you mix up, Notes, Quote image), Explore
+  (Articles, Votube, Courses), then Settings pinned at the foot above the profile
   card. The current place is the one index card pulled forward from the
   stack: a solid logo-blue fill (`--rail-current`), white icon and label, an
   8px radius and the 2px paper gap between rows. It is the only filled
@@ -41,7 +42,8 @@ rendered without `aria-current`:
   while the learner is on the Add screen. The profile card names the
   country and the day's streak (level rides in its avatar), opens You, and
   takes the blue fill on `#/more`; it stands down where a rail row already
-  owns the screen (Settings) or the Add row does (Add).
+  owns the screen (Settings, Words you mix up, Notes, To-do, Split view)
+  or the Add row does (Add).
 - **The search.** It lives only in the rail from 1024px and mirrors the
   Library's `q`: typing and submitting opens `#/library?q=…`, and the field
   shows the current query. On the Library itself it filters the list as
@@ -60,7 +62,7 @@ rendered without `aria-current`:
   the rail's profile card. Its `h1` is You; it opens with the learner's
   identity (level, country), three numbers (words, due today, day streak)
   and the one primary Add words action, then the places the margin does not
-  hold as grouped index cards — Your words (Words you mix up), Plan (Paths, Progress), Explore (Articles,
+  hold as grouped index cards — Your words (Words you mix up), Plan (To-do, Split view, Paths, Progress), Explore (Articles,
   Votube), App (Settings, Share, Backup & move) and VOLISH (Community,
   About, external) — from each item's `youGroup`. Rows are at least 56px:
   icon tile, label, count where the item has one, and a chevron (the
@@ -74,9 +76,9 @@ rendered without `aria-current`:
   there, exactly as it stands in for every other page with no dock stop of
   its own — Settings, Share, Backup & move, Progress, Paths, Today, Pairs
   and Add. On the rail the profile card owns `#/more` and those same
-  stopless pages, with two exceptions: Settings and Words you mix up keep
-  their own rows current and the card stands down, so only one thing is
-  ever filled.
+  stopless pages, with exceptions: Settings, Words you mix up, Notes,
+  To-do and Split view keep their own rows current and the card stands
+  down, so only one thing is ever filled.
 - **Counts** ride on five items: Recall shows `totals().due` in the
   highlighter (yellow means memory); Learn new words shows today's
   allowance left, capped at the unlearned queue; Library shows

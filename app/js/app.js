@@ -578,8 +578,9 @@
   }
 
   /* The You place in the rail: its profile card stands down where a rail
-     row already owns the screen (Settings, Words you mix up, Add). */
-  const railYouOn = (ownCurrent) => ownCurrent && VS.navOn("you") && !["settings", "pairs", "import", "notes", "note"].includes(current.name);
+     row already owns the screen (Settings, Words you mix up, Add, Notes,
+     To-do, Split view). */
+  const railYouOn = (ownCurrent) => ownCurrent && VS.navOn("you") && !["settings", "pairs", "import", "notes", "note", "todo", "split"].includes(current.name);
 
   function profileMarkup(ownCurrent) {
     const level = (VS.myLevel && VS.myLevel()) || "";

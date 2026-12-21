@@ -294,6 +294,10 @@ VS.byId = { w1: { id: "w1", word: "deliver" } };
     ok(c.base === "https://api.openai.com/v1" && c.model === "gpt-4o", "BYOK explicit model overrides the preset pick");
     c = C.configOf({ aiChat: true, aiProvider: "openrouter", aiKey: "k" });
     ok(c.base === "https://openrouter.ai/api/v1" && !!c.model, "BYOK OpenRouter preset resolves with a model");
+    c = C.configOf({ aiChat: true, aiProvider: "groq", aiKey: "k" });
+    const groq = C.providers.find((p) => p.id === "groq");
+    ok(c.base === "https://api.groq.com/openai/v1" && c.configured && groq.keyUrl === "https://console.groq.com/keys" &&
+       groq.models.includes("llama-3.3-70b-versatile"), "BYOK Groq preset resolves with its keys page");
     const ids = C.providers.map((p) => p.id);
     ok(new Set(ids).size === ids.length && ids.includes("deepseek") && ids.includes("openai") && ids.includes("custom"),
       "BYOK presets are unique and cover deepseek/openai/custom");

@@ -368,7 +368,7 @@
     { id: "gemini", name: "Google Gemini", base: "https://generativelanguage.googleapis.com/v1beta/openai/", keyUrl: "https://aistudio.google.com/apikey",
       models: ["gemini-2.0-flash", "gemini-2.0-flash-lite"] },
     { id: "groq", name: "Groq", base: "https://api.groq.com/openai/v1", keyUrl: "https://console.groq.com/keys",
-      models: ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"] },
+      models: ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"] },
     { id: "custom", name: "Custom", base: "", keyUrl: "",
       models: [] },
   ];

@@ -12,7 +12,7 @@
   const synth = window.speechSynthesis;
   const VOICE_START_MS = 750;
   const RECORDING_START_MS = 1000;
-  const RECORDING_LOOKUP_MS = 2000;
+  const RECORDING_LOOKUP_MS = 6000;
   const RETRY_START_MS = 1500;
   let pendingRecording = null; // lookup for a word without stored audio
   let player = null;       // the recording waiting to start or playing
@@ -94,7 +94,7 @@
     function finish(url) {
       if (!cancel() || !VS.store.settings().sound) return;
       if (url && VS.store.settings().recorded === true && VS.autofill.enabled() && navigator.onLine) {
-        play(url, text, button, rate, quiet);
+        play(url, text, button, rate, quiet, null, 4000);
       } else {
         speak(text, button, rate, quiet);
       }
@@ -170,14 +170,14 @@
     }
   }
 
-  function play(url, text, button, rate, quiet, recover) {
+  function play(url, text, button, rate, quiet, recover, startMS = RECORDING_START_MS) {
     const audio = new Audio(url);
     const entry = { audio, done };
     player = entry;
     // Speaking speed applies to recordings too (Normal = 0.9 = as recorded).
     audio.playbackRate = Math.max(0.6, Math.min(1.4, (rate || VS.store.settings().rate) / 0.9));
     audio.preservesPitch = true;
-    const timer = setTimeout(fallback, RECORDING_START_MS);
+    const timer = setTimeout(fallback, startMS);
     function done() {
       if (player !== entry) return false;
       player = null;

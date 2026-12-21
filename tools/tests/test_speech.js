@@ -158,7 +158,7 @@ const button = () => { const flags = new Set(); return { classList: { add: (c) =
   canceled.lookups[0].resolve({ us: "stale.mp3" });
   await Promise.resolve();
   assert.equal(canceled.audios.length, 0);
-  canceled.tick(2000);
+  canceled.tick(6000);
   assert.equal(canceled.lookups[1].signal.aborted, true);
   assert.equal(canceled.sent[0].text, "Explain");
 

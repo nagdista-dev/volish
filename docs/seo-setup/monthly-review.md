@@ -435,3 +435,22 @@ Arabic-meaning three places correct; still omits Courses/Paths/Notes
 description-parity batch `d4bc216` shipped same morning). AlternativeTo
 (Brave): still "waiting to be reviewed — only you can see this app"
 (free queue).
+2026-12-21 morning addendum (09:00 slot; Dec-20 evening slot produced
+no log — sub-agent free-usage limit + partial GSC check, completed
+here): GSC via Brave — indexed 9 unchanged; all 6 Arabic URLs still
+last crawled Dec 14, 2026 (7 days without recrawl); performance (data
+to Dec 19): clicks 1, impressions 44→57, avg position 7.2. Websearch
+surface (n=1/query, labeled — NOT Google EG): brand EN → VOLISH pages
+first; facts.md snippet now shows Courses/Paths/Notes rows (partial
+refresh — pricing.md/features.md snippets still pre-fix); generic EN
+(free vocabulary app for Arabic speakers, offline) → EN hub,
+best-vocabulary-apps and offline guide present in returned set.
+AI probe (Perplexity web via Brave, n=1): correct + cited
+(volish.nagdista.com, GitHub); workspace now described with "reading,
+listening, notes and practice" (notes named generically); Courses and
+Paths not yet named — index lag after Dec-19/20 parity batches;
+re-probe after AR/EN recrawl. AlternativeTo (Brave): still "waiting to
+be reviewed — only you can see this app" (free queue). Shipped
+`c46db00`: snippet-tail parity (FAQ answers ×4, limits ×6, citations,
+llms parenthetical) + offline daily-5 reword; live-verified, IndexNow
+200/200, Reviewer PASS.

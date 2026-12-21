@@ -732,7 +732,6 @@
           </div>
 
           <p class="articles-countline" aria-live="polite">${countLine}</p>
-          ${level === "easy" ? html`<p class="articles-shelf-note">Pages written in simple words for people learning English. The level on each one is an estimate.</p>` : ""}
 
           <div class="articles-entries">
             ${filtered.length ? filtered.map((a, i) => slip(a, kept[a.id] || 0, i === 0)) : emptyState}
@@ -742,7 +741,7 @@
         </div>`;
     },
 
-    mount() {
+    mount(root) {
       if (listBrowseScroll) { window.removeEventListener("scroll", listBrowseScroll); listBrowseScroll = null; }
       if (listCapture) listCapture.reset();
       listBrowseScroll = listThrottled;
@@ -775,27 +774,65 @@
           }
         });
       }
-      /* The topic row is one line: bring the chosen chip into its window
-         (scrolling the row only, never the page) and fade its far edge
-         while more topics sit off-screen. The scroll listener lives on
-         the row node itself, so a re-render retires it with the node. */
-      const topicsRow = root.querySelector(".articles-topics-row");
-      if (topicsRow) {
+      /* The filter rows are one line each: bring the chosen control into
+         its window (scrolling the row only, never the page), fade an
+         overflowing row's far edge, and let a mouse or pen drag it —
+         the rows hide their scrollbars, and touch keeps its native
+         scroll. Listeners live on the row nodes themselves, so a
+         re-render retires them with the nodes. */
+      const wireRow = (row) => {
+        if (!row || row.dataset.bound) return;
+        row.dataset.bound = "true";
         const fade = () => {
-          const over = topicsRow.scrollWidth > topicsRow.clientWidth + 1;
-          topicsRow.classList.toggle("is-overflow", over);
-          topicsRow.classList.toggle("is-end", !over
-            || Math.abs(topicsRow.scrollLeft) + topicsRow.clientWidth >= topicsRow.scrollWidth - 2);
+          const over = row.scrollWidth > row.clientWidth + 1;
+          row.classList.toggle("is-overflow", over);
+          row.classList.toggle("is-end", !over
+            || Math.abs(row.scrollLeft) + row.clientWidth >= row.scrollWidth - 2);
         };
         fade();
-        topicsRow.addEventListener("scroll", fade, { passive: true });
+        row.addEventListener("scroll", fade, { passive: true });
+        let dragX = 0, dragLeft = 0, dragging = false, dragMoved = false;
+        row.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "touch" || e.button !== 0) return;
+          dragging = true;
+          dragMoved = false;
+          dragX = e.clientX;
+          dragLeft = row.scrollLeft;
+          try { row.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
+        });
+        row.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - dragX;
+          if (Math.abs(dx) > 6) {
+            dragMoved = true;
+            row.classList.add("is-dragging");
+            row.scrollLeft = dragLeft - dx;
+          }
+        });
+        const endDrag = () => {
+          dragging = false;
+          row.classList.remove("is-dragging");
+        };
+        row.addEventListener("pointerup", endDrag);
+        row.addEventListener("pointercancel", endDrag);
+        /* A drag that moved is not a tap on the chip it started over. */
+        row.addEventListener("click", (e) => {
+          if (!dragMoved) return;
+          dragMoved = false;
+          e.preventDefault();
+          e.stopPropagation();
+        }, true);
+      };
+      const topicsRow = root.querySelector(".articles-topics-row");
+      wireRow(topicsRow);
+      wireRow(root.querySelector(".articles-levels"));
+      if (topicsRow) {
         const active = topicsRow.querySelector('[aria-pressed="true"]');
         if (active && topicsRow.scrollWidth > topicsRow.clientWidth + 1) {
           const rowRect = topicsRow.getBoundingClientRect();
           const chipRect = active.getBoundingClientRect();
           const delta = (chipRect.left - rowRect.left) - (topicsRow.clientWidth - chipRect.width) / 2;
           topicsRow.scrollLeft += delta;
-          fade();
         }
       }
       /* Live search: typing only schedules the re-render (debounced, so a

@@ -101,9 +101,8 @@ plate, no card boxes, no rail at any width.
 - **The Easier level** (`#/articles?level=easy`; `?cat=easy` folds into
   it). One choice in the level row, with the open-book icon, after All.
   It holds every Simple English page plus any article the build rated
-  A1-B1; it appears only when it has articles. A one-line note under the
-  count says the pages are written in simple words and that the level
-  is an estimate. B2 and Advanced (C1-C2) are sibling choices in the
+  A1-B1; it appears only when it has articles. B2 and Advanced
+  (C1-C2) are sibling choices in the
   same row, and Saved is the row's last choice — the learner's shelf is
   a level among equals now, not a rail section. Level, topic and search
   combine freely and ride in the URL, including into the reader and

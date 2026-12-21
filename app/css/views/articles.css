@@ -32,6 +32,24 @@
   border-bottom: 1px solid var(--line);
 }
 .articles-levels { margin: 0; }
+/* The filter rows hide their scrollbars (shared .chip-row/.seg), so on a
+   fine pointer they afford the drag by cursor and show a thin bar; the
+   edge fade (components) says more sits off-screen. Touch rows keep the
+   native scroll with no bar at all. */
+.articles-filterbar .chip-row,
+.articles-filterbar .seg { overscroll-behavior-inline: contain; }
+@media (hover: hover) and (pointer: fine) {
+  .articles-topics-row, .articles-levels { cursor: grab; }
+  .articles-topics-row:active, .articles-levels:active { cursor: grabbing; }
+  .articles-topics-row {
+    scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+  }
+  .articles-topics-row::-webkit-scrollbar { display: block; height: 4px; }
+  .articles-topics-row::-webkit-scrollbar-thumb {
+    background: var(--line-strong); border-radius: var(--r-xs);
+  }
+}
+.articles-topics-row.is-dragging, .articles-levels.is-dragging { user-select: none; }
 /* The shared .seg buttons are text-only elsewhere; these carry icons. */
 .articles-levels button { display: inline-flex; align-items: center; gap: var(--gap-icon); }
 .articles-levels .icon { flex: none; }
@@ -56,11 +74,6 @@
   width: max(100%, var(--tap)); height: max(100%, var(--tap));
   transform: translate(-50%, -50%);
 }
-.articles-shelf-note {
-  margin: var(--s-1) 0 0; max-width: 60ch;
-  color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal);
-}
-
 .articles-countline {
   margin: var(--s-4) 0 0; color: var(--ink-3);
   font-size: var(--text-sm); font-variant-numeric: tabular-nums;

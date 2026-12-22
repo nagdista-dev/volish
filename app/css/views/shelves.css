@@ -2,10 +2,10 @@
    surface on the standard .page frame, mirroring courses.css (browse
    grid, toolbar, quiet study cards). Components (.btn, .chip, .badge,
    .progress, .speak-btn, .empty, .link-btn) stay in their owning files;
-   this sheet styles only the shelves layout. The shelf itself is one
-   thick rule under each book card plus a level-coloured spine edge
-   (--lvl-a/b/c, the Paths badge tokens) — colour never carries state
-   alone: every state is also words. Yellow (--mark) is memory only,
+   this sheet styles only the shelves layout. The shelf itself reads
+   through the card's thick bottom plank edge; the level colour lives
+   only in its badge (--lvl-a/b/c, the Paths badge tokens) — colour
+   never carries state alone: every state is also words. Yellow (--mark) is memory only,
    on the memory hook's stripe, nowhere else. Motion is the shared
    .view-enter only; nothing animates layout. */
 
@@ -58,8 +58,8 @@
    under the motion tokens, fine pointers only. */
 .shelves-card {
   display: flex; align-items: stretch;
-  padding: 0; overflow: hidden;
-  border: 1px solid var(--line); border-bottom-width: var(--s-1);
+  padding: var(--card-pad);
+  border: 1px solid var(--line); border-bottom: var(--s-1) solid var(--line-strong);
   border-radius: var(--r-lg);
   background: var(--surface); color: inherit; text-decoration: none;
   box-shadow: var(--shadow-1);
@@ -68,13 +68,9 @@
 @media (hover: hover) {
   .shelves-card:hover { transform: translateY(calc(var(--s-1) * -1)); box-shadow: var(--shadow-2); }
 }
-.shelves-card-spine { flex: none; width: var(--s-2); background: var(--line-strong); }
-.shelves-card-lvl-a .shelves-card-spine { background: var(--lvl-a); }
-.shelves-card-lvl-b .shelves-card-spine { background: var(--lvl-b); }
-.shelves-card-lvl-c .shelves-card-spine { background: var(--lvl-c); }
 .shelves-card-body {
   display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2);
-  flex: 1; min-width: 0; padding: var(--card-pad);
+  flex: 1; min-width: 0;
 }
 .shelves-card-top {
   display: flex; align-items: center; justify-content: space-between;
@@ -137,12 +133,12 @@
   font-family: var(--font-arabic); font-size: var(--text-lg); font-weight: 600;
   line-height: var(--lh-arabic); color: var(--ink); margin: 0;
 }
-.shelves-example-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-1) var(--s-3); }
+.shelves-example-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); }
 .shelves-example {
   flex: 1 1 200px; min-width: 0;
   color: var(--ink-2); font-family: var(--font-ipa); font-size: var(--text-md); line-height: var(--lh-normal);
 }
-.shelves-hear-sentence { flex: none; }
+.shelves-hear-sentence { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: var(--s-1); }
 .shelves-memory {
   padding: var(--s-2) var(--s-3); border-radius: var(--r-sm);
   border-inline-start: var(--s-1) solid var(--mark);

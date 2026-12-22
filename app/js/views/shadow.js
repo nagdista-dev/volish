@@ -1059,8 +1059,17 @@
             : html`<h1 class="shadow-title">Shadowing room</h1>`}
           ${ready ? html`<p class="shadow-status" role="status" data-shadow-pos>${posText()}</p>` : ""}
           ${ready && R.note ? html`<p class="shadow-status">${noteText(R.note)}</p>` : ""}
-          <div class="shadow-stage" data-shadow-stage>${stageMarkup()}</div>
-          ${ready ? VS.raw(sheetMarkup() + transportMarkup() + transcriptMarkup()) : panelMarkup()}
+          ${ready ? html`
+            <div class="shadow-room-grid">
+              <div class="shadow-main">
+                <div class="shadow-stage" data-shadow-stage>${stageMarkup()}</div>
+                ${VS.raw(sheetMarkup() + transportMarkup())}
+              </div>
+              ${transcriptMarkup()}
+            </div>`
+            : html`
+              <div class="shadow-stage" data-shadow-stage>${stageMarkup()}</div>
+              ${panelMarkup()}`}
         </div>`;
     },
 
@@ -1074,7 +1083,7 @@
         setRepText(repText());
         ensureWindow();
         renderTranscriptRows();
-        updateTxCurrent(false);
+        updateTxCurrent(true);
         syncFollowBtn();
       }
       if (!root.dataset.shadowPressBound) {

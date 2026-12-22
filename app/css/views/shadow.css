@@ -5,6 +5,9 @@
    tokens only. */
 
 .shadow-page { min-width: 0; }
+/* .btn's display beats the UA [hidden] rule, so the transcript's
+   fold-away buttons (Follow, extenders) need their own. */
+.shadow-page [hidden] { display: none !important; }
 
 .shadow-status {
   margin: 0 0 var(--s-3);
@@ -312,3 +315,19 @@
 .shadow-tx-check { flex: 0 0 auto; color: var(--good); }
 .shadow-tx-check .icon { width: 16px; height: 16px; }
 .shadow-tx-more { display: flex; justify-content: center; width: 100%; margin-top: var(--s-2); }
+
+/* Two columns from 1024px: the player, sheet and transport stay at
+   reading measure on the left; the transcript takes the rail. */
+.shadow-room-grid { display: grid; gap: var(--s-5); align-items: start; }
+.shadow-main { display: grid; min-width: 0; }
+@media (min-width: 1024px) {
+  .shadow-room-grid { grid-template-columns: minmax(0, 1fr) var(--shadow-rail-w); }
+  .shadow-transcript { margin-top: 0; }
+  .shadow-tx-list { max-height: min(72vh, 640px); }
+}
+
+@media (forced-colors: active) {
+  .shadow-progress-bar { background: Highlight; }
+  .shadow-word.is-selected { outline: 1px solid Highlight; outline-offset: 2px; }
+  .shadow-tx-row.is-current { outline: 1px solid Highlight; outline-offset: -1px; }
+}

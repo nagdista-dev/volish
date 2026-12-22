@@ -48,6 +48,7 @@ SCREENS = {
     "votube": "index.html#/votube",
     "votube-channels": "index.html#/votube/channels",
     "shelves": "index.html#/shelves",
+    "shelf": "index.html#/shelves/a1-essentials",
     "courses": "index.html#/courses",
     "course": "index.html#/courses/conversation-level-1",
     "course-watch": "index.html#/courses/conversation-level-1/watch/82a1udwePtk",

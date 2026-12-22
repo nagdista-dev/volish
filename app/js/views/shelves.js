@@ -55,7 +55,7 @@
         aria-valuenow="${pct}" aria-label="${label}"><i style="--value:${pct / 100}"></i></div>`;
   };
   const countLine = (added, total) => VS.msg("{added} of {total} in your library", {
-    added: VS.uiCount(added, "word"), total: VS.uiCount(total, "word"),
+    added: added, total: total,
   });
 
   /* ── Adding ─────────────────────────────────────────────────────── */
@@ -115,7 +115,7 @@
           <p class="shelves-mistake"><strong>${VS.t("Avoid")}:</strong> “${entry.mistake.wrong}”<br>
           <strong>${VS.t("Say")}:</strong> “${entry.mistake.right}”${entry.mistake.why ? html` <span class="shelves-mistake-why">${entry.mistake.why}</span>` : ""}</p>` : ""}
         ${Array.isArray(entry.goes) && entry.goes.length ? html`
-          <p class="shelves-goes">${entry.goes.map((g) => html`<span class="chip shelves-goes-chip">${g}</span>`).join("")}</p>` : ""}
+          <p class="shelves-goes">${entry.goes.map((g) => html`<span class="chip shelves-goes-chip">${g}</span>`)}</p>` : ""}
         <div class="shelves-wordcard-foot">${footer}</div>
       </article>`;
   }
@@ -189,9 +189,9 @@
                 <section class="shelves-group" aria-labelledby="shelfGroup-${g.shelf.id}">
                   <h2 class="shelves-group-title" id="shelfGroup-${g.shelf.id}"><a href="${shelfHref(g.shelf)}">${g.shelf.title}</a></h2>
                   <div class="shelves-wordlist">
-                    ${g.entries.map((e) => wordCard(e, g.shelf, S().entries(g.shelf).indexOf(e))).join("")}
+                    ${g.entries.map((e) => wordCard(e, g.shelf, S().entries(g.shelf).indexOf(e)))}
                   </div>
-                </section>`).join("")}
+                </section>`)}
             </div>` : html`
             <div class="empty system-state shelves-empty">
               <h2>${VS.t("No matches on the shelves")}</h2>
@@ -203,7 +203,7 @@
               </div>
             </div>`) : html`
             <div class="shelves-grid">
-              ${S().ordered().map((s) => shelfCard(s)).join("")}
+              ${S().ordered().map((s) => shelfCard(s))}
             </div>`}
         </div>`;
     },
@@ -305,16 +305,16 @@
           <div class="shelves-toolbar shelves-toolbar-detail">
             <span class="chip-row shelves-filter-chips" role="group" aria-label="${VS.t("Show")}">
               ${[["all", VS.t("All")], ["left", VS.t("Not yet added")], ["in", VS.t("In your library")]].map(([k, label]) => html`
-                <button class="chip" type="button" data-action="shelf-filter" data-filter="${k}" aria-pressed="${shelfFilter === k}">${label}</button>`).join("")}
+                <button class="chip" type="button" data-action="shelf-filter" data-filter="${k}" aria-pressed="${shelfFilter === k}">${label}</button>`)}
             </span>
             <span class="chip-row shelves-filter-chips" role="group" aria-label="${VS.t("Order")}">
               ${[["shelf", VS.t("Shelf order")], ["az", VS.t("A to Z")]].map(([k, label]) => html`
-                <button class="chip" type="button" data-action="shelf-sort" data-sort="${k}" aria-pressed="${sortMode === k}">${label}</button>`).join("")}
+                <button class="chip" type="button" data-action="shelf-sort" data-sort="${k}" aria-pressed="${sortMode === k}">${label}</button>`)}
             </span>
           </div>
           ${rows.length ? html`
             <div class="shelves-wordlist">
-              ${rows.map((r) => wordCard(r.e, shelf, r.i)).join("")}
+              ${rows.map((r) => wordCard(r.e, shelf, r.i))}
             </div>` : html`
             <div class="empty system-state shelves-empty">
               <h2>${shelfFilter === "in" ? VS.t("None of this shelf is in your library yet") : VS.t("Nothing left to add")}</h2>

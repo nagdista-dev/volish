@@ -590,7 +590,9 @@ def check_shelves(errors: list[str]) -> None:
     if not node or not path.exists():
         return
     script = (
-        "const window={};" + path.read_text(encoding="utf-8") + r"""
+        # require() by path, never inline the file: the catalogue grows
+        # shelf by shelf and an inlined -e script would outgrow argv.
+        "const window={};require(" + json.dumps(str(path)) + ");" + r"""
 ;const S=window.VS_SHELVES, levels=['A1','A2','B1','B2','C1','C2'], kinds=['level','exam','collection'], bad=[], seenId={};
 if(!Array.isArray(S)){bad.push('VS_SHELVES is not an array');}
 (S||[]).forEach((shelf,si)=>{

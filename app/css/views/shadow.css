@@ -7,7 +7,7 @@
 .shadow-page { min-width: 0; }
 /* .btn's display beats the UA [hidden] rule, so the transcript's
    fold-away buttons (Follow, extenders) need their own. */
-.shadow-page [hidden] { display: none !important; }
+.shadow-page [hidden] { display: none; }
 
 .shadow-status {
   margin: 0 0 var(--s-3);

@@ -70,42 +70,60 @@ def load_reading(args):
     return args.title, args.level, body
 
 
-def build_text_layer(body, font, max_w):
-    """Render the passage once onto a tall transparent layer; return
+def build_text_layer(body, font, max_w, title=""):
+    """Render the passage once onto a tall transparent layer, opening with
+    the big centred story title; return
     (layer, line_tops, line_token_counts, line_widths, space_w, lh, asc)."""
     lh = int(font.size * 1.52)
     gap = 44
     asc, desc = font.getmetrics()
     scratch = ImageDraw.Draw(Image.new("RGB", (1, 1)))
-    lines = []  # (text or None for paragraph gap)
+    entries = []  # (kind, text) — kind: title | body | gap | titlegap
+    if title:
+        tf = mv.F("fraunces", 76)
+        for line in mv.wrap(scratch, title, tf, max_w):
+            entries.append(("title", line))
+        entries.append(("titlegap", None))
     for para in body.strip().split("\n\n"):
         para = " ".join(para.split())
         if not para:
             continue
         for line in mv.wrap(scratch, para, font, max_w):
-            lines.append(line)
-        lines.append(None)
-    if lines and lines[-1] is None:
-        lines.pop()
+            entries.append(("body", line))
+        entries.append(("gap", None))
+    if entries and entries[-1][0] == "gap":
+        entries.pop()
+    tf_big = mv.F("fraunces", 76)
+    lh_t = int(76 * 1.15)
     pad_top, pad_bottom = 30, 400
-    height = pad_top + pad_bottom + sum(gap if t is None else lh for t in lines)
+
+    def _h(kind):
+        return lh_t if kind == "title" else 96 if kind == "titlegap" else gap if kind == "gap" else lh
+
+    height = pad_top + pad_bottom + sum(_h(k) for k, _ in entries)
     layer = Image.new("RGBA", (max_w, height), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     line_tops, tok_counts, line_widths = [], [], []
     space_w = d.textlength(" ", font=font)
     y = pad_top
-    for text in lines:
+    for kind, text in entries:
         line_tops.append(y)
-        if text is None:
+        if kind == "title":
+            tw = d.textlength(text, font=tf_big)
+            tok_counts.append(0)
+            line_widths.append(tw)
+            d.text(((max_w - tw) / 2, y), text, font=tf_big, fill=INK + (255,))
+            y += lh_t
+        elif kind in ("gap", "titlegap"):
             tok_counts.append(0)
             line_widths.append(0)
-            y += gap
-            continue
-        toks = text.split(" ")
-        line_widths.append(d.textlength(text, font=font))
-        tok_counts.append(len(toks))
-        d.text((0, y), text, font=font, fill=INK + (255,))
-        y += lh
+            y += _h(kind)
+        else:
+            toks = text.split(" ")
+            line_widths.append(d.textlength(text, font=font))
+            tok_counts.append(len(toks))
+            d.text((0, y), text, font=font, fill=INK + (255,))
+            y += lh
     return layer, line_tops, tok_counts, line_widths, space_w, lh, asc
 
 
@@ -113,9 +131,10 @@ def build_text_layer(body, font, max_w):
 
 
 def make_vocal_percussion(duration, out_wav):
-    """Generate a human-beatbox rhythm track (mouth percussion only: kick /
-    snare / hats synthesized from pitch-swept sines and filtered noise —
-    no instruments, no melody/music) at 96 BPM with light humanization."""
+    """Generate a calm human-beatbox rhythm track (mouth percussion only:
+    soft kick / brush ticks synthesized from pitch-swept sines and filtered
+    noise — no instruments, no melody/music) at 76 BPM with light
+    humanization, kept quiet so it supports reading instead of competing."""
     import wave as _wave
     import numpy as np
 
@@ -123,7 +142,7 @@ def make_vocal_percussion(duration, out_wav):
     rng = np.random.default_rng(20261222)
     n = int(duration * sr)
     mix = np.zeros(n, dtype=np.float64)
-    step = 60.0 / 96 / 4.0  # 16th note at 96 BPM
+    step = 60.0 / 76 / 4.0  # 16th note at 76 BPM (calm reading tempo)
 
     def add(sig, at):
         s = int(at * sr)
@@ -162,15 +181,17 @@ def make_vocal_percussion(duration, out_wav):
                            0.09 if open_ else 0.018, hp=True)
 
     def pattern(bar):
+        # Sparse and soft: brushed ticks carry the pulse, kicks stay low.
         ev = []
-        kicks = [0, 7, 8] if bar % 2 == 0 else [0, 6, 8, 11]
+        kicks = [0, 8] if bar % 2 == 0 else [0, 7, 10]
         for s in kicks:
-            ev.append((s, "k", 0.95 if s == 0 else 0.8))
+            ev.append((s, "k", 0.55 if s == 0 else 0.42))
         for s in (4, 12):
-            ev.append((s, "s", 0.9))
+            ev.append((s, "s", 0.30))
         for s in range(16):
-            ev.append((s, "h", 0.5 if s % 4 == 0 else 0.32 if s % 2 == 0 else 0.2))
-        ev.append((14, "o", 0.35))
+            ev.append((s, "h", 0.22 if s % 4 == 0 else 0.13 if s % 2 == 0 else 0.08))
+        if bar % 2 == 1:
+            ev.append((14, "o", 0.12))
         return ev
 
     total_steps = int(duration / step) + 1
@@ -190,9 +211,9 @@ def make_vocal_percussion(duration, out_wav):
             else:
                 add(hat(v), at)
 
-    mix = np.tanh(mix * 1.4)
+    mix = np.tanh(mix * 1.2)
     peak = np.max(np.abs(mix)) or 1.0
-    mix *= 0.75 / peak
+    mix *= 0.5 / peak
     fin = min(int(0.6 * sr), n)
     fout = min(int(0.9 * sr), n)
     mix[:fin] *= np.linspace(0, 1, fin)
@@ -244,7 +265,7 @@ def main():
     CW = W - 2 * M
     VX, VW = M, CW
     font = mv.F("atkinson", 62)
-    layer, line_tops, tok_counts, line_widths, space_w, lh, asc = build_text_layer(body, font, VW)
+    layer, line_tops, tok_counts, line_widths, space_w, lh, asc = build_text_layer(body, font, VW, title)
     text_h = layer.height
     # cumulative token index at each line start
     line_tok_start = []
@@ -325,7 +346,7 @@ def main():
         # generated rhythm loop under the silent reading, gently normalized.
         make_vocal_percussion(read_dur, stem.with_suffix(".wav"))
         stats = mv.measure_loudness(stem.with_suffix(".wav"))
-        gain = (min(-19.0 - stats["input_i"], -1.5 - stats["input_tp"])
+        gain = (min(-23.5 - stats["input_i"], -1.5 - stats["input_tp"])
                 if stats["input_i"] > -60 else 0.0)
         if gain > 0.1:
             boosted = work / "reading.boost.wav"
@@ -337,18 +358,14 @@ def main():
     # the padded audio is built right after it.)
 
     # --- scroll tracking (same velocity-capped tracker as word videos) ---
-    # Phase 1: constant-velocity rise from OFF_MIN until the last line rests
-    # at the anchor zone. Phase 2: keep rising at the SAME velocity until
-    # the viewport is blank paper — so the marker always finishes the last
-    # lines while they're still on screen (never scrolled away unmarked).
+    # One constant-velocity rise from OFF_MIN (first line at the bottom edge)
+    # to off_end (blank paper) across the whole scroll duration, then a hold.
     off_end = max(float(OFF_MIN), float(text_h - 120))
-    anchor_local = int(VH * 0.38)
-    _last_li = max((i for i, c in enumerate(tok_counts) if c > 0), default=0)
-    anchor_end = min(max(line_tops[_last_li] - anchor_local, OFF_MIN), off_end) \
-        if line_tops else float(OFF_MIN)
-    v1 = max((anchor_end - OFF_MIN) / max(speech_dur, 0.1), 60.0)
-    ext = min(max((off_end - anchor_end) / v1, 0.8), 6.0)
-    total = round(0.35 + speech_dur + ext + 0.9, 3)  # head + reading + exit scroll + blank hold
+    # One constant-velocity rise for the whole piece (reading + 2.5s exit),
+    # then a 2s blank-paper hold before the fade closes.
+    ext = 2.5
+    v1 = (off_end - OFF_MIN) / max(speech_dur + ext, 0.1)
+    total = round(0.35 + speech_dur + ext + 2.0, 3)  # head + reading + exit scroll + 2s blank hold
     padded = work / "reading.audio.wav"
     mv.run(["ffmpeg", "-y", "-i", str(stem.with_suffix(".wav")),
             "-af", f"adelay=350,apad=whole_dur={total}",
@@ -379,49 +396,8 @@ def main():
         _fd.line([(0, _fy), (VW, _fy)], fill=int(255 * _fy / 70))
         _fd.line([(0, VH - 1 - _fy), (VW, VH - 1 - _fy)], fill=int(255 * _fy / 70))
 
-    def sweep_band(frame, x, y, w, h, seed, progress):
-        """One hand-drawn marker stroke along a line, revealed up to
-        `progress` — the same tapered multiply stroke as the hero word,
-        cropped to the band's box. Drawn over the text (multiply keeps
-        black ink black), so it reads as a marker moving with the voice."""
-        if progress <= 0 or w <= 0:
-            return
-        r = random.Random(seed)
-        rx0, ry0 = max(0, int(x) - 24), max(0, int(y) - 24)
-        rx1, ry1 = min(W, int(x + w) + 24), min(H, int(y + h) + 24)
-        mw, mh = rx1 - rx0, ry1 - ry0
-        mask = Image.new("L", (mw, mh), 0)
-        ld = ImageDraw.Draw(mask)
-        slope = -w * 0.0262
-        for (dx, dy, ln, scl, alpha) in ((0, -2.2, 0.95, 0.52, 0.16),
-                                         (0, 0, 1.0, 1.0, 0.82)):
-            x0 = x + dx + (r.random() - 0.5) * 1.2
-            span = w * ln
-            mid_y = y + h * 0.5 + dy
-            cap = h * 0.10 * scl
-            n = 36
-            top, bot = [], []
-            phase = r.random() * math.tau
-            for i in range(n + 1):
-                t = i / n
-                xx = x0 + span * t
-                fall = t / 0.14 if t < 0.14 else ((1 - t) / 0.10 if t > 0.9 else 1.0)
-                ease = fall * fall * (3 - 2 * fall)
-                press = 0.93 + 0.07 * math.sin(t * math.tau * 2 + phase)
-                half = h * 0.5 * scl * (0.6 + 0.4 * ease) * press
-                mid = mid_y + slope * (t - 0.5) + (r.random() - 0.5) * 0.6
-                top.append((xx + cap - rx0, mid - half + (r.random() - 0.5) * 1.15 - ry0))
-                bot.append((xx - cap - rx0, mid + half + (r.random() - 0.5) * 1.15 - ry0))
-            ld.polygon(top + bot[::-1], fill=int(255 * alpha))
-        if progress < 1.0:
-            sweep = Image.new("L", (mw, mh), 0)
-            ImageDraw.Draw(sweep).rectangle(
-                [0, 0, int(x + w * progress) - rx0, mh], fill=255)
-            sweep = sweep.filter(ImageFilter.GaussianBlur(8))
-            mask = ImageChops.darker(mask, sweep)
-        region = frame.crop((rx0, ry0, rx1, ry1))
-        multiplied = ImageChops.multiply(region, Image.new("RGB", (mw, mh), MARKC))
-        frame.paste(Image.composite(multiplied, region, mask), (rx0, ry0))
+    # (No marker in reading videos — removed by founder ruling: the scroll
+    # and the beatbox carry it; text stays plain ink throughout.)
 
     seg = stem.with_suffix(".mp4")
     cmd = ["ffmpeg", "-y", "-f", "image2pipe", "-vcodec", "png",
@@ -429,7 +405,7 @@ def main():
            "-i", str(padded),
            "-filter_complex",
            f"[0:v]scale={W}:{H},fps={FPS},"
-           f"fade=t=in:st=0:d=0.25,fade=t=out:st={max(total - 0.3, 0):.3f}:d=0.3,format=yuv420p[v]",
+           f"fade=t=in:st=0:d=0.25,fade=t=out:st={max(total - 0.45, 0):.3f}:d=0.45,format=yuv420p[v]",
            "-map", "[v]", "-map", "1:a", "-t", str(total),
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-r", str(FPS),
            "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-movflags", "+faststart",
@@ -458,14 +434,10 @@ def main():
                 step = max(-tok_vmax * dt, min(tok_vmax * dt, (target - state["tp"]) / 0.16 * dt))
                 state["tp"] = min(max(state["tp"] + step, 0.0), float(total_tokens))
             li, cur_x = token_at(state["tp"])
-            # Constant-rhythm credits scroll in two phases at the SAME
-            # velocity: rise while reading, keep rising after the reading
-            # ends until the viewport is blank paper.
-            if t <= 0.35 + speech_dur:
-                _prog = min(max((t - 0.35) / max(speech_dur, 0.1), 0.0), 1.0)
-                target_off = OFF_MIN + (anchor_end - OFF_MIN) * _prog
-            else:
-                target_off = min(anchor_end + v1 * (t - 0.35 - speech_dur), off_end)
+            # Constant-rhythm credits scroll: one linear rise over the whole
+            # scroll duration (reading + exit), then a blank-paper hold.
+            _prog = min(max((t - 0.35) / max(speech_dur + ext, 0.1), 0.0), 1.0)
+            target_off = OFF_MIN + (off_end - OFF_MIN) * _prog
             if dt > 0:
                 step = max(-scroll_vmax * dt,
                            min(scroll_vmax * dt, (target_off - state["off"]) / 0.16 * dt))
@@ -475,20 +447,7 @@ def main():
             window = layer.crop((0, offset, VW, offset + VH))
             window.putalpha(ImageChops.darker(window.getchannel("A"), fade_mask))
             frame.paste(window, (VX, VY), window)
-            # Marker strokes drawing along each visible line as it's read.
-            if state["tp"] > 0:
-                for li2 in range(len(line_tops)):
-                    if tok_counts[li2] == 0:
-                        continue
-                    top_v = line_tops[li2] - offset
-                    if top_v > VH or top_v + lh < 0:
-                        continue
-                    lp2 = min(max((state["tp"] - line_tok_start[li2]) / tok_counts[li2], 0.0), 1.0)
-                    if lp2 <= 0:
-                        continue
-                    by = VY + top_v + asc - font.size * 0.40
-                    sweep_band(frame, VX - 4, by, line_widths[li2] + 8,
-                               font.size * 0.62, 101 + li2 * 13, lp2)
+            # (No marker strokes in reading videos — plain ink, scroll only.)
             buf = io.BytesIO()
             frame.save(buf, format="PNG")
             proc.stdin.write(buf.getvalue())

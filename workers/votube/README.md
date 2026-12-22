@@ -89,6 +89,7 @@ https://volish-votube.<your-subdomain>.workers.dev/health
 | `GET /channel?id=<UC…>` | JSON فيه `{id, avatar}` مستخرج من صفحة القناة |
 | `GET /channel?handle=<@x>` | نفس JSON بالهاندل |
 | `GET /resolve?handle=<@x>` أو `?id=<UC…>` | حلّ الهاندل عبر مسترِسل يوتيوب العام (بدون مفتاح) — يرجع `{id, title, handle, avatar}`. الـ id الصحيح يُعاد كما هو بلا اتصال |
+| `GET /captions?video=<id>` | ترجمة الفيديو الإنجليزية لغرفة الشادوينج: مقاطع `{start, dur, text, words:[{w,t}]}` بالثواني — يرجع `{videoId, title, durationSec, track:{lang,kind}, segments}`. بلا تراك: `404 {error:"no-captions"}`؛ فيديو أطول من 4 ساعات: `400 too-long`؛ الكاش أسبوع |
 
 ملاحظة: مسار الاسم القديم (`?user=`) لم يعد يستخدمه التطبيق
 (الهاندل أو الـ UC id فقط، والصفحة نفسها مصدر الحقيقة)، لكنه
@@ -101,7 +102,7 @@ https://volish-votube.<your-subdomain>.workers.dev/health
 
 ## الأمان وإساءة الاستخدام (Security & abuse)
 
-- **بوابة الـ Origin**: مسارات `/feed` و`/feeds` و`/channel` و`/resolve`
+- **بوابة الـ Origin**: مسارات `/feed` و`/feeds` و`/channel` و`/resolve` و`/captions`
   تقبل فقط طلبات بأصل التطبيق (`https://volish.nagdista.com`
   بالضبط، أو `localhost`/`127.0.0.1` بأي منفذ للتطوير المحلي،
   أو `null` لنسخة `file://`، أو بلا Origin مثل `curl`). أي أصل

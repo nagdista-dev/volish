@@ -12,6 +12,7 @@
    Deploy: see workers/votube/README.md (free plan, no bindings). */
 
 const UC_RE = /^UC[0-9A-Za-z_-]{22}$/;
+const VIDEO_RE = /^[0-9A-Za-z_-]{11}$/;
 const MAX_UPSTREAM_CHARS = 3 * 1024 * 1024;
 /* Feed cache policy, one home. A cached copy stays fresh for 15
    minutes (the app itself does not re-check a channel for an hour);
@@ -462,12 +463,135 @@ async function resolveHandle(handle) {
   return { id };
 }
 
+/* ── Captions for the Shadowing room (/captions) ─────────────────
+   The app needs a video's English subtitle timings (tap-a-word
+   restart, chunk loops), which the web player's own tracks no
+   longer give away: their timedtext URLs carry exp=xpe and answer
+   an empty 200 to any request without a browser-minted PoToken.
+   The mobile InnerTube clients still hand out plain signed track
+   URLs (live-verified 2026-12-22 from a residential egress and
+   from this worker's own deploy). So: POST youtubei/v1/player as
+   ANDROID (IOS on failure), pick a track, fetch its timedtext as
+   json3 through the same redirect-locked fetcher, and answer with
+   normalised segments only — the HTML and the signed URL never
+   leave the worker. The upstream URL is built here from the
+   validated video id; the returned baseUrl is re-validated
+   (youtube.com /api/timedtext only) before it is ever fetched,
+   exactly like every other upstream this worker touches. */
+const CAPTION_MAX_SECONDS = 4 * 60 * 60;
+const CAPTION_MAX_SEGMENTS = 4000;
+const CAPTION_CACHE_SECONDS = 7 * 24 * 60 * 60;
+const INNERTUBE_CLIENTS = [
+  {
+    clientName: "ANDROID", clientVersion: "20.10.38", ytName: "3",
+    ua: "com.google.android.youtube/20.10.38 (Linux; U; Android 14) gzip",
+    extra: { androidSdkVersion: 30 },
+  },
+  {
+    clientName: "IOS", clientVersion: "20.10.38", ytName: "5",
+    ua: "com.google.ios.youtube/20.10.38 (iPhone17,2; U; CPU iOS 18_5 like Mac OS X;)",
+    extra: { deviceMake: "Apple", deviceModel: "iPhone17,2", osVersion: "18.5.0", platform: "MOBILE" },
+  },
+];
+
+async function fetchPlayerResponse(videoId, cfg) {
+  let resp;
+  try {
+    resp = await fetch("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "user-agent": cfg.ua,
+        "origin": "https://www.youtube.com",
+        "x-youtube-client-name": cfg.ytName,
+        "x-youtube-client-version": cfg.clientVersion,
+      },
+      body: JSON.stringify({
+        context: {
+          client: {
+            clientName: cfg.clientName, clientVersion: cfg.clientVersion,
+            hl: "en", gl: "US", userAgent: cfg.ua, ...cfg.extra,
+          },
+        },
+        videoId,
+      }),
+      redirect: "manual",
+    });
+  } catch (e) { return null; }
+  if (!resp || resp.status !== 200) return null;
+  try { return await resp.json(); } catch (e) { return null; }
+}
+
+/* Track choice, best first: an English original (manual, then
+   auto-generated), then any English track (a translated English
+   track still times to the speech and teaches English), then the
+   first manual track (the audio's own language — the app says so
+   in the room instead of pretending it is English). */
+function pickCaptionTrack(renderer) {
+  const tracks = (renderer && Array.isArray(renderer.captionTracks) ? renderer.captionTracks : [])
+    .filter((t) => t && typeof t.baseUrl === "string" && t.baseUrl);
+  if (!tracks.length) return null;
+  const isEn = (t) => String(t.languageCode || "").toLowerCase().startsWith("en");
+  const isManual = (t) => t.kind !== "asr";
+  const original = (t) => !t.isTranslatable;
+  return tracks.find((t) => isEn(t) && isManual(t) && original(t)) ||
+    tracks.find((t) => isEn(t) && !isManual(t) && original(t)) ||
+    tracks.find((t) => isEn(t) && isManual(t)) ||
+    tracks.find(isEn) ||
+    tracks.find(isManual) ||
+    tracks[0];
+}
+
+const round2 = (n) => Math.round(n * 100) / 100;
+
+/* json3 events → [{start, dur, text, words:[{w,t}]}] in seconds.
+   Word times: a seg's tOffsetMs when the track carries one (auto
+   captions time most words individually); a multi-word seg spreads
+   its words by character length across its own span. Empty events
+   (the ASR window clears between phrases) drop out. Pure shape
+   work — the app re-validates everything it receives. */
+function parseTimedtextJson3(text) {
+  let data;
+  try { data = JSON.parse(text); } catch (e) { return []; }
+  const events = data && Array.isArray(data.events) ? data.events : [];
+  const segments = [];
+  for (const ev of events) {
+    if (!ev || !Array.isArray(ev.segs) || !ev.segs.length) continue;
+    const evStart = (Number(ev.tStartMs) || 0) / 1000;
+    const evDur = (Number(ev.dDurationMs) || 0) / 1000;
+    const text = ev.segs.map((s) => String((s && s.utf8) || "")).join("").replace(/\s+/g, " ").trim();
+    if (!text) continue;
+    const words = [];
+    ev.segs.forEach((seg, i) => {
+      const raw = String((seg && seg.utf8) || "").replace(/\s+/g, " ").trim();
+      if (!raw) return;
+      const segStart = evStart + (Number(seg && seg.tOffsetMs) || 0) / 1000;
+      const next = ev.segs[i + 1];
+      const segEnd = next && Number(next.tOffsetMs) > 0
+        ? evStart + Number(next.tOffsetMs) / 1000
+        : evStart + evDur;
+      const parts = raw.split(" ").filter(Boolean);
+      if (parts.length === 1) { words.push({ w: parts[0], t: round2(segStart) }); return; }
+      const total = raw.length;
+      let seen = 0;
+      for (const part of parts) {
+        words.push({ w: part, t: round2(segStart + (segEnd - segStart) * (seen / total)) });
+        seen += part.length + 1;
+      }
+    });
+    segments.push({ start: round2(evStart), dur: round2(evDur), text, words });
+    if (segments.length >= CAPTION_MAX_SEGMENTS) break;
+  }
+  return segments;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const params = url.searchParams;
     const gated = url.pathname === "/feed" || url.pathname === "/feeds" ||
-      url.pathname === "/channel" || url.pathname === "/resolve";
+      url.pathname === "/channel" || url.pathname === "/resolve" ||
+      url.pathname === "/captions";
     if (request.method === "OPTIONS") {
       if (gated && !originAllowed(request.headers.get("origin"))) {
         return jsonResponse(403, { error: "origin not allowed" });
@@ -636,6 +760,56 @@ export default {
       }
       const response = jsonResponse(200, { id: extracted.id, avatar: extracted.avatar });
       await storeInCache(cacheKey, response, ctx, 3600);
+      return response;
+    }
+
+    if (url.pathname === "/captions") {
+      /* ?video=<id> only. Captions for a public video do not change,
+         so the normalised answer caches for a week; the signed
+         timedtext URL inside it expires long before that, which is
+         why the fetch happens here and only segments go out. */
+      const id = params.get("video") || "";
+      if (!VIDEO_RE.test(id)) return jsonResponse(400, { error: "bad video id" });
+      const cacheKey = new Request(new URL("/captions?video=" + encodeURIComponent(id), request.url).href, { method: "GET" });
+      const hit = await cacheMatch(cacheKey);
+      if (hit) return hit;
+      let chosen = null;
+      let meta = null;
+      let anyResponse = false;
+      for (const cfg of INNERTUBE_CLIENTS) {
+        const data = await fetchPlayerResponse(id, cfg);
+        if (!data) continue;
+        anyResponse = true;
+        const track = pickCaptionTrack(data.captions && data.captions.playerCaptionsTracklistRenderer);
+        if (track) { chosen = track; meta = data; break; }
+      }
+      if (!chosen) {
+        return anyResponse
+          ? jsonResponse(404, { error: "no-captions" })
+          : jsonResponse(502, { error: "upstream fetch failed" });
+      }
+      let timedUrl;
+      try { timedUrl = new URL(chosen.baseUrl); } catch (e) { return jsonResponse(502, { error: "bad caption track" }); }
+      if (timedUrl.protocol !== "https:" || timedUrl.hostname !== "www.youtube.com" ||
+          timedUrl.pathname !== "/api/timedtext") {
+        return jsonResponse(502, { error: "bad caption track" });
+      }
+      timedUrl.searchParams.set("fmt", "json3");
+      const result = await fetchUpstreamText(timedUrl.href);
+      if (result.error) return result.error;
+      if (result.status !== 200) return jsonResponse(502, { error: "upstream fetch failed" });
+      const durationSec = Number(meta.videoDetails && meta.videoDetails.lengthSeconds) || 0;
+      if (durationSec > CAPTION_MAX_SECONDS) return jsonResponse(400, { error: "too-long" });
+      const segments = parseTimedtextJson3(result.text);
+      if (!segments.length) return jsonResponse(404, { error: "no-captions" });
+      const response = jsonResponse(200, {
+        videoId: id,
+        title: String(meta.videoDetails && meta.videoDetails.title || ""),
+        durationSec,
+        track: { lang: String(chosen.languageCode || ""), kind: chosen.kind === "asr" ? "asr" : "manual" },
+        segments,
+      });
+      await storeInCache(cacheKey, response, ctx, CAPTION_CACHE_SECONDS);
       return response;
     }
 

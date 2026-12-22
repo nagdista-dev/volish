@@ -11,6 +11,28 @@
 
 .shelves-toolbar { margin-top: var(--s-4); }
 .shelves-search { display: block; }
+.shelves-kindrow { margin-top: var(--s-3); }
+
+/* The continue stage (the Courses featured pattern): the one pinned
+   hero panel, logo blue --hero-*, never tinted. */
+.shelves-continue {
+  margin-top: var(--s-4); padding: var(--s-5);
+  border-radius: var(--r-lg); background: var(--hero-bg); color: var(--hero-ink);
+  box-shadow: var(--shadow-1);
+}
+.shelves-continue-kicker { color: var(--hero-ink-2); font-size: var(--text-xs); font-weight: 700; }
+.shelves-continue-title {
+  margin-top: var(--s-2); font-size: var(--text-xl); font-weight: 600;
+  line-height: var(--lh-tight); overflow-wrap: anywhere; text-wrap: balance;
+}
+.shelves-continue-line { margin-top: var(--s-2); color: var(--hero-ink-2); font-size: var(--text-sm); line-height: var(--lh-145); }
+.shelves-continue .shelves-progress { margin-top: var(--s-3); max-width: 420px; background: var(--hero-track); }
+.shelves-continue .shelves-progress > i { background: var(--hero-ink); }
+.shelves-continue-actions { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin-top: var(--s-4); }
+.shelves-continue-btn { background: var(--hero-btn-bg); border-color: transparent; color: var(--hero-btn-ink); }
+@media (hover: hover) {
+  .shelves-continue-btn:hover { background: var(--hero-btn-bg); border-color: transparent; }
+}
 .shelves-toolbar-detail {
   display: flex; flex-wrap: wrap; align-items: center;
   gap: var(--s-3) var(--s-4);

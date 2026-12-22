@@ -31,6 +31,7 @@
 
   const S = () => VS.shelves;
   let query = "";
+  let kindFilter = "all";        // all | level | exam | collection (browse only)
   let shelfFilter = "all";       // all | left | in
   let sortMode = "shelf";        // shelf | az
 
@@ -147,6 +148,7 @@
 
     start() {
       query = "";
+      kindFilter = "all";
     },
 
     render() {
@@ -159,6 +161,24 @@
       const searching = !!query.trim();
       const groups = searching ? S().search(query) : [];
       const anyHit = groups.some((g) => g.entries.length);
+      /* Browse state (ignored while searching, like the Courses
+         stage ignores its filters): the kind chips appear only when
+         the catalogue spans kinds, and the continue stage is the
+         first shelf the learner has partly kept — their own place
+         in the catalogue, shown even when a kind filter hides its
+         card, and left out of the grid so it never appears twice. */
+      const allShelves = S().ordered();
+      const kinds = [...new Set(allShelves.map((s) => s.kind))];
+      const stage = searching ? null : (allShelves.find((s) => {
+        const c = S().counts(s);
+        return c.added > 0 && c.left.length > 0;
+      }) || null);
+      const shown = allShelves.filter((s) => kindFilter === "all" || s.kind === kindFilter);
+      const rest = stage ? shown.filter((s) => s.id !== stage.id) : shown;
+      const stageCounts = stage ? S().counts(stage) : null;
+      const kindChips = [["all", VS.t("All shelves")],
+        ["level", VS.t("Levels")], ["exam", VS.t("Exams")], ["collection", VS.t("Collections")]]
+        .filter(([k]) => k === "all" || kinds.includes(k));
       return html`
         <div class="page view-enter">
           <header class="page-head">
@@ -175,6 +195,21 @@
                   autocomplete="off" spellcheck="false" enterkeyhint="search">
               </label>
             </div>` : ""}
+          ${totals.words && kinds.length > 1 && !searching ? html`
+            <div class="shelves-kindrow">
+              <span class="chip-row shelves-filter-chips" role="group" aria-label="${VS.t("Show")}">
+                ${kindChips.map(([k, label]) => html`
+                  <button class="chip" type="button" data-action="shelves-kind" data-kind="${k}" aria-pressed="${kindFilter === k}">${label}</button>`)}
+              </span>
+            </div>` : ""}
+          ${stage ? html`
+            <section class="shelves-continue" aria-labelledby="shelvesContinueTitle">
+              <p class="shelves-continue-kicker">${VS.t("Continue")}</p>
+              <h2 class="shelves-continue-title" id="shelvesContinueTitle">${stage.title}</h2>
+              <p class="shelves-continue-line">${countLine(stageCounts.added, stageCounts.total)}</p>
+              ${progressBar(stageCounts.added, stageCounts.total, stage.title)}
+              <p class="shelves-continue-actions"><a class="btn shelves-continue-btn" href="${shelfHref(stage)}">${icon("play", "icon-sm")}<span>${VS.t("Continue shelf")}</span></a></p>
+            </section>` : ""}
           ${!totals.words ? html`
             <div class="empty system-state shelves-empty">
               <h2>${VS.t("The shelves are empty for now")}</h2>
@@ -203,7 +238,7 @@
               </div>
             </div>`) : html`
             <div class="shelves-grid">
-              ${S().ordered().map((s) => shelfCard(s))}
+              ${rest.map((s) => shelfCard(s))}
             </div>`}
         </div>`;
     },
@@ -229,6 +264,10 @@
     },
 
     actions: {
+      "shelves-kind"(el) {
+        kindFilter = el.dataset.kind || "all";
+        VS.app.render();
+      },
       "shelves-clear"() {
         query = "";
         VS.app.render();

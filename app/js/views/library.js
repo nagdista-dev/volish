@@ -401,6 +401,7 @@
               <div class="row empty-actions">
                 <a class="btn btn-primary" href="#/add">${icon("plus")} Add a word</a>
                 <button class="btn" type="button" data-action="seed-starters">${icon("sparkles")} ${VS.t("Get 5 starter words")}</button>
+                <a class="btn" href="#/shelves">${icon("shelf")} ${VS.t("Browse ready-made shelves")}</a>
               </div>
               <p class="hint">Starter cards are real words — edit or delete them like any other.</p>
             </section>

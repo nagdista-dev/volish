@@ -23,8 +23,11 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 - **Shelves** (أرفف الكلمات in the Arabic interface): ready-made word
   shelves you browse and add from — one word or a whole shelf — into
   your Library, where each kept card is an ordinary word carrying the
-  shelf's name as a tag. Ships with ten shelves and 303 words: CEFR essentials A1–C2, IELTS
-  Academic core, TOEFL iBT core, Idioms & phrases and Phrasal verbs;
+  shelf's name as a tag. Ships with eighteen shelves and 536 words: CEFR essentials A1–C2, IELTS
+  Academic core, TOEFL iBT core, Idioms & phrases, Phrasal verbs,
+  False friends, Pairs Arabs mix up, Bored or boring? (-ed/-ing
+  adjectives), Food & kitchen, Technology & phones, Health & body,
+  Shopping & services and Out and about;
   every card is complete
   like a Library card (definition, example, pronunciation, a clear
   Arabic gloss, a memory hook and a common Arab-learner mistake where

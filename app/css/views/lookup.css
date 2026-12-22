@@ -172,23 +172,16 @@
 .word-pop-examples { margin-top: var(--s-3); }
 .word-pop-ex-list { margin-top: var(--s-2); }
 .word-pop-open-known { min-height: 0; padding: 0; }
-/* ── The meaning zone, full page ─────────────────────────────────
-   The Translation band spans the measure at every width (the Arabic
-   gloss is the primary line; a 240px side column left dead space under
-   every short gloss and sent the eye zigzagging right-then-left into
-   Meaning). From 1200px the Meaning section splits instead: the main
-   sense reads in its own measure, and the other meanings, synonyms and
-   lazy examples sit in a ruled margin rail beside it — one reading
-   column, then the margin, no widened line measure. Below 1200px the
-   grid is one column in reading order. The hairline between the two
-   sections above (sec + sec) holds at every width. */
-.word-pop-meaning-grid { display: grid; gap: var(--s-4); min-width: 0; }
-.word-pop-main-sense { display: grid; gap: var(--s-2); align-content: start; min-width: 0; }
-.word-pop-senses-rail { display: grid; gap: var(--s-3); align-content: start; min-width: 0; }
-@media (min-width: 1200px) {
-  .word-pop-meaning-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--s-5); }
-  .word-pop-senses-rail { border-inline-start: 1px solid var(--line); padding-inline-start: var(--s-3); }
-}
+/* ── One reading column at every width ───────────────────────────
+   The page stacks in reading order — Translation band (the Arabic gloss,
+   the primary line), then Meaning (definition, example, other meanings,
+   synonyms, more examples) — divided by the sec + sec hairline above.
+   Side-by-side language columns and a meaning/rail split were both
+   tried and rejected: a 240px gloss column left dead space under short
+   glosses, and any split broke the start-edge alignment into three
+   competing columns. One column keeps every section on the same edges;
+   the width is spent on full-measure ruled rows, not longer lines of
+   running text than the sense itself needs. */
 .word-pop-arabic {
   margin: 0; color: var(--ink); text-align: start; overflow-wrap: anywhere;
   font-family: var(--font-arabic); font-size: calc(var(--text-md) * var(--arabic-scale, 1.12));
@@ -200,7 +193,9 @@
 .word-pop-skel i + i { width: 72%; height: 10px; opacity: .45; }
 
 .word-pop-foot { display: grid; border-top: 1px solid var(--line); padding-top: var(--s-3); }
-.word-pop-keep { width: 100%; min-height: var(--tap); justify-content: center; }
+/* No width here: the doors row sizes every button (the old single-door
+   full-width keep would take a whole flex line to itself). */
+.word-pop-keep { min-height: var(--tap); }
 /* The footer doors (Add to words · Make with AI · Keep): the Pocket slip's
    pair side by side, Keep quiet beside them. */
 .word-pop-doors { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }

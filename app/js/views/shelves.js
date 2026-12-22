@@ -88,29 +88,52 @@
     return res;
   }
 
+  /* Remove a kept word again (the word page's delete pattern: confirm,
+     snapshot for Undo, then deleteUserWords). The card turns back
+     into an Add card — keeping it again is one tap. */
+  async function removeEntry(entry) {
+    const found = VS.findSameWord ? VS.findSameWord(entry.word, entry.sense, entry.arabic) : null;
+    if (!found || !VS.store.deleteUserWords) return;
+    const yes = await VS.confirm({
+      title: VS.msg("Remove “{word}” from your library?", { word: entry.word }),
+      body: VS.t("Its progress and notes are deleted too. You can undo right after, or add it again from this shelf."),
+      confirmLabel: VS.t("Remove"),
+      tone: "remove",
+    });
+    if (!yes) return;
+    const snap = VS.store.snapshot ? VS.store.snapshot([found.id]) : null;
+    VS.store.deleteUserWords([found.id]);
+    VS.toast(VS.msg("“{word}” removed from your library.", { word: entry.word }), snap ? {
+      label: VS.t("Undo"),
+      run: () => { VS.store.restore(snap); VS.app.render(); },
+    } : undefined);
+    VS.app.render();
+  }
+
   /* ── Word card (browse search results and the shelf itself) ─────── */
 
   function wordCard(entry, shelf, index) {
     const found = VS.findSameWord ? VS.findSameWord(entry.word, entry.sense, entry.arabic) : null;
+    const gloss = shelfText.shelfArabicLine(entry);
     const lvl = lvlClass(entry.level);
     const footer = found
-      ? html`<a class="btn" href="#/word?id=${encodeURIComponent(found.id)}">${icon("check", "icon-sm")}<span>${VS.t("In your library")}</span></a>`
+      ? html`<a class="btn" href="#/word?id=${encodeURIComponent(found.id)}">${icon("check", "icon-sm")}<span>${VS.t("In your library")}</span></a>
+        <button class="btn btn-quiet" type="button" data-action="shelf-remove" data-shelf="${shelf.id}" data-index="${index}"
+          aria-label="${VS.msg("Remove “{word}” from your library", { word: entry.word })}">${icon("trash", "icon-sm")}<span>${VS.t("Remove")}</span></button>`
       : html`<button class="btn btn-primary" type="button" data-action="shelf-add" data-shelf="${shelf.id}" data-index="${index}">${icon("plus", "icon-sm")}<span>${VS.t("Add to Library")}</span></button>`;
     return html`
       <article class="card shelves-wordcard">
         <div class="shelves-wordcard-head">
           <h3 class="shelves-word">${entry.word}</h3>
-          <button class="speak-btn" type="button" data-action="shelf-hear" data-say="${entry.word}"
-            aria-label="${VS.msg("Hear “{word}”", { word: entry.word })}">${icon("volume", "icon-sm")}</button>
           <span class="shelves-word-badges">
             ${entry.level ? html`<span class="badge ${lvl}">${entry.level}</span>` : ""}
             ${entry.type ? html`<span class="badge">${entry.type}</span>` : ""}
           </span>
         </div>
-        ${entry.ipa ? html`<p class="shelves-ipa">${entry.ipa}</p>` : ""}
+        ${entry.ipa ? html`<p class="shelves-ipa-row"><span class="shelves-ipa">${entry.ipa}</span><button class="speak-btn" type="button" data-action="shelf-hear" data-say="${entry.word}" aria-label="${VS.msg("Hear “{word}”", { word: entry.word })}">${icon("volume", "icon-sm")}</button></p>` : ""}
         ${entry.definition ? html`<p class="shelves-definition">${entry.definition}</p>` : ""}
-        ${shelfText.shelfArabicLine(entry)}
-        ${entry.example ? html`<p class="shelves-example">“${entry.example}”</p>` : ""}
+        ${gloss ? html`<div class="shelves-gloss"><span class="shelves-gloss-label">${VS.t("In Arabic")}</span>${gloss}</div>` : ""}
+        ${entry.example ? html`<div class="shelves-example-row"><p class="shelves-example">“${entry.example}”</p><button class="link-btn shelves-hear-sentence" type="button" data-action="shelf-hear" data-say="${entry.example}" aria-label="${VS.t("Hear the sentence")}">${icon("volume", "icon-sm")}<span>${VS.t("Hear the sentence")}</span></button></div>` : ""}
         ${entry.memory ? html`<p class="shelves-memory"><strong>${VS.t("Remember")}</strong><span> — ${entry.memory}</span></p>` : ""}
         ${entry.mistake && entry.mistake.wrong ? html`
           <p class="shelves-mistake"><strong>${VS.t("Avoid")}:</strong> “${entry.mistake.wrong}”<br>
@@ -127,19 +150,27 @@
     const c = S().counts(shelf);
     const lvl = lvlClass(shelf.level);
     const kind = kindLabel(shelf);
+    const complete = c.total > 0 && c.added === c.total;
     return html`
       <a class="card shelves-card ${lvl ? "shelves-card-" + lvl : ""}" href="${shelfHref(shelf)}">
-        <span class="shelves-card-badges">
-          ${shelf.level ? html`<span class="badge ${lvl}">${VS.msg("Level {level}", { level: shelf.level })}</span>` : ""}
-          ${kind ? html`<span class="badge">${kind}</span>` : ""}
+        <span class="shelves-card-spine" aria-hidden="true"></span>
+        <span class="shelves-card-body">
+          <span class="shelves-card-top">
+            <span class="shelves-card-badges">
+              ${shelf.level ? html`<span class="badge ${lvl}">${VS.msg("Level {level}", { level: shelf.level })}</span>` : ""}
+              ${kind ? html`<span class="badge">${kind}</span>` : ""}
+            </span>
+            <span class="shelves-card-count">${VS.uiCount(c.total, "word")}</span>
+          </span>
+          <span class="shelves-card-title">${shelf.title}</span>
+          <span class="shelves-card-blurb">${shelf.blurb || ""}</span>
+          ${complete
+            ? html`<span class="shelves-card-done">${icon("check", "icon-sm")}<span>${VS.t("All in your library")}</span></span>`
+            : html`<span class="shelves-card-meta">${c.added
+                ? countLine(c.added, c.total)
+                : VS.msg("{words} ready to take", { words: VS.uiCount(c.total, "word") })}</span>`}
+          ${c.added ? progressBar(c.added, c.total, shelf.title) : ""}
         </span>
-        <span class="shelves-card-title">${shelf.title}</span>
-        <span class="shelves-card-blurb">${shelf.blurb || ""}</span>
-        <span class="shelves-card-meta">${c.added
-          ? countLine(c.added, c.total)
-          : VS.msg("{words} ready to take", { words: VS.uiCount(c.total, "word") })}</span>
-        ${c.added ? progressBar(c.added, c.total, shelf.title) : ""}
-        <span class="shelves-card-rule" aria-hidden="true"></span>
       </a>`;
   }
 
@@ -282,6 +313,11 @@
         const entry = shelf ? S().entries(shelf)[Number(el.dataset.index)] : null;
         if (entry && shelf) keepEntries([entry], shelf);
       },
+      "shelf-remove"(el) {
+        const shelf = S().byId(el.dataset.shelf);
+        const entry = shelf ? S().entries(shelf)[Number(el.dataset.index)] : null;
+        if (entry) removeEntry(entry);
+      },
     },
   };
 
@@ -378,6 +414,11 @@
         const shelf = S().byId(el.dataset.shelf);
         const entry = shelf ? S().entries(shelf)[Number(el.dataset.index)] : null;
         if (entry && shelf) keepEntries([entry], shelf);
+      },
+      "shelf-remove"(el) {
+        const shelf = S().byId(el.dataset.shelf);
+        const entry = shelf ? S().entries(shelf)[Number(el.dataset.index)] : null;
+        if (entry) removeEntry(entry);
       },
       "shelf-filter"(el) {
         shelfFilter = el.dataset.filter || "all";

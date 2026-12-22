@@ -2921,5 +2921,10 @@
   "Levels": "المستويات",
   "Collections": "المجموعات",
   "Continue shelf": "أكمل الرفّ",
-  "Browse ready-made shelves": "تصفّح الأرفف الجاهزة"
+  "Browse ready-made shelves": "تصفّح الأرفف الجاهزة",
+  "All in your library": "كلها في مكتبتك",
+  "Remove “{word}” from your library?": "إزالة «{word}» من مكتبتك؟",
+  "Remove “{word}” from your library": "إزالة «{word}» من مكتبتك",
+  "Its progress and notes are deleted too. You can undo right after, or add it again from this shelf.": "تُحذف تقدّمها وملاحظاتها أيضًا. يمكنك التراجع فورًا بعدها، أو إضافتها مجددًا من هذا الرفّ.",
+  "“{word}” removed from your library.": "أُزيل «{word}» من مكتبتك."
 }

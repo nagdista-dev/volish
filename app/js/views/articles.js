@@ -1461,27 +1461,77 @@
     const el = bodyBlockEl(listenState.idx);
     if (!el) return;
     const spans = tapWordSpans(el);
+    /* An offset in the gap after a word (space, punctuation) stays on
+       that word — jumping to the next would mark ahead of the voice. */
     const span = spans.find((s) => globalOffset >= s.start && globalOffset < s.end)
-      || spans.find((s) => globalOffset < s.end);
+      || spans.slice().reverse().find((s) => s.start <= globalOffset)
+      || spans[0];
     if (!span || span.btn === listenState.karaokeEl) return;
     if (listenState.karaokeEl) listenState.karaokeEl.classList.remove("is-karaoke");
     span.btn.classList.add("is-karaoke");
     listenState.karaokeEl = span.btn;
   }
+  /* Spoken-length weights for the estimate path. A flat per-word pace
+     races ahead wherever speech is slower than average — dates and
+     numbers above all ("1000 BC", "22 Dec" are several spoken words
+     hiding in short tokens), and spelled-out capitals (BC, USA). */
+  function numWordCount(n) {
+    if (n === 0) return 1;
+    const under1000 = (x) => {
+      let c = 0;
+      if (x >= 100) { c += 1; x %= 100; }
+      if (x >= 20) { c += 1; if (x % 10) c += 1; }
+      else if (x > 0) c += 1;
+      return c;
+    };
+    let c = 0;
+    let rest = n;
+    [1000000000, 1000000, 1000].forEach((scale) => {
+      if (rest >= scale) { c += under1000(Math.floor(rest / scale)) + 1; rest %= scale; }
+    });
+    return c + under1000(rest);
+  }
+  function tokenWeight(raw) {
+    const clean = String(raw || "").replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "");
+    if (!clean) return 0.3;
+    if (/^\d[\d,]*(\.\d+)?$/.test(clean)) {
+      const parts = clean.replace(/,/g, "").split(".");
+      const n = parseInt(parts[0], 10) || 0;
+      let w;
+      if (!parts[1] && parts[0].length === 4 && n >= 1000 && n <= 2999) {
+        const pair = (p) => {
+          const v = parseInt(p, 10);
+          if (v === 0) return 1;
+          if (v < 20) return 1;
+          return v % 10 === 0 ? 1 : 2;
+        };
+        w = pair(parts[0].slice(0, 2)) + pair(parts[0].slice(2));
+      } else {
+        w = numWordCount(n);
+      }
+      if (parts[1]) w += 1 + parts[1].length;
+      return Math.max(1, w * 1.15);
+    }
+    if (/^[A-Z]{2,}$/.test(clean)) return clean.length;
+    const groups = (clean.toLowerCase().match(/[aeiouy]+/g) || []).length;
+    return Math.max(0.7, Math.min(2.4, groups / 1.2 || 1));
+  }
   function startKaraokeEstimate(gen, chunkText, chunkOffset) {
-    const offsets = [];
+    if (!listenState || listenState.boundaryTaken) return;
+    const tokens = [];
     const re = /\S+/g;
     let m;
-    while ((m = re.exec(chunkText))) offsets.push(m.index);
-    if (!offsets.length) return;
-    const rate = VS.store.settings().rate || 0.9;
-    const msPerWord = 1000 / (2.4 * rate);
+    while ((m = re.exec(chunkText))) tokens.push({ at: m.index, w: tokenWeight(m[0]) });
+    if (!tokens.length) return;
+    listenState.chunkWeight = tokens.reduce((sum, t) => sum + t.w, 0);
+    if (!listenState.chunkStartedAt) listenState.chunkStartedAt = performance.now();
+    const pace = listenState.paceMs || 460;
     let i = 0;
     const step = () => {
-      if (!listenState || gen !== listenGen) return;
-      highlightKaraokeAt(chunkOffset + offsets[i]);
+      if (!listenState || gen !== listenGen || listenState.boundaryTaken) return;
+      highlightKaraokeAt(chunkOffset + tokens[i].at);
       i++;
-      if (i < offsets.length) listenState.karaokeTimer = setTimeout(step, msPerWord);
+      if (i < tokens.length) listenState.karaokeTimer = setTimeout(step, tokens[i].w * pace);
     };
     step();
   }
@@ -1517,11 +1567,15 @@
   function speakListenChunk(gen, ci, chunks) {
     if (!listenState || gen !== listenGen) return;
     if (ci >= chunks.length) { listenState.idx++; speakListenBlock(gen); return; }
-    const blockText = (listenState.a.body[listenState.idx] || {}).text || "";
-    const at = blockText.indexOf(chunks[ci], listenState.chunkCursor || 0);
-    const chunkOffset = at >= 0 ? at : (listenState.chunkCursor || 0);
-    listenState.chunkCursor = chunkOffset + chunks[ci].length;
-    let boundarySeen = false;
+    const ls = listenState;
+    const blockText = (ls.a.body[ls.idx] || {}).text || "";
+    const at = blockText.indexOf(chunks[ci], ls.chunkCursor || 0);
+    const chunkOffset = at >= 0 ? at : (ls.chunkCursor || 0);
+    ls.chunkCursor = chunkOffset + chunks[ci].length;
+    ls.boundaryTaken = false;
+    ls.chunkWeight = 0;
+    ls.chunkStartedAt = 0;
+    let started = false;
     VS.speech.say(chunks[ci], null, null, true, (ok) => {
       if (!listenState || gen !== listenGen) return;
       clearKaraokeTimer();
@@ -1532,20 +1586,33 @@
         VS.toast(VS.t("The voice didn't start. Check your volume, then tap again."));
         return;
       }
+      /* Calibrate the estimate pace from how long this chunk really
+         took, weighted by spoken length — dates stop drifting ahead. */
+      if (ls.chunkWeight > 0 && ls.chunkStartedAt) {
+        const measured = (performance.now() - ls.chunkStartedAt) / ls.chunkWeight;
+        if (measured > 80 && measured < 2000) {
+          ls.paceMs = Math.max(220, Math.min(900, ((ls.paceMs || measured) + measured) / 2));
+        }
+      }
       speakListenChunk(gen, ci + 1, chunks);
     }, (charIndex) => {
       if (!listenState || gen !== listenGen) return;
-      boundarySeen = true;
+      ls.boundaryTaken = true;
       clearKaraokeTimer();
       highlightKaraokeAt(chunkOffset + charIndex);
+    }, () => {
+      if (!listenState || gen !== listenGen || started) return;
+      started = true;
+      if (!ls.chunkStartedAt) ls.chunkStartedAt = performance.now();
+      if (!ls.boundaryTaken && !ls.chunkWeight) startKaraokeEstimate(gen, chunks[ci], chunkOffset);
     });
-    /* Engines that send no boundary events get the estimate: if none
-       arrived shortly after speaking started, step the marker by time. */
-    listenState.karaokeTimer = setTimeout(() => {
-      if (!listenState || gen !== listenGen || boundarySeen) return;
-      listenState.karaokeTimer = null;
+    /* Backstop for engines that report neither start nor boundaries:
+       begin the (weighted) estimate late rather than never. */
+    ls.karaokeTimer = setTimeout(() => {
+      if (!listenState || gen !== listenGen || started || ls.boundaryTaken) return;
+      ls.karaokeTimer = null;
       startKaraokeEstimate(gen, chunks[ci], chunkOffset);
-    }, 450);
+    }, 1500);
   }
   function startListen(a) {
     if (!VS.speech || !VS.speech.supported) {
@@ -1567,7 +1634,10 @@
           start = i;
         }
       }
-      listenState = { a, idx: start, follow: true, expectUntil: 0 };
+      listenState = {
+        a, idx: start, follow: true, expectUntil: 0,
+        paceMs: Math.round(1000 / (2.4 * (VS.store.settings().rate || 0.9))),
+      };
       const gen = ++listenGen;
       listenSyncBtn();
       speakListenBlock(gen);

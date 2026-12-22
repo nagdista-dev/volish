@@ -370,6 +370,7 @@ if (typeof VS.openWordPop === "function") {
     r = await openLookup(qs({ word: "cat", raw: "cat", via: "tap" }));
     check("lookup other meaning offers Use this meaning", r.box._html.includes('data-action="lookup-sense"') && r.box._html.includes("Use this meaning"), r.box._html);
     check("lookup sense pick + more examples are framed buttons", r.box._html.includes('class="btn word-pop-sense-pick"') && r.box._html.includes('class="btn word-pop-more-examples"') && !r.box._html.includes('class="link-btn" type="button" data-action="lookup-sense"'), r.box._html);
+    check("lookup meaning grid wraps main sense and rail", r.box._html.includes("word-pop-meaning-grid") && r.box._html.includes("word-pop-main-sense") && r.box._html.includes("word-pop-senses-rail"), r.box._html);
     const pickDef = stubEl("p");
     doc.querySelector = (sel) => sel === ".word-pop-def" ? pickDef : origDocQuery(sel);
     await lookupView.actions["lookup-sense"]({ dataset: { index: "1" } });

@@ -62,7 +62,7 @@
 .word-pop-page .word-pop-head { direction: ltr; justify-content: flex-start; flex-wrap: wrap; }
 .word-pop-page .word-pop-head-actions { margin-inline-start: var(--s-3); }
 /* On the full page the gloss is the primary line (D-019): the page's
-   one large line, inside its own Arabic column below. */
+   one large line, in the full-width Translation band below. */
 .word-pop-page .word-pop-arabic { font-size: calc(var(--text-xl) * var(--arabic-scale, 1.12)); }
 
 .word-pop-meaning {
@@ -172,28 +172,22 @@
 .word-pop-examples { margin-top: var(--s-3); }
 .word-pop-ex-list { margin-top: var(--s-2); }
 .word-pop-open-known { min-height: 0; padding: 0; }
-/* ── The two language zones, full page ───────────────────────────
-   From 1200px (the word page's Arabic-column width) Translation and
-   Meaning stand side by side in one grid instead of stacking: the
-   Arabic zone in its 240px column at the reading start, the English
-   zone beside it, one vertical hairline between them. Both labels
-   share the row's top edge; each zone keeps its own alignment
-   (Arabic start-aligned in RTL, English in LTR), so the eye reads
-   down one column, then the other — never zigzag across the page.
-   With no gloss there is no Translation section and Meaning spans
-   the row alone. Below 1200px the stacked zones stand as before. */
+/* ── The meaning zone, full page ─────────────────────────────────
+   The Translation band spans the measure at every width (the Arabic
+   gloss is the primary line; a 240px side column left dead space under
+   every short gloss and sent the eye zigzagging right-then-left into
+   Meaning). From 1200px the Meaning section splits instead: the main
+   sense reads in its own measure, and the other meanings, synonyms and
+   lazy examples sit in a ruled margin rail beside it — one reading
+   column, then the margin, no widened line measure. Below 1200px the
+   grid is one column in reading order. The hairline between the two
+   sections above (sec + sec) holds at every width. */
+.word-pop-meaning-grid { display: grid; gap: var(--s-4); min-width: 0; }
+.word-pop-main-sense { display: grid; gap: var(--s-2); align-content: start; min-width: 0; }
+.word-pop-senses-rail { display: grid; gap: var(--s-3); align-content: start; min-width: 0; }
 @media (min-width: 1200px) {
-  .word-pop-page .word-pop-meaning {
-    grid-template-columns: var(--word-ar-w) minmax(0, 1fr);
-    column-gap: var(--s-5);
-  }
-  .word-pop-page .word-pop-sec + .word-pop-sec {
-    border-top: 0; padding-top: 0;
-    border-inline-start: 1px solid var(--line); padding-inline-start: var(--s-3);
-  }
-  .word-pop-page .word-pop-meaning:not(:has(> .word-pop-sec-translation)) > .word-pop-sec {
-    grid-column: 1 / -1;
-  }
+  .word-pop-meaning-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--s-5); }
+  .word-pop-senses-rail { border-inline-start: 1px solid var(--line); padding-inline-start: var(--s-3); }
 }
 .word-pop-arabic {
   margin: 0; color: var(--ink); text-align: start; overflow-wrap: anywhere;

@@ -276,14 +276,20 @@
         ${baseHtml}
         ${translationSec}
         ${meaningSec(html`
-          <p class="word-pop-def${arabicHtml ? " is-secondary" : ""}">${picked.definition}</p>
-          ${noGlossHtml}
-          ${exampleHtml}
-          ${altHtml}
-          ${synHtml}
-          <div class="word-pop-examples">
-            <button class="btn word-pop-more-examples" type="button" data-action="lookup-examples">${VS.t("More examples")}</button>
-            <div class="more-ex-list word-pop-ex-list"></div>
+          <div class="word-pop-meaning-grid">
+            <div class="word-pop-main-sense">
+              <p class="word-pop-def${arabicHtml ? " is-secondary" : ""}">${picked.definition}</p>
+              ${noGlossHtml}
+              ${exampleHtml}
+            </div>
+            <aside class="word-pop-senses-rail">
+              ${altHtml}
+              ${synHtml}
+              <div class="word-pop-examples">
+                <button class="btn word-pop-more-examples" type="button" data-action="lookup-examples">${VS.t("More examples")}</button>
+                <div class="more-ex-list word-pop-ex-list"></div>
+              </div>
+            </aside>
           </div>`)}`);
       /* A fetched IPA joins the head when a known word has none. */
       try {

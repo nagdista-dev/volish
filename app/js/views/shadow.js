@@ -680,8 +680,10 @@
     pauseStream();
     saveProgressNow();
     const chunk = chunkAt(chunkIdx);
+    const from = String(location.hash || "");
     location.hash = "#/lookup?word=" + encodeURIComponent(word) +
-      "&sentence=" + encodeURIComponent(chunk ? chunk.text : "");
+      "&sentence=" + encodeURIComponent(chunk ? chunk.text : "") +
+      (from.startsWith("#/") && !from.startsWith("#/lookup") ? "&from=" + encodeURIComponent(from) : "");
   }
 
   /* ── Shared fragments ─────────────────────────────────────────── */

@@ -369,6 +369,10 @@
       source: get("source", "source"),
       kind: get("kind", "kind"),
       via: get("via", "via") || "tap",
+      /* The place the word was tapped in, recorded by openWordPop: the
+         Back fallback when this load has no in-app history (cold load,
+         reload, PWA resume at the lookup address). */
+      from: get("from", "from"),
       known: null,
     };
   }
@@ -388,6 +392,7 @@
     if (lk && lk.source) p.set("source", lk.source);
     if (lk && lk.kind) p.set("kind", lk.kind);
     if (lk && lk.via === "select") p.set("via", "select");
+    if (lk && lk.from) p.set("from", lk.from);
     return "#/lookup?" + p.toString();
   }
 
@@ -406,8 +411,15 @@
   }
 
   function backFromLookup() {
-    if (VS.backOr) VS.backOr("#/");
-    else location.hash = "#/";
+    /* In-app history wins (VS.backOr goes back exactly one place);
+       the recorded origin is only the fallback for a load with no
+       in-app history beside this lookup — a cold deep link, a reload,
+       a PWA resume — where "#/" would strand the learner at Home
+       instead of the page they tapped the word in. */
+    const from = lk && lk.from && lk.from.startsWith("#/") && !lk.from.startsWith("#/lookup") &&
+      !lk.from.startsWith("#/start") && lk.from !== location.hash ? lk.from : "#/";
+    if (VS.backOr) VS.backOr(from);
+    else location.hash = from;
   }
 
   VS.views = VS.views || {};
@@ -716,6 +728,10 @@
     if (source) params.set("source", source);
     if (kind) params.set("kind", kind);
     params.set("via", anchor.mode === "select" ? "select" : "tap");
+    /* Record the place tapped in, so Back after a reload/cold resume at
+       this address returns there instead of Home (backFromLookup). */
+    const from = String(location.hash || "");
+    if (from.startsWith("#/") && !from.startsWith("#/lookup") && !from.startsWith("#/start")) params.set("from", from);
     location.hash = "#/lookup?" + params.toString();
     return true;
   }

@@ -527,11 +527,26 @@ if (typeof VS.openWordPop === "function") {
     lookupView.keys({ key: "Escape" });
     check("lookup Escape goes back", backCalls.includes("#/"), JSON.stringify(backCalls));
 
+    // Back fallback carries the recorded origin place: on a cold load or
+    // reload at the lookup address there is no in-app history, so
+    // VS.backOr's fallback must be where the word was tapped, not Home.
+    const realSensesFrom = VS.autofill.senses;
+    VS.autofill.senses = async () => [{ definition: "A small animal.", arabic: MOCK_ARABIC, type: "noun", synonyms: ["feline"] }];
+    const fromR = await openLookup(qs({ word: "cat", raw: "cat", from: "#/articles/42" }));
+    check("lookup synonym links carry the recorded origin", fromR.box._html.includes("from=%23%2Farticles%2F42"), fromR.box._html);
+    VS.autofill.senses = realSensesFrom;
+    backCalls.length = 0;
+    lookupView.keys({ key: "Escape" });
+    check("lookup Escape falls back to the recorded origin, not Home", backCalls.includes("#/articles/42") && !backCalls.includes("#/"), JSON.stringify(backCalls));
+    await openLookup(qs({ word: "cat", raw: "cat" }));
+
     // ── Navigation shims ─────────────────────────────────────────────
     resetHash();
+    hashValue = "#/articles/42";
     let ok = VS.openWordPop({ mode: "tap", phrase: "cat", rawText: "cat", spotEl: tapEl("cat"), sentence: "A cat sat down.", source: "Test source", kind: "example" });
     check("openWordPop shim navigates to #/lookup with params", ok === true && hashValue.startsWith("#/lookup?") && hashValue.includes("word=cat") && hashValue.includes("raw=cat") && hashValue.includes("via=tap") && hashValue.includes("source=Test+source") && hashValue.includes("kind=example"), hashValue);
     check("openWordPop shim threads the met sentence", new URLSearchParams(hashValue.slice(hashValue.indexOf("?") + 1)).get("sentence") === "A cat sat down.", hashValue);
+    check("openWordPop records the origin place in from", new URLSearchParams(hashValue.slice(hashValue.indexOf("?") + 1)).get("from") === "#/articles/42", hashValue);
     const setsBefore = hashSets.length;
     ok = VS.openWordPop({ mode: "tap", phrase: "cat", spotEl: tapEl("cat", { noLookup: true }) });
     check("openWordPop shim refuses a [data-no-lookup] anchor", ok === false && hashSets.length === setsBefore, hashValue);

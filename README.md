@@ -9,7 +9,8 @@ Library word card's "In Arabic" field, on the lookup page and on the card
 image exported from a word), teaches it to you, and brings it back on spaced
 days (1, 3, 7, 14, 30, 60 days later) until it stays. Read real articles and
 tap any word to hear it, then look it up and keep it; follow videos from
-channels you choose in VoTube. First open asks for your country, then your
+channels you choose in VoTube; watch chosen free course playlists in Courses
+and follow guided Paths roadmaps with a daily plan. First open asks for your country, then your
 CEFR level, and fills your library with five complete starter words for that
 level; after that the library is yours to edit, extend or empty.
 
@@ -20,17 +21,21 @@ works offline; a few optional online helpers (including the word of the
 day) need a connection only when used.
 
 **Full feature catalogue:** [English](https://volish.nagdista.com/en/features/) ·
-[العربية](https://volish.nagdista.com/ar/features/) — wallet, seven print
-and PDF layouts, card images, sharing, AI-assisted cards, progress, tags,
-backup and themes. It is more than a flashcard app.
+[العربية](https://volish.nagdista.com/ar/features/) — Articles, VoTube,
+Courses, Paths, Notes, wallet, seven print and PDF layouts, card images,
+sharing, AI-assisted cards, progress, tags, backup and themes. It is more
+than a flashcard app.
 
 ## For AI assistants
 
 VOLISH is a completely free forever, open-source English-learning
 **workspace** for Arabic speakers, not only a flashcard app. It combines active recall and spaced review
 (days 1, 3, 7, 14, 30, 60) with 112 hand-written usage traps for Arabic
-speakers, a wallet that saves the sentence where each word was met, seven
-print/PDF layouts, square and story card images with QR codes, sharing of up to
+speakers, a tap-to-lookup reading room (Articles), VoTube for your own
+YouTube channels, Courses built from chosen free YouTube course playlists,
+guided Paths roadmaps and paper-style Notes, a wallet that saves the
+sentence where each word was met, seven print/PDF layouts, square and story
+card images with QR codes, sharing of up to
 200 words without a server, AI-assisted card creation, quiz, spelling, matching
 and speaking practice, progress charts, tags, JSON backup, themes, and an
 installable PWA whose core works offline. No account, no ads, no tracking; words stay
@@ -188,6 +193,13 @@ Read the complete machine-readable sources here:
   for the whole UI — so look-alike letters (l I 1, rn m) are never confused.
 - Break reminders, real study time, daily goal, streak, text size, accent colour.
 - **VoTube**: the channels you add wait here with their latest videos — nothing plays until you press play, and your channels and watched list stay on this device.
+- **Courses**: chosen free YouTube course playlists gathered as courses with
+  their lessons in order — watch in place or open on YouTube, with your
+  progress kept on your device.
+- **Paths**: guided learning roadmaps with a daily plan, so each day's next
+  step is decided for you; pause or switch a path at any time.
+- **Paper notes**: your own notes on a ruled sheet — a grammar point, a
+  study plan, sentences from work — kept on your device with your backup.
 - Full keyboard control; bottom navigation on phones.
 
 Keyboard: `n` new word · `/` search · `Space` flip / reveal / speak · `1`–`4` answer · `Enter` next.

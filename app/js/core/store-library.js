@@ -119,6 +119,20 @@
         });
         VS.store._normalizeTodoTasks(VS.store._state());
       }
+      // Shadowing rooms join by video id like to-do tasks: the
+      // later-practised copy wins whole (captions + progress), a
+      // room only the other device has is added (capped).
+      if (Array.isArray(data.shadowVideos) && typeof VS.store._normalizeShadowVideos === "function") {
+        const rooms = VS.store._state().shadowVideos || (VS.store._state().shadowVideos = []);
+        const byId = new Map(rooms.map((r) => [r.id, r]));
+        data.shadowVideos.forEach((r) => {
+          if (!r || typeof r !== "object" || typeof r.id !== "string") return;
+          const mine = byId.get(r.id);
+          if (!mine) { rooms.push(Object.assign({}, r)); return; }
+          if ((Number(r.updatedAt) || 0) > (Number(mine.updatedAt) || 0)) Object.assign(mine, r);
+        });
+        VS.store._normalizeShadowVideos(VS.store._state());
+      }
       // Folders first: the same id wins; a new id with the same name joins
       // the local folder; anything else is added. Entries are remapped.
       const folderMap = {};
@@ -243,6 +257,7 @@
       VS.store._normalizePairs(VS.store._state());
       if (typeof VS.store._normalizeNoteDocs === "function") VS.store._normalizeNoteDocs(VS.store._state());
       if (typeof VS.store._normalizeTodoTasks === "function") VS.store._normalizeTodoTasks(VS.store._state());
+      if (typeof VS.store._normalizeShadowVideos === "function") VS.store._normalizeShadowVideos(VS.store._state());
       if (typeof VS.store._normalizeVotube === "function") VS.store._normalizeVotube(VS.store._state());
       // Same word-of-the-day shape guard as normalizeSaved (core/store.js).
       if (typeof VS.store._validWotdCard === "function" && !VS.store._validWotdCard(VS.store._state().wotd)) {
@@ -600,6 +615,7 @@
         noteDocs: VS.store._state().noteDocs,
         todoTasks: VS.store._state().todoTasks,
         todoSeen: VS.store._state().todoSeen,
+        shadowVideos: VS.store._state().shadowVideos,
         votube: VS.store._state().votube,
       }));
       VS.store._clearUndo();

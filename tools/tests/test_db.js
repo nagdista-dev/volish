@@ -74,6 +74,16 @@ const state = {
     { id: "tabc123", title: "Recall due words", note: "", minutes: 5, day: "2026-12-09", repeat: "daily", done: "", link: { kind: "recall", href: "#/recall" }, created: 1765200000000, updated: 1765200000000 },
     { id: "tdef456", title: "Read one article", note: "BBC", minutes: 15, day: "2026-12-10", repeat: "", done: "2026-12-09", link: null, created: 1765210000000, updated: 1765280000000 },
   ],
+  shadowVideos: [
+    { id: "dQw4w9WgXcQ", title: "Some song", durationSec: 213, trackLang: "en", trackKind: "manual", source: "captions",
+      segments: [{ start: 18.64, dur: 3.5, text: "We're no strangers to love", words: [{ w: "We're", start: 18.64, end: 19.4 }, { w: "no", start: 19.4, end: 19.9 }] }],
+      createdAt: 1765200000000, updatedAt: 1765400000000,
+      progress: { chunk: 3, at: 22.1, rate: 0.75, mode: "repeat", loop: 3, gap: 2, hide: false, done: [0, 1], reps: { 0: 3 }, scores: { 0: 100 } } },
+    { id: "aircAruvnKk", title: "Neural networks", durationSec: 1120, trackLang: "en", trackKind: "manual", source: "srt",
+      segments: [{ start: 4.22, dur: 1.18, text: "This is a 3.", words: [{ w: "This", start: 4.22, end: 4.71 }] }],
+      createdAt: 1765210000000, updatedAt: 1765410000000,
+      progress: { chunk: 0, at: 0, rate: 1, mode: "listen", loop: 1, gap: 0, hide: true, done: [], reps: {}, scores: {} } },
+  ],
   history: { "2026-12-08": [40, 31, 1800, 3, 2], "2026-12-09": [12, 9, 540, 2, 3] },
   votube: {
     channels: [{ id: "UCabcdefghijklmnopqrstuv", title: "BBC Learning", handle: "bbclearning", lists: ["ielts"], added: "2026-12-01" }],
@@ -100,6 +110,7 @@ eq("folders order", back.walletFolders, state.walletFolders);
 eq("pairs (no seq/pairKey leaks)", back.pairs, state.pairs);
 eq("noteDocs (no seq leaks)", back.noteDocs, state.noteDocs);
 eq("todoTasks (no seq leaks)", back.todoTasks, state.todoTasks);
+eq("shadowVideos (no seq leaks)", back.shadowVideos, state.shadowVideos);
 eq("history", back.history, state.history);
 db.META_KEYS.forEach((k) => eq("meta " + k, back[k], state[k]));
 eq("votube meta round-trip", back.votube, state.votube);
@@ -115,6 +126,9 @@ ok("noteDocs is a diff store", db.DIFF_STORES.includes("noteDocs"));
 eq("todoTask seq", records.todoTasks.map((r) => r.seq), [0, 1]);
 eq("todoTask record", records.todoTasks[1], Object.assign({}, state.todoTasks[1], { seq: 1 }));
 ok("todoTasks is a diff store", db.DIFF_STORES.includes("todoTasks"));
+eq("shadowVideo seq", records.shadowVideos.map((r) => r.seq), [0, 1]);
+eq("shadowVideo record", records.shadowVideos[0], Object.assign({}, state.shadowVideos[0], { seq: 0 }));
+ok("shadowVideos is a diff store", db.DIFF_STORES.includes("shadowVideos"));
 eq("pairKey on record", records.pairs[0].pairKey, VS.pairKey("affect", "effect"));
 ok("pairKey is order-insensitive", VS.pairKey("effect", "affect") === VS.pairKey("affect", "effect"));
 ok("meta has settings sentinel", records.meta.some((r) => r.key === "settings"));
@@ -165,6 +179,23 @@ deletedTodo.todoTasks = deletedTodo.todoTasks.filter((t) => t.id !== "tdef456");
 const dTodo2 = db.diffRecords(db.toRecords(deletedTodo), acked);
 eq("delete a todoTask deletes its row", dTodo2.deletes.todoTasks, ["tdef456"]);
 ok("delete a todoTask puts nothing", !dTodo2.puts.todoTasks);
+
+/* A progress tick in one room → only its row moves; removing the
+   room deletes its row. (The flush writes the whole record even
+   for a progress-only change — one row per room is the unit.) */
+const practised = JSON.parse(JSON.stringify(state));
+practised.shadowVideos[0].progress.chunk = 7;
+practised.shadowVideos[0].progress.scores = { 0: 100, 7: 80 };
+practised.shadowVideos[0].updatedAt = 1765500000000;
+const dRoom1 = db.diffRecords(db.toRecords(practised), acked);
+eq("room progress writes only that room's row", (dRoom1.puts.shadowVideos || []).map((r) => r.id), ["dQw4w9WgXcQ"]);
+ok("room progress deletes nothing", !Object.keys(dRoom1.deletes).length);
+
+const leftRoom = JSON.parse(JSON.stringify(state));
+leftRoom.shadowVideos = leftRoom.shadowVideos.filter((r) => r.id !== "aircAruvnKk");
+const dRoom2 = db.diffRecords(db.toRecords(leftRoom), acked);
+eq("delete a room deletes its row", dRoom2.deletes.shadowVideos, ["aircAruvnKk"]);
+ok("delete a room puts nothing", !dRoom2.puts.shadowVideos);
 
 /* A field reordered by hand is still the same record. */
 const shuffled = JSON.parse(JSON.stringify(records.progress[0]));

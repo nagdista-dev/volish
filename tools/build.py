@@ -77,6 +77,7 @@ SCRIPTS = [
     "app/js/core/store-pairs.js",    # confusing pairs (split from store.js)
     "app/js/core/store-articles.js", # read/saved articles + meta flags (split from store.js)
     "app/js/core/store-votube.js",   # Votube channels + watched videos (split from store.js)
+    "app/js/core/store-shadow.js",   # Shadowing rooms: saved caption segments + practice progress
     "app/js/core/note-format.js",    # paper-note sanitizer + text converters (core/store-notes.js + views/notes.js)
     "app/js/core/store-notes.js",    # the learner's paper notes (split from store.js)
     "app/js/core/store-todo.js",     # the learner's to-do list (split from store.js)

@@ -17,6 +17,7 @@
        pairs          "id"      { id, a, b, …, seq, pairKey }
        noteDocs       "id"      { id, title, body, created, updated, seq }
        todoTasks      "id"      { id, title, note, minutes, day, repeat, done, link, created, updated, seq }
+       shadowVideos   "id"      { id, title, durationSec, trackLang, trackKind, source, segments, progress, createdAt, updatedAt, seq }
        history        "date"    { date, answered, right, seconds, newWords, mastered }
 
    core/store.js still owns the live state in memory — every screen
@@ -57,8 +58,10 @@
   const LEGACY_DB_NAME = "vocabstudy";
   /* Version 2 (the paper notes): one new store, created by the
      upgrade below; every v1 store is untouched. Version 3 (the to-do
-     list) adds todoTasks the same way; v2 stores are untouched. */
-  const DB_VERSION = 3;
+     list) adds todoTasks the same way; v2 stores are untouched.
+     Version 4 (the Shadowing room) adds shadowVideos the same way;
+     earlier stores are untouched. */
+  const DB_VERSION = 4;
 
   /* Store → { keyPath, indexes: { name: [fields, unique] } } */
   const SCHEMA = {
@@ -72,6 +75,7 @@
     pairs: { keyPath: "id", indexes: [["byPairKey", "pairKey"], ["bySeq", "seq"]] },
     noteDocs: { keyPath: "id", indexes: [["byUpdated", "updated"], ["bySeq", "seq"]] },
     todoTasks: { keyPath: "id", indexes: [["byDay", "day"], ["byUpdated", "updated"], ["bySeq", "seq"]] },
+    shadowVideos: { keyPath: "id", indexes: [["byUpdated", "updatedAt"], ["bySeq", "seq"]] },
     history: { keyPath: "date" },
   };
   const STORES = Object.keys(SCHEMA);
@@ -121,6 +125,7 @@
       pairs: (s.pairs || []).map((p, i) => Object.assign({}, p, { seq: i, pairKey: VS.pairKey(p.a, p.b) })),
       noteDocs: (s.noteDocs || []).map((d, i) => Object.assign({}, d, { seq: i })),
       todoTasks: (s.todoTasks || []).map((t, i) => Object.assign({}, t, { seq: i })),
+      shadowVideos: (s.shadowVideos || []).map((r, i) => Object.assign({}, r, { seq: i })),
       history: Object.entries(s.history || {}).map(([date, r]) => ({
         date, answered: r[0], right: r[1], seconds: r[2], newWords: r[3], mastered: r[4],
       })),
@@ -168,6 +173,11 @@
       const t = Object.assign({}, r);
       delete t.seq;
       return t;
+    });
+    out.shadowVideos = (records.shadowVideos || []).slice().sort(bySeq).map((r) => {
+      const rec = Object.assign({}, r);
+      delete rec.seq;
+      return rec;
     });
     out.history = {};
     (records.history || []).forEach((r) => {

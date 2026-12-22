@@ -152,8 +152,7 @@
     const kind = kindLabel(shelf);
     const complete = c.total > 0 && c.added === c.total;
     return html`
-      <a class="card shelves-card ${lvl ? "shelves-card-" + lvl : ""}" href="${shelfHref(shelf)}">
-        <span class="shelves-card-spine" aria-hidden="true"></span>
+      <a class="card shelves-card" href="${shelfHref(shelf)}">
         <span class="shelves-card-body">
           <span class="shelves-card-top">
             <span class="shelves-card-badges">

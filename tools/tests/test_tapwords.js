@@ -337,6 +337,7 @@ if (typeof VS.openWordPop === "function") {
     // Footer doors (the Pocket slip's pair): Add to words + Make with AI.
     r = await openLookup(qs({ word: "cat", raw: "cat", sentence: "A cat sat down.", source: "Test source", kind: "example", via: "tap" }));
     check("lookup footer offers Add to words + Make with AI doors", r.htmlOut.includes('data-action="lookup-add"') && r.htmlOut.includes("Add to words") && r.htmlOut.includes('data-action="lookup-ai"') && r.htmlOut.includes("Make with AI"), r.htmlOut);
+    check("lookup footer Keep+Copy are framed buttons, not quiet ghosts", r.htmlOut.includes('class="btn word-pop-keep"') && r.htmlOut.includes('class="btn word-pop-copy-result"') && !r.htmlOut.includes("btn-quiet word-pop-keep") && !r.htmlOut.includes("btn-quiet word-pop-copy-result"), r.htmlOut);
 
     // lookup-add pins the shown sense (Arabic + definition) via VS.addWord.
     const addCalls = [];

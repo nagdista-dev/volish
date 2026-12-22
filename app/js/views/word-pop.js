@@ -400,8 +400,8 @@
     return html`<div class="word-pop-doors">
       <button class="btn btn-tonal word-pop-add" type="button" data-action="lookup-add">${icon("plus", "icon-sm")} ${VS.t("Add to words")}</button>
       <button class="btn word-pop-ai" type="button" data-action="lookup-ai">${icon("bolt", "icon-sm")} ${VS.t("Make with AI")}</button>
-      <button class="btn btn-quiet word-pop-keep" type="button" data-action="lookup-keep">${icon("pocket", "icon-sm")} ${VS.t("Keep in pocket")}</button>
-      <button class="btn btn-quiet word-pop-copy-result" type="button" data-action="lookup-copy-result" aria-label="${VS.msg("Copy the result for “{phrase}”", { phrase: word })}">${icon("copy", "icon-sm")}<span data-copy-label>${VS.t("Copy result")}</span></button>
+      <button class="btn word-pop-keep" type="button" data-action="lookup-keep">${icon("pocket", "icon-sm")} ${VS.t("Keep in pocket")}</button>
+      <button class="btn word-pop-copy-result" type="button" data-action="lookup-copy-result" aria-label="${VS.msg("Copy the result for “{phrase}”", { phrase: word })}">${icon("copy", "icon-sm")}<span data-copy-label>${VS.t("Copy result")}</span></button>
     </div>`;
   }
 

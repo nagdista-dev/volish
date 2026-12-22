@@ -184,12 +184,6 @@
     grid-column: 1 / -1;
   }
 }
-/* The one footer choice, at content width from 600px: a full-column
-   button outshouted the meaning it serves. Phones keep it full-width
-   in the sticky foot below. */
-@media (min-width: 600px) {
-  .word-pop-page .word-pop-keep { width: auto; justify-self: start; padding-inline: var(--s-5); }
-}
 .word-pop-arabic {
   margin: 0; color: var(--ink); text-align: start; overflow-wrap: anywhere;
   font-family: var(--font-arabic); font-size: calc(var(--text-md) * var(--arabic-scale, 1.12));
@@ -206,7 +200,12 @@
    pair side by side, Keep quiet beside them. */
 .word-pop-doors { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
 .word-pop-doors .btn { flex: 1 1 auto; min-height: var(--tap); }
-.word-pop-doors .word-pop-keep { width: auto; justify-content: flex-start; }
+/* From 600px the four framed doors group at the start at natural width —
+   stretched across the measure they read as banners, and the quiet pair
+   used to strand Copy result at the far edge. */
+@media (min-width: 600px) {
+  .word-pop-doors .btn { flex: 0 1 auto; }
+}
 .word-pop-add, .word-pop-ai, .word-pop-copy-result { white-space: nowrap; }
 .word-pop-context-toggle { justify-self: start; }
 .word-pop-state {

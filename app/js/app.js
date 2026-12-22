@@ -32,6 +32,8 @@
      #/courses               Courses: free YouTube playlists to watch in a course
      #/courses/<id>          one course: details, your progress and its lessons
      #/courses/<id>/watch/<video id>  one lesson: façade player, mark watched, next lesson
+     #/shadow               Shadowing room: saved rooms + paste a YouTube link
+     #/shadow/<video id>    one video's room: player, captions, chunks, practice modes
     #/shelves               Shelves: ready-made word shelves to browse, search and keep
     #/shelves/<id>          one shelf: its cards in full, add one or the whole shelf
      #/settings              settings: level, sound, look and your data, as a page (not a sheet)
@@ -127,6 +129,11 @@
     if (parts[0] === "courses") {
       if (parts[1] && parts[2] === "watch" && parts[3]) return { view: "courseWatch", id: parts[1], video: parts[3], query };
       return parts[1] ? { view: "course", id: parts[1], query } : { view: "courses", query };
+    }
+    // Shadowing room: the shelf (#/shadow) and one video's room
+    // (#/shadow/<video id>) — captions, chunks and practice modes.
+    if (parts[0] === "shadow") {
+      return parts[1] ? { view: "shadowRoom", id: parts[1], query } : { view: "shadow", query };
     }
     // Shelves: the ready-made word shelves (#/shelves) and one shelf
     // (#/shelves/<id>) whose cards the learner keeps into the Library.

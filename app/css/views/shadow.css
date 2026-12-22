@@ -1,0 +1,165 @@
+/* views/shadow.css — Shadowing room layout only.
+   Components (buttons, chips, fields, empty states) stay in their
+   shared homes; the player shapes mirror the VoTube stage pattern
+   (facade / 16:9 box / way-out panel) under this page's own names,
+   tokens only. */
+
+.shadow-page { min-width: 0; }
+
+.shadow-status {
+  margin: 0 0 var(--s-3);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: var(--lh-normal);
+}
+
+/* ── The shelf: paste a link, then saved rooms ─────────────────── */
+.shadow-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+}
+.shadow-add-field { flex: 1 1 280px; min-width: 0; }
+
+.shadow-rooms {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+}
+.shadow-room {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+}
+.shadow-room-link {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.shadow-room-thumb {
+  position: relative;
+  flex: 0 0 112px;
+  width: 112px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.shadow-room-thumb img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover;
+}
+.shadow-room-ph {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  color: var(--ink-3);
+}
+.shadow-room-ph .icon { width: 28px; height: 28px; }
+.shadow-room-body { display: grid; gap: var(--s-1); min-width: 0; }
+.shadow-room-title {
+  font-weight: 600;
+  line-height: var(--lh-compact);
+  overflow-wrap: anywhere;
+}
+.shadow-room-meta {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  line-height: var(--lh-normal);
+}
+
+/* ── One room ──────────────────────────────────────────────────── */
+.shadow-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  margin-bottom: var(--s-3);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: var(--lh-normal);
+  text-decoration: none;
+}
+.shadow-title {
+  margin: 0 0 var(--s-2);
+  font-size: var(--text-2xl);
+  line-height: var(--lh-tight);
+  overflow-wrap: anywhere;
+}
+.shadow-stage {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+}
+
+.shadow-player {
+  position: relative; display: block; width: 100%; padding: 0;
+  aspect-ratio: 16 / 9; overflow: hidden;
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: var(--surface-2); color: var(--ink); cursor: pointer;
+  box-shadow: var(--shadow-1);
+  font: inherit;
+}
+.shadow-player-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover;
+}
+.shadow-player-placeholder {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: var(--ink-3); background: var(--surface-2);
+}
+.shadow-player-placeholder .icon { width: 40px; height: 40px; }
+.shadow-play-tile {
+  position: absolute; inset-inline-start: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-grid; place-items: center;
+  width: 72px; height: 72px; border-radius: var(--r-lg);
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  box-shadow: var(--shadow-2);
+  transition: color var(--fast), border-color var(--fast);
+}
+.shadow-play-tile .icon { width: 30px; height: 30px; margin-inline-start: 3px; }
+@media (hover: hover) {
+  .shadow-player:hover .shadow-play-tile { color: var(--brand); border-color: var(--brand); }
+}
+
+.shadow-player-host {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
+  border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface-2);
+}
+.shadow-player-host iframe {
+  position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+}
+
+.shadow-player-off {
+  display: grid; gap: var(--s-3); justify-items: start; align-content: center;
+  min-height: 0; aspect-ratio: 16 / 9; padding: var(--s-5) var(--s-4);
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: var(--surface-2); color: var(--ink-2);
+}
+.shadow-player-off p { margin: 0; max-width: 56ch; font-size: var(--text-sm); line-height: var(--lh-relaxed); }
+
+.shadow-transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+}
+.shadow-speeds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}

@@ -57,6 +57,7 @@ STYLES = [
     "app/css/views/split.css",   # Split view: two panes side by side (#/split, large screens)
     "app/css/views/more.css",      # You (#/more): identity, numbers and grouped places
     "app/css/views/votube.css",   # Votube feed, channel and watch pages
+    "app/css/views/shadow.css",   # Shadowing room shelf and one room
     "app/css/views/courses.css",  # Courses browse, one course and the lesson watch page
     "app/css/views/shelves.css",  # Shelves browse, one shelf and its word cards
     "app/css/views/reset.css",
@@ -107,6 +108,7 @@ SCRIPTS = [
     "app/js/core/grammar.js",       # grammar check for Use it (LanguageTool, online, optional)
     "app/js/core/votube.js",        # Votube: the votubeOnline gate and public feed fetching
     "app/js/core/captions.js",      # Shadowing room: caption segments, chunking, phrase scoring (pure)
+    "app/js/core/shadow-player.js", # Shadowing room: lazy IFrame API player wrapper
     "app/js/core/articles-fetch.js", # Articles: live runtime fetchers + cache (views/articles.js)
     "app/js/core/share.js",         # words in a link: the Share with page (docs/SHARE.md)
     "app/js/core/learner-profile.js", # the learner's level + dialect (AI prompts read them)
@@ -145,6 +147,7 @@ SCRIPTS = [
     "app/js/views/todo.js",      # To-do: the learner's list for today (#/todo)
     "app/js/views/split.js",     # Split view: wallet + votube side by side (#/split)
     "app/js/views/votube.js",     # Votube feed, channel and watch pages
+    "app/js/views/shadow.js",     # Shadowing room shelf and one room (#/shadow)
     "app/js/views/courses.js",    # Courses browse, one course and the lesson watch page
     "app/js/views/shelves.js",    # Shelves browse + one shelf (#/shelves, #/shelves/<id>)
     "app/js/views/data.js",

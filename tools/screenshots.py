@@ -47,6 +47,8 @@ SCREENS = {
     "articles": "index.html#/articles",
     "votube": "index.html#/votube",
     "votube-channels": "index.html#/votube/channels",
+    "shadow": "index.html#/shadow",
+    "shadow-room": "index.html#/shadow/aircAruvnKk",
     "shelves": "index.html#/shelves",
     "shelf": "index.html#/shelves/a1-essentials",
     "shelf-ielts": "index.html#/shelves/ielts-core",

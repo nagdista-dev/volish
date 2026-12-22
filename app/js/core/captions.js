@@ -266,19 +266,20 @@
     const marks = [];
     let ptr = 0;
     let right = 0;
+    let countable = 0;
     for (const display of target) {
       const want = normWord(display);
+      if (!want) { marks.push({ w: display, result: "skip" }); continue; }
+      countable++;
       let found = -1;
-      if (want) {
-        for (let i = ptr; i < heard.length; i++) {
-          if (heard[i] === want) { found = i; break; }
-        }
+      for (let i = ptr; i < heard.length; i++) {
+        if (heard[i] === want) { found = i; break; }
       }
       if (found >= 0) { right++; ptr = found + 1; marks.push({ w: display, result: "right" }); }
       else marks.push({ w: display, result: "missed" });
     }
     return {
-      score: target.length ? Math.round((right / target.length) * 100) : 0,
+      score: countable ? Math.round((right / countable) * 100) : 0,
       marks,
       heard: collapse(heardText),
     };

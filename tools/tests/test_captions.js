@@ -161,6 +161,9 @@ eq("extra heard words are ignored", C.scorePhrase("what did you do", "well! what
 eq("wrong order does not match ahead", C.scorePhrase("what did you", "do you what").score, 33);
 eq("empty heard scores 0", C.scorePhrase("hello there", "").score, 0);
 eq("apostrophes do not punish", C.scorePhrase("I don't know", "i dont know").score, 100);
+const musical = C.scorePhrase("♪ Hello world ♪", "hello world");
+eq("music symbols are skipped, not missed", musical.marks.map((m) => m.result), ["skip", "right", "right", "skip"]);
+eq("music symbols leave the score alone", musical.score, 100);
 eq("no target scores 0 without exploding", C.scorePhrase("", "hello").score, 0);
 
 /* ── parseSubtitleFile: SRT + VTT fallback ──────────────────────── */

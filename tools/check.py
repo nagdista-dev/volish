@@ -1555,6 +1555,8 @@ TYPE_TABULAR_OK = {  # (file, selector needle) — enumerated 2026-12-15 (72 sit
     ("app/css/views/courses.css", ".courses-plan-time"), ("app/css/views/courses.css", ".courses-lesson-node"),
     ("app/css/views/courses.css", ".courses-lesson-meta"), ("app/css/views/courses.css", ".courses-player-dur"),
     ("app/css/views/courses.css", ".courses-watch-progress-line"),
+    # Shadowing room transcript (2026-12-22): timestamp and score columns align.
+    ("app/css/views/shadow.css", ".shadow-tx-time"), ("app/css/views/shadow.css", ".shadow-tx-score"),
     ("app/css/views/paths.css", ".paths-plan-weeks b"), ("app/css/views/paths.css", ".paths-phase-node"),
     ("app/css/views/paths.css", ".paths-skill-pct"),
     ("app/css/views/practice.css", ".practice-sec-count"), ("app/css/views/practice.css", ".practice-stage-node"),

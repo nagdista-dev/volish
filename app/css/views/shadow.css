@@ -163,3 +163,152 @@
   flex-wrap: wrap;
   gap: var(--s-2);
 }
+
+/* ── Caption panels (ask / off / no-captions / failed) ─────────── */
+.shadow-panel {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+  padding: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+.shadow-panel p { margin: 0; max-width: 56ch; font-size: var(--text-sm); line-height: var(--lh-relaxed); }
+.shadow-panel-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.shadow-srt { display: grid; gap: var(--s-2); justify-items: start; }
+
+/* ── The chunk sheet ───────────────────────────────────────────── */
+.shadow-sheet {
+  margin-top: var(--s-4);
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+}
+.shadow-chunktext {
+  margin: 0;
+  font-family: var(--font-word);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: var(--lh-word);
+  overflow-wrap: anywhere;
+}
+.shadow-word {
+  display: inline; padding: 1px 0; border: 0; background: none; color: inherit;
+  font: inherit; line-height: inherit; text-align: inherit; cursor: pointer;
+  text-decoration: underline 1px solid var(--line-strong);
+  text-underline-offset: 4px; text-decoration-skip-ink: auto;
+  border-radius: var(--r-sm);
+  -webkit-tap-highlight-color: transparent;
+}
+.shadow-word:hover, .shadow-word:focus-visible { text-decoration-color: var(--brand); }
+.shadow-word.is-selected { background: var(--mark); text-decoration-color: transparent; }
+.shadow-word.is-dim { color: var(--ink-3); }
+.shadow-progress {
+  height: 4px;
+  margin-top: var(--s-3);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.shadow-progress-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--brand-fill);
+  border-radius: var(--r-pill);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--base) var(--ease-linear);
+}
+.shadow-progress[dir="rtl"] .shadow-progress-bar { transform-origin: right center; }
+@media (prefers-reduced-motion: reduce) {
+  .shadow-progress-bar { transition: none; }
+}
+.shadow-sel {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+.shadow-sel:empty { margin-top: 0; }
+.shadow-sel-word { font-size: var(--text-lg); font-weight: 700; }
+.shadow-rep {
+  min-height: 1.5em;
+  margin: var(--s-3) 0 0;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: var(--lh-normal);
+}
+
+/* Say-it feedback: right/missed are the --good/--bad pair's only job. */
+.shadow-say-status { margin: var(--s-3) 0 0; color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-normal); }
+.shadow-say-result { margin-top: var(--s-3); display: grid; gap: var(--s-2); }
+.shadow-say-heard { margin: 0; font-size: var(--text-sm); color: var(--ink-2); line-height: var(--lh-relaxed); overflow-wrap: anywhere; }
+.shadow-say-marks { margin: 0; font-family: var(--font-word); font-size: var(--text-lg); line-height: var(--lh-word); overflow-wrap: anywhere; }
+.shadow-mark .icon { width: 14px; height: 14px; margin-inline-end: var(--s-1); vertical-align: -2px; }
+.shadow-mark.is-right { color: var(--good); }
+.shadow-mark.is-missed { color: var(--bad); text-decoration: underline; text-underline-offset: 4px; }
+.shadow-mark.is-skip { color: var(--ink-3); }
+.shadow-say-score { margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
+.shadow-say-best { margin: var(--s-3) 0 0; font-size: var(--text-sm); color: var(--ink-3); }
+.shadow-rec-audio { display: block; width: 100%; margin-top: var(--s-2); }
+
+/* Hide subtitles: the words leave, the layout stays. */
+.shadow-page.is-hidden .shadow-chunktext,
+.shadow-page.is-hidden .shadow-tx-text { visibility: hidden; }
+
+/* ── Controls under the sheet ──────────────────────────────────── */
+.shadow-controls {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+.shadow-modes, .shadow-loops, .shadow-gaps { margin: 0; }
+.shadow-optrow {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2);
+}
+.shadow-opt-label { color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; }
+.shadow-secondary {
+  display: flex; flex-wrap: wrap; gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+.shadow-listen-note { margin-top: var(--s-3); }
+
+/* ── Transcript ────────────────────────────────────────────────── */
+.shadow-transcript { margin-top: var(--s-5); }
+.shadow-tx-head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+  margin-bottom: var(--s-3);
+}
+.shadow-tx-head h2 { margin: 0; font-size: var(--text-xl); line-height: var(--lh-tight); }
+.shadow-tx-list {
+  margin: 0; padding: 0; list-style: none;
+  max-height: min(52vh, 440px);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+.shadow-tx-row {
+  display: flex; align-items: baseline; gap: var(--s-3);
+  width: 100%; min-height: 44px;
+  padding: var(--s-3) var(--s-4);
+  border: 0; border-bottom: 1px solid var(--line);
+  background: none; color: inherit; font: inherit; text-align: start; cursor: pointer;
+}
+.shadow-tx-row:last-child { border-bottom: 0; }
+.shadow-tx-row.is-current { background: var(--surface-2); font-weight: 600; }
+.shadow-tx-row.is-done .shadow-tx-text { color: var(--ink-2); }
+.shadow-tx-time {
+  flex: 0 0 auto;
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.shadow-tx-text { flex: 1; min-width: 0; font-family: var(--font-word); overflow-wrap: anywhere; }
+.shadow-tx-score { flex: 0 0 auto; color: var(--good); font-size: var(--text-xs); font-weight: 600; font-variant-numeric: tabular-nums; }
+.shadow-tx-check { flex: 0 0 auto; color: var(--good); }
+.shadow-tx-check .icon { width: 16px; height: 16px; }
+.shadow-tx-more { display: flex; justify-content: center; width: 100%; margin-top: var(--s-2); }

@@ -1181,6 +1181,19 @@ def find_chrome() -> str | None:
                  if shutil.which(c)), None)
 
 
+def _core_meaning(definition: str) -> str:
+    """First sentence only (D-036, founder 2026-12-22): card definitions are
+    the core meaning; usage-trap appendices stay in caption/cover/outro only.
+    Mirrors spoken_meaning() in tools/tiktok-video/make_video.py. Manifest
+    gates still validate the full approved definition — truncation applies
+    only to what is fed to the Card Studio render."""
+    s = str(definition or "").strip()
+    first = s.split(". ")[0].strip() if ". " in s else s
+    if len(first.split()) < 4:
+        return s
+    return first if first.endswith(".") else first + "."
+
+
 def app_items(items: list[dict]) -> list[dict]:
     """Manifest items -> VS.store.saveUserWords objects (app field names)."""
     out = []
@@ -1191,7 +1204,10 @@ def app_items(items: list[dict]) -> list[dict]:
                              ("level", "level"), ("ipa", "ipa")):
             v = it.get(src_f)
             if isinstance(v, str) and v.strip():
-                w[dst_f] = v.strip()
+                v = v.strip()
+                if dst_f == "definition":
+                    v = _core_meaning(v)
+                w[dst_f] = v
         gloss = it.get("arabic_gloss")
         if isinstance(gloss, str) and gloss.strip():
             w["arabic"] = gloss.strip()  # drawn on the card (Arabic meaning line) + QR payload

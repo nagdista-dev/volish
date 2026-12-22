@@ -583,6 +583,56 @@ console.log(bad.join('\n'));
     errors.extend("starters.js — " + line for line in run.stdout.splitlines() if line.strip())
 
 
+def check_shelves(errors: list[str]) -> None:
+    """Every shelf is complete: no half card reaches a learner from the catalogue."""
+    node = shutil.which("node")
+    path = ROOT / "app" / "data" / "shelves.js"
+    if not node or not path.exists():
+        return
+    script = (
+        "const window={};" + path.read_text(encoding="utf-8") + r"""
+;const S=window.VS_SHELVES, levels=['A1','A2','B1','B2','C1','C2'], kinds=['level','exam','collection'], bad=[], seenId={};
+if(!Array.isArray(S)){bad.push('VS_SHELVES is not an array');}
+(S||[]).forEach((shelf,si)=>{
+  const at='shelf['+si+'] '+(shelf&&shelf.id?shelf.id:'?');
+  if(!shelf||typeof shelf!=='object'){bad.push(at+': not an object');return;}
+  if(!/^[a-z0-9][a-z0-9-]*$/.test(shelf.id||''))bad.push(at+': id must be a slug');
+  else if(seenId[shelf.id])bad.push(at+': duplicate shelf id (also '+seenId[shelf.id]+')'); else seenId[shelf.id]=at;
+  if(!shelf.title||!String(shelf.title).trim())bad.push(at+': missing title');
+  if(!kinds.includes(shelf.kind))bad.push(at+': kind must be level, exam or collection');
+  if(!shelf.blurb||!String(shelf.blurb).trim())bad.push(at+': missing blurb');
+  if(shelf.kind==='level'&&!levels.includes(shelf.level))bad.push(at+': level shelf needs a CEFR level');
+  if(shelf.level&&!levels.includes(shelf.level))bad.push(at+': level is '+shelf.level);
+  const list=shelf.words;
+  if(!Array.isArray(list)||list.length<8){bad.push(at+': shelf needs 8+ complete cards, got '+(list?list.length:0));return;}
+  const seen={};
+  list.forEach((w,i)=>{
+    const wat=at+' word['+i+'] '+(w&&w.word?w.word:'?');
+    for(const k of ['word','type','sense','ipa','arabic','definition','example','memory'])
+      if(!w||!w[k]||!String(w[k]).trim())bad.push(wat+': missing '+k);
+    if(!w)return;
+    if(shelf.kind==='level'&&w.level!==shelf.level)bad.push(wat+': level is '+w.level+', shelf is '+shelf.level);
+    else if(w.level&&!levels.includes(w.level))bad.push(wat+': level is '+w.level);
+    if(!w.definition||String(w.definition).trim().split(/\s+/).filter(Boolean).length<4||!/[.!?]$/.test(String(w.definition).trim()))bad.push(wat+': definition needs 4+ words ending in . ! or ?');
+    if(!w.sense||!String(w.sense).trim()||String(w.sense).trim().split(/\s+/).filter(Boolean).length>4)bad.push(wat+': sense needs 1-4 words');
+    if(!/[\u0600-\u06FF]/.test(w.arabic||''))bad.push(wat+': arabic is not Arabic');
+    if((w.example||'').split(/\s+/).filter(Boolean).length>14)bad.push(wat+': example over 14 words');
+    if(!w.mistake||!String(w.mistake.wrong||'').trim()||!String(w.mistake.right||'').trim())
+      bad.push(wat+': mistake needs wrong and right');
+    if(!Array.isArray(w.goes)||!w.goes.length)bad.push(wat+': no collocations');
+    const key=String(w.word||'').toLowerCase()+'|'+String(w.arabic||'').trim();
+    if(seen[key])bad.push(wat+': duplicate word+meaning in shelf (also '+seen[key]+')'); else seen[key]=wat;
+  });
+});
+console.log(bad.join('\n'));
+"""
+    )
+    run = subprocess.run([node, "-e", script], capture_output=True, text=True)
+    if run.returncode:
+        errors.append("shelves.js does not load: " + run.stderr.strip()[:200])
+    errors.extend("shelves.js — " + line for line in run.stdout.splitlines() if line.strip())
+
+
 def check_old_safari(errors: list[str]) -> None:
     """No regex lookbehind in the app's JS: Safari before 16.4 can't parse it and the whole file stops working."""
     for f in sorted((ROOT / "app" / "js").rglob("*.js")):
@@ -2455,6 +2505,7 @@ def main(argv: list[str]) -> int:
     check_celebrate(errors)
     check_paths(errors)
     check_courses(errors)
+    check_shelves(errors)
     check_confirm_bodies(errors)
     check_notify(errors)
     check_i18n(errors)

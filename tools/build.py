@@ -108,6 +108,8 @@ SCRIPTS = [
     "app/js/core/paths.js",         # guided roadmaps: catalog + pure progress math (VS.paths)
     "app/data/courses.js",          # the Courses catalogue: chosen playlists + lessons (VS_COURSES)
     "app/js/core/courses.js",       # Courses: catalogue reads + pure progress math (VS.courses)
+    "app/data/shelves.js",          # the Shelves catalogue: ready-made word shelves (VS_SHELVES)
+    "app/js/core/shelves.js",       # Shelves: catalogue reads, membership, search (VS.shelves)
     "app/js/core/nav.js",             # the one nav list: rail, dock and You read it
     "app/js/core/ai-prompt.js",        # AI prompt builders + answer parsers (split from views/shared.js)
     "app/js/views/shared.js",

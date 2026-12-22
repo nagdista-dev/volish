@@ -383,7 +383,7 @@ def paper_ground_cached(bg_path):
     return _PAPER_GROUND_CACHE[key].copy()
 
 
-def _paper_header(d, with_counter=None):
+def _paper_header(d, with_counter=None, signature_text=None, signature_kind="caveat"):
     """Logo + VOLISH + follow signature + hair rule; returns hero start y."""
     INK = (28, 36, 51)
     INK2 = (76, 85, 101)
@@ -403,14 +403,21 @@ def _paper_header(d, with_counter=None):
     bf = F("bold", 36)
     bw = d.textlength("VOLISH", font=bf)
     draw_centered(d, "VOLISH", bf, M + mark + 14 + bw / 2, y + mark / 2, INK)
-    sig_txt = "follow for a word a day"
-    sig_size = 44
-    sig_f = F("caveat", sig_size)
-    while d.textlength(sig_txt, font=sig_f) > 520 and sig_size > 32:
-        sig_size -= 2
+    sig_txt = signature_text or "follow for a word a day"
+    if signature_kind == "fraunces":
+        sig_size = 42
+        sig_f = F("fraunces", sig_size)
+        while d.textlength(sig_txt, font=sig_f) > 520 and sig_size > 26:
+            sig_size -= 2
+            sig_f = F("fraunces", sig_size)
+    else:
+        sig_size = 44
         sig_f = F("caveat", sig_size)
+        while d.textlength(sig_txt, font=sig_f) > 520 and sig_size > 32:
+            sig_size -= 2
+            sig_f = F("caveat", sig_size)
     sw = d.textlength(sig_txt, font=sig_f)
-    draw_centered(d, sig_txt, sig_f, RIGHT - sw / 2, y + mark / 2, INK2)
+    draw_centered(d, sig_txt, sig_f, RIGHT - sw / 2, y + mark / 2, INK)
     rule_y = y + mark + 26
     d.line([(M, rule_y), (RIGHT, rule_y)], fill=HAIR, width=2)
     if with_counter:

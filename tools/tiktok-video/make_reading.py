@@ -167,8 +167,8 @@ def main():
     # --- layout constants (paper identity, fixed header/footer) ---
     M = 100
     CW = W - 2 * M
-    VX, VY, VW, VH = M, 430, CW, 1060
-    font = mv.F("atkinson", 54)
+    VX, VW = M, CW
+    font = mv.F("atkinson", 62)
     layer, line_tops, tok_counts, line_widths, space_w, lh, asc = build_text_layer(body, font, VW)
     text_h = layer.height
     band_mask = build_band_mask(len(line_tops), line_tops, line_widths,
@@ -195,15 +195,48 @@ def main():
     # --- base frame: ground + header + title + footer (static) ---
     canvas = mv.paper_ground_cached(bg)
     d = ImageDraw.Draw(canvas)
-    y0 = mv._paper_header(d, with_counter=level)
+    # Title lives in the header where the Caveat signature used to be.
+    y0 = mv._paper_header(d, with_counter=level,
+                          signature_text=title or None,
+                          signature_kind="fraunces" if title else "caveat")
+    title_w = 0
     if title:
-        tf = mv.F("fraunces", 64)
-        ty = y0 + 26
-        for line in mv.wrap(d, title, tf, CW)[:2]:
-            d.text((M, ty), line, font=tf, fill=INK)
-            ty += int(64 * 1.15)
+        _ts = 42
+        _tf = mv.F("fraunces", _ts)
+        while d.textlength(title, font=_tf) > 520 and _ts > 26:
+            _ts -= 2
+            _tf = mv.F("fraunces", _ts)
+        title_w = d.textlength(title, font=_tf)
+    VY = y0 + 30
+    VH = 1500 - VY
+    # Footer without QR/scan text: Keep reading + domain + postmark; the
+    # pulsing heart (drawn per frame) sits where the QR stamp used to be.
     stamp_s = 262
-    mv._paper_footer(d, canvas, H - 104 - stamp_s, date_str, cta_text="Keep reading.")
+    stamp_y = H - 104 - stamp_s
+    stamp_x = (W - M) - stamp_s
+    fy = stamp_y + 20
+    d.text((M - 2, fy), "Keep reading.", font=mv.F("caveat", 64), fill=INK)
+    d.text((M, fy + 100), "volish.nagdista.com", font=mv.F("atkinson", 27), fill=(76, 85, 101))
+    import datetime as _dt
+    try:
+        _pd = _dt.date.fromisoformat(str(date_str)[:10])
+    except ValueError:
+        _pd = _dt.date.today()
+    _layer = Image.new("RGBA", (340, 340), (0, 0, 0, 0))
+    _ld = ImageDraw.Draw(_layer)
+    _pmr = 132
+    _ld.ellipse([170 - _pmr, 170 - _pmr, 170 + _pmr, 170 + _pmr], outline=(158, 80, 70, 204), width=5)
+    _ld.ellipse([170 - int(_pmr * 0.83), 170 - int(_pmr * 0.83),
+                 170 + int(_pmr * 0.83), 170 + int(_pmr * 0.83)],
+                outline=(158, 80, 70, 184), width=3)
+    mv.draw_centered(_ld, f"{_pd.day} {_pd.strftime('%b').upper()}",
+                     mv.F("atkinson", 40), 170, 170 - 14, (158, 80, 70))
+    mv.draw_centered(_ld, str(_pd.year), mv.F("atkinson", 30), 170, 170 + 30, (158, 80, 70))
+    mv.draw_centered(_ld, "VOLISH", mv.F("bold", 24), 170, 170 + 68, (158, 80, 70))
+    _layer = _layer.rotate(-8, expand=False, resample=Image.BICUBIC)
+    _pmx, _pmy = stamp_x - 132 + 24, stamp_y + stamp_s // 2
+    canvas.paste(_layer, (int(_pmx - 170), int(_pmy - 170)), _layer)
+    heart_cx, heart_cy = stamp_x + stamp_s // 2, stamp_y + stamp_s // 2
     base_frame = canvas.copy()
 
     # --- audio: whole passage with word boundaries ---
@@ -281,6 +314,15 @@ def main():
         _fd.line([(0, _fy), (VW, _fy)], fill=int(255 * _fy / 70))
         _fd.line([(0, VH - 1 - _fy), (VW, VH - 1 - _fy)], fill=int(255 * _fy / 70))
 
+    def draw_heart(fd, cx, cy, s, fill):
+        # Two lobe circles + tapering triangle: a solid heart silhouette
+        # (the parametric curve's polygon fill rasterizes unreliable).
+        r = 42 * s
+        fd.ellipse([cx - 40 * s - r, cy - 28 * s - r, cx - 40 * s + r, cy - 28 * s + r], fill=fill)
+        fd.ellipse([cx + 40 * s - r, cy - 28 * s - r, cx + 40 * s + r, cy - 28 * s + r], fill=fill)
+        fd.polygon([(cx - 76 * s, cy - 4 * s), (cx + 76 * s, cy - 4 * s),
+                    (cx, cy + 92 * s)], fill=fill)
+
     seg = stem.with_suffix(".mp4")
     cmd = ["ffmpeg", "-y", "-f", "image2pipe", "-vcodec", "png",
            "-framerate", str(FPS), "-i", "-",
@@ -350,6 +392,18 @@ def main():
                 region = frame.crop((VX, VY, VX + VW, VY + VH))
                 multiplied = ImageChops.multiply(region, Image.new("RGB", (VW, VH), MARKC))
                 frame.paste(Image.composite(multiplied, region, combined), (VX, VY))
+            # Animated extras: title underline draws in, heart pulses gently.
+            fd = ImageDraw.Draw(frame)
+            if title_w:
+                tp_ = min(max((t - 0.25) / 1.1, 0.0), 1.0)
+                if tp_ > 0:
+                    ux0 = (W - M) - title_w
+                    fd.rounded_rectangle([ux0, 158, ux0 + title_w * tp_, 170],
+                                         radius=6, fill=MARKC)
+            _phase = (t % 1.15) / 1.15
+            _hs = 1.0 + 0.13 * (0.5 - 0.5 * math.cos(2 * math.tau * _phase))
+            draw_heart(fd, heart_cx + 6, heart_cy + 9, _hs, (215, 206, 186))
+            draw_heart(fd, heart_cx, heart_cy, _hs, (225, 29, 72))
             buf = io.BytesIO()
             frame.save(buf, format="PNG")
             proc.stdin.write(buf.getvalue())

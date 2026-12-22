@@ -64,6 +64,7 @@ SCREENS = {
     "settings": "index.html#/settings",
     "word": "index.html#/word?id=borrow",
     "lookup": "index.html#/lookup?word=borrow",
+    "lookup-sicily": "index.html#/lookup?word=Sicily&raw=Sicily&sentence=During%20the%2019th%20century%2C%20the%20islands%20of%20Sicily%2C%20Sardinia%20and%20Ireland%20held%20a%20magnetic%20pull%20for%20writers.&via=tap",
 }
 
 

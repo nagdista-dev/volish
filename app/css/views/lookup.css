@@ -207,6 +207,8 @@
 .word-pop-doors { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
 .word-pop-doors .btn { flex: 1 1 auto; min-height: var(--tap); }
 .word-pop-doors .word-pop-keep { width: auto; justify-content: flex-start; }
+.word-pop-add, .word-pop-ai, .word-pop-copy-result { white-space: nowrap; }
+.word-pop-context-toggle { justify-self: start; }
 .word-pop-state {
   display: flex; align-items: center; gap: var(--s-2); min-height: var(--tap); margin: 0;
   color: var(--ink-2); font-size: var(--text-sm); font-weight: 600;

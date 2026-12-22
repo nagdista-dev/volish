@@ -248,15 +248,15 @@ def main():
             boosted.replace(stem.with_suffix(".wav"))
         speech_dur = mv.probe_duration(stem.with_suffix(".wav"))
 
-    total = round(speech_dur + 0.95, 3)  # 0.35 head + 0.6 tail
+    total = round(speech_dur + 1.55, 3)  # 0.35 head + 1.2 tail (blank-paper hold)
     padded = work / "reading.audio.wav"
     mv.run(["ffmpeg", "-y", "-i", str(stem.with_suffix(".wav")),
             "-af", f"adelay=350,apad=whole_dur={total}",
             "-t", str(total), str(padded)])
 
     # --- scroll tracking (same velocity-capped tracker as word videos) ---
-    anchor_local = int(VH * 0.38)
-    max_offset = max(0, text_h - VH - 60)
+    # Credits-style finish: scroll until the viewport is blank paper again.
+    off_end = max(float(OFF_MIN), float(text_h - 120))
     tok_vmax = 1.9 * (total_tokens / max(speech_dur, 0.5)) if total_tokens else 4.0
 
     def token_at(tp):
@@ -341,8 +341,8 @@ def main():
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE,
                             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     state = {"tp": 0.0, "t": None, "off": float(OFF_MIN)}
-    scroll_vmax = (1.9 * (max_offset - OFF_MIN) / max(speech_dur, 0.5)
-                   if max_offset > OFF_MIN else 60.0)
+    scroll_vmax = (1.4 * (off_end - OFF_MIN) / max(speech_dur, 0.5)
+                   if off_end > OFF_MIN else 60.0)
     try:
         for i in range(int(math.ceil(total * FPS))):
             t = i / FPS
@@ -363,21 +363,15 @@ def main():
                 step = max(-tok_vmax * dt, min(tok_vmax * dt, (target - state["tp"]) / 0.16 * dt))
                 state["tp"] = min(max(state["tp"] + step, 0.0), float(total_tokens))
             li, cur_x = token_at(state["tp"])
-            # Continuous scroll: interpolate between line tops by reading
-            # progress within the line, then chase it with the same
-            # velocity-capped tracker — no per-line jumps.
-            if line_tops:
-                cnt = tok_counts[li] or 1
-                lp = min(max((state["tp"] - line_tok_start[li]) / cnt, 0.0), 1.0)
-                next_top = line_tops[li + 1] if li + 1 < len(line_tops) else line_tops[li] + lh
-                target_off = min(max(line_tops[li] + (next_top - line_tops[li]) * lp
-                                     - anchor_local, OFF_MIN), max_offset)
-            else:
-                target_off = float(OFF_MIN)
+            # Constant-rhythm credits scroll: offset advances linearly with
+            # time from OFF_MIN (first line at the bottom edge) to off_end
+            # (blank paper), lightly smoothed by the tracker above.
+            _prog = min(max((t - 0.35) / max(speech_dur, 0.1), 0.0), 1.0)
+            target_off = OFF_MIN + (off_end - OFF_MIN) * _prog
             if dt > 0:
                 step = max(-scroll_vmax * dt,
                            min(scroll_vmax * dt, (target_off - state["off"]) / 0.16 * dt))
-                state["off"] = min(max(state["off"] + step, float(OFF_MIN)), float(max_offset))
+                state["off"] = min(max(state["off"] + step, float(OFF_MIN)), float(off_end))
             offset = int(round(state["off"]))
             frame = base_frame.copy()
             window = layer.crop((0, offset, VW, offset + VH))

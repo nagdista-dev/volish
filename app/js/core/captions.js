@@ -326,6 +326,63 @@
     return coerceSegments(raw);
   }
 
+  /* ── Reader transport ─────────────────────────────────────────
+     One narrow call to the app's one reader (core/votube.js owns
+     the URL): GET /captions?video=<id> sends only the validated
+     video id. The answer is re-validated through coerceSegments
+     before anyone trusts it, and every failure lands on a named
+     code the room can speak honestly (no-captions / too-long /
+     quota / offline / failed). */
+  const VIDEO_RE = /^[0-9A-Za-z_-]{11}$/;
+  const CAPTIONS_TIMEOUT_MS = 10000;
+
+  function parseCaptionsAnswer(status, text) {
+    let body = null;
+    try { body = JSON.parse(String(text || "")); } catch (e) { /* not JSON: failed below */ }
+    const errCode = body && typeof body.error === "string" ? body.error : "";
+    if (status === 200 && body && Array.isArray(body.segments)) {
+      return {
+        ok: true,
+        videoId: typeof body.videoId === "string" ? body.videoId : "",
+        title: typeof body.title === "string" ? body.title : "",
+        durationSec: num(body.durationSec) || 0,
+        track: {
+          lang: body.track && typeof body.track.lang === "string" ? body.track.lang : "",
+          kind: body.track && body.track.kind === "asr" ? "asr" : "manual",
+        },
+        segments: coerceSegments(body.segments),
+      };
+    }
+    if (status === 404 && errCode === "no-captions") return { ok: false, code: "no-captions" };
+    if (status === 400 && errCode === "too-long") return { ok: false, code: "too-long" };
+    if (status === 429) return { ok: false, code: "quota" };
+    return { ok: false, code: "failed" };
+  }
+
+  async function fetchCaptions(videoId) {
+    if (!VIDEO_RE.test(videoId || "")) return { ok: false, code: "failed" };
+    const base = VS.votube && typeof VS.votube.workerBase === "function"
+      ? String(VS.votube.workerBase() || "") : "";
+    if (!base) return { ok: false, code: "failed" };
+    const offlineNow = () => typeof navigator !== "undefined" && navigator.onLine === false;
+    if (offlineNow()) return { ok: false, code: "offline" };
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), CAPTIONS_TIMEOUT_MS);
+    let resp;
+    try {
+      resp = await fetch(base + "/captions?video=" + encodeURIComponent(videoId), {
+        signal: controller.signal, credentials: "omit", cache: "no-store",
+      });
+    } catch (e) {
+      return { ok: false, code: offlineNow() ? "offline" : "failed" };
+    } finally {
+      clearTimeout(timer);
+    }
+    let text = "";
+    try { text = await resp.text(); } catch (e) { return { ok: false, code: "failed" }; }
+    return parseCaptionsAnswer(resp.status, text);
+  }
+
   VS.captions = {
     MAX_SEGMENTS,
     coerceSegments,
@@ -334,5 +391,7 @@
     loopRangeAt,
     scorePhrase,
     parseSubtitleFile,
+    parseCaptionsAnswer,
+    fetchCaptions,
   };
 })();

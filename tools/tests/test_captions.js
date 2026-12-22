@@ -183,5 +183,30 @@ eq("VTT text strips tags", vtt[0].text, "Welcome back.");
 
 eq("garbage file parses to []", C.parseSubtitleFile("not subtitles at all", "x.srt"), []);
 
-console.log("\n" + cases + " cases, " + failed + " failure(s)");
-process.exit(failed ? 1 : 0);
+/* ── parseCaptionsAnswer + fetchCaptions guards ─────────────────── */
+const ansOk = C.parseCaptionsAnswer(200, JSON.stringify({
+  videoId: "dQw4w9WgXcQ", title: "Some title", durationSec: 213,
+  track: { lang: "en", kind: "manual" },
+  segments: [{ start: 1, dur: 2, text: "Hello brave world", words: [{ w: "Hello", t: 1 }] }],
+}));
+eq("200 answer is ok", ansOk.ok, true);
+eq("200 answer carries the title", ansOk.title, "Some title");
+eq("200 answer segments are coerced with word times", ansOk.segments[0].words.map((w) => w.start), [1, 1.71, 2.41]);
+eq("404 no-captions code", C.parseCaptionsAnswer(404, '{"error":"no-captions"}'), { ok: false, code: "no-captions" });
+eq("bare 404 (old worker, no route) is failed, not no-captions", C.parseCaptionsAnswer(404, '{"error":"not found"}'), { ok: false, code: "failed" });
+eq("400 too-long code", C.parseCaptionsAnswer(400, '{"error":"too-long"}'), { ok: false, code: "too-long" });
+eq("429 is quota", C.parseCaptionsAnswer(429, ""), { ok: false, code: "quota" });
+eq("502 is failed", C.parseCaptionsAnswer(502, '{"error":"upstream fetch failed"}'), { ok: false, code: "failed" });
+eq("200 with garbage body is failed", C.parseCaptionsAnswer(200, "not json"), { ok: false, code: "failed" });
+
+/* fetchCaptions must refuse before any network: bad id, and (in this
+   Node harness) a missing reader. Both resolve {code:"failed"}. */
+Promise.all([C.fetchCaptions("not-an-id!"), C.fetchCaptions("dQw4w9WgXcQ")]).then(([bad, noReader]) => {
+  eq("fetchCaptions rejects a bad video id without fetching", bad, { ok: false, code: "failed" });
+  eq("fetchCaptions fails soft when the reader is unavailable", noReader, { ok: false, code: "failed" });
+  console.log("\n" + cases + " cases, " + failed + " failure(s)");
+  process.exit(failed ? 1 : 0);
+}).catch((e) => {
+  console.log("  FAIL  async transport checks threw: " + (e && e.message));
+  process.exit(1);
+});

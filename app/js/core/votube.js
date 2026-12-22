@@ -713,6 +713,7 @@
      normalized away on read. */
   VS.votube = {
     CONFIG: { workerUrl: "https://volish-votube.nagdista.workers.dev" },
+    workerBase,
     parseInput,
     parseFeedText,
     parseWorkerChannel,

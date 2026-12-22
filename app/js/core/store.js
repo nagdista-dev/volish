@@ -83,7 +83,7 @@
     settings: { sound: true, rate: 0.9, textScale: 1, roundSize: 20, breakEvery: 50, dailyGoal: 50, effects: true, celebrations: true,
                 accent: "blue", voice: "us", recorded: false, recordedChosen: false, autoplay: true, newPerDay: 10, autofill: true, grammarOnline: "ask", theme: "light", speak: false, lang: "en",
                 readingSize: "md", readingFace: "serif", readingLead: "normal", readingMarks: true,
-                quizTypes: ["meaning", "wordmean", "gap", "listen"], votubeOnline: "ask", wotdOnline: true, articlesOnline: true,
+                quizTypes: ["meaning", "wordmean", "gap", "listen"], votubeOnline: "ask", shadowOnline: "ask", wotdOnline: true, articlesOnline: true,
                 aiChat: false, aiProvider: "deepseek", aiBaseUrl: "", aiModel: "", aiKey: "", aiProviderPrefs: {} },
   };
 

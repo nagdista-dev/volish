@@ -210,6 +210,8 @@
             seg(choice("grammarOnline", "ask", "Ask"), choice("grammarOnline", true, "On"), choice("grammarOnline", false, "Off")))}
           ${row("VoTube feed", "VoTube reads a channel's public YouTube feed through a small reader service, which sees only the channel you asked for. Your channels and watched videos stay on this device. Thumbnails come from YouTube; opening a video asks YouTube whether it can play here, and the player itself loads only when you press play. Off: VoTube shows what it saved and loads nothing.",
             seg(choice("votubeOnline", "ask", "Ask"), choice("votubeOnline", true, "On"), choice("votubeOnline", false, "Off")))}
+          ${row("Shadowing captions", "The Shadowing room asks a public reader for a video's English subtitles. Only the video link is sent; the subtitles are saved on this device. Off: the room shows saved subtitles and subtitle files you add yourself.",
+            seg(choice("shadowOnline", "ask", "Ask"), choice("shadowOnline", true, "On"), choice("shadowOnline", false, "Off")))}
           ${switchRow("aiChat", "Ask here with your own AI key", "Answers come straight into VOLISH — no other chat to open. Only the prompt you wrote (the word, its sentence, your level) goes to the provider you choose, and only when you tap Ask here. Your key stays on this device and never rides in a backup.")}
           ${st.aiChat === true ? html`
             ${row("AI provider", "Any service with an OpenAI-compatible chat endpoint. Custom covers local models and anything else.",

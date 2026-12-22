@@ -633,6 +633,45 @@ console.log(bad.join('\n'));
     errors.extend("shelves.js — " + line for line in run.stdout.splitlines() if line.strip())
 
 
+def check_pair_suggestions(errors: list[str]) -> None:
+    """Every ready-made classic comparison is complete: no half pair reaches the form."""
+    node = shutil.which("node")
+    path = ROOT / "app" / "data" / "pair-suggestions.js"
+    if not node or not path.exists():
+        return
+    script = (
+        "const window={};" + path.read_text(encoding="utf-8") + r"""
+;const S=window.VS_PAIR_SUGGESTIONS, bad=[], seen={};
+const FIELDS=['a','b','difference','aWhen','aExample','bWhen','bExample','trap','wrong','right','memory'];
+if(!Array.isArray(S)||S.length!==8){bad.push('VS_PAIR_SUGGESTIONS must hold exactly 8 pairs, got '+(S&&S.length));}
+(S||[]).forEach((s,i)=>{
+  const at='pair['+i+'] '+(s&&s.a&&s.b?s.a+'/'+s.b:'?');
+  if(!s||typeof s!=='object'){bad.push(at+': not an object');return;}
+  for(const k of FIELDS)
+    if(!s[k]||!String(s[k]).trim())bad.push(at+': missing '+k);
+  const lower=(v)=>String(v||'').toLowerCase();
+  const a=lower(s.a), b=lower(s.b);
+  if(a===b)bad.push(at+': the two words are the same');
+  const key=[a,b].sort().join('|');
+  if(seen[key])bad.push(at+': duplicate pair (also '+seen[key]+')'); else seen[key]=at;
+  if(!lower(s.aExample).includes(a))bad.push(at+': aExample does not carry the first word');
+  if(!lower(s.bExample).includes(b))bad.push(at+': bExample does not carry the second word');
+  if(lower(s.wrong)===lower(s.right))bad.push(at+': wrong and right are the same sentence');
+  if(!lower(s.wrong).includes(a)&&!lower(s.wrong).includes(b))bad.push(at+': wrong sentence carries neither word');
+  if(!lower(s.right).includes(a)&&!lower(s.right).includes(b))bad.push(at+': right sentence carries neither word');
+  for(const k of ['aExample','bExample','wrong','right'])
+    if(s[k]&&String(s[k]).trim().split(/\s+/).filter(Boolean).length>14)bad.push(at+': '+k+' over 14 words');
+  if(s.memory&&String(s.memory).trim().split(/\s+/).filter(Boolean).length>12)bad.push(at+': memory over 12 words');
+});
+console.log(bad.join('\n'));
+"""
+    )
+    run = subprocess.run([node, "-e", script], capture_output=True, text=True)
+    if run.returncode:
+        errors.append("pair-suggestions.js does not load: " + run.stderr.strip()[:200])
+    errors.extend("pair-suggestions.js — " + line for line in run.stdout.splitlines() if line.strip())
+
+
 def check_old_safari(errors: list[str]) -> None:
     """No regex lookbehind in the app's JS: Safari before 16.4 can't parse it and the whole file stops working."""
     for f in sorted((ROOT / "app" / "js").rglob("*.js")):
@@ -2506,6 +2545,7 @@ def main(argv: list[str]) -> int:
     check_paths(errors)
     check_courses(errors)
     check_shelves(errors)
+    check_pair_suggestions(errors)
     check_confirm_bodies(errors)
     check_notify(errors)
     check_i18n(errors)

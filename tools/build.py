@@ -82,6 +82,7 @@ SCRIPTS = [
     "app/js/core/store-todo.js",     # the learner's to-do list (split from store.js)
     "app/js/core/store-library.js", # user-word library + merge/import (split from store.js)
     "app/js/core/pair-parse.js",    # the AI's comparison of two words → fields (views/pairs.js)
+    "app/js/core/pair-suggestions.js",  # ready-made classic comparisons (VS.pairSuggestions)
     "app/js/core/backup.js",      # one full backup, shared by Backup & move and Start over
     "app/js/core/speech.js",
     "app/js/core/listen.js",
@@ -98,6 +99,7 @@ SCRIPTS = [
     "app/js/core/importer.js",
     "app/data/overrides.js",       # meanings checked by hand (core/autofill.js uses them first)
     "app/data/starters.js",        # five complete words for each CEFR level (views/start.js)
+    "app/data/pair-suggestions.js", # eight ready-made classic comparisons (views/pairs.js)
     "app/js/core/autofill.js",
     "app/js/core/wotd.js",        # word of the day: feed fetch, parsing and the day cache (views/home.js)
     "app/js/core/spelling.js",      # "Did you mean receive?" before a typo becomes a lesson

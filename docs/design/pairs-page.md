@@ -41,6 +41,14 @@ every word:
 - The find field (from six pairs) filters the cards in place without a
   re-render, so the caret and keyboard stay; the query is kept while
   the learner moves between pairs.
+- **Ready-made classics**: under the saved pairs (and under the empty
+  state), the bundled pairs in `app/data/pair-suggestions.js` (read
+  through `core/pair-suggestions.js`) the learner has not saved yet,
+  as shared cards carrying their one-line difference. Tapping one
+  opens `#/pairs/new?one=…&two=…&ready=<slug>` with the bundled answer
+  already in the paste box — the page explains itself by example. The
+  section hides when all eight are saved; the find field does not
+  filter it.
 - **Empty**: on the page's paper under a hairline, never in a dashed
   box: the two index slips (affect / effect, one highlighter mark)
   beside "No pairs yet", the three beats (Write the two words → Ask an
@@ -89,6 +97,14 @@ every word:
 - Behaviour is unchanged: the draft survives Back and reloads for a
   week, nothing is saved until Save, and the same two words in either
   order update one pair.
+- **Classic pairs chips** under the two word fields: one shared
+  `.chip` button per bundled pair. Pressing one fills both words and
+  the ready-made answer (the parser's nine labels, rebuilt by
+  `VS.pairSuggestions.answerFor`) in place — receipt, Save state and
+  draft update together, focus stays on the chip, and `aria-pressed`
+  tracks whether the form still holds exactly that pair. The
+  `?ready=<slug>` link from the list lands on the same filled form,
+  with the explicit tap winning over an older draft.
 
 ### Both themes
 

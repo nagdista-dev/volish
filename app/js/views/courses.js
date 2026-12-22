@@ -672,6 +672,7 @@
               ${watchProgressLine(course, entry)}
               <div class="courses-watch-actions">
                 <button class="btn btn-quiet courses-watch-toggle" type="button" data-action="course-toggle-watched" data-id="${les.id}" aria-pressed="${watched}">${toggleMarkup(watched)}</button>
+                <a class="btn btn-quiet" href="#/shadow/${les.id}">${icon("repeat", "icon-sm")}<span>${VS.t("Shadow this lesson")}</span></a>
                 <a class="btn btn-quiet" href="${watchUrl(les.id)}" target="_blank" rel="noopener">${icon("external", "icon-sm")}<span>${VS.t("Watch on YouTube")}</span><span class="sr-only"> (${VS.t("opens in a new tab")})</span></a>
               </div>
               <nav class="courses-prevnext" aria-label="${VS.t("Lessons")}">

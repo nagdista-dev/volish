@@ -53,6 +53,7 @@
     { id: "quote", label: "Quote image", icon: "quote", route: "#/quote", group: "Your words", youGroup: "Your words" },
     { id: "articles", label: "Articles", icon: "read", route: "#/articles", count: "articles", group: "Explore", youGroup: "Explore" },
     { id: "votube", label: "VoTube", icon: "screen", route: "#/votube", group: "Explore", youGroup: "Explore" },
+    { id: "shadow", label: "Shadowing room", icon: "repeat", route: "#/shadow", group: "Explore", youGroup: "Explore" },
     { id: "courses", label: "Courses", icon: "list-ol", route: "#/courses", group: "Explore", youGroup: "Explore" },
     { id: "paths", label: "Paths", icon: "graduation-cap", route: "#/paths", youGroup: "Plan" },
     { id: "progress", label: "Progress", icon: "chart", route: "#/progress", youGroup: "Plan" },
@@ -79,6 +80,7 @@
       case "progress": return lastHref("progress", "#/progress");
       case "articles": return lastHref("articles", "#/articles");
       case "votube": return lastHref("votube", "#/votube");
+      case "shadow": return lastHref("shadowRoom", "#/shadow");
       case "courses": return lastHref("courses", "#/courses");
       default: return n.route;
     }
@@ -143,6 +145,7 @@
       case "todo": return c === "todo";
       case "articles": return c === "articles" || c === "article";
       case "votube": return ["votube", "votubeChannels", "votubeChannel", "votubeWatch"].includes(c);
+      case "shadow": return c === "shadow" || c === "shadowRoom";
       case "courses": return ["courses", "course", "courseWatch"].includes(c);
       case "share": return c === "share" || c === "shared";
       case "backup": return ["backup", "data", "transfer"].includes(c);

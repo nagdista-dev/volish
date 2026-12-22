@@ -661,7 +661,7 @@
     const you = VS.navItem("you");
     /* The dock has no Articles or VoTube stop: like Settings and Progress,
        those pages live inside You, so You is their parent tab. */
-    const youOn = ownCurrent && (VS.navOn(you) || VS.navOn("articles") || VS.navOn("votube") || VS.navOn("courses") || VS.navOn("shelves"));
+    const youOn = ownCurrent && (VS.navOn(you) || VS.navOn("articles") || VS.navOn("votube") || VS.navOn("courses") || VS.navOn("shelves") || VS.navOn("shadow"));
     items.push(html`<a class="dock-link" data-nav-id="${you.id}" href="${VS.navHref(you)}" ${youOn ? VS.raw('aria-current="page"') : ""} aria-label="${VS.navAriaLabel(you)}"><span class="dock-ico" aria-hidden="true">${icon(you.icon)}</span></a>`);
     return html`${items}`;
   }

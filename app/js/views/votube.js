@@ -2288,6 +2288,7 @@
     return html`
       <div class="votube-watch-actions">
         <button class="btn btn-quiet votube-watch-toggle" type="button" data-action="votube-toggle-watched" data-id="${video.id}" aria-pressed="${watched}">${watched ? html`${icon("check", "icon-sm")}<span>Watched</span>` : html`<span>Mark watched</span>`}</button>
+        <a class="btn btn-quiet" href="#/shadow/${video.id}">${icon("repeat", "icon-sm")}<span>Shadow this video</span></a>
         ${showOutside ? html`<a class="btn btn-quiet" href="${externalWatchUrl(video.id)}" target="_blank" rel="noopener">${icon("external", "icon-sm")}<span>Watch on YouTube</span></a>` : ""}
       </div>`;
   }

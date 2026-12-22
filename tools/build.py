@@ -105,6 +105,7 @@ SCRIPTS = [
     "app/js/core/spelling.js",      # "Did you mean receive?" before a typo becomes a lesson
     "app/js/core/grammar.js",       # grammar check for Use it (LanguageTool, online, optional)
     "app/js/core/votube.js",        # Votube: the votubeOnline gate and public feed fetching
+    "app/js/core/captions.js",      # Shadowing room: caption segments, chunking, phrase scoring (pure)
     "app/js/core/articles-fetch.js", # Articles: live runtime fetchers + cache (views/articles.js)
     "app/js/core/share.js",         # words in a link: the Share with page (docs/SHARE.md)
     "app/js/core/learner-profile.js", # the learner's level + dialect (AI prompts read them)

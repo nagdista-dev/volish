@@ -547,13 +547,13 @@
       <section class="home-strip home-roadmap" aria-labelledby="homeRoadmapTitle">
         <span class="home-strip-ico" aria-hidden="true">${icon("book-open")}</span>
         <div class="home-strip-copy">
-          <p class="home-strip-kicker">Roadmap</p>
+          <p class="home-strip-kicker">Path</p>
           <h2 id="homeRoadmapTitle">${VS.t(rm.title)}</h2>
           <p class="home-strip-meta">${finish
             ? VS.msg("Day {current} of {total} · {count} streak · finish around {finish}", { current: s.dayNumber, total: s.totalDays, count: VS.uiCount(s.streak, "day"), finish })
             : VS.msg("Day {current} of {total} · {count} streak", { current: s.dayNumber, total: s.totalDays, count: VS.uiCount(s.streak, "day") })}</p>
           <div class="home-strip-bar">
-            <div class="progress" role="progressbar" aria-label="${VS.msg("Roadmap progress: {now} of {total} days done", { now, total: vmax })}"
+            <div class="progress" role="progressbar" aria-label="${VS.msg("Path progress: {now} of {total} days done", { now, total: vmax })}"
                  aria-valuemin="0" aria-valuemax="${vmax}" aria-valuenow="${now}"><i style="--value:${pct}"></i></div>
           </div>
         </div>
@@ -661,7 +661,7 @@
           <div class="home-wotd-side">
           <div class="home-wotd-act">
             ${existing ? html`<button class="btn" type="button" data-action="word-open" data-id="${existing.id}" data-name="wotd-primary">${icon("cards-new", "icon-sm")} Study now</button>`
-              : html`<button class="btn" type="button" data-action="wotd-add" data-name="wotd-primary">${icon("plus", "icon-sm")} Add to my words</button>${kept ? html`<a class="btn" href="#/wallet?folder=${encodeURIComponent(kept.folder || "general")}" data-name="wotd-primary">${icon("check", "icon-sm")} In your wallet</a>` : html`<button class="btn" type="button" data-action="wotd-keep" data-name="wotd-primary">${icon("wallet", "icon-sm")} Keep in wallet</button>`}`}
+              : html`<button class="btn" type="button" data-action="wotd-add" data-name="wotd-primary">${icon("plus", "icon-sm")} Add to my words</button>${kept ? html`<a class="btn" href="#/pocket?folder=${encodeURIComponent(kept.folder || "general")}" data-name="wotd-primary">${icon("check", "icon-sm")} In your pocket</a>` : html`<button class="btn" type="button" data-action="wotd-keep" data-name="wotd-primary">${icon("pocket", "icon-sm")} Keep in pocket</button>`}`}
           </div>
           <details class="home-wotd-source" lang="en" dir="ltr">
             <summary>From Wiktionary · CC BY-SA 4.0</summary>

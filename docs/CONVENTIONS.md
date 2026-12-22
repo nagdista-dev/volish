@@ -28,7 +28,7 @@ app/js/views/       one file per screen; app/js/app.js is router + navigation + 
 app/data/           bundled data (starters, frequency list, articles)
 app/fonts/, app/vendor/  self-hosted fonts and libraries (tools/vendor.py)
 website/            about page, content fragments, facts/features/pricing, llms.txt, robots.txt
-workers/votube/     the only server code (optional Votube feed reader)
+workers/votube/     the only server code (optional VoTube feed reader)
 tools/              build, check, seo_check, guides, indexnow, screenshots, tests/
 docs/               internal docs (not published)
 ```
@@ -40,7 +40,7 @@ docs/               internal docs (not published)
 - One global namespace `VS` (classic scripts; ES modules are blocked on
   `file://`). Shared things live in `app/js/core/` with one name each.
 - Views use the design glossary for labels — Say "Learn", "Recall", "Your
-  words", "Wallet", "Due"; never "Cards", "Review", "Deck", "Saved", "Overdue"
+  words", "Pocket", "Due"; never "Cards", "Review", "Deck", "Saved", "Overdue"
   ([design/system.md](design/system.md) → Words we use).
 - Design tokens are purpose-named CSS variables in `app/css/tokens.css`
   (for example `--paper`, `--brand-fill`, `--r-lg`). No raw values in views.
@@ -155,6 +155,6 @@ whoever commits (human or agent) checks this format before committing.
 - Keep one home per fact and link from everywhere else
   ([DOCS-AUDIT.md](DOCS-AUDIT.md) §4). When a proposal in
   [ROADMAP.md](ROADMAP.md) ships, move its rules into the owner file and
-  delete it from the roadmap.
+  delete it from the path.
 - Record outcomes of decisions in [DECISIONS.md](DECISIONS.md) with a date.
 - User-visible changes: add a line to [CHANGELOG.md](../CHANGELOG.md).

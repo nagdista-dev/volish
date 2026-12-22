@@ -8,6 +8,16 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ## Unreleased
 
+### Changed
+
+- Wallet renamed to **Pocket** (جيبك in the Arabic interface): words you
+  save for later — from reading, watching or typing — now wait in your
+  pocket, in folders, until you add them to your words. Old `#/wallet`
+  links still open the Pocket. The same pass unifies two duplicate
+  names: a Paths item is now a **Path** (was "roadmap"), and **VoTube**
+  is spelled one way everywhere. See
+  [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-22).
+
 ### Added
 
 - Articles rebuilt as a reader's contents page: no in-page sidebar at

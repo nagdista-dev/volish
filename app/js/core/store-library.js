@@ -156,7 +156,7 @@
         kept.add(e.id);
       });
       VS.store._normalizeWallet(VS.store._state());
-      // Votube joins like folders do: the same list id wins, else a list
+      // VoTube joins like folders do: the same list id wins, else a list
       // with the same case-insensitive name joins the local one, else it
       // is added (capped); channels join by id with remapped lists and
       // only empty title/handle fields filled; watched marks union.
@@ -208,7 +208,7 @@
 
     /* Backup marker: current exports use "volish"; the former brand marker is still accepted on merge/import. */
     /** Everything, as a JSON string — for Backup & move — except the
-        Votube video cache: cached feeds and fetch stamps refetch on
+        VoTube video cache: cached feeds and fetch stamps refetch on
         demand, so a backup (and the QR codes built from one) stays
         small without losing channels, lists or watched marks. */
     exportJSON() {

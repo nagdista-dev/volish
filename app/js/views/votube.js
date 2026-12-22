@@ -1,4 +1,4 @@
-/* views/votube.js — Votube: a local, distraction-free YouTube surface.
+/* views/votube.js — VoTube: a local, distraction-free YouTube surface.
    ------------------------------------------------------------------
    Three screens share this file:
 
@@ -10,7 +10,7 @@
      #/votube/watch/<video id> one video behind a play facade, the channel
                                row and description under it, Up next beside
 
-   Votube is an Explore satellite: no tab, no counts in the chrome, no
+   VoTube is an Explore satellite: no tab, no counts in the chrome, no
    highlight yellow, no hero stage. It renders from the on-device cache
    first; the network (VS.votube) is touched only when the learner has
    turned it on (VS.votube.enabled()), and an undecided learner is asked
@@ -70,7 +70,7 @@
     return votubeSetting() === "ask";
   }
   /* Thumbnails are a network product too: no thumb URL is even built
-     unless Votube is on, so Off and undecided render placeholders. */
+     unless VoTube is on, so Off and undecided render placeholders. */
   const canThumb = () => enabled();
 
   /* ── Module state ─────────────────────────────────────────────── */
@@ -191,7 +191,7 @@
     const v = storeCall("votubeLists");
     return Array.isArray(v) ? v : [];
   }
-  /* Every Votube entry point runs the one-time default migration, so a
+  /* Every VoTube entry point runs the one-time default migration, so a
      state saved before Podcasts or the starter channels existed gains
      them once. A learner who then deletes one keeps it deleted. */
   function seedDefaults() {
@@ -420,13 +420,13 @@
     const text = card
       ? "It asks a public reader for each channel's newest videos. Only the channels you add are sent."
       : variant
-        ? "Votube asks a public reader for this channel's newest videos. Only this channel is sent."
-        : "Votube asks a public reader for your channels' newest videos. Only the channels you add are sent.";
+        ? "VoTube asks a public reader for this channel's newest videos. Only this channel is sent."
+        : "VoTube asks a public reader for your channels' newest videos. Only the channels you add are sent.";
     return html`
       <div class="votube-ask${context === "feed" && !card ? " votube-ask-feed" : ""}${card ? " votube-ask-card" : ""}">
         ${card
           ? html`<div class="votube-ask-copy">
-              <h2 class="votube-ask-title">Let Votube check your channels.</h2>
+              <h2 class="votube-ask-title">Let VoTube check your channels.</h2>
               <p class="votube-ask-text">${VS.t(text)}</p>
             </div>`
           : html`<p class="votube-ask-text">${VS.t(text)}</p>`}
@@ -526,7 +526,7 @@
     }
     if (!bits.length) {
       if (!enabled() && undecided()) bits.push(html`<span>Not checked yet.</span>`);
-      else if (!enabled()) bits.push(html`<span>Votube is off. Showing saved videos.</span>`);
+      else if (!enabled()) bits.push(html`<span>VoTube is off. Showing saved videos.</span>`);
       else if (offline) bits.push(html`<span>Offline. Showing saved videos.</span>`);
       else bits.push(html`<span>Not checked yet.</span>`);
     }
@@ -852,7 +852,7 @@
       else rerender();
       return false;
     }
-    if (VS.toast) VS.toast("Votube is off. Turn it on in Settings to check your channels.");
+    if (VS.toast) VS.toast("VoTube is off. Turn it on in Settings to check your channels.");
     return false;
   }
   function handleAskAllow(context) {
@@ -978,7 +978,7 @@
         ${sheetHead("votubeAddTitle", html`Add a channel`)}
         <div class="sheet-body">
           <div class="votube-ask">
-            <p class="votube-ask-text">Votube looks this video up on YouTube to find its channel. Only the video link is sent.</p>
+            <p class="votube-ask-text">VoTube looks this video up on YouTube to find its channel. Only the video link is sent.</p>
             <div class="votube-ask-actions">
               <button class="btn btn-primary" type="button" data-action="votube-add-video-allow">Allow and look up</button>
               <button class="btn btn-quiet" type="button" data-action="votube-add-video-later">Not now</button>
@@ -1157,7 +1157,7 @@
           addSt.error = "";
           drawAdd("[data-action='votube-add-video-allow']");
         } else {
-          addSt.error = "Video links need Votube on. Turn it on in Settings, or paste the channel link instead.";
+          addSt.error = "Video links need VoTube on. Turn it on in Settings, or paste the channel link instead.";
           drawAdd("[data-add-input]");
         }
         return;
@@ -1269,7 +1269,7 @@
       addSt.step = "input";
       addSt.addedId = "";
       rerender();
-      if (VS.toast) VS.toast("Channel added. Turn Votube on in Settings to check for new videos.");
+      if (VS.toast) VS.toast("Channel added. Turn VoTube on in Settings to check for new videos.");
     }
   }
 
@@ -1510,7 +1510,7 @@
       if (!l || typeof VS.confirm !== "function") return;
       const yes = await VS.confirm({
         title: VS.msg("Delete the list “{name}”?", { name: l.name }),
-        body: "Its channels stay in Votube.",
+        body: "Its channels stay in VoTube.",
         confirmLabel: "Delete list",
         tone: "danger",
       });
@@ -1644,7 +1644,7 @@
   }
 
   VS.views.votube = {
-    title: () => "Votube",
+    title: () => "VoTube",
 
     start(params) {
       navToken += 1;
@@ -1697,14 +1697,14 @@
             ? askPanel("feed", { card: true })
             : html`
               <div class="votube-permission-note">
-                <h2>Votube is not reading your channels.</h2>
+                <h2>VoTube is not reading your channels.</h2>
                 <p>Their newest videos will appear here when it can. Nothing has been sent.</p>
                 <button class="btn btn-primary" type="button" data-action="votube-ask-allow" data-context="feed">Allow and check</button>
               </div>`;
         } else if (!enabled()) {
           content = html`
             <div class="empty system-state votube-empty">
-              <h2>Votube is off.</h2>
+              <h2>VoTube is off.</h2>
               <p>Turn it on in Settings to check your channels.</p>
               <a class="btn btn-primary" href="#/settings">Open Settings</a>
             </div>`;
@@ -1725,7 +1725,7 @@
       return html`
         <div class="page votube-page view-enter">
           <header class="page-head votube-masthead">
-            <div class="page-head-copy"><h1>Votube</h1></div>
+            <div class="page-head-copy"><h1>VoTube</h1></div>
             ${allCh.length ? html`
               <div class="page-head-actions votube-masthead-actions">
                 <button class="icon-btn" type="button" data-action="votube-refresh" aria-label="Check for new videos" title="Check for new videos" ${!shown.length || fetching ? VS.raw("disabled") : ""}>${icon("refresh")}</button>
@@ -1757,7 +1757,7 @@
       if (!feedAutoTried) {
         feedAutoTried = true;
         // Channels (pending or UC) with nothing saved yet: check just
-        // those, one by one, only when Votube is already on.
+        // those, one by one, only when VoTube is already on.
         if (enabled() && !fetching) {
           const targets = visibleChannels().filter(needsCheck);
           if (targets.length) runFetch(targets, navToken, null);
@@ -1925,7 +1925,7 @@
       const ask = showAsk("channels");
       return html`
         <div class="page votube-page view-enter">
-          <a class="votube-back" href="${feedHref()}">${icon("arrow-left", "icon-sm")}<span>Votube</span></a>
+          <a class="votube-back" href="${feedHref()}">${icon("arrow-left", "icon-sm")}<span>VoTube</span></a>
           <header class="page-head votube-masthead">
             <div class="page-head-copy"><h1>Your channels</h1></div>
             ${all.length ? html`
@@ -1989,7 +1989,7 @@
     if (!ch || typeof VS.confirm !== "function") return;
     const title = displayTitle(ch);
     const yes = await VS.confirm({
-      title: "Remove “" + title + "” from Votube?",
+      title: "Remove “" + title + "” from VoTube?",
       body: "Its videos and watched marks go with it. Nothing on YouTube changes.",
       confirmLabel: "Remove channel",
       tone: "remove", icon: "screen",
@@ -2035,8 +2035,8 @@
           <div class="page votube-page view-enter">
             <div class="empty system-state votube-empty">
               <h1>Channel not found</h1>
-              <p>This channel is not in Votube on this device. It may have been removed, or the link is wrong.</p>
-              <a class="btn btn-primary" href="${feedHref()}">Back to Votube</a>
+              <p>This channel is not in VoTube on this device. It may have been removed, or the link is wrong.</p>
+              <a class="btn btn-primary" href="${feedHref()}">Back to VoTube</a>
             </div>
           </div>`;
       }
@@ -2070,7 +2070,7 @@
       const passiveLine = showOffline
         ? "Offline. Showing saved videos."
         : !enabled() && !undecided()
-          ? "Votube is off. Showing saved videos."
+          ? "VoTube is off. Showing saved videos."
           : "";
 
       const stateLine = checkingChannels.has(ch.id)
@@ -2105,7 +2105,7 @@
 
       return html`
         <div class="page votube-page view-enter">
-          <a class="votube-back" href="${feedHref()}">${icon("arrow-left", "icon-sm")}<span>Votube</span></a>
+          <a class="votube-back" href="${feedHref()}">${icon("arrow-left", "icon-sm")}<span>VoTube</span></a>
           <header class="votube-chan-head">
             ${channelTile(ch, "votube-tile-xl")}
             <div class="votube-chan-head-copy">
@@ -2301,7 +2301,7 @@
     if (!base) {
       return html`
         <div class="votube-player-off">
-          <p>This video can't play inside Votube.</p>
+          <p>This video can't play inside VoTube.</p>
           <a class="btn btn-primary" href="${externalWatchUrl(video.id)}" target="_blank" rel="noopener">${icon("external", "icon-sm")}<span>Watch on YouTube</span></a>
         </div>`;
     }
@@ -2354,7 +2354,7 @@
     if (playerState === "unplayable") {
       return html`
         <div class="votube-player-off">
-          <p>This video can't play inside Votube.</p>
+          <p>This video can't play inside VoTube.</p>
           <a class="btn btn-primary" href="${externalWatchUrl(video.id)}" target="_blank" rel="noopener">${icon("external", "icon-sm")}<span>Watch on YouTube</span></a>
         </div>`;
     }
@@ -2364,14 +2364,14 @@
     if (undecided()) {
       return html`
         <div class="votube-player-off">
-          <p>Votube is off for now. Turn it on to play here.</p>
+          <p>VoTube is off for now. Turn it on to play here.</p>
           ${showAsk("watch") ? askPanel("watch") : ""}
           <a class="btn btn-tonal" href="${externalWatchUrl(video.id)}" target="_blank" rel="noopener">${icon("external", "icon-sm")}<span>Watch on YouTube</span></a>
         </div>`;
     }
     return html`
       <div class="votube-player-off">
-        <p>Votube is off. Turn it on in Settings to watch here.</p>
+        <p>VoTube is off. Turn it on in Settings to watch here.</p>
         <a class="btn btn-primary" href="#/settings">Open Settings</a>
         <a class="btn btn-tonal" href="${externalWatchUrl(video.id)}" target="_blank" rel="noopener">${icon("external", "icon-sm")}<span>Watch on YouTube</span></a>
       </div>`;
@@ -2440,7 +2440,7 @@
               <h1>Video not found</h1>
               <p>This video isn't in your saved channel videos on this device.</p>
               <div class="empty-actions">
-                <a class="btn btn-primary" href="${feedHref()}">Back to Votube</a>
+                <a class="btn btn-primary" href="${feedHref()}">Back to VoTube</a>
                 ${validId ? html`<a class="btn btn-tonal" href="${externalWatchUrl(wanted)}" target="_blank" rel="noopener">${icon("external", "icon-sm")}<span>Watch on YouTube</span></a>` : ""}
                 <a class="btn btn-quiet" href="#/library">Go to your library</a>
               </div>
@@ -2492,7 +2492,7 @@
           if (btn && btn.getAttribute("aria-expanded") !== "true") btn.click();
         });
       }
-      // One embeddability check on arrival, only when Votube is on and
+      // One embeddability check on arrival, only when VoTube is on and
       // the device is online. A false answer swaps the facade for the
       // way out; null keeps the facade standing.
       if (!enabled() || playerState !== "idle" || playableCheckedFor === currentVideoId) return;

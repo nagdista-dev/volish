@@ -24,11 +24,11 @@
      #/backup                Backup & move: backup, restore, export words, QR move (#/data and #/transfer redirect here)
      #/reset                 start over: backup first, then type RESET
      #/more                  You: profile, today's numbers and every other place
-     #/wallet                words kept from examples, waiting to be learned
-     #/votube                Votube: latest videos from the channels you added
+     #/pocket                words kept from examples, waiting to be learned
+     #/votube                VoTube: latest videos from the channels you added
      #/votube/channels       every channel you added: search, states, retry or remove
-     #/votube/channel/<id>   one channel's videos in Votube
-     #/votube/watch/<id>     one video in Votube: nothing plays until you press play
+     #/votube/channel/<id>   one channel's videos in VoTube
+     #/votube/watch/<id>     one video in VoTube: nothing plays until you press play
      #/courses               Courses: free YouTube playlists to watch in a course
      #/courses/<id>          one course: details, your progress and its lessons
      #/courses/<id>/watch/<video id>  one lesson: façade player, mark watched, next lesson
@@ -83,7 +83,7 @@
     if (parts[0] === "transfer") return { view: "transfer" };
     if (parts[0] === "settings") return { view: "settings", query };
     if (parts[0] === "progress" || parts[0] === "stats" || parts[0] === "week") return { view: "progress", query };
-    if (parts[0] === "wallet") return { view: "wallet", query };
+    if (parts[0] === "wallet" || parts[0] === "pocket") return { view: "wallet", query };
     // Paths (#/paths, one roadmap at #/paths/<id>) and Today (#/today, the
     // active roadmap's day). The bare-today guard keeps #/today/quiz on
     // the SCOPES/MODES rule below.
@@ -112,7 +112,7 @@
         ? { view: "article", id: parts[1], query }
         : { view: "articles", query };
     }
-    // Votube: the feed, every channel (#/votube/channels), one channel
+    // VoTube: the feed, every channel (#/votube/channels), one channel
     // (#/votube/channel/<UC id>) or one video (#/votube/watch/<video id>).
     if (parts[0] === "votube") {
       if (parts[1] === "channels") return { view: "votubeChannels", query };
@@ -269,6 +269,12 @@
     // land on #/library with the same filters in the address.
     if (params.view === "library" && /^(?:#\/words(?:[/?]|$)|#\/\?)/.test(location.hash)) {
       VS.replaceAddress("#/library" + (params.query ? "?" + params.query : ""));
+      params = parse(location.hash);
+    }
+    // The Pocket keeps its old Wallet bookmarks: #/wallet lands on #/pocket
+    // with the same folder/search in the address, rewritten in place.
+    if (params.view === "wallet" && /^#\/wallet(?:[/?]|$)/.test(location.hash)) {
+      VS.replaceAddress("#/pocket" + (params.query ? "?" + params.query : ""));
       params = parse(location.hash);
     }
     // The merged Backup & move page keeps its old doors: #/data lands on
@@ -639,7 +645,7 @@
       return html`<a class="dock-link" data-nav-id="${item.id}" href="${VS.navHref(item)}" ${on ? VS.raw('aria-current="page"') : ""} aria-label="${label}">${inner}</a>`;
     });
     const you = VS.navItem("you");
-    /* The dock has no Articles or Votube stop: like Settings and Progress,
+    /* The dock has no Articles or VoTube stop: like Settings and Progress,
        those pages live inside You, so You is their parent tab. */
     const youOn = ownCurrent && (VS.navOn(you) || VS.navOn("articles") || VS.navOn("votube") || VS.navOn("courses"));
     items.push(html`<a class="dock-link" data-nav-id="${you.id}" href="${VS.navHref(you)}" ${youOn ? VS.raw('aria-current="page"') : ""} aria-label="${VS.navAriaLabel(you)}"><span class="dock-ico" aria-hidden="true">${icon(you.icon)}</span></a>`);
@@ -1009,8 +1015,8 @@
       const kept = VS.store.walletAdd(text, context, source, "shared");
       if (kept.ok) {
         const folder = (kept.entry && kept.entry.folder) || "shared";
-        VS.toast(VS.msg(kept.existed ? "“{word}” is already saved in your wallet." : "“{word}” saved to your wallet.", { word: text }));
-        VS.replaceAddress(VS.cleanPath() + "#/wallet?folder=" + encodeURIComponent(folder));
+        VS.toast(VS.msg(kept.existed ? "“{word}” is already saved in your pocket." : "“{word}” saved to your pocket.", { word: text }));
+        VS.replaceAddress(VS.cleanPath() + "#/pocket?folder=" + encodeURIComponent(folder));
         return;
       }
       if (kept.inLibrary) {

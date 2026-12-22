@@ -20,7 +20,7 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   dismiss, no cooldown, so every newcomer sees it — and permanently in
   Settings and the You page's VOLISH group, never as a popup.
 - The Share page also gains a "Shared with you" door to
-  `#/wallet?folder=shared` and a "Share VOLISH" button opening the
+  `#/pocket?folder=shared` and a "Share VOLISH" button opening the
   app-share sheet.
 ### Articles (`#/articles`) and the reader (`#/articles/<id>`)
 
@@ -30,12 +30,12 @@ their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
 ### Courses (`#/courses`)
 
 - Browse, one course and the lesson watch page (2026-12-17): an Explore
-  satellite on the Paths/Votube patterns — continue stage, course cards,
+  satellite on the Paths/VoTube patterns — continue stage, course cards,
   a progress rail beside the lessons, and a typographic 16:9 façade
   player with an Up next rail. No remote thumbnails; the embed loads
   only on play.
 
-### Votube (`#/votube`)
+### VoTube (`#/votube`)
 
 - The feed, every channel, one channel and the watch page are specified
   in [votube.md](votube.md) (screen rebuild item 8, 2026-12-13).

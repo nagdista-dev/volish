@@ -30,7 +30,7 @@ The website surface (`website/css/{site,about,guide,footer}.css`) is gated like 
   and a track) and the page containers (`home.css`, `library.css`:
   `@container (max-width: 680px)` on `.home-page` / `.lib-page` — a portrait
   tablet stacks the dashboard and turns the library table into cards), and
-  the wallet table in split panes (`wallet.css`: `@container (min-width:
+  the pocket table in split panes (`wallet.css`: `@container (min-width:
   1024px)` / `(min-width: 1200px)` — the pane's own width, not the
   window's, decides when its rows become table columns), and the two
   split pages' own breakpoints (`wallet.css`/`votube.css` container
@@ -64,7 +64,7 @@ Reading text is 15–17px; a definition longer than a line is left-aligned.
 tracks and the highlighter's own corners; **6px** (`--r-sm`) for
 tags, counts, badges and chips; **8px** (`--r-md`) for controls: buttons,
 fields, segmented controls, speaker squares, tab highlights, the toast;
-**12px** (`--r-lg`) for surfaces: cards, sheets, dialogs, the wallet capture bar.
+**12px** (`--r-lg`) for surfaces: cards, sheets, dialogs, the pocket capture bar.
 `--r-hero` **20px** is the stage panels' alone (home + first-run heroes) —
 it never leaks to cards or tiles inside them. Tiles echo the logo (square,
 corner ⅙–⅓ of size: icon tiles, the Add tile);
@@ -117,7 +117,7 @@ answered, as Use it's point-of-use row is.
 **Yellow means memory.** The highlighter marks the word being learned, the
 due count, and what belongs to the learner's own memory: "Where you met it",
 their note's bulb, the ruler's reached days, New/Learning word-row bands and their status words, words
-they keep from a text, and the sentence kept in the wallet. Everything the
+they keep from a text, and the sentence kept in the pocket. Everything the
 *app* says — questions, warnings (the
 Arabic-keyboard line), hints, flags, the week's note, "saved but not checked"
 — uses `--note`. Counts that are not due (Learn, streak) are neutral; a
@@ -132,12 +132,12 @@ right-answer streak (combo) is green.
 | Due | a word whose day on the ruler has come | Overdue, Late |
 | New / Learning / Mastered | a word's status | Box 3, Level 2 |
 | Your words | the library | Deck, Collection |
-| Wallet | words kept from examples, waiting to be learned | Saved, Inbox, Queue |
-| Rail groups | Home, then Study (Practice, Recall, Learn new words, To-do), Your words (Library, Wallet) and Explore (Articles, Votube), with Settings pinned at the foot | Menu groups, Keep |
+| Pocket | words kept from examples, waiting to be learned | Saved, Inbox, Queue, Wallet (former name) |
+| Rail groups | Home, then Study (Practice, Recall, Learn new words, To-do), Your words (Library, Pocket) and Explore (Articles, VoTube), with Settings pinned at the foot | Menu groups, Keep |
 | You | the dock's fifth stop and its page (`#/more`) — identity, today's numbers and the Plan, Explore, App and VOLISH groups | Profile, Menu |
 | Backup & move | the one page (`#/backup`) holding Backup & export and Move to another device | Data, Transfer (as place names) |
 | Articles | the reading place (`#/articles`) and the articles in it | Reading room, Read (as a place name) |
-| Votube | the local watch place (`#/votube`) | YouTube feed, Subscriptions |
+| VoTube | the local watch place (`#/votube`) | YouTube feed, Subscriptions |
 | Where you met it | the learner's own sentence | Context, Source |
 | Checked by hand | a meaning from `overrides.js` | Verified, Official |
 | Backup file | the exported `.json` | Export, Dump |

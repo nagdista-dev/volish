@@ -134,8 +134,8 @@
           const doneIds = Array.isArray(entry.tasksDone) ? entry.tasksDone : [];
           const task = (gen.tasks || []).find((x) => !doneIds.includes(x.id));
           if (task && !has("roadmap")) out.push({
-            storeTitle: "Today's roadmap: " + task.label,
-            title: VS.msg("Your roadmap today: {task}", { task: VS.t(task.label) }),
+            storeTitle: "Today's path: " + task.label,
+            title: VS.msg("Your path today: {task}", { task: VS.t(task.label) }),
             note: VS.t(rm.title),
             minutes: Number(task.minutes) || 0, icon: "graduation-cap",
             link: { kind: "roadmap", href: "#/today" },
@@ -144,12 +144,12 @@
       }
     } catch (e) { /* a roadmap read must never break the list */ }
     const wallet = VS.store.wallet ? VS.store.wallet() : [];
-    if (wallet.length > 0 && !takenHrefs.has("#/wallet")) out.push({
-      storeTitle: "Learn words from my wallet",
-      title: VS.t("Words waiting in your wallet"),
+    if (wallet.length > 0 && !takenHrefs.has("#/pocket")) out.push({
+      storeTitle: "Learn words from my pocket",
+      title: VS.t("Words waiting in your pocket"),
       note: VS.msg("{count} kept for later", { count: VS.uiCount(wallet.length, "word") }),
-      minutes: 0, icon: "wallet",
-      link: { kind: "open", href: "#/wallet" },
+      minutes: 0, icon: "pocket",
+      link: { kind: "open", href: "#/pocket" },
     });
     if (!VS.allWords().length && !takenHrefs.has("#/add")) out.push({
       storeTitle: "Add my first word",

@@ -1,6 +1,6 @@
 /* views/courses.js — Courses: free YouTube playlists, watched in place.
    ------------------------------------------------------------------
-   Three screens share this file, on the Paths/Votube patterns:
+   Three screens share this file, on the Paths/VoTube patterns:
 
      #/courses                             browse every course, with a
                                            continue stage for the one in
@@ -15,7 +15,7 @@
                                            and next, and the rest of the
                                            course beside it
 
-   Courses are an Explore satellite like Articles and Votube: no dock
+   Courses are an Explore satellite like Articles and VoTube: no dock
    stop, You owns the current state below the rail. The catalogue is
    app/data/courses.js (VS_COURSES); progress math is core/courses.js
    (VS.courses), persisted as the store's courseProgress map — the
@@ -25,7 +25,7 @@
    builder, the one home for YouTube URLs) loads on that press, and
    "Watch on YouTube" is always beside it. Course and lesson titles
    are the creator's own strings, so every one sits in <bdi dir="auto">
-   like a Votube title. Toggling watched updates the button, the
+   like a VoTube title. Toggling watched updates the button, the
    progress line and the rail in place — a re-render would restart a
    playing embed.
    ------------------------------------------------------------------ */

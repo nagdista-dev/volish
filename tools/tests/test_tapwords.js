@@ -245,7 +245,7 @@ if (typeof VS.openWordPop === "function") {
     // Main success: Arabic primary on open, English below it.
     let r = await openLookup(qs({ word: "cat", raw: "cat", sentence: "A cat sat down.", source: "Test source", kind: "example", via: "tap" }));
     check("lookup render has h1 headword + Back row", r.htmlOut.includes('<h1 class="word-pop-word"') && r.htmlOut.includes(">cat</h1>") && r.htmlOut.includes('data-action="lookup-close"') && r.htmlOut.includes("> Back</button>"), r.htmlOut);
-    check("lookup render has Listen + Copy + Keep footer", r.htmlOut.includes('data-action="speak"') && r.htmlOut.includes('data-action="lookup-copy"') && r.htmlOut.includes("word-pop-keep") && r.htmlOut.includes("Keep in wallet"), r.htmlOut);
+    check("lookup render has Listen + Copy + Keep footer", r.htmlOut.includes('data-action="speak"') && r.htmlOut.includes('data-action="lookup-copy"') && r.htmlOut.includes("word-pop-keep") && r.htmlOut.includes("Keep in pocket"), r.htmlOut);
     check("lookup mount focuses the headword once", r.h._focused === true);
     const sensesAfterFirst = sensesCalls;
     lookupView.mount(r.rootEl, r.params);
@@ -331,7 +331,7 @@ if (typeof VS.openWordPop === "function") {
     const keepArgs = keeps[keeps.length - 1] || [];
     check("lookup Keep passes English word + met sentence, empty arabic", keeps.length > keepsBefore && keepArgs[0] === "cat" && keepArgs[1] === "A cat sat down." && keepArgs[2] === "Test source" && keepArgs[3] === "example" && keepArgs[4] === "", JSON.stringify(keepArgs));
     check("lookup Keep does NOT call walletSetDefinition", walletDefCalls.length === defCallsBefore, JSON.stringify(walletDefCalls));
-    check("lookup Keep swaps footer to kept state + wallet link", footEl._html.includes("Kept in your wallet") && footEl._html.includes('#/wallet?folder=general'), footEl._html);
+    check("lookup Keep swaps footer to kept state + wallet link", footEl._html.includes("Kept in your pocket") && footEl._html.includes('#/pocket?folder=general'), footEl._html);
     check("lookup Keep focuses the Open link", openLink._focused === true);
 
     // Priority + honesty: a known word's gloss wins, labelled with ITS type.
@@ -500,7 +500,7 @@ if (typeof VS.openWordPop === "function") {
       const transBtn = barBtn(bar, "[data-bar='translate']");
       check("bar Translate is text button with exact aria", bar._html.includes(">Translate</button>") && transBtn._attrs["aria-label"] === "Translate “give up”", JSON.stringify(transBtn._attrs));
       check("bar status span is visual-only (no live region)", barBtn(bar, ".sr-only")._attrs.role === undefined && barBtn(bar, ".sr-only")._attrs["aria-live"] === undefined);
-      check("bar Keep slot initial label exact", barBtn(bar, "[data-bar='keep']")._attrs["aria-label"] === "Keep “give up” in wallet", JSON.stringify(barBtn(bar, "[data-bar='keep']")._attrs));
+      check("bar Keep slot initial label exact", barBtn(bar, "[data-bar='keep']")._attrs["aria-label"] === "Keep “give up” in pocket", JSON.stringify(barBtn(bar, "[data-bar='keep']")._attrs));
       const insideTarget = stubEl("button");
       insideTarget.closest = (sel) => (sel && (sel.includes("sel-bar") || sel.includes("word-pop")) ? bar : null);
       fireDoc("pointerup", ev(insideTarget));
@@ -512,7 +512,7 @@ if (typeof VS.openWordPop === "function") {
       check("bar Copy copies saved text + announcer, bar stays", copies.includes("give up") && barBtn(bar, ".sr-only").textContent === "Copied", JSON.stringify(copies));
       const keepBtn = await clickBar(bar, "[data-bar='keep']", "keep");
       const keepArgs2 = keeps[keeps.length - 1] || [];
-      check("bar Keep wallets English only + flips slot", keepArgs2[0] === "give up" && keepArgs2[4] === "" && keepBtn.dataset.bar === "wallet-open" && keepBtn._attrs["aria-label"] === "Open “give up” in wallet" && hashSets.length === 0, JSON.stringify(keepArgs2));
+      check("bar Keep wallets English only + flips slot", keepArgs2[0] === "give up" && keepArgs2[4] === "" && keepBtn.dataset.bar === "wallet-open" && keepBtn._attrs["aria-label"] === "Open “give up” in pocket" && hashSets.length === 0, JSON.stringify(keepArgs2));
       fireDoc("pointerup", ev(stubEl("div")));
       await new Promise((r2) => setTimeout(r2, 350));
       check("re-check same selection does not rebuild bar (idempotent)", countBars() === 1 && hashSets.length === 0);

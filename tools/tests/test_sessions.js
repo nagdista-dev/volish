@@ -157,6 +157,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   eq("lastUrl for library", S.lastUrl("library"), "#/library?status=learning");
   eq("lastUrl refuses unlisted views", S.lastUrl("cards"), null);
   eq("lastUrl refused the wallet note", S.lastUrl("wallet"), null);
+  /* The Pocket was the Wallet (2026-12-22): a stored old #/wallet address
+     reopens at #/pocket with its folder/search intact. */
+  S.noteRoute("#/wallet?folder=ielts&q=borrow", "wallet");
+  eq("lastUrl migrates a stored #/wallet address to #/pocket", S.lastUrl("wallet"), "#/pocket?folder=ielts&q=borrow");
+  S.noteRoute("#/pocket?folder=ielts", "wallet");
+  eq("lastUrl keeps a #/pocket address", S.lastUrl("wallet"), "#/pocket?folder=ielts");
+  S.noteRoute("#/library?status=learning", "library");   // restore the route record the checks below expect
   await S.scrollRestore("library|status=learning", () => null);   // no window here: resolves, no throw
   ok("scrollRestore with no record resolves", await S.scrollRestore("nope|", () => null) === undefined);
 
@@ -217,7 +224,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
      cold restore simply never selects it). */
   for (const [hash, view] of [
     ["#/articles?cat=tech", "articles"], ["#/article/art-1", "article"],
-    ["#/wallet?folder=ielts", "wallet"], ["#/progress", "progress"],
+    ["#/wallet?folder=ielts", "wallet"], ["#/pocket?folder=ielts", "wallet"], ["#/progress", "progress"],
     ["#/pairs", "pairs"], ["#/recall", "recall"], ["#/quick", "recall"],
     ["#/new/cards", "cards"], ["#/word/write?id=borrow", "write"], ["#/add", "import"],
   ]) {
@@ -348,7 +355,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   /* ── purgeAll: everything session-shaped goes, nothing else ──── */
   await S.setActivity(sig, { queue: ["borrow"] }, { now: true });
-  S.noteRoute("#/wallet?folder=ielts", "wallet");
+  S.noteRoute("#/pocket?folder=ielts", "wallet");
   await sleep(220);
   store.set("wordEditDraft:borrow", { v: 1, at: Date.now(), data: { word: "borrow" } });
   store.set("wordEditDraft:bank", { v: 1, at: Date.now(), data: { word: "bank" } });

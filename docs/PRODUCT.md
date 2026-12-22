@@ -78,7 +78,7 @@ the combination: private on-device ownership, free forever, and teaching
 pitched at Arabic speakers (see The problem it solves and The promise).
 
 ## Core features (the current workspace)
-- **Organize your own space.** Your Library and Wallet, paper notes you
+- **Organize your own space.** Your Library and Pocket, paper notes you
   write and format yourself (saved on the device, printable), your own
   sentences, tags, filters and search. Words arrive by typing, sharing,
   the bookmarks-bar button, From text, import, or With AI. The library
@@ -87,16 +87,16 @@ pitched at Arabic speakers (see The problem it solves and The promise).
   (1, 3, 7, 14, 30, 60), Quiz, Spell, Match, Use it, Speak, Pairs and
   Quick 5, plus the usage and sound traps Arabic speakers actually make.
 - **Read and listen.** Articles with tap-to-lookup words kept to the
-  Wallet, and VoTube: your own chosen YouTube channels in a local watch
+  Pocket, and VoTube: your own chosen YouTube channels in a local watch
   place. **Courses**: chosen free YouTube course playlists, browsed as
   courses with their lessons in order, watched in place, with watched
   marks and progress kept on the device.
-- **Plan and track.** On large screens, Split view opens the Wallet
+- **Plan and track.** On large screens, Split view opens the Pocket
   and VoTube side by side (either order, a draggable divider, each
   pane fully live), beside your own To-do list for today — tasks you write
   before the session, with VOLISH's suggestions from what is due and
   waiting, ticked off automatically when you finish the linked
-  activity — beside Home's plan for today, guided Paths roadmaps and
+  activity — beside Home's plan for today, guided Paths and
   Today, and Progress: your week, charts, streaks and milestones.
 - **Own it and move it.** Backup and restore, CSV import/export, print and
   PDF layouts, word lists shared by link or QR without a server, and
@@ -111,7 +111,7 @@ live shortcuts, recently added, and the week and mastery card.
 **Library** (#/library) is the whole word list: status tabs, filters, sort,
 and one row per word. Navigation is one list (`VS.NAV`) drawn as a labelled
 rail from 1024px and a five-stop dock below it, with the You page holding
-every place the dock cannot. Around them sit the activities, Wallet,
+every place the dock cannot. Around them sit the activities, Pocket,
 Progress, Paths, and the Explore satellites Articles and VoTube.
 
 ## Operating Context

@@ -1228,7 +1228,7 @@
               <p class="reading-hint">${icon("volume", "icon-sm")} Tap any word to hear it first, then see its meaning and keep it.</p>
               <div class="reading-head-actions">
                 ${saveButton(a, "reader")}
-                ${kept ? html`<span class="reading-kept-chip">${icon("wallet", "icon-sm")} ${VS.uiCount(kept, "word")} kept</span>` : ""}
+                ${kept ? html`<span class="reading-kept-chip">${icon("pocket", "icon-sm")} ${VS.uiCount(kept, "word")} kept</span>` : ""}
                 <span class="reading-head-meta">${dated(a)}${a.minutes ? " · " + VS.msg("{count} min read", { count: VS.isAr() ? VS.uiCount(a.minutes, "minute") : a.minutes }) : ""}</span>
               </div>
             </header>
@@ -1247,12 +1247,12 @@
                 </div>` : ""}
               <p class="hint">${kept
                 ? (VS.isAr()
-                  ? VS.msg("{count} from this article waiting in your wallet. Add one when you are ready to study it.", { count: VS.uiCount(kept, "word") })
-                  : `${VS.uiCount(kept, "word")} from this article ${kept === 1 ? "is" : "are"} waiting in your wallet. Add one when you are ready to study it.`)
-                : VS.t("Tap a word while you read, hear it, then keep it — it waits in your wallet with the sentence you met it in.")}</p>
+                  ? VS.msg("{count} from this article waiting in your pocket. Add one when you are ready to study it.", { count: VS.uiCount(kept, "word") })
+                  : `${VS.uiCount(kept, "word")} from this article ${kept === 1 ? "is" : "are"} waiting in your pocket. Add one when you are ready to study it.`)
+                : VS.t("Tap a word while you read, hear it, then keep it — it waits in your pocket with the sentence you met it in.")}</p>
               <div class="reading-actions">
                 ${kept
-                  ? html`<a class="btn btn-primary" href="#/wallet">${icon("wallet", "icon-sm")} Open your wallet (${kept})</a>`
+                  ? html`<a class="btn btn-primary" href="#/pocket">${icon("pocket", "icon-sm")} Open your pocket (${kept})</a>`
                   : html`<a class="btn btn-primary" href="${listHref()}">${icon("arrow-left", "icon-sm")} ${VS.msg("Back to {where}", { where: VS.t(shelfLabel) })}</a>`}
                 ${saveButton(a, "end")}
                 ${read ? "" : html`<button class="link-btn reading-mark" type="button" data-action="reading-mark" data-id="${a.id}">Mark as read</button>`}

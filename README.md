@@ -10,7 +10,7 @@ image exported from a word), teaches it to you, and brings it back on spaced
 days (1, 3, 7, 14, 30, 60 days later) until it stays. Read real articles and
 tap any word to hear it, then look it up and keep it; follow videos from
 channels you choose in VoTube; watch chosen free course playlists in Courses
-and follow guided Paths roadmaps with a daily plan. First open asks for your country, then your
+and follow guided Paths with a daily plan. First open asks for your country, then your
 CEFR level, and fills your library with five complete starter words for that
 level; after that the library is yours to edit, extend or empty.
 
@@ -22,7 +22,7 @@ day) need a connection only when used.
 
 **Full feature catalogue:** [English](https://volish.nagdista.com/en/features/) ·
 [العربية](https://volish.nagdista.com/ar/features/) — Articles, VoTube,
-Courses, Paths, Notes, wallet, seven print and PDF layouts, card images,
+Courses, Paths, Notes, pocket, seven print and PDF layouts, card images,
 sharing, AI-assisted cards, progress, tags, backup and themes. It is more
 than a flashcard app.
 
@@ -33,7 +33,7 @@ VOLISH is a completely free forever, open-source English-learning
 (days 1, 3, 7, 14, 30, 60) with 112 hand-written usage traps for Arabic
 speakers, a tap-to-lookup reading room (Articles), VoTube for your own
 YouTube channels, Courses built from chosen free YouTube course playlists,
-guided Paths roadmaps and paper-style Notes, a wallet that saves the
+guided Paths and paper-style Notes, a pocket that saves the
 sentence where each word was met, seven print/PDF layouts, square and story
 card images with QR codes, sharing of up to
 200 words without a server, AI-assisted card creation, quiz, spelling, matching
@@ -58,7 +58,7 @@ Read the complete machine-readable sources here:
 ## How it works
 
 1. **Add words to your library.** Save a word or phrase from the Library to your
-   wallet; when you're ready, **Add words** turns it into a lesson, with the
+   pocket; when you're ready, **Add words** turns it into a lesson, with the
    most common English definition and its example, similar words, and the
    Arabic meaning stored for the Library card,
    the IPA (in your accent) and the type filled in. You can also type a word
@@ -196,7 +196,7 @@ Read the complete machine-readable sources here:
 - **Courses**: chosen free YouTube course playlists gathered as courses with
   their lessons in order — watch in place or open on YouTube, with your
   progress kept on your device.
-- **Paths**: guided learning roadmaps with a daily plan, so each day's next
+- **Paths**: guided paths with a daily plan, so each day's next
   step is decided for you; pause or switch a path at any time.
 - **Paper notes**: your own notes on a ruled sheet — a grammar point, a
   study plan, sentences from work — kept on your device with your backup.

@@ -18,7 +18,7 @@ global.VS = {
   parseRoute(hash) {
     const [p, query = ""] = String(hash).replace(/^#\/?/, "").split("?");
     const parts = p.split("/").filter(Boolean);
-    if (parts[0] === "wallet") return { view: "wallet", query };
+    if (parts[0] === "wallet" || parts[0] === "pocket") return { view: "wallet", query };
     if (parts[0] === "votube") {
       if (parts[1] === "channels") return { view: "votubeChannels", query };
       if (parts[1] === "channel" && parts[2]) return { view: "votubeChannel", id: parts[2], query };
@@ -55,6 +55,13 @@ eq("sub-route paths survive the round trip",
 eq("buildHash encodes both panes",
   S.buildHash("wallet?folder=general", "votube"),
   "#/split?left=wallet%3Ffolder%3Dgeneral&right=votube");
+/* The Pocket route (2026-12-22): pocket specs parse to the wallet view and
+   keep their canonical path; legacy wallet specs still parse. */
+eq("pocket spec parses to the wallet view",
+  views(S.parseSpecs("left=" + encodeURIComponent("pocket?folder=general") + "&right=votube")), ["wallet", "votube"]);
+eq("pocket sub-route paths survive the round trip",
+  paths(S.parseSpecs("left=" + encodeURIComponent("pocket?folder=general") + "&right=votube")),
+  ["pocket?folder=general", "votube"]);
 eq("pathOf rebuilds a watch sub-route",
   S.pathOf({ view: "votubeWatch", id: "abc123XYZ09", query: "list=all" }),
   "votube/watch/abc123XYZ09?list=all");

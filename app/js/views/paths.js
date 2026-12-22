@@ -1,10 +1,10 @@
-/* views/paths.js — Paths (#/paths) and one roadmap (#/paths/<id>).
+/* views/paths.js — Paths (#/paths) and one path (#/paths/<id>).
    ------------------------------------------------------------------
    Browse is read-only on purpose: it only helps the learner choose.
    Starting, switching and resuming all happen on the detail page,
    where the plan (daily minutes, weeks, phases) is already on screen
-   when the learner commits. Browse's one stage is the active roadmap
-   to continue (straight to Today) or, with none active, the roadmap
+   when the learner commits. Browse's one stage is the active path
+   to continue (straight to Today) or, with none active, the path
    for the level in Settings (VS.myLevel), the learner's own answer to
    "where do I start?"; there is no level picker here — changing level
    belongs to Settings, and a picker here would silently fight it.
@@ -55,9 +55,9 @@
     try { return JSON.parse(JSON.stringify(obj)); } catch (e) { return null; }
   }
 
-  /* Archived roadmaps form a chain under the active progress
+  /* Archived paths form a chain under the active progress
      (active.previous.previous …): switching archives the old active
-     whole, so older roadmaps sit deeper in the chain. Walk it for a
+     whole, so older paths sit deeper in the chain. Walk it for a
      node — checking only .previous misses everything below the top. */
   function findInChain(active, id) {
     let node = active && active.previous;
@@ -94,11 +94,11 @@
 
   const weeksAt = (rm, mins) => VS.paths.durationWeeks(rm.estimatedHours, mins);
 
-  /* Display name for a roadmap: the level title translates through the
+  /* Display name for a path: the level title translates through the
      catalogue (data values keyed by their exact English source); codes,
      badges and exam/work titles stay as stored apart from the catalogue. */
   const roadmapName = (rm) => (rm.kind === "level"
-    ? VS.msg("{title} roadmap", { title: VS.t(rm.title) })
+    ? VS.msg("{title} path", { title: VS.t(rm.title) })
     : VS.t(rm.title));
 
   /* Badge: the level range/code stays one LTR island (arrow = progression
@@ -112,14 +112,14 @@
   const LEVEL_ORDER = ["A1", "A2", "B1", "B2", "C1", "C2"];
   const levelRank = (code) => LEVEL_ORDER.indexOf(String(code || "").toUpperCase());
 
-  /* The roadmap that starts at the learner's Settings level. C2 has no
-     roadmap of its own, so it gets the top route (C1 → C2) to keep it. */
+  /* The path that starts at the learner's Settings level. C2 has no
+     path of its own, so it gets the top route (C1 → C2) to keep it. */
   function recommendedFor(level) {
     if (!level || !VS.paths) return null;
     return VS.paths.forLevel(level) || (level === "C2" ? VS.paths.byId("c1-c2") : null);
   }
 
-  /* "In progress", "Paused" or "" for one roadmap, from the chain. */
+  /* "In progress", "Paused" or "" for one path, from the chain. */
   function stateOf(rm, progress) {
     if (!progress) return "";
     if (progress.roadmapId === rm.id) return "active";
@@ -128,9 +128,9 @@
 
   /* ── Browse (#/paths) ─────────────────────────────────────────── */
 
-  /* The pinned stage: the learner's own roadmap to continue when one
+  /* The pinned stage: the learner's own path to continue when one
      is active (its one primary goes straight to Today), otherwise the
-     roadmap for their Settings level. Never both — one stage, one spend. */
+     path for their Settings level. Never both — one stage, one spend. */
   function continueStage(rm, progress) {
     const today = VS.paths.todayKey();
     const s = VS.paths.summary(progress, today);
@@ -138,7 +138,7 @@
     const finish = s.finishKey ? VS.paths.formatKey(s.finishKey) : "";
     return html`
       <section class="paths-featured" aria-labelledby="pathsFeaturedTitle">
-        <p class="paths-featured-top"><span class="badge paths-featured-badge">${VS.msg("Your roadmap · day {day} of {total}", { day: s.dayNumber, total: s.totalDays })}</span></p>
+        <p class="paths-featured-top"><span class="badge paths-featured-badge">${VS.msg("Your path · day {day} of {total}", { day: s.dayNumber, total: s.totalDays })}</span></p>
         <h2 class="paths-featured-title" id="pathsFeaturedTitle"><span class="badge ${lvlClass(rm)}">${badgeDisplay(rm)}</span><span>${roadmapName(rm)}</span></h2>
         <p class="paths-featured-line">${VS.msg("Phase {n} of 4: {phase}", { n: Math.min(s.phaseIndex, 3) + 1, phase: VS.t(phase.name) })}${s.streak ? " · " + VS.msg("{words} streak", { words: VS.uiCount(s.streak, "day") }) : ""}${finish ? " · " + VS.msg("finish around {date}", { date: finish }) : ""}</p>
         <div class="paths-featured-actions">
@@ -164,9 +164,9 @@
   /* How Paths work, in three steps, so choosing is not a guess. */
   function howItWorks(level) {
     const steps = [
-      ["Choose a roadmap", level
-        ? VS.msg("Level roadmaps start at your level in Settings ({level}). Exams and Work are for a goal.", { level })
-        : VS.t("Level roadmaps start at a CEFR level. Exams and Work are for a goal.")],
+      ["Choose a path", level
+        ? VS.msg("Level paths start at your level in Settings ({level}). Exams and Work are for a goal.", { level })
+        : VS.t("Level paths start at a CEFR level. Exams and Work are for a goal.")],
       ["Set your daily time", VS.t("30, 45 or 60 minutes a day. The plan shows your weeks and finish date.")],
       ["Follow Today", VS.t("Four short tasks a day, each with a free resource, and a check-in on Sunday.")],
     ];
@@ -229,9 +229,9 @@
       const progress = readProgress();
       const activeRm = progress ? VS.paths.byId(progress.roadmapId) : null;
       const recommended = recommendedFor(level);
-      /* The stage: continue the active roadmap, else the recommended one
-         (only while the filter admits it). The stage roadmap is left out
-         of the grid so no roadmap appears twice. */
+      /* The stage: continue the active path, else the recommended one
+         (only while the filter admits it). The stage path is left out
+         of the grid so no path appears twice. */
       const stageRm = activeRm || (recommended && matchesFilter(recommended, filter) ? recommended : null);
       const rest = VS.paths.ROADMAPS.filter((rm) => matchesFilter(rm, filter) &&
         !(stageRm && rm.id === stageRm.id));
@@ -239,8 +239,8 @@
       const goals = rest.filter((rm) => rm.kind !== "level");
       const recommendedId = recommended ? recommended.id : "";
       const nothing = !rest.length && !stageRm;
-      const levelsTitle = stageRm && stageRm.kind === "level" ? "Other level roadmaps" : "Level roadmaps";
-      const goalsTitle = stageRm && stageRm.kind !== "level" ? "Other roadmaps for a goal" : "Roadmaps for a goal";
+      const levelsTitle = stageRm && stageRm.kind === "level" ? "Other level paths" : "Level paths";
+      const goalsTitle = stageRm && stageRm.kind !== "level" ? "Other paths for a goal" : "Paths for a goal";
       return html`
         <div class="page view-enter">
           <header class="page-head">
@@ -250,16 +250,16 @@
           </header>
           ${activeRm ? continueStage(activeRm, progress) : stageRm ? featuredCard(stageRm, level) : ""}
           ${activeRm ? "" : howItWorks(level)}
-          <div class="chip-row paths-filters" role="group" aria-label="Filter roadmaps">
+          <div class="chip-row paths-filters" role="group" aria-label="Filter paths">
             ${FILTERS.map(([value, label]) => html`
               <button class="chip" type="button" data-action="paths-filter" data-filter="${value}" aria-pressed="${filter === value}">${VS.t(label)}</button>`)}
           </div>
           ${nothing ? html`
             <div class="empty system-state paths-empty">
-              <h2>No roadmaps here</h2>
+              <h2>No paths here</h2>
               <p>Nothing matches this filter yet.</p>
               <div class="empty-actions">
-                <button class="btn" type="button" data-action="paths-filter" data-filter="all">Show all roadmaps</button>
+                <button class="btn" type="button" data-action="paths-filter" data-filter="all">Show all paths</button>
               </div>
             </div>` : html`
             ${cardGroup("pathsLevelsTitle", levelsTitle, levels, progress, recommendedId)}
@@ -281,9 +281,9 @@
   function planCard(rm, progress) {
     const today = VS.paths.todayKey();
     const activeThis = !!(progress && progress.roadmapId === rm.id);
-    // An active roadmap projects from its real start, so the plan numbers
+    // An active path projects from its real start, so the plan numbers
     // and the summary line below can never show two different finishes;
-    // a roadmap not yet started projects from today.
+    // a path not yet started projects from today.
     const anchor = activeThis && progress.startedAt ? progress.startedAt : today;
     const finishKey = VS.paths.projectedFinishKey(anchor, rm.estimatedHours, minutes);
     const finishLong = VS.paths.formatKey(finishKey);
@@ -299,11 +299,11 @@
       mutedLine = VS.msg("Day {day} of {total}", { day: s.dayNumber, total: s.totalDays }) +
         (s.streak ? " · " + VS.msg("{words} streak", { words: VS.uiCount(s.streak, "day") }) : "") +
         (finishText ? " · " + VS.msg("finish around {date}", { date: finishText }) : "") + ".";
-      action = html`<a class="btn btn-primary paths-plan-btn" href="#/today">Go to today's roadmap</a>`;
+      action = html`<a class="btn btn-primary paths-plan-btn" href="#/today">Go to today's path</a>`;
     } else if (previousThis) {
-      action = html`<button class="btn btn-primary paths-plan-btn" type="button" data-action="path-start">Resume this roadmap</button>`;
+      action = html`<button class="btn btn-primary paths-plan-btn" type="button" data-action="path-start">Resume this path</button>`;
     } else {
-      action = html`<button class="btn btn-primary paths-plan-btn" type="button" data-action="path-start">Start this roadmap</button>`;
+      action = html`<button class="btn btn-primary paths-plan-btn" type="button" data-action="path-start">Start this path</button>`;
     }
 
     const liveText = finishLong
@@ -368,9 +368,9 @@
       </section>`;
   }
 
-  /* Does this roadmap fit the learner's Settings level? A quiet note
+  /* Does this path fit the learner's Settings level? A quiet note
      with a link to the one that does, never a block: the learner may
-     choose a different roadmap on purpose. */
+     choose a different path on purpose. */
   function fitNote(rm, level) {
     const lr = levelRank(level);
     const fr = levelRank(rm.fromLevel);
@@ -380,14 +380,14 @@
       if (!better || better.id === rm.id) return html`
         <p class="paths-fit">${icon("check", "icon-sm")}<span>${VS.msg("Made for your level ({level}).", { level })}</span></p>`;
       return html`
-        <p class="paths-fit">${icon("info", "icon-sm")}<span>${VS.msg("Your level in Settings is {level}; this roadmap starts at {from}.", { level, from: rm.fromLevel })}
-          <a class="paths-fit-link" href="#/paths/${better.id}">${VS.msg("See the {badge} roadmap", { badge: better.badge })}</a></span></p>`;
+        <p class="paths-fit">${icon("info", "icon-sm")}<span>${VS.msg("Your level in Settings is {level}; this path starts at {from}.", { level, from: rm.fromLevel })}
+          <a class="paths-fit-link" href="#/paths/${better.id}">${VS.msg("See the {badge} path", { badge: better.badge })}</a></span></p>`;
     }
     if (lr < fr) {
       const first = recommendedFor(level);
       return html`
         <p class="paths-fit">${icon("info", "icon-sm")}<span>${VS.msg("Best from {from}; your level in Settings is {level}.", { from: rm.fromLevel, level })}${first ? html`
-          <a class="paths-fit-link" href="#/paths/${first.id}">${VS.msg("Start with the {badge} roadmap", { badge: first.badge })}</a>` : ""}</span></p>`;
+          <a class="paths-fit-link" href="#/paths/${first.id}">${VS.msg("Start with the {badge} path", { badge: first.badge })}</a>` : ""}</span></p>`;
     }
     return html`
       <p class="paths-fit">${icon("check", "icon-sm")}<span>${VS.msg("Fits your level ({level}).", { level })}</span></p>`;
@@ -476,12 +476,12 @@
        pageTitle must never run it through the UI catalogue. */
     contentTitle(params) {
       const rm = VS.paths && params ? VS.paths.byId(params.id) : null;
-      return rm ? rm.badge + " roadmap" : "";
+      return rm ? rm.badge + " path" : "";
     },
 
     title(params) {
       const rm = VS.paths && params ? VS.paths.byId(params.id) : null;
-      return rm ? rm.badge + " roadmap" : "Roadmap not found";
+      return rm ? rm.badge + " path" : "Path not found";
     },
 
     start(params) {
@@ -501,10 +501,10 @@
         return html`
           <div class="page view-enter">
             <div class="empty system-state">
-              <h1>Roadmap not found</h1>
-              <p>That roadmap is not in VOLISH. Your words are safe on this device.</p>
+              <h1>Path not found</h1>
+              <p>That path is not in VOLISH. Your words are safe on this device.</p>
               <div class="empty-actions">
-                <a class="btn btn-primary" href="#/paths">Browse roadmaps</a>
+                <a class="btn btn-primary" href="#/paths">Browse paths</a>
               </div>
             </div>
           </div>`;
@@ -533,13 +533,13 @@
         minutes = validMinutes(el.dataset.value);
         const progress = readProgress();
         if (progress && progress.roadmapId === currentId) {
-          /* This roadmap is active, so the chips are not just a preview:
+          /* This path is active, so the chips are not just a preview:
              persist, and the plan numbers, the summary line and Today's
              generation all read the same daily minutes. */
           const updated = VS.paths.withDailyMinutes(progress, minutes);
           if (updated) saveProgress(updated);
         } else if (progress && findInChain(progress, currentId)) {
-          /* Archived roadmap: update that node's minutes inside a clone
+          /* Archived path: update that node's minutes inside a clone
              of the chain, so resuming it later keeps the choice. */
           const copy = clonePlain(progress);
           let node = copy && copy.previous;
@@ -561,21 +561,21 @@
         }
         if (current.roadmapId === currentId) { location.hash = "#/today"; return; }
         const currentRm = VS.paths.byId(current.roadmapId);
-        const currentName = currentRm ? roadmapName(currentRm) : VS.t("your current roadmap");
+        const currentName = currentRm ? roadmapName(currentRm) : VS.t("your current path");
         const found = findInChain(current, currentId);
         if (found) {
           const yes = await VS.confirm({
-            title: "Resume this roadmap?",
+            title: "Resume this path?",
             body: VS.msg("Your progress on {name} is kept. You can switch back any time.", { name: currentName }),
-            confirmLabel: "Resume this roadmap",
-            cancelLabel: "Keep current roadmap",
+            confirmLabel: "Resume this path",
+            cancelLabel: "Keep current path",
             tone: "go", icon: "play",
           });
           if (!yes) return;
           /* Splice the found node out of the chain and make it active.
              The old active takes its place, linked past it through the
              nodes that sat between active and found, ending at whatever
-             sat below the found node — so no archived roadmap is lost
+             sat below the found node — so no archived path is lost
              and none appears twice. (Linking oldActive straight to
              found.previous would orphan those in-between nodes.) */
           const resumed = clonePlain(found);
@@ -598,10 +598,10 @@
           return;
         }
         const yes = await VS.confirm({
-          title: "Switch roadmap?",
+          title: "Switch path?",
           body: VS.msg("Your progress on {name} is kept. You can resume it later from its page.", { name: currentName }),
-          confirmLabel: "Switch roadmap",
-          cancelLabel: "Keep current roadmap",
+          confirmLabel: "Switch path",
+          cancelLabel: "Keep current path",
           tone: "go", icon: "swap",
         });
         if (!yes) return;

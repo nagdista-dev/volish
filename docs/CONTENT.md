@@ -42,7 +42,7 @@ fix the SEO line when those files are reviewed.
 
 - Use the glossary terms exactly ([design/system.md](design/system.md) → Words we use):
   Learn, Recall, Quiz, Spell, Match, Speak, Use it, Due, New / Learning /
-  Mastered, Your words, Wallet, Articles, VoTube, Where you met it,
+  Mastered, Your words, Pocket, Articles, VoTube, Where you met it,
   Backup & move, To-do. Never Cards/Flashcards, Review/Test, Deck, Saved/Inbox,
   Overdue, Box 3, Data/Transfer as place names.
 - One primary action per screen, named as a complete next step where the
@@ -79,7 +79,7 @@ definition or example is never translated by the chrome switch.
 | --- | --- |
 | Learn | تعلّم |
 | Recall | استرجاع الكلمات |
-| Wallet | المحفظة |
+| Pocket | جيبك |
 | Due | حان موعده |
 | Home | الرئيسية |
 | Library | المكتبة |
@@ -94,7 +94,7 @@ definition or example is never translated by the chrome switch.
 
 Residual after the 2026-12-16 leftover sweep: the dynamic-string class
 above is closed — interpolated constants, `textContent` writes,
-JS-composed sentences, data-file values (paths roadmaps, article
+JS-composed sentences, data-file values (Paths, article
 topics) and hardcoded en-GB dates now all go through `VS.t`/`VS.msg`
 or the central locale formatters in `core/vs.js` (`VS.fmtDate`,
 `VS.fmtTime`, `VS.fmtWeekday`, `VS.fmtNumber`, `VS.fmtRelative`,

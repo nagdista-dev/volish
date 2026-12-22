@@ -1,11 +1,11 @@
 # Product Marketing Context
 
-**Document version:** v1
-**Last updated:** 2026-12-14
+**Document version:** v2
+**Last updated:** 2026-12-22
 
 ## Product Overview
 **One-liner:** Your words, remembered for good — taught the way a good Arab teacher would.
-**What it does:** VOLISH is a free, local-first English learning workspace for Arabic speakers: the learner adds words they meet, the app fills in the Arabic meaning (in its two sanctioned in-app places), an English definition, example and pronunciation, teaches the word (Meet → Check), then brings it back on spaced days 1, 3, 7, 14, 30, 60 until mastered. It also has a reading room (Articles with tap-to-lookup into the Wallet) and VoTube (the learner's own YouTube channels in one feed).
+**What it does:** VOLISH is a free, local-first English learning workspace for Arabic speakers: the learner adds words they meet, the app fills in the Arabic meaning (in its two sanctioned in-app places), an English definition, example and pronunciation, teaches the word (Meet → Check), then brings it back on spaced days 1, 3, 7, 14, 30, 60 until mastered. It also has a reading room (Articles with tap-to-lookup into the Pocket) and VoTube (the learner's own YouTube channels in one feed).
 **Product category:** English vocabulary learning app for Arabic speakers (EducationalApplication). Positioned resolved 2026-12-13: a full learning *workspace*, not a flashcard app.
 **Product type:** Installable PWA, local-first IndexedDB, offline after first visit. No account, no ads, no analytics.
 **Business model:** Free forever, MIT open source. No subscriptions, no paid features.
@@ -23,7 +23,7 @@
 | Persona | Cares about | Challenge | Value we promise |
 |---------|-------------|-----------|------------------|
 | Student (school/university) | Exams, homework vocabulary | Words from class/tests evaporate | Own words return on days 1·3·7·14·30·60 |
-| Self-learner | Real English from series/articles/work | Ready-made lists never stick; courses too big | Add words you meet; Articles tap-to-lookup feeds the Wallet |
+| Self-learner | Real English from series/articles/work | Ready-made lists never stick; courses too big | Add words you meet; Articles tap-to-lookup feeds the Pocket |
 | Professional | Workplace English | Phrasal verbs and collocations mis-translated word-by-word | Trap-first teaching of exactly those errors |
 
 ## Problems & Pain Points
@@ -44,7 +44,7 @@
 - Learner-owned vocabulary loop: add a met word (with its sentence) → full entry → Meet/Check teaching → active recall at 1·3·7·14·30·60, box 4+ = Mastered.
 - Arab-learner mistake inventory taught in English: 112 usage traps, sound traps, false friends; "Use it" personal-sentence marking.
 - Local-first/free/no-account: words stay on the learner's device (IndexedDB), works offline, JSON backup/CSV/QR transfer.
-- Reading room + Wallet (tap a word in an article, keep it with its sentence) and VoTube own-channels feed.
+- Reading room + Pocket (tap a word in an article, keep it with its sentence) and VoTube own-channels feed.
 **How we do it differently:** English-immersion interface by design; Arabic meaning appears in exactly two in-app places (Library card "In Arabic" field; lookup page). Marketing surfaces may use Arabic, never presented as in-app display.
 **Why that's better:** The app practices the target language; the learner's own context (sentence met) is the first recall cue.
 **Why customers choose us:** Free forever, no account/ads, offline, and built around the learner's words and characteristic mistakes.
@@ -70,13 +70,13 @@
 - "أنهي فعل فيهم كنت بتترجمه كلمة كلمة؟" (phrasal-verbs post, 382 views)
 **How they describe us:**
 - Live caption: "جرّب ڤوليش بكلمة واحدة النهاردة. الكلمة بتتخزن على جهازك وبترجع لك بعد 1 و3 و7 و14 و30 و60 يوم."
-**Words to use:** ڤوليش (brand, with ڤ), VOLISH, workspace, Wallet, "Where you met it", Learn/Recall/Use it.
+**Words to use:** ڤوليش (brand, with ڤ), VOLISH, workspace, Pocket, "Where you met it", Learn/Recall/Use it.
 **Words to avoid:** فوليش (wrong spelling), VocabStudy in new copy, "5 words daily" as an app claim (default is 10/day), "link in bio" until a clickable bio link is verified, "flashcards" as the product framing, Cards/Deck/Review/Test as place names.
 **Glossary:**
 | Term | Meaning |
 |------|---------|
 | ڤوليش | Arabic brand spelling (V with three dots), never فوليش |
-| Wallet | Saved words kept with the sentence where met, unscheduled (≤300) |
+| Pocket | Saved words kept with the sentence where met, unscheduled (≤300) |
 | Use it | Marking your own sentence for a word |
 | Meet → Check | Teaching step before testing; Recall is the spaced test |
 
@@ -103,8 +103,8 @@ Costs us: no user counts, ratings, testimonials or "#1" claims in any copy. Enfo
 - Errors: say what happened, reassure words are safe, offer a way home.
 - Sales: there is none; comparisons disclose "we make VOLISH".
 - Social (TikTok): Egyptian Arabic hook + English proof, one question per caption, saves over likes.
-**Terms we own:** ڤوليش VOLISH, Wallet, Use it, Where you met it.
-**Never use (and why):** فوليش (wrong brand spelling), VocabStudy in new copy (former name), "5 words daily" as app default (false), "link in bio" until verified live (false today).
+**Terms we own:** ڤوليش VOLISH, Pocket, Use it, Where you met it.
+**Never use (and why):** فوليش (wrong brand spelling), VocabStudy in new copy (former name), Wallet in new copy (renamed Pocket 2026-12-22), "5 words daily" as app default (false), "link in bio" until verified live (false today).
 
 ## Proof Points
 **Metrics:** None publishable about users (no counts/ratings/testimonials by rule). Search: 0 clicks / 16 impressions at 2026-12-14 (GSC), 6/14 URLs indexed.

@@ -418,7 +418,7 @@
         <section class="card share-card" aria-labelledby="shareMoreTitle">
           <h2 id="shareMoreTitle">More sharing</h2>
           <div class="row">
-            <a class="btn" href="#/wallet?folder=shared">${icon("folder", "icon-sm")} Shared with you</a>
+            <a class="btn" href="#/pocket?folder=shared">${icon("folder", "icon-sm")} Shared with you</a>
             <button class="btn btn-quiet" type="button" data-action="share-app">${icon("link", "icon-sm")} Share VOLISH</button>
           </div>
         </section>
@@ -583,7 +583,7 @@
       return html`
       <div class="page share-page share-receive view-enter">
         <div class="share-done">
-          <span class="share-done-ico" aria-hidden="true">${icon(r.done.kind === "wallet" ? "wallet" : "check")}</span>
+          <span class="share-done-ico" aria-hidden="true">${icon(r.done.kind === "wallet" ? "pocket" : "check")}</span>
           <h1 tabindex="-1">${r.done.kind === "wallet"
             ? html`${VS.uiCount(r.done.n, "word")} in ${walletName}`
             : html`${VS.uiCount(r.done.n, "word")} added${r.done.tag ? html` with the tag <b>#${r.done.tag}</b>` : ""}`}</h1>
@@ -594,7 +594,7 @@
             : VS.autofill.enabled() ? "Anything missing fills in by itself. You can edit any word later." : "You can edit any word later."}</p>
           <div class="row share-done-actions">
             ${r.done.kind === "wallet"
-              ? html`<a class="btn btn-primary btn-lg" href="#/wallet?folder=${encodeURIComponent(walletFolder)}">Open ${walletName}</a>`
+              ? html`<a class="btn btn-primary btn-lg" href="#/pocket?folder=${encodeURIComponent(walletFolder)}">Open ${walletName}</a>`
               : html`<a class="btn btn-primary btn-lg" href="#/pick/cards${r.done.tag ? "?tag=" + encodeURIComponent(r.done.tag) : ""}">${icon("play", "icon-sm")} Learn them now</a>
                 <a class="btn" href="#/${r.done.tag ? "?tag=" + encodeURIComponent(r.done.tag) : ""}">See them in your library</a>`}
             ${r.done.kind !== "wallet" && r.done.tag ? html`<a class="btn btn-quiet" href="#/share?tag=${encodeURIComponent(r.done.tag)}">${icon("share", "icon-sm")} Share them on</a>` : ""}
@@ -647,8 +647,8 @@
           <button class="btn btn-primary btn-lg btn-block" type="button" data-action="shared-add" ${n ? "" : VS.raw("disabled")}>
             ${icon("plus", "icon-sm")}<span data-shared-label>Add ${VS.uiCount(n, "word")}</span></button>
           <button class="btn btn-block" type="button" data-action="shared-later" ${n ? "" : VS.raw("disabled")}
-            title="Keep them in the Shared folder of your wallet">
-            ${icon("wallet", "icon-sm")} Save for later</button>
+            title="Keep them in the Shared folder of your pocket">
+            ${icon("pocket", "icon-sm")} Save for later</button>
           <p class="share-rail-hint">Each word joins your library. You can edit it later.</p>
         </div>
 
@@ -656,7 +656,7 @@
           <button class="btn btn-primary btn-lg" type="button" data-action="shared-add" ${n ? "" : VS.raw("disabled")}>
             ${icon("plus", "icon-sm")}<span data-shared-label>Add ${VS.uiCount(n, "word")}</span></button>
           <button class="btn share-bar-later" type="button" data-action="shared-later" ${n ? "" : VS.raw("disabled")}
-            aria-label="Save for later" title="Save for later">${icon("wallet", "icon-sm")}<span>Later</span></button>
+            aria-label="Save for later" title="Save for later">${icon("pocket", "icon-sm")}<span>Later</span></button>
         </div>
       </div>`;
   }

@@ -314,6 +314,11 @@
     if (view === "library" && /^#\/(?:words(?:[/?]|$)|(?:\?|$))/.test(v)) {
       v = "#/library" + (v.startsWith("#/?" ) ? v.slice(2) : v.replace(/^#\/words\/?/, ""));
     }
+    // The Pocket was the Wallet: a stored #/wallet address (folder/search
+    // included) reopens at #/pocket, never at a dead route.
+    if (view === "wallet" && /^#\/wallet(?:[/?]|$)/.test(v)) {
+      v = "#/pocket" + v.slice("#/wallet".length);
+    }
     return v;
   }
   /* The route record: lastRoute always (except the NO_ROUTE_VIEWS —

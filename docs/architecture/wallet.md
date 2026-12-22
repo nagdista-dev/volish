@@ -1,8 +1,8 @@
-# Architecture - Wallet
+# Architecture - Pocket (formerly Wallet)
 
 Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 
-## The wallet (`core/store.js`, `views/wallet.js`)
+## The pocket (`core/store.js`, `views/wallet.js`)
 
 `state.wallet` is a list of `{ id, word, sentence, source, kind?, arabic?,
 definition?, folder, added }`, newest last, capped at 300. `state.walletFolders` is
@@ -13,44 +13,44 @@ and reports a duplicate; the folder defaults to `shared` for a shared word and
 gloss on a word card) or silently from auto-fill senses after an English word is typed
 (the slip displays the English definition, not that stored Arabic).
 `walletRemove` returns the entry for Undo; `walletClear(folderId)` returns
-everything removed from the whole wallet or one folder. `walletSetFolder` moves
+everything removed from the whole pocket or one folder. `walletSetFolder` moves
 one entry and returns `{ from }` for Undo. `walletFolderCreate`,
 `walletFolderRename` and `walletFolderDelete` return `{ ok, folder }` or
 `{ ok: false, error }`; deleting moves the folder's words to General.
 `normalizeWallet` migrates old saves (shared → Shared, everything else →
 General), adds missing built-ins, falls back from unknown ids, and enforces the
-name rules. Adding a wallet word to the library removes it from the wallet
-(`views/import.js`). The wallet is content, so **Reset progress** keeps it and
+name rules. Adding a pocket word to the library removes it from the pocket
+(`views/import.js`). The pocket is content, so **Reset progress** keeps it and
 its folders and **Start over** returns them to General + Shared; `exportJSON`
 includes both and `mergeJSON` joins folders by id then case-insensitive name,
 remaps incoming entries and unions words by id, skipping words now in the
 library.
 
-The wallet is reached from the dock (fourth stop) and from the rail's
+The pocket is reached from the dock (fourth stop) and from the rail's
 Your words group (with its count). Progress lives on the You page's
 Plan group; Paths too.
 `VS.walletCapture`
-is the one capture path shared by the wallet's pocket and Home's compact box:
+is the one capture path shared by the pocket's pocket and Home's compact box:
 it keeps typed Arabic as the entry itself (English comes later through Make
 with AI or Add now, which opens the From-Arabic picker in the Add flow),
-refuses words already in the library or the wallet (with a toast that names
+refuses words already in the library or the pocket (with a toast that names
 the folder), plays the pop, offers Undo, and for a typed English word looks
 up its English definition afterwards via auto-fill `senses()` (Auto-fill on
 and online only) — storing the definition for the slip and the sense's
-Arabic silently for the later word card. The wallet's search appears from
+Arabic silently for the later word card. The pocket's search appears from
 two entries, and its doors hand a word to Add through `VS.walletDraft`: `{ ai: true, items, tag }` opens
 Add → With AI with the words typed and their sentences and Arabic in
 `st.ai.ctx`, so `VS.aiPrompt` / `VS.aiPromptMany` carry them ("use THAT
 meaning") and each added row keeps its `context`, `source` and (when missing)
-its wallet `arabic`; a folder batch also sets the visible batch tag and offers
+its pocket `arabic`; a folder batch also sets the visible batch tag and offers
 a **Study** toast after adding. `{ word, context, source, arabic }` opens the
 Add form. There is no sixth tab.
 
-The page keeps the selected folder in the address (`#/wallet?folder=film`).
+The page keeps the selected folder in the address (`#/pocket?folder=film`).
 `views/wallet.js` validates it on `start()` and again in `render()`; an unknown
 id falls back to All and the address is cleaned. Chips are links; the header,
 keep-line destination, search, no-results line, bulk AI, first-time page and
-Clear all read from `snapshot()`, which returns the whole wallet, the selected
+Clear all read from `snapshot()`, which returns the whole pocket, the selected
 folder's list and per-folder counts from one read. The folder sheet and move
 sheet are body-level native dialogs so a re-render behind them does not close
 them; the folder sheet stays open while `VS.confirm` deletes a folder.
@@ -90,17 +90,17 @@ until something is ticked, and every bulk action ends the mode. Bulk Add
 is one `VS.saveWords` batch with one Undo; bulk AI caps the batch at 30
 before the Arabic/English split.
 
-**Clear.** `Clear wallet` / `Clear this folder` is a `btn-danger-quiet` with
+**Clear.** `Clear pocket` / `Clear this folder` is a `btn-danger-quiet` with
 a trash icon in `.wallet-end` below the list, beside the line that says the
-wallet is saved on this device and in the backup; it opens `VS.confirm`
-(whose title names the whole wallet or the folder) and the toast offers
+pocket is saved on this device and in the backup; it opens `VS.confirm`
+(whose title names the whole pocket or the folder) and the toast offers
 Undo through `walletRestore`. The folder sheet's rows are unruled: spacing,
 a hover fill and an 8px radius carry the grouping.
 
-Home's compact add box (`data-capture="wallet"`) routes its submit to
+Home's compact add box (`data-capture="pocket"`) routes its submit to
 `VS.walletCapture` and names the current General folder; a pasted English
 sentence of five or more words still opens Add → From text, checked after
 Arabic. The empty library offers Add a word, or five complete starter cards
-for the current level. The wallet count in the note and the bar comes from the
+for the current level. The pocket count in the note and the bar comes from the
 same `state.wallet`; the tab badge stays global while the chips show each
 folder's count.

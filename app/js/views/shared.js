@@ -1745,7 +1745,7 @@
         const w = twins[0];
         note.hidden = !w;
         note.innerHTML = w ? String(html`${icon("check", "icon-sm")} <span>“${w.word}” is already in your library${twins.length > 1 ? " (" + twins.length + " meanings)" : ""}. ${
-            opts && opts.wallet ? "You don't need it in your wallet." : "Add a different Arabic meaning to keep another one."}</span>
+            opts && opts.wallet ? "You don't need it in your pocket." : "Add a different Arabic meaning to keep another one."}</span>
           <a href="#/library?q=${encodeURIComponent(w.word)}">Show it</a>`) : "";
       };
       input.addEventListener("input", update);

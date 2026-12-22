@@ -1,6 +1,6 @@
-# Design - Wallet page
+# Design - Pocket page (formerly Wallet)
 
-Part of [DESIGN.md](../DESIGN.md) - start there. This file is the Wallet
+Part of [DESIGN.md](../DESIGN.md) - start there. This file is the Pocket
 page's contract after the 2026-12-16 overhaul audit (branch
 `wallet-overhaul`, from `design-system-v1.1`). Architecture and data live in
 [architecture/wallet.md](../architecture/wallet.md); copy rules in
@@ -9,7 +9,7 @@ flows, states and the exceptions found in audit.
 
 ## What the page is for
 
-Wallet is words saved for later, filed in folders (`#/wallet?folder=…`) —
+Pocket is words saved for later, filed in folders (`#/pocket?folder=…`) —
 not a second library and nothing to do with money. A word here is not
 studied, scheduled or counted until the learner adds it to their words
 (Principle: the page head says so with a live count). Words arrive three
@@ -18,7 +18,7 @@ the sentence that made them tap), or sent by a friend into Shared.
 
 ## Intended visual hierarchy (reading order)
 
-1. **The words waiting** — page head (`h1` Wallet + live count line), then
+1. **The words waiting** — page head (`h1` Pocket + live count line), then
    each slip's word (`h3`, card-title role) and its English definition (or
    the Arabic slip's "comes next" line). This is the content the learner
    came to check. The kept sentence is **not** shown in the list
@@ -50,7 +50,7 @@ above; it keeps its meaning everywhere else.
 
 ## Grid and filter model (2026-12-16 continuation)
 
-**One grid.** The desk's main column is the wallet column: the keep
+**One grid.** The desk's main column is the pocket column: the keep
 panel, the tools and the ruled list all span it edge to edge at every
 width (the keep panel's former `--card-max` cap left it ending short of
 the tools/list right edge on desktop). From 1024px the folder rail
@@ -66,7 +66,7 @@ controls are boxed (fields, picks, buttons), every row door in one
 white-and-line language with the tonal brand border alone marking
 `Add to words`. The sticky bulk bar keeps its `.card` + `--shadow-2`
 lift: it floats over scrolling rows. On phones the rows stay ruled on
-the paper at every width — Wallet's documented exception to the
+the paper at every width — Pocket's documented exception to the
 Library's phone cards (≤680px), because its rows carry actions and a
 card per word stacked tall boxes again (founder ruling 2026-12-21).
 Column tracks flex to use the width (word 1.1fr, folder 1fr, listen
@@ -146,7 +146,7 @@ only (slips settle in on arrival from the .4 floor, capped stagger —
 
 ## Audit findings kept as decisions (2026-12-16)
 
-- **No new tokens.** Every value Wallet needs already exists
+- **No new tokens.** Every value Pocket needs already exists
   (`--s-7/8`, `--sheet-gutter`, `--lh-145`, `--draw`, `--arabic-scale`).
   The overhaul tokenised literals that restated those tokens; truly
   single-use measured composites (select text-fit floors in `rem`, the
@@ -155,7 +155,7 @@ only (slips settle in on arrival from the .4 floor, capped stagger —
 - **Caption role** is `--text-xs`/500/`--lh-145` everywhere on the page
   (keep note, count, meta, end note), matching the role table in
   [tokens-and-type.md](tokens-and-type.md). The meta line and the search
-  count read in `--ink-2` (not the hint grey) and Wallet's chip counts
+  count read in `--ink-2` (not the hint grey) and Pocket's chip counts
   sit at the same 13px floor; the saved-date segment never splits across
   lines. Meta/count pairs were computed ≥5.6:1 in Light and ≥6.7:1 in
   Night (the hint greys sit at the AA floor; the raised `--ink-2` pairs
@@ -185,29 +185,29 @@ only (slips settle in on arrival from the .4 floor, capped stagger —
   message opening with a quoted Arabic learner word stays an LTR
   paragraph (and vice versa in Arabic UI). Verified with delete toasts
   in both UI languages on seeded Arabic/English slips.
-- **D-019 watch item, decided:** Wallet search matches the stored
+- **D-019 watch item, decided:** Pocket search matches the stored
   `arabic` field to *find* a slip; the gloss is never displayed here
   (English definition shows; Arabic slips show the "comes next" line).
   Matching is not display, so the three-homes rule holds — recorded
   here so a future rule change revisits it deliberately.
 - **Shared touches (checked everywhere used):** forced-colours repaint
   gains `.chip[aria-current="true"]` beside `[aria-pressed="true"]` in
-  `system.css` — Wallet folder chips are the `aria-current` chips, and
+  `system.css` — Pocket folder chips are the `aria-current` chips, and
   without it the current folder was weight-only in forced colours.
 - **Found by the browser gate, fixed in `base.css`:** the RTL commit's
   `[lang="en"] { font-size: 1em }` reset outranked the `h3` element role
-  on `.wallet-word[lang="en"]`, shrinking Wallet words from the card role
+  on `.wallet-word[lang="en"]`, shrinking Pocket words from the card role
   (20px) to body size (17px) in both languages — pre-existing at
   `design-system-v1.1`, not introduced here. The reset is now
   `:where([lang="en"])` (zero specificity), so element roles win while
   the island reset still applies wherever nothing more specific speaks.
-  Verified on Wallet plus the neighbouring screens by
+  Verified on Pocket plus the neighbouring screens by
   `tools/type_measure.py --check`.
 - **Parallel forms composed (2026-12-16 unification):** the bulk bar
   wears `.card` for its surface (the bulk bar keeps its deeper shadow;
   the keep panel's `.card` was removed in the 2026-12-21 de-box below);
   the labelled selects share one `.pick` wrapper in
-  `forms.css` — Library's Sort field and Wallet's picks are modifiers
+  `forms.css` — Library's Sort field and Pocket's picks are modifiers
   keeping their measured label type, padding and select floors; the
   first-time ways markers are the shared `.step-n` in this page's pill
   variant. Verified against seeded before/after screenshots (empty
@@ -276,7 +276,7 @@ only (slips settle in on arrival from the .4 floor, capped stagger —
 
 Four defects were runtime-only and invisible to the source audit; each
 was found by a later layer, which is why this overhaul ran all of them:
-the leaked `them:many` headcount key (browser gate), the 17px Wallet
+the leaked `them:many` headcount key (browser gate), the 17px Pocket
 words from the `[lang="en"]` reset (browser gate against clean `main`),
 the ≥1200 tools row overflowing its column by 123px (DOM metrics), and
 the reversed Arabic-word toast (seeded screenshots). A source-only
@@ -285,9 +285,9 @@ audit of this page is not sufficient evidence.
 ## Verification record (2026-12-16 overhaul)
 
 - `python3 tools/build.py` — 0 errors; warning ratchet 39 → 38 (the
-  wallet duration literal left the ratchet by becoming
+  pocket duration literal left the ratchet by becoming
   `calc(var(--draw) * 2)`). SEO check included in the build passes.
-- Browser type gate (`tools/type_measure.py --check`): Wallet at
+- Browser type gate (`tools/type_measure.py --check`): Pocket at
   320/360/390/768/1280 × Light/Night — 0 failures (heading roles, type
   floors, mobile control size, select/input clipping, and the leaked
   `key:category` i18n invariant). Neighbouring screens (home, word,
@@ -314,7 +314,7 @@ audit of this page is not sufficient evidence.
   (verified via `document.activeElement`); after bulk actions on the
   Select toggle or the keep field when the tools unmount.
 - Unit tests: `tools/check.py` suite (incl. store, sessions, tapwords),
-  `tools/tests/test_ui_ar.js` (catalogue hygiene + wallet sweeps),
+  `tools/tests/test_ui_ar.js` (catalogue hygiene + pocket sweeps),
   `tools/tests/test_store.js` (303 checks) — all pass.
 - Independent review: three audit sub-agents (code, tokens/type/colour,
   flows/states/responsive), then a reviewer pass whose load-bearing
@@ -327,13 +327,13 @@ audit of this page is not sufficient evidence.
 - `python3 tools/build.py` — 0 errors; design-tokens warning ratchet
   remains 39 (no literal shadow added: the phone sticky search
   separates with paper ground + bottom edge instead).
-- Browser type gate (`tools/type_measure.py --screens wallet --check
+- Browser type gate (`tools/type_measure.py --screens pocket --check
   --widths 320,375,768,1024,1280`): **0 failures** at every width in
   Light and Night (the same day's full run reported 16 failures, all
   on the start screen's sr-only level inputs — a screen this change
-  does not touch; Wallet itself measured clean in both runs).
+  does not touch; Pocket itself measured clean in both runs).
 - Visual before/after: stock `tools/screenshots.py --profile-dir
-  tools/.screenshots/profile-seed wallet` at all seven widths
+  tools/.screenshots/profile-seed pocket` at all seven widths
   (375/600/768/1024/1200/1280/1440) for the first-time page, plus the
   seeded list state (6 slips in a "System Design" folder) rendered in
   the connected browser. DOM/computed checks on the seeded list:
@@ -355,6 +355,6 @@ audit of this page is not sufficient evidence.
   Arabic (translated body, no stacked dialog), Cancel restored the
   row with focus back on its trash door, and the confirmed delete
   removed the test folder. Type gate re-run on the final build
-  (`--screens wallet`, 320/375/768/1024/1280 × Light/Night):
+  (`--screens pocket`, 320/375/768/1024/1280 × Light/Night):
   **0 failures**. Test data was removed from the browser profile
   afterwards (6 slips + folder deleted, language restored).

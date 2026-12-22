@@ -1,4 +1,4 @@
-/* core/store-votube.js — Votube channels, lists, cached videos and
+/* core/store-votube.js — VoTube channels, lists, cached videos and
    watched marks (VS.store.votube*), in state.votube.
    Split from core/store.js following core/store-articles.js: the
    shared state and save queue stay in core/store.js, reached here
@@ -110,7 +110,7 @@
   ]);
 
   /* Starter channels: a shelf of well-known English-teaching channels
-     already on the device on the first Votube visit, so the feed is
+     already on the device on the first VoTube visit, so the feed is
      useful before the learner adds anything. They are ordinary local
      records — removable one by one with Undo, never restored after the
      learner deletes them (channelsSeeded is the one-time mark). UC ids
@@ -310,7 +310,7 @@
       return true;
     },
 
-    /* One-time starter shelf: the first Votube visit adds the curated
+    /* One-time starter shelf: the first VoTube visit adds the curated
        channels above as ordinary records, each in its Arab or English
        list. Skips any channel already there by UC id or by handle (a
        pending add must not become a duplicate), and remembers the visit

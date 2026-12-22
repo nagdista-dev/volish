@@ -27,7 +27,7 @@
 
   const ALLOWED = ["wallet", "votube", "votubeChannels", "votubeChannel", "votubeWatch"];
   const BASES = ["wallet", "votube"];
-  const DEFAULT_PATH = { wallet: "wallet", votube: "votube" };
+  const DEFAULT_PATH = { wallet: "pocket", votube: "votube" };
   const MIN_RATIO = 25, MAX_RATIO = 75, DEFAULT_RATIO = 50;
 
   const baseOf = (view) => (view === "wallet" ? "wallet" :
@@ -53,7 +53,7 @@
     if (!params || !params.view) return "";
     const q = params.query ? "?" + params.query : "";
     switch (params.view) {
-      case "wallet": return "wallet" + q;
+      case "wallet": return "pocket" + q;
       case "votube": return "votube" + q;
       case "votubeChannels": return "votube/channels" + q;
       case "votubeChannel": return "votube/channel/" + (params.id || "") + q;
@@ -200,7 +200,7 @@
 
     render() {
       if (!panes) panes = [
-        { side: "left", spec: specFromPath("wallet") },
+        { side: "left", spec: specFromPath("pocket") },
         { side: "right", spec: specFromPath("votube") },
       ];
       /* Under 1200px the pair stands down for the large-screen
@@ -242,7 +242,7 @@
           </section>`;
       };
       const opts = (sel) => BASES.map((b) => html`
-        <option value="${b}" ${b === sel ? "selected" : ""}>${VS.t(b === "wallet" ? "Wallet" : "Votube")}</option>`).join("");
+        <option value="${b}" ${b === sel ? "selected" : ""}>${VS.t(b === "wallet" ? "Pocket" : "VoTube")}</option>`).join("");
       const layoutStyle = "--split-first:" + clampRatio(ratio) + "%";
       return html`
         <div class="page split-page view-enter">
@@ -350,7 +350,7 @@
       },
       "split-close"() {
         const p = panes && panes.find((x) => x.side === focusedSide);
-        location.hash = "#/" + (p ? p.spec.path : "wallet");
+        location.hash = "#/" + (p ? p.spec.path : "pocket");
       },
     },
 

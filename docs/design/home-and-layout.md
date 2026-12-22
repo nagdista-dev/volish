@@ -50,7 +50,7 @@ single column left empty; below that they stack on one start-aligned
 column in both languages. It shows even with an empty library, never
 competes with the stage CTA (the page's one primary action), and carries
 quiet actions: add the word to the library like any word from Add, keep
-it in the wallet for later, or Study now once it is already there. Offline on the day's first open it
+it in the pocket for later, or Study now once it is already there. Offline on the day's first open it
 says the word needs a connection and offers Retry; once fetched it is
 cached on the device for that UTC day. The Settings switch (Online
 helpers → Word of the day, on by default) removes the card entirely.
@@ -64,14 +64,14 @@ something, and never the door the CTA already opens. Each door is a row
 cards: word, sense, example, status and date, hear), **Your week** (one
 card: answers and days studied, seven bars with today in highlighter
 gold, then the segmented mastery track and counts; the full report stays
-on #/progress), the active roadmap strip and the backup nudge. Below
-1200px they stack in that reading order: doors, roadmap, week, recent
+on #/progress), the active path strip and the backup nudge. Below
+1200px they stack in that reading order: doors, path, week, recent
 words, backup. From 1200px the page has two columns: doors and recent
-words on the left, the week, roadmap and backup in a side column of
+words on the left, the week, path and backup in a side column of
 `--home-rail-w`. The stage is never recoloured by the chosen accent; the
 highlighter and logo blue are the fixed identity.
 
-The wallet capture strip described in earlier versions is not on Home:
+The pocket capture strip described in earlier versions is not on Home:
 Add words is the door, and the one-line word field (`.add-line`,
 `.field-xl`) lives on Add and Spell.
 
@@ -100,7 +100,7 @@ Add words is the door, and the one-line word field (`.add-line`,
   simplification).
 - The margin: no global top bar at any width. Below 1024px a fixed
   five-stop dock sits at the bottom edge — Home, Library, Practice,
-  Wallet, You — 60px tall on phones and 64px on tablets, with the inner
+  Pocket, You — 60px tall on phones and 64px on tablets, with the inner
   row capped at 520px on a tablet. From 1024px a fixed, labelled 240px
   (`15rem`) rail takes over: brand, Home, the
   Study / Your words / Explore groups, Settings pinned at the foot, and
@@ -114,13 +114,13 @@ Add words is the door, and the one-line word field (`.add-line`,
   the compact stage map, and the daily goal on its cream margin — a ring
   with label and caption from 600px, a label + track + `14 / 50` footer band
   on a phone (or a ≤420px container). The cream margin keeps the picture
-  slip from 600px. On paper under the stage: the wallet capture strip, three
+  slip from 600px. On paper under the stage: the pocket capture strip, three
   shortcut tiles (icon, action, count; the hover arrow and long labels only
   where the tile is wide enough), one progress card (this week's answers and
   days over seven bars, then the segmented mastery track and counts),
   "Recently added" (the three newest: word, sense, status, hear; the example
-  stays on phones and tablets), the active roadmap and the backup nudge. The
-  progress, recently added, roadmap and backup cards share a right rail from
+  stays on phones and tablets), the active path and the backup nudge. The
+  progress, recently added, path and backup cards share a right rail from
   1200px (sticky on tall desktops); below 1200px they stack full-width under
   the stage, progress first. From 600–1199px the progress card splits the
   week and mastery into two columns inside the full-width card. The stage's
@@ -157,9 +157,9 @@ Add words is the door, and the one-line word field (`.add-line`,
   (footer band on a phone, end margin of `--home-rail-w` from a 680px
   page). Under it: the Word of the day card, then Keep going doors,
   Recently added, Your week, the
-  roadmap and the backup nudge; one column below 1200px, and from 1200px
+  path and the backup nudge; one column below 1200px, and from 1200px
   a main column (doors, recent words) beside a `--home-rail-w` side
-  column (week, roadmap, backup). See "The signature" above.
+  column (week, path, backup). See "The signature" above.
 - **The Library** (#/library) is the word list: title, counts, Practise,
   Add words and the quiet More-actions menu, search, Filters, status tabs
   and Sort (search, Filters and tabs in one pinned bar from 1024px), then

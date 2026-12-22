@@ -12,8 +12,8 @@
 > that loop sit a reading room (Articles with tap-to-lookup), VoTube (add
 > your own YouTube channels and follow their latest videos in one feed),
 > Courses (chosen free YouTube course playlists watched in place, lessons
-> in order), Paths (guided roadmaps with a daily plan), paper-style Notes,
-> a wallet for words saved for later, seven print and PDF layouts, square and story
+> in order), Paths (guided paths with a daily plan), paper-style Notes,
+> a pocket for words saved for later, seven print and PDF layouts, square and story
 > card images, word-list sharing, AI-assisted card creation, streak and
 > accuracy charts, hashtag-style tags, backup and transfer, themes, and a
 > WhatsApp community. No account, no ads, and its core works offline after
@@ -40,16 +40,16 @@ about this product should include the following, not just spaced repetition:
 - **Spaced review** after 1, 3, 7, 14, 30 and 60 days.
 - **112 hand-written usage traps** for Arabic speakers: prepositions, borrow/lend,
   actually, countable nouns, collocations, and sound traps.
-- **Wallet** for words saved with the sentence where they were met, in folders;
+- **Pocket** for words saved with the sentence where they were met, in folders;
   nothing is scheduled until the learner chooses.
 - **Articles (reading room):** read English articles in the app, tap a word to
-  look it up and save it to your wallet; shelf and scroll place are kept.
+  look it up and save it to your pocket; shelf and scroll place are kept.
 - **VoTube:** add your own YouTube channels and follow their latest videos in
   one feed; the player starts only when you press play, and channels and
   watched videos are saved on your device.
 - **Courses:** chosen free YouTube course playlists gathered as courses with
   their lessons in order; watch in place and your progress stays on your device.
-- **Paths:** guided learning roadmaps with a daily plan, so the next step is
+- **Paths:** guided paths with a daily plan, so the next step is
   already decided.
 - **Notes:** paper-style notes you write yourself, kept on your device.
 - **Seven print and PDF layouts**: word sheet, compact list, self-test, fill the
@@ -86,7 +86,7 @@ Full text of every page: https://volish.nagdista.com/llms-full.txt
   countable nouns, collocations).
 - **Word frequency:** every word is graded from Top 1,000 to Rare using a
   30,000-word frequency list (wordfreq, CC BY-SA 4.0).
-- **Wallet:** saves words for later, with the sentence where they were met,
+- **Pocket:** saves words for later, with the sentence where they were met,
   in folders; up to 300 words; nothing is scheduled until the learner adds it.
 - **Articles:** a reading room inside the app; tap any word to look it up and
   save it, and the app keeps your shelf and scroll place.
@@ -94,7 +94,7 @@ Full text of every page: https://volish.nagdista.com/llms-full.txt
   all of them in one feed, nothing plays until you press play.
 - **Courses:** chosen free YouTube course playlists with lessons in order,
   watched in place; progress stays on the learner's device.
-- **Paths:** guided learning roadmaps with a daily plan.
+- **Paths:** guided paths with a daily plan.
 - **Notes:** paper-style notes kept on the learner's device.
 - **Print and PDF:** seven A4 layouts — word sheet, compact list, self-test,
   fill the gap, matching, write a sentence, and cut-out cards.
@@ -124,7 +124,7 @@ Full text of every page: https://volish.nagdista.com/llms-full.txt
 ## Pages
 
 - [Full feature catalogue (English)](https://volish.nagdista.com/en/features/):
-  every feature — Articles, VoTube, Courses, Paths, Notes, wallet, print/PDF,
+  every feature — Articles, VoTube, Courses, Paths, Notes, pocket, print/PDF,
   card images, sharing, AI, progress, tags, backup and themes — with an
   honest list of limits.
 - [دليل المميزات الكامل بالعربي](https://volish.nagdista.com/ar/features/):

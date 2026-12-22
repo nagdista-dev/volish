@@ -44,14 +44,14 @@
     { id: "practice", label: "Practice", icon: "bolt", route: "#/practice", count: null, group: "Study", dock: "practice" },
     { id: "recall", label: "Recall", icon: "review", route: "#/recall", count: "due", group: "Study" },
     { id: "learn", label: "Learn new words", icon: "cards-new", route: "#/new/cards", count: "learnReady", group: "Study" },
-    { id: "split", label: "Split view", icon: "columns", route: "#/split?left=wallet&right=votube", group: "Study", youGroup: "Plan" },
+    { id: "split", label: "Split view", icon: "columns", route: "#/split?left=pocket&right=votube", group: "Study", youGroup: "Plan" },
     { id: "library", label: "Library", icon: "book", route: "#/library", count: "library", group: "Your words", dock: "library" },
-    { id: "wallet", label: "Wallet", icon: "wallet", route: "#/wallet", count: "wallet", group: "Your words", dock: "wallet" },
+    { id: "wallet", label: "Pocket", icon: "pocket", route: "#/pocket", count: "wallet", group: "Your words", dock: "wallet" },
     { id: "pairs", label: "Words you mix up", icon: "swap", route: "#/pairs", count: "pairs", group: "Your words", youGroup: "Your words" },
     { id: "notes", label: "Notes", icon: "pen", route: "#/notes", count: "notes", group: "Your words", youGroup: "Your words" },
     { id: "quote", label: "Quote image", icon: "quote", route: "#/quote", group: "Your words", youGroup: "Your words" },
     { id: "articles", label: "Articles", icon: "read", route: "#/articles", count: "articles", group: "Explore", youGroup: "Explore" },
-    { id: "votube", label: "Votube", icon: "screen", route: "#/votube", group: "Explore", youGroup: "Explore" },
+    { id: "votube", label: "VoTube", icon: "screen", route: "#/votube", group: "Explore", youGroup: "Explore" },
     { id: "courses", label: "Courses", icon: "list-ol", route: "#/courses", group: "Explore", youGroup: "Explore" },
     { id: "paths", label: "Paths", icon: "graduation-cap", route: "#/paths", youGroup: "Plan" },
     { id: "progress", label: "Progress", icon: "chart", route: "#/progress", youGroup: "Plan" },
@@ -74,7 +74,7 @@
     if (typeof n.route === "function") return n.route();
     switch (n.id) {
       case "library": return lastHref("library", "#/library");
-      case "wallet": return lastHref("wallet", "#/wallet");
+      case "wallet": return lastHref("wallet", "#/pocket");
       case "progress": return lastHref("progress", "#/progress");
       case "articles": return lastHref("articles", "#/articles");
       case "votube": return lastHref("votube", "#/votube");

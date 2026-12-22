@@ -318,8 +318,8 @@
 
   function footMarkup(known, kept, word) {
     if (known) return html`<p class="word-pop-state">${icon("check", "icon-sm")} Already one of your words <a class="link-btn word-pop-open-known" href="#/word?id=${encodeURIComponent(known.id)}" aria-label="${VS.msg("Open “{phrase}” in your library", { phrase: word })}">Open</a></p>`;
-    if (kept) return html`<p class="word-pop-state">${icon("wallet", "icon-sm")} In your wallet · <a href="#/wallet?folder=${encodeURIComponent(kept.folder)}">Open</a></p>`;
-    return html`<button class="btn btn-tonal word-pop-keep" type="button" data-action="lookup-keep">${icon("wallet", "icon-sm")} Keep in wallet</button>`;
+    if (kept) return html`<p class="word-pop-state">${icon("pocket", "icon-sm")} In your pocket · <a href="#/pocket?folder=${encodeURIComponent(kept.folder)}">Open</a></p>`;
+    return html`<button class="btn btn-tonal word-pop-keep" type="button" data-action="lookup-keep">${icon("pocket", "icon-sm")} Keep in pocket</button>`;
   }
 
   function backFromLookup() {
@@ -485,9 +485,9 @@
         if (!r.ok) return;
         if (VS.app && VS.app.bar) VS.app.bar();
         const foot = document.querySelector(".word-pop-foot");
-        if (foot) foot.innerHTML = String(html`<p class="word-pop-state is-new">${icon("check", "icon-sm")} Kept in your wallet · <a href="#/wallet?folder=${encodeURIComponent(r.entry.folder)}">Open</a></p>`);
+        if (foot) foot.innerHTML = String(html`<p class="word-pop-state is-new">${icon("check", "icon-sm")} Kept in your pocket · <a href="#/pocket?folder=${encodeURIComponent(r.entry.folder)}">Open</a></p>`);
         if (!r.existed && VS.sfx && VS.sfx.play) VS.sfx.play("pop");
-        announcePop(keptRes.status === "wallet" ? "Already in your wallet." : "Kept in your wallet.");
+        announcePop(keptRes.status === "wallet" ? "Already in your pocket." : "Kept in your pocket.");
         const open = foot && foot.querySelector(".word-pop-state a");
         if (open && open.focus) open.focus({ preventScroll: true });
       },

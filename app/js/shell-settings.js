@@ -47,7 +47,7 @@
       "settings-learning": VS.msg("{count} a day · goal {goal}", { count: VS.uiCount(st.newPerDay, "new word"), goal: st.dailyGoal || VS.t("Off") }),
       "settings-sound": VS.msg("{voice} · effects {state}", { voice: VS.t(st.voice === "uk" ? "British" : "American"), state: VS.t(st.effects ? "on" : "off") }),
       "settings-look": `${theme} · ${accent}`,
-      "settings-online": VS.t("Auto-fill, grammar, Votube, today's word") + (st.aiChat === true ? " · " + VS.t("your AI key") : ""),
+      "settings-online": VS.t("Auto-fill, grammar, VoTube, today's word") + (st.aiChat === true ? " · " + VS.t("your AI key") : ""),
       "settings-data": VS.t("Backup, move, install"),
       "settings-help": VS.t("Community, ideas"),
       "settings-reset": VS.t("Reset or start over"),
@@ -208,7 +208,7 @@
           ${switchRow("articlesOnline", "Articles online", "Fresh articles whenever you open Articles, from free sources (Simple English Wikipedia, Wikinews, Global Voices, The Conversation and public-domain books). Only the source addresses are requested — nothing about you. Off: Articles show the last copy fetched on this device.")}
           ${row("Grammar check", "In Use it, LanguageTool checks your sentence for grammar and spelling (“She don't”). Only that sentence is sent, only when you press Check, and Ask waits for your yes the first time.",
             seg(choice("grammarOnline", "ask", "Ask"), choice("grammarOnline", true, "On"), choice("grammarOnline", false, "Off")))}
-          ${row("Votube feed", "Votube reads a channel's public YouTube feed through a small reader service, which sees only the channel you asked for. Your channels and watched videos stay on this device. Thumbnails come from YouTube; opening a video asks YouTube whether it can play here, and the player itself loads only when you press play. Off: Votube shows what it saved and loads nothing.",
+          ${row("VoTube feed", "VoTube reads a channel's public YouTube feed through a small reader service, which sees only the channel you asked for. Your channels and watched videos stay on this device. Thumbnails come from YouTube; opening a video asks YouTube whether it can play here, and the player itself loads only when you press play. Off: VoTube shows what it saved and loads nothing.",
             seg(choice("votubeOnline", "ask", "Ask"), choice("votubeOnline", true, "On"), choice("votubeOnline", false, "Off")))}
           ${switchRow("aiChat", "Ask here with your own AI key", "Answers come straight into VOLISH — no other chat to open. Only the prompt you wrote (the word, its sentence, your level) goes to the provider you choose, and only when you tap Ask here. Your key stays on this device and never rides in a backup.")}
           ${st.aiChat === true ? html`

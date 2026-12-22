@@ -31,19 +31,19 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `core/votube.js` | `VS.votube` — the `votubeOnline` gate (`ask`/`on`/`off`) and public-feed fetching through the owned reader worker (`workers/votube/`, the sole transport once `CONFIG.workerUrl` is set; UC channels batch through `/feeds` eight at a time, and that route shares its per-channel cache with `/feed`), classified by one proxy table so reader failures read apart from real YouTube 404s; a best-effort channel-page fetch supplies the picture (RSS carries none) for the avatar; channels and watched videos live in `core/store-votube.js`, beside `store-articles.js` as a split store file (the table does not list the split store files one by one) |
 | `app/data/starters.js` | `VS_STARTERS` — five complete cards for every CEFR level, bundled so the first run needs no network |
 | `core/learner-profile.js` | `VS.myLevel()` / `VS.myDialect()` / `VS.levelProfile()` / `VS.levelPick()` — the learner's chosen level and Arabic dialect (the picker and level chip display English names only; the dialect still anchors AI prompts for the stored Arabic meaning) |
-| `core/paths.js` | `VS.paths` — the guided-roadmap catalog (7 roadmaps) and pure progress math: local date keys, study days from estimated hours, deterministic daily tasks, streaks, one rest day a week and the Sunday check-in; stores nothing (see Paths below) |
+| `core/paths.js` | `VS.paths` — the guided-path catalog (7 paths) and pure progress math: local date keys, study days from estimated hours, deterministic daily tasks, streaks, one rest day a week and the Sunday check-in; stores nothing (see Paths below) |
 | `app/data/courses.js` | `VS_COURSES` — the Courses catalog: chosen free YouTube playlists copied once with their lessons in playlist order (the Paths catalog pattern; titles are the creators' own words) |
 | `core/courses.js` | `VS.courses` — Courses catalog reads and pure progress math: durations, progress sanitizing (known courses/lessons and real day keys only), per-course summary (watched count, %, time left, next lesson) and the immutable withDone/withLast/withoutCourse writes for the `courseProgress` map; stores nothing |
 | `core/ai-prompt.js` | `VS.aiPrompt*` / `VS.parseAiWord(s)` / `VS.senseFrom` — AI prompt builders and answer parsers (the copy/paste UI stays in `views/shared.js`) |
 | `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard; the word page (`VS.ui.wordCard`, `VS.views.word`) |
 | `views/word-image.js` | the Card studio (`#/image?id=…`): renders a word as a social-ready square/story PNG (Canvas 2D, Daylight/Lamplight, one focus colour), 1× preview and 2× export, download/share, QR carrying the whole dictionary entry as a one-word `#/shared` link; dictionary fields only, never learner notes/sentences |
 | `views/quote-image.js` | the Quote image studio (`#/quote`): renders a user-typed sentence as a shareable square/story PNG on the same sheet (Canvas 2D via `layoutQuote`/`paintQuote` in the word-image measure/draw files, Daylight/Lamplight, marker on/off), handwritten sentence + optional source line + the writer's smaller Arabic translation + signature/username at the foot beside the enlarged date postmark (no QR, no domain, no header, no icon); text kept as a settings-store draft only, nothing uploaded | the writer's typed text |
-| `views/home.js` | `VS.views.home` — today's page (`#/`): the stage (next step, today's plan, daily goal), Keep going doors, recently added, one progress card (week and mastery), roadmap, backup |
+| `views/home.js` | `VS.views.home` — today's page (`#/`): the stage (next step, today's plan, daily goal), Keep going doors, recently added, one progress card (week and mastery), path, backup |
 | `views/practice.js` | `VS.views.practice` — the Practice page (`#/practice`): next step, today's modes, Focus scopes; data from the local `practiceData()` in this file (moved out of the deleted `shell-menu.js`) |
-| `views/paths.js` | `VS.views.paths` (browse, `#/paths`) and `VS.views.path` (one roadmap, `#/paths/<id>`): level filter, featured roadmap for the learner's level, plan with daily minutes, phases, skill split and free resources; starting/switching/resuming writes the `pathProgress` singleton through the store |
-| `views/today.js` | `VS.views.today` — one generated day of the active roadmap (`#/today`): stats, week strip, four tasks (vocabulary launches `#/recall`), explicit finish, one rest day a week, Sunday check-in |
+| `views/paths.js` | `VS.views.paths` (browse, `#/paths`) and `VS.views.path` (one path, `#/paths/<id>`): level filter, featured path for the learner's level, plan with daily minutes, phases, skill split and free resources; starting/switching/resuming writes the `pathProgress` singleton through the store |
+| `views/today.js` | `VS.views.today` — one generated day of the active path (`#/today`): stats, week strip, four tasks (vocabulary launches `#/recall`), explicit finish, one rest day a week, Sunday check-in |
 | `views/todo.js` | `VS.views.todo` — the learner's to-do list (`#/todo`): quick add, today's/upcoming/done sections, live suggestions from Home/Practice numbers, linked Start doors, edit sheet, once-a-day overdue banner |
-| `views/split.js` | `VS.views.split` — Split view (`#/split?left=…&right=…`, large screens ≥1200px only, else the first pane alone): two live pane views (Wallet/VoTube and their sub-routes) in independent scrollers, a draggable/keyboard divider with a kv-persisted ratio, per-pane scroll preservation, and click/key routing to the pane each happens in (`paneViewFor`/`focusedView` for app.js and nav.js) |
+| `views/split.js` | `VS.views.split` — Split view (`#/split?left=…&right=…`, large screens ≥1200px only, else the first pane alone): two live pane views (Pocket/VoTube and their sub-routes) in independent scrollers, a draggable/keyboard divider with a kv-persisted ratio, per-pane scroll preservation, and click/key routing to the pane each happens in (`paneViewFor`/`focusedView` for app.js and nav.js) |
 | `views/more.js` | `VS.views.more` — the You page (`#/more`) at every width, rendered from `VS.NAV` |
 | `views/library.js` | `VS.views.library` — the word list (`#/library`): counts, actions, status tabs, filters and the table; old `#/words` links land here |
 | `views/start.js` | `VS.views.start`, `VS.seedStarters(level)` — four steps (interface language, country, level, ready) beside a live first-word preview, save five starter cards |
@@ -58,11 +58,11 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `#/start` | first run: choose the interface language, then a country, then a CEFR level, then save five starter cards | five bundled starters |
 | `#/` | Home: the next step and today's plan, Keep going doors, recently added, progress | every word, newest first in Recently added |
 | `#/practice` | the Practice page: next step, today's modes, Focus scopes | live counts from the store (no words of its own) |
-| `#/paths` | Paths browse: level/exam/work filter chips, a featured roadmap for the learner's level, one card per roadmap | the static catalog in `core/paths.js` (read-only) |
-| `#/paths/<id>` | one roadmap: Your plan (daily minutes, weeks, projected finish), outcomes, how a day works, four phases, skill split, free resources; start / switch / resume | the `pathProgress` singleton (read here, written on start/resume) |
-| `#/today` | Today: streak/day/week stats, this week's strip, today's four tasks or the Sunday check-in; rest day and explicit finish | the active roadmap's generated day (vocabulary opens `#/recall`) |
+| `#/paths` | Paths browse: level/exam/work filter chips, a featured path for the learner's level, one card per path | the static catalog in `core/paths.js` (read-only) |
+| `#/paths/<id>` | one path: Your plan (daily minutes, weeks, projected finish), outcomes, how a day works, four phases, skill split, free resources; start / switch / resume | the `pathProgress` singleton (read here, written on start/resume) |
+| `#/today` | Today: streak/day/week stats, this week's strip, today's four tasks or the Sunday check-in; rest day and explicit finish | the active path's generated day (vocabulary opens `#/recall`) |
 | `#/todo` | To-do: the learner's own list for today (free tasks plus suggestions added by hand), linked tasks that tick off when their activity is finished, repeats, and a once-a-day overdue note | `todoTasks` records (own IndexedDB store, DB v3) |
-| `#/split?left=<path>&right=<path>` | Split view: Wallet and VoTube (and their sub-routes) side by side, either order; pane links stay in their pane, the divider ratio persists in kv; below 1200px falls back to the first pane alone | both panes' own records; `splitRatio` in kv |
+| `#/split?left=<path>&right=<path>` | Split view: Pocket and VoTube (and their sub-routes) side by side, either order; pane links stay in their pane, the divider ratio persists in kv; below 1200px falls back to the first pane alone | both panes' own records; `splitRatio` in kv |
 | `#/recall` | recall | words due today |
 | `#/quick` | Quick 5 (the recall screen) | the 10 that matter most: due first (oldest, weakest), then weak learning words |
 | `#/new/cards` | learn new words | the rest of today's *New words per day*, oldest added first |
@@ -72,20 +72,20 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `#/tricky/<mode>` | activity | words missed 3+ times |
 | `#/pick/<mode>?filters` | activity | a filtered list from the library |
 | `#/library[?filters]` (old `#/words?…` and `#/?…` links land here) | the library: every word with status tabs, filters and sort | filtered and sorted |
-| `#/wallet` | words kept from examples, waiting to be learned | wallet entries |
+| `#/pocket` (old `#/wallet` links land here) | words kept from examples, waiting to be learned | pocket entries |
 | `#/more` | You: identity, today's numbers, Add words primary, then the Plan, Explore, App and VOLISH groups | live counts from `VS.NAV` |
-| `#/articles` | the reading place: tap any English word to open its lookup page; Keep puts it in the Wallet | the learner's articles |
+| `#/articles` | the reading place: tap any English word to open its lookup page; Keep puts it in the Pocket | the learner's articles |
 | `#/share[?filters]` | choose words, say what they are, send by link, QR, message or CSV | the filtered library list |
 | `#/shared?d=<payload>` | open a received list, preview it, add or save for later | the words inside the link |
-| `#/votube[?list=<list id>]` | Votube feed: the channel strip, then unwatched videos from the channels you added (newest first), then watched | saved channels and videos |
+| `#/votube[?list=<list id>]` | VoTube feed: the channel strip, then unwatched videos from the channels you added (newest first), then watched | saved channels and videos |
 | `#/votube/channels` | your channels: search, states, retry/remove | saved channels |
-| `#/votube/channel/<UC id>` | one channel's videos in Votube | that channel |
-| `#/votube/watch/<video id>` | one video in Votube: façade player, no autoplay; thumbnails and a play check load when it opens, the video stream only when play is pressed | that video |
+| `#/votube/channel/<UC id>` | one channel's videos in VoTube | that channel |
+| `#/votube/watch/<video id>` | one video in VoTube: façade player, no autoplay; thumbnails and a play check load when it opens, the video stream only when play is pressed | that video |
 | `#/courses` | Courses browse: a continue stage for the course in progress (always shown while one is unfinished, whatever the filters/search exclude; left out of the grid when the grid also shows it), one filter toolbar (search once the shelf holds more than one course, skill and language-of-instruction chips each only when the catalog spans values), one card per course (lessons, total time, channel, language, progress) | the static catalog in `app/data/courses.js` (read-only) |
 | `#/courses/<id>` | one course: Your progress (%, watched/left, time left, continue, playlist link, reset), every lesson in playlist order with watched marks, About, Course info (channel linked to its YouTube page, the playlist's own address, language, lessons, total time, level) | the course's slice of `courseProgress` (read here, written on watch/reset) |
 | `#/courses/<id>/watch/<video id>` | one lesson: façade player (embed only on play, always a Watch-on-YouTube way out), mark watched, previous/next, Up next rail | that lesson's watched stamp and the course's last-opened lesson |
 | `#/add[?tab=text\|ai\|ai-topic\|ai-ar]` | add words: one word, from text, or with AI | — |
-| `index.html?share-text=…` | a word or short phrase shared to the app → Wallet; longer text → `VS.capture` → Add words | — |
+| `index.html?share-text=…` | a word or short phrase shared to the app → Pocket; longer text → `VS.capture` → Add words | — |
 | `#/backup[?section=keep\|restore\|move\|sheet]` | Backup & move: backup, restore and export, with the Move-to-another-device QR section embedded (the `views/data.js` view; QR component from `views/transfer.js`) | — |
 | `#/data` | redirect → `#/backup` (the old address keeps working) | — |
 | `#/progress[?start=YYYY-MM-DD]` (old `#/stats`, `#/week` land here) | your week, Saturday to Friday, then charts and memory boxes | history |
@@ -98,13 +98,13 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `#/settings` | settings as a page (level & Arabic, sound, study, look, reset) | — |
 ## First run (`#/start`)
 
-A visitor with no profile, no words and no wallet has not started yet:
+A visitor with no profile, no words and no pocket has not started yet:
 `firstRun()` in `app.js` is true only while `!VS.profileSet() &&
 !VS.allWords().length && !VS.store.wallet().length`. Opening `#/`, `#/library`
 (or a bare word/profile route) then replaces the history entry with `#/start`,
 so an empty Home is never a place to go back to. The gate is deliberately narrow: someone with words keeps
 their library even if they never chose a level, and explicit routes such as
-`#/add`, `#/shared`, `#/wallet` and share links still open.
+`#/add`, `#/shared`, `#/pocket` and share links still open.
 
 `views/start.js` asks three things — interface language first (the step
 that carries the welcome), then country, then CEFR level — and shows a

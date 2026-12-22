@@ -215,11 +215,11 @@
     } else if (barKeepState && barKeepState.mode === "wallet") {
       btnKeepSlot.dataset.bar = "wallet-open";
       btnKeepSlot.innerHTML = String(VS.icon("check", "icon-sm"));
-      btnKeepSlot.setAttribute("aria-label", VS.msg("Open “{phrase}” in wallet", { phrase }));
+      btnKeepSlot.setAttribute("aria-label", VS.msg("Open “{phrase}” in pocket", { phrase }));
     } else {
       btnKeepSlot.dataset.bar = "keep";
-      btnKeepSlot.innerHTML = String(VS.icon("wallet", "icon-sm"));
-      btnKeepSlot.setAttribute("aria-label", VS.msg("Keep “{phrase}” in wallet", { phrase }));
+      btnKeepSlot.innerHTML = String(VS.icon("pocket", "icon-sm"));
+      btnKeepSlot.setAttribute("aria-label", VS.msg("Keep “{phrase}” in pocket", { phrase }));
     }
     btnKeepSlot.disabled = false;
   }
@@ -268,9 +268,9 @@
       updateKeepSlot();
       if (VS.app && VS.app.bar) VS.app.bar();
       if (barStatus) barStatus.textContent = res.status === "known" ? VS.t("Already one of your words")
-        : res.status === "failed" ? VS.t("Could not keep it") : VS.t("Kept in your wallet");
-      if (VS.announcePop && res.status === "kept") VS.announcePop(VS.t("Kept in your wallet."));
-      else if (VS.announcePop && res.status === "wallet") VS.announcePop(VS.t("Already in your wallet."));
+        : res.status === "failed" ? VS.t("Could not keep it") : VS.t("Kept in your pocket");
+      if (VS.announcePop && res.status === "kept") VS.announcePop(VS.t("Kept in your pocket."));
+      else if (VS.announcePop && res.status === "wallet") VS.announcePop(VS.t("Already in your pocket."));
       return;
     }
     if (act === "open") {
@@ -282,7 +282,7 @@
     if (act === "wallet-open") {
       const folder = (barKeepState && barKeepState.folder) || "general";
       dismissBar("explicit");
-      location.hash = "#/wallet?folder=" + encodeURIComponent(folder);
+      location.hash = "#/pocket?folder=" + encodeURIComponent(folder);
       return;
     }
     if (act === "close") { dismissBar("explicit"); return; }
@@ -307,7 +307,7 @@
       <button class="sel-bar-translate" type="button" data-bar="translate">Translate</button>
       <button class="icon-btn sel-bar-btn" type="button" data-bar="listen" aria-label="Listen">${VS.icon("volume", "icon-sm")}</button>
       <button class="icon-btn sel-bar-btn" type="button" data-bar="copy" aria-label="Copy">${VS.icon("copy", "icon-sm")}</button>
-      <button class="icon-btn sel-bar-btn" type="button" data-bar="keep" aria-label="Keep in wallet">${VS.icon("wallet", "icon-sm")}</button>
+      <button class="icon-btn sel-bar-btn" type="button" data-bar="keep" aria-label="Keep in pocket">${VS.icon("pocket", "icon-sm")}</button>
       <button class="icon-btn sel-bar-btn" type="button" data-bar="close" aria-label="Close">${VS.icon("x", "icon-sm")}</button>
       <p class="sel-bar-hint" id="selBarHint" hidden></p>
       <span class="sr-only"></span>`);

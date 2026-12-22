@@ -68,7 +68,7 @@
       fetchedAt: {},                               // channel id → last successful check (ms)
       watched: {},                                 // video id → the day it was watched
       listsSeeded: true,                           // the starter lists have been offered; deleting one is final
-      channelsSeeded: false,                       // starter channels are added on the first Votube visit, once
+      channelsSeeded: false,                       // starter channels are added on the first VoTube visit, once
     },   // local-YouTube channels, lists and cache (core/store-votube.js)
     readArticles: {},                              // article id → the day it was finished (views/articles.js)
     savedArticles: {},                             // article id → the day it was kept (views/articles.js)

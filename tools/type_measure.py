@@ -26,7 +26,7 @@ WIDTHS = [(360, 740), (390, 844), (768, 1024), (1024, 800), (1280, 900), (1600, 
 SCREENS = {
     "home": "#/", "today": "#/today", "practice": "#/practice",
     "cards": "#/all/cards", "quiz": "#/all/quiz", "spell": "#/all/spell",
-    "match": "#/all/match", "library": "#/library", "wallet": "#/wallet",
+    "match": "#/all/match", "library": "#/library", "wallet": "#/pocket",
     "pairs": "#/pairs", "notes": "#/notes", "articles": "#/articles",
     "votube": "#/votube", "settings": "#/settings", "start": "#/start",
     "word": "#/word?id=borrow", "lookup": "#/lookup?word=borrow",

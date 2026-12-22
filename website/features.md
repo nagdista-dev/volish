@@ -18,7 +18,7 @@ card's "In Arabic" field, on the word/selection lookup page and on the
 card image exported from a word. Around
 that review loop sit a reading room (Articles with tap-to-lookup), VoTube
 (your own YouTube channels in one feed), a
-wallet, print and PDF layouts, card images, sharing, AI-assisted cards,
+pocket, print and PDF layouts, card images, sharing, AI-assisted cards,
 progress, tags, backup and themes.
 
 ## Core learning
@@ -87,17 +87,17 @@ progress, tags, backup and themes.
 - From-text keeps the passage, tapped words and source; the one-word form keeps
   its fields. Drafts clear on success, stay on duplicate/needs-Arabic errors.
 
-## Wallet: save now, study later
+## Pocket: save now, study later
 
 - A pocket for words the learner is not ready to study, with the sentence and
   source where the word was met.
-- Nothing in the wallet is scheduled or tested.
+- Nothing in the pocket is scheduled or tested.
 - Each slip offers **Make with AI** and **Add now**.
 - Folders: General, Shared, and the learner's own folders (a film, a book,
   work).
-- A word exists once in the whole wallet.
+- A word exists once in the whole pocket.
 - Up to 300 saved words.
-- The wallet is content, not progress: it survives “Reset progress”, travels
+- The pocket is content, not progress: it survives “Reset progress”, travels
   in the backup, and merges by word.
 - Search text is in the address, and the scroll place is kept on return.
 
@@ -128,7 +128,7 @@ change.
 - Share up to 200 words by link, QR code, readable message or CSV file.
 - Nothing passes through a server: the words live after the `#` in the link.
 - The receiver sees the list first and can add the words, skip known ones, or
-  save them to the wallet's Shared folder.
+  save them to the pocket's Shared folder.
 - The share composer keeps picks, title, note and options across a refresh for
   the same list link; a received list keeps picks, tag and the keep-Arabic
   data choice across a
@@ -236,7 +236,7 @@ There is no AI subscription, no API key and no model inside the app.
 ## Reading and watching
 
 - Articles: the reading room inside the app. Read English articles and tap a
-  word to look it up and save it to your wallet; the app keeps your shelf and
+  word to look it up and save it to your pocket; the app keeps your shelf and
   scroll place (up to 30 days).
 - VoTube: add your own YouTube channels and follow them in one feed — latest
   videos from every channel you added, one section per channel. The watch
@@ -248,7 +248,7 @@ There is no AI subscription, no API key and no model inside the app.
 - Courses: chosen free YouTube course playlists gathered as courses with
   their lessons in order. Watch in place, or open on YouTube; your progress
   is kept on your device.
-- Paths: guided learning roadmaps with a daily plan, so each day's next
+- Paths: guided paths with a daily plan, so each day's next
   step is decided for you. Pause or switch a path at any time.
 - Notes: paper-style notes you write yourself — a grammar point, a study
   plan, sentences from work — kept on your device with your backup.

@@ -12,7 +12,7 @@ Now the page has a place of its own in the margin and a door from
 every word:
 
 - **Rail** (from 1024px): "Words you mix up" (`swap` icon) is the third
-  row of the Your words group, under Library and Wallet. It carries
+  row of the Your words group, under Library and Pocket. It carries
   `aria-current` on `#/pairs`, `#/pairs/new` and `#/pairs/<id>`, and
   the rail's profile card stands down there (as on Settings), so only
   one thing is filled. No count: the group stays calm.

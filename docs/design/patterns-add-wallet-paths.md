@@ -1,4 +1,4 @@
-# Design - Patterns: Add, Wallet and Paths
+# Design - Patterns: Add, Pocket and Paths
 
 Part of [DESIGN.md](../DESIGN.md) - start there.
 
@@ -47,7 +47,7 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   into the learner's answer box. The install nudge yields to the AI
   review bar and after the AI flow's first step, when the wizard's own
   actions own the foot.
-### The wallet (`#/wallet`)
+### The pocket (`#/pocket`)
 
 Rebuilt 2026-12-13 (screen rebuild item 6) as one page, not a stack of
 boxes. What was wrong before: the capture bar was a card holding five
@@ -65,9 +65,9 @@ every behaviour from the rebuild above stayed.
 
 - Words saved for later — typed here or kept while reading — are unscheduled
   and never mixed into recall scopes or counts.
-- **Top of the page, then the desk.** The shared page head (Wallet, and
+- **Top of the page, then the desk.** The shared page head (Pocket, and
   "Make all with AI" as the tonal head action from two words). Its one
-  status line is the live count plus the wallet's one rule — "**12 words**
+  status line is the live count plus the pocket's one rule — "**12 words**
   waiting · not studied until you add them." Nothing else: the folder
   chips and the list carry their own counts. Under the head, the desk
   (`.wallet-desk`) holds the keep panel, the folders and one main column
@@ -91,7 +91,7 @@ every behaviour from the rebuild above stayed.
   on one row, the name ellipsised), New folder centred as full width,
   no scrolling and no edge fade — while keep, tools and list stay in the
   main column. The current folder is the solid logo-blue reversal, like
-  every other current place. Hidden on a brand-new wallet (nothing to
+  every other current place. Hidden on a brand-new pocket (nothing to
   file yet), shown once a word or a third folder exists; with no nav the
   desk is one column at every width.
 - **Tools only when they help.** From two words, at the top of the main
@@ -101,7 +101,7 @@ every behaviour from the rebuild above stayed.
   column beside the rail is wide enough to hold them — do search and the
   pickers share one row. Nothing is sticky. Show and Sort are in-memory
   only, never in the URL, and the browse signature's base is untouched
-  (the wallet appends them locally). `/` focuses the search; Esc or the
+  (the pocket appends them locally). `/` focuses the search; Esc or the
   clear button empties it at once.
 - **The list is ruled, not boxed.** One `<ol>` on the paper, a hairline
   above every word. Each word reads top to bottom: the word (with the
@@ -124,7 +124,7 @@ every behaviour from the rebuild above stayed.
   action; a bulk action ends select mode.
 - **First time.** No dashed empty box: in the main column under the keep
   panel, "Three ways a word lands here" — type it above, keep it while
-  reading (Keep in wallet), open a friend's link (Shared) — numbered in
+  reading (Keep in pocket), open a friend's link (Shared) — numbered in
   note-soft discs, with "Read an article" as the way to go and find one.
   An empty folder keeps the app's `.empty` state with "Show all words".
 - English is looked up only when Auto-fill is on (and online). Clear sits at
@@ -136,16 +136,16 @@ every behaviour from the rebuild above stayed.
 ### Paths (`#/paths`, `#/paths/<id>`, `#/today`)
 
 - **Browse is a chooser, read-only.** Title, then one pinned stage:
-  **Continue** — the active roadmap's day, phase, streak
+  **Continue** — the active path's day, phase, streak
   and finish, with "Go to today" as the page's one primary and a quiet
-  "See your plan" text link — or, with no active roadmap, the
-  **recommended** roadmap for the Settings level (C2 gets C1 → C2),
+  "See your plan" text link — or, with no active path, the
+  **recommended** path for the Settings level (C2 gets C1 → C2),
   with its promise and "See the plan". Then "How Paths work" (choose,
   set your daily time, follow Today; three numbered steps on the phase
   node), the filter chips (All, the five level routes, Exams, Work),
-  and the rest in two groups, "Level roadmaps" and "Roadmaps for a
-  goal" (the stage roadmap never appears twice). With an active
-  roadmap the how-it-works card moves below the groups. Choosing
+  and the rest in two groups, "Level paths" and "Paths for a
+  goal" (the stage path never appears twice). With an active
+  path the how-it-works card moves below the groups. Choosing
   happens on the detail page, where the plan is already on screen;
   there is no level picker here, because the level already lives in
   Settings. Cards carry the level badge (or a plain badge for
@@ -156,7 +156,7 @@ every behaviour from the rebuild above stayed.
   cards: a bar with no legend is decoration.
 - **Detail tells the learner whether it fits and how to follow it.**
   The head is the badge, the title and one quiet fit line that compares
-  the roadmap with the Settings level and links the roadmap that fits;
+  the path with the Settings level and links the path that fits;
   it never blocks. No promise under the title — "By the end you can"
   already says it in the learner's terms. The sections are: By the end
   you can; How you follow it (open Today, mark
@@ -169,8 +169,8 @@ every behaviour from the rebuild above stayed.
 - **Colour contract.** Green is completion only — a done task, a done
   day, a finished phase. **Free, Your level, In progress and Paused are neutral ink on
   `--note-soft`** (`.paths-tag`), never
-  green (it is a property of the roadmap, not a reward). No yellow
-  anywhere: yellow stays memory, and a roadmap is the app talking. Blue
+  green (it is a property of the path, not a reward). No yellow
+  anywhere: yellow stays memory, and a path is the app talking. Blue
   is never a tint: solid `--brand-fill`/`--logo-blue` only for the one
   primary action, the selected minutes chip, the current phase node
   and today's week cell; everything else is `--surface`/`--surface-2`/
@@ -179,8 +179,8 @@ every behaviour from the rebuild above stayed.
   on the page.
 - **One primary per state.** Browse: the stage's button (Go to today
   or See the plan; grid links stay quiet text links). Detail: the plan card's single action —
-  "Go to today's roadmap", "Start this roadmap" or "Resume this
-  roadmap". Today: the current task's Start, and only once all four
+  "Go to today's path", "Start this path" or "Resume this
+  path". Today: the current task's Start, and only once all four
   tasks are done does "Finish today" take the primary (the finish
   button is a plain disabled button before that, so two solid blues
   never share the screen). Mark-done is always quiet.

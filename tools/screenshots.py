@@ -41,7 +41,7 @@ SCREENS = {
     "speak": "index.html#/all/speak",
     "stats": "index.html#/progress",
     "add": "index.html#/add",
-    "wallet": "index.html#/wallet",
+    "wallet": "index.html#/pocket",
     "notes": "index.html#/notes",
     "todo": "index.html#/todo",
     "articles": "index.html#/articles",

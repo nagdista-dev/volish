@@ -14,7 +14,7 @@
    saves land, Shared is where a friend's words land, and the learner can
    make more (a film, a book, work) and move slips between them. A word still
    exists once in the whole wallet. The chosen folder lives in the address
-   (#/wallet?folder=film), so it survives a refresh and can be linked.
+   (#/pocket?folder=film), so it survives a refresh and can be linked.
 
    The page shape (rebuilt as a filing desk, 2026-12-15; the ruled list
    itself is screen rebuild item 6, kept): the shared page head (title,
@@ -61,9 +61,9 @@
   const folders = () => VS.store.walletFolders();
   const folderName = (id) => (typeof VS.store.walletFolderDisplayName === "function"
     ? VS.store.walletFolderDisplayName(id) : VS.store.walletFolderName(id));
-  const folderHref = (id) => "#/wallet" + (id && id !== "all" ? "?folder=" + encodeURIComponent(id) : "");
+  const folderHref = (id) => "#/pocket" + (id && id !== "all" ? "?folder=" + encodeURIComponent(id) : "");
 
-  /* The search in the address (decision 12): #/wallet?folder=…&q=…, capped
+  /* The search in the address (decision 12): #/pocket?folder=…&q=…, capped
      at 120 characters. "All" stays implicit, exactly as folderHref writes
      it, and an empty search is left out — so a folder chip link (which
      carries no q) clears the search by arriving, as it always cleared it
@@ -73,7 +73,7 @@
     if (folder && folder !== "all") parts.push("folder=" + encodeURIComponent(folder));
     const term = String(q || "").slice(0, 120);
     if (term) parts.push("q=" + encodeURIComponent(term));
-    return "#/wallet" + (parts.length ? "?" + parts.join("&") : "");
+    return "#/pocket" + (parts.length ? "?" + parts.join("&") : "");
   }
   function parseWalletQ(query) {
     let folder = "all", q = "";
@@ -319,7 +319,7 @@
                 title="Ask ChatGPT or Claude for its Arabic, definition and example, then check it and add it">
                 ${icon("bolt", "icon-sm")}<span>Make with AI</span></button>`}
           <button class="icon-btn btn wallet-remove" type="button" data-action="wallet-remove" data-id="${e.id}"
-            aria-label="${VS.msg("Remove “{word}” from your wallet", { word: e.word })}" title="Remove from your wallet">${icon("trash", "icon-sm")}</button>
+            aria-label="${VS.msg("Remove “{word}” from your pocket", { word: e.word })}" title="Remove from your pocket">${icon("trash", "icon-sm")}</button>
         </div>`}
       </li>`;
   }
@@ -416,7 +416,7 @@
     st.folder = "all";
     st.selIds.clear();
     st.q = "";
-    if (/[?&]folder=/.test(location.hash)) { qInUrl = ""; if (!inSplit()) VS.replaceAddress(VS.cleanPath() + "#/wallet"); }
+    if (/[?&]folder=/.test(location.hash)) { qInUrl = ""; if (!inSplit()) VS.replaceAddress(VS.cleanPath() + "#/pocket"); }
   }
 
   /* ── The folder sheet: create, rename, delete ──────────────────── */
@@ -577,7 +577,7 @@
     qInUrl = "";
     const href = folderHref(r.folder.id);
     /* In split view the folder is this pane's own page (st.folder
-       already moved): repaint the pane, never leave for #/wallet. */
+       already moved): repaint the pane, never leave for #/pocket. */
     if (inSplit()) VS.app.render();
     else if (location.hash === href) VS.app.render(); else location.hash = href;
     VS.toast(VS.msg("Folder “{name}” created — new words save there.", { name: r.folder.name }));
@@ -787,8 +787,8 @@
   });
 
   VS.views.wallet = {
-    title: () => "Wallet",
-    contentTitle: () => st.folder === "all" ? "" : folderName(st.folder) + " · " + VS.t("Wallet"),
+    title: () => "Pocket",
+    contentTitle: () => st.folder === "all" ? "" : folderName(st.folder) + " · " + VS.t("Pocket"),
 
     start(p) {
       const parsed = parseWalletQ(p.query);
@@ -803,7 +803,7 @@
       qInUrl = st.q;
       browsePendingSig = browseSig();
       browsePendingRestore = !!browseRecord(browsePendingSig);
-      if (next !== parsed.folder && !inSplit()) VS.replaceAddress(VS.cleanPath() + "#/wallet");
+      if (next !== parsed.folder && !inSplit()) VS.replaceAddress(VS.cleanPath() + "#/pocket");
     },
 
     leave() {
@@ -849,7 +849,7 @@
         <div class="page wallet-page view-enter ${st.selecting ? "is-selecting" : ""}">
           <header class="page-head wallet-head">
             <div class="page-head-copy">
-              <h1>Wallet</h1>
+              <h1>Pocket</h1>
               ${inAll
                 ? total
                   ? html`<p class="page-desc">${VS.raw(VS.msg("{words} waiting · not studied until you add {them}.", { words: "<b>" + VS.escape(VS.uiCount(total, "word")) + "</b>", them: themWord(total) }))}</p>`
@@ -888,7 +888,7 @@
 
           ${showFolders ? html`
             <nav class="chip-row wallet-folders" aria-label="Wallet folders">
-              <a class="chip wallet-folder-chip" href="#/wallet" ${inAll ? VS.raw('aria-current="true"') : ""}>
+              <a class="chip wallet-folder-chip" href="#/pocket" ${inAll ? VS.raw('aria-current="true"') : ""}>
                 <span class="wallet-folder-name">All</span><span class="chip-n">${counts.all}</span></a>
               ${folders().map((f) => html`
                 <a class="chip wallet-folder-chip" href="${folderHref(f.id)}" ${st.folder === f.id ? VS.raw('aria-current="true"') : ""}>
@@ -903,8 +903,8 @@
               <h2 class="sr-only" id="walletListTitle">${inAll ? VS.t("Words saved for later") : VS.msg("Words in {folder}", { folder: name })}</h2>
               ${n > 1 ? html`
                 <div class="wallet-tools">
-                  <label class="field wallet-search">${icon("search", "icon-sm")}<span class="sr-only">${VS.msg("Search {where}", { where: inAll ? VS.t("your wallet") : name })}</span>
-                    <input type="search" data-wallet-q dir="auto" maxlength="120" value="${st.q}" placeholder="${VS.msg("Search {where}", { where: inAll ? VS.t("your wallet") : name })}" autocomplete="off" spellcheck="false"/>
+                  <label class="field wallet-search">${icon("search", "icon-sm")}<span class="sr-only">${VS.msg("Search {where}", { where: inAll ? VS.t("your pocket") : name })}</span>
+                    <input type="search" data-wallet-q dir="auto" maxlength="120" value="${st.q}" placeholder="${VS.msg("Search {where}", { where: inAll ? VS.t("your pocket") : name })}" autocomplete="off" spellcheck="false"/>
                     <button class="icon-btn wallet-search-clear" type="button" data-action="wallet-search-clear" aria-label="Clear search" title="Clear search" ${st.q ? "" : VS.raw("hidden")}>${icon("x", "icon-sm")}</button></label>
                   <div class="wallet-tools-row">
                     <label class="pick wallet-pick"><span class="wallet-pick-label">Show:</span>
@@ -932,14 +932,14 @@
                 <ol class="wallet-slip-list">${view.map((e, i) => slip(e, i))}</ol>
               </div>
               <div class="wallet-none" ${view.length ? VS.raw("hidden") : ""}>
-                <p class="wallet-none-msg"><span class="wallet-none-termwrap" ${st.q ? "" : VS.raw("hidden")}>${inAll ? VS.raw(VS.msg("Nothing in your wallet matches “{q}”.", { q: "<b data-wallet-q-term></b>" })) : VS.raw(VS.msg("Nothing in {folder} matches “{q}”.", { folder: "<b" + (VS.isArabicTyping(name) ? ' lang="ar" dir="rtl"' : "") + ">" + VS.escape(name) + "</b>", q: "<b data-wallet-q-term></b>" }))}</span><span class="wallet-none-filterwrap" ${st.q ? VS.raw("hidden") : ""}>${VS.t("No word here matches what you chose to show.")}</span></p>
+                <p class="wallet-none-msg"><span class="wallet-none-termwrap" ${st.q ? "" : VS.raw("hidden")}>${inAll ? VS.raw(VS.msg("Nothing in your pocket matches “{q}”.", { q: "<b data-wallet-q-term></b>" })) : VS.raw(VS.msg("Nothing in {folder} matches “{q}”.", { folder: "<b" + (VS.isArabicTyping(name) ? ' lang="ar" dir="rtl"' : "") + ">" + VS.escape(name) + "</b>", q: "<b data-wallet-q-term></b>" }))}</span><span class="wallet-none-filterwrap" ${st.q ? VS.raw("hidden") : ""}>${VS.t("No word here matches what you chose to show.")}</span></p>
                 <div class="wallet-none-actions"><button class="btn btn-quiet wallet-none-btn" type="button" data-action="wallet-search-clear" ${st.q ? "" : VS.raw("hidden")}>Clear search</button><button class="btn wallet-none-btn" type="button" data-action="wallet-show-all">Show all words</button></div>
               </div>
               ${st.selecting ? bulkBarMarkup() : ""}
               <footer class="wallet-end">
                 <p class="wallet-end-note">Saved on this device, and inside your backup.</p>
                 <button class="btn btn-danger-quiet wallet-clear" type="button" data-action="wallet-clear">
-                  ${icon("trash", "icon-sm")}<span>${VS.t(inAll ? "Clear wallet" : "Clear this folder")}</span></button>
+                  ${icon("trash", "icon-sm")}<span>${VS.t(inAll ? "Clear pocket" : "Clear this folder")}</span></button>
               </footer>
             </section>`
           : total === 0 ? html`
@@ -947,7 +947,7 @@
               <h2 id="walletStartTitle">${VS.t("Three ways a word lands here")}</h2>
               <ol class="wallet-ways">
                 <li><span class="step-n" aria-hidden="true">1</span><span><b>${VS.t("Type it above.")}</b> ${VS.t("A word you heard, read or need, in English or Arabic.")}</span></li>
-                <li><span class="step-n" aria-hidden="true">2</span><span><b>${VS.t("Keep it while you read.")}</b> ${VS.t("Tap a word in an article, then choose Keep in wallet. Its sentence comes with it.")}</span></li>
+                <li><span class="step-n" aria-hidden="true">2</span><span><b>${VS.t("Keep it while you read.")}</b> ${VS.t("Tap a word in an article, then choose Keep in pocket. Its sentence comes with it.")}</span></li>
                 <li><span class="step-n" aria-hidden="true">3</span><span><b>${VS.t("Open a friend's link.")}</b> ${VS.t("Words a friend shares with you land in Shared.")}</span></li>
               </ol>
               <a class="btn" href="#/articles">${icon("book", "icon-sm")}<span>${VS.t("Read an article")}</span></a>
@@ -956,7 +956,7 @@
             <div class="empty wallet-empty">
               <h2>${VS.raw(VS.msg("Nothing in “{folder}” yet", { folder: "<span" + (VS.isArabicTyping(name) ? ' lang="ar" dir="rtl"' : "") + ">" + VS.escape(name) + "</span>" }))}</h2>
               <p>${VS.t("Save a word above and it lands here. To bring one in from another folder, tap the folder name under that word.")}</p>
-              <div class="row empty-actions"><a class="btn" href="#/wallet">Show all words</a></div>
+              <div class="row empty-actions"><a class="btn" href="#/pocket">Show all words</a></div>
             </div>`}
           </div>
         </div>`;
@@ -1157,7 +1157,7 @@
           st.selIds.clear();
           st.q = "";
           qInUrl = "";
-          VS.replaceAddress(VS.cleanPath() + "#/wallet");
+          VS.replaceAddress(VS.cleanPath() + "#/pocket");
         }
         VS.app.render();
         drawFolders("[data-new-folder]");
@@ -1223,7 +1223,7 @@
         const tag = st.folder === "all" ? "" : folderName(st.folder);
         st.selIds.clear(); st.selecting = false;
         const notes = [];
-        if (capped) notes.push(VS.t("Only the first 30 selected words go — the rest stay in your wallet."));
+        if (capped) notes.push(VS.t("Only the first 30 selected words go — the rest stay in your pocket."));
         if (!english.length) {
           if (notes.length) VS.toast(notes.join(" "));
           VS.walletDraft = { ar: arabic.map((e) => e.word).join("\n"), items: arabic };
@@ -1300,12 +1300,12 @@
         if (!entries.length) return;
         const nSel = entries.length;
         const yes = await VS.confirm({
-          title: VS.msg("Remove {words} from your wallet?", { words: VS.uiCount(nSel, "word") }),
+          title: VS.msg("Remove {words} from your pocket?", { words: VS.uiCount(nSel, "word") }),
           body: entries.some((e) => e.sentence)
             ? "The sentences you kept with them go too. You can undo it right after."
             : "You can undo it right after.",
           confirmLabel: "Remove",
-          tone: "remove", icon: "wallet",
+          tone: "remove", icon: "pocket",
         });
         if (!yes) return;
         const gone = [];
@@ -1316,7 +1316,7 @@
         st.selIds.clear(); st.selecting = false;
         VS.app.render();
         if (!gone.length) { focusSelectToggle(); return; }
-        VS.toast(VS.msg("{words} removed from your wallet.", { words: VS.uiCount(gone.length, "word") }), {
+        VS.toast(VS.msg("{words} removed from your pocket.", { words: VS.uiCount(gone.length, "word") }), {
           label: "Undo",
           run: () => { VS.store.walletRestore(gone); VS.app.render(); },
         });
@@ -1397,17 +1397,17 @@
         const e = VS.store.wallet().find((x) => x.id === el.dataset.id);
         if (!e) return;
         const yes = await VS.confirm({
-          title: VS.msg("Remove “{word}” from your wallet?", { word: VS.cap(e.word) }),
+          title: VS.msg("Remove “{word}” from your pocket?", { word: VS.cap(e.word) }),
           body: e.sentence ? "The sentence you kept with it goes too. You can undo it right after." : "You can undo it right after.",
           confirmLabel: "Remove",
-          tone: "remove", icon: "wallet",
+          tone: "remove", icon: "pocket",
         });
         if (!yes) return;
         const idx = slipIndex(el.dataset.id);
         const gone = VS.store.walletRemove(el.dataset.id);
         if (!gone) return;
         VS.app.render();
-        VS.toast(VS.msg("“{word}” removed from your wallet.", { word: VS.cap(gone.word) }), {
+        VS.toast(VS.msg("“{word}” removed from your pocket.", { word: VS.cap(gone.word) }), {
           label: "Undo",
           run: () => { VS.store.walletRestore([gone]); VS.app.render(); },
         });
@@ -1420,17 +1420,17 @@
         const n = snapshot().list.length;
         if (!n) return;
         const yes = await VS.confirm({
-          title: inAll ? VS.msg("Clear {words} from your wallet?", { words: VS.uiCount(n, "word") }) : VS.msg("Clear {words} from “{folder}”?", { words: VS.uiCount(n, "word"), folder: name }),
+          title: inAll ? VS.msg("Clear {words} from your pocket?", { words: VS.uiCount(n, "word") }) : VS.msg("Clear {words} from “{folder}”?", { words: VS.uiCount(n, "word"), folder: name }),
           body: inAll
             ? "The words and the sentences you kept go too. Your library and your progress are not touched."
             : VS.msg("Only the words in “{folder}” go. Words in your other folders, your library and your progress are not touched.", { folder: name }),
-          confirmLabel: inAll ? "Clear wallet" : "Clear folder",
+          confirmLabel: inAll ? "Clear pocket" : "Clear folder",
           tone: "remove", icon: inAll ? "wallet" : "folder",
         });
         if (!yes) return;
         const gone = VS.store.walletClear(inAll ? undefined : st.folder);
         VS.app.render();
-        VS.toast(inAll ? VS.t("Wallet cleared.") : VS.msg("“{name}” cleared.", { name }), {
+        VS.toast(inAll ? VS.t("Pocket cleared.") : VS.msg("“{name}” cleared.", { name }), {
           label: "Undo",
           run: () => { VS.store.walletRestore(gone); VS.app.render(); },
         });

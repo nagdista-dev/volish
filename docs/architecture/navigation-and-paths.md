@@ -9,7 +9,7 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 You-page `youGroup`, `external`, and its `dock` stop. Counts are read
 live: Recall = `totals().due`; Learn new words = the same learn-ready
 count as Home (`min(VS.newLeftToday(), newWords().length)`); Library =
-`totals().words`, capped at `99+`; Wallet = `wallet().length`; Articles
+`totals().words`, capped at `99+`; Pocket = `pocket().length`; Articles
 = `VS_ARTICLES.length`. One list, two projections; hidden navs are
 `display:none` and never carry `aria-current`.
 
@@ -19,8 +19,8 @@ rail's head from 1024px and in Home's masthead below it.
 **The rail (≥1024px)** is fixed at the inline start, `15rem` wide, on
 the page's own paper with a hairline edge. Top to bottom: wordmark,
 Home, Study (Practice,
-Recall, Learn new words), Your words (Library, Wallet), Explore
-(Articles, Votube), then Settings pinned at the foot above the profile
+Recall, Learn new words), Your words (Library, Pocket), Explore
+(Articles, VoTube), then Settings pinned at the foot above the profile
 card. The current place is one solid logo-blue card with white text; Add
 takes that fill only on `#/add`. The profile card names the country and
 streak, opens `#/more`, and stands down on Settings (its own row) and
@@ -29,7 +29,7 @@ field filters as you type at every width; `/` focuses it when it is on
 screen, and otherwise opens the Library and focuses it after the render.
 
 **The dock (<1024px)** is fixed at the bottom edge: five stops — Home,
-Library, Practice, Wallet, You — 60px tall on phones and 64px on
+Library, Practice, Pocket, You — 60px tall on phones and 64px on
 tablets (inner row capped at 520px). Active is a solid blue icon tile
 and a heavier ink label plus `aria-current`, never colour alone. Its
 only badge is Practice's due count in highlighter yellow. Add words is
@@ -46,7 +46,7 @@ preserves focus by `data-nav-id`, so live counts never drop the keyboard.
 `#/more` is **You**, a real route at every width: `h1` You, identity
 (level, country), three numbers (words, due today, day streak), Add
 words, then the places the margin does not hold as grouped index cards —
-Plan (Paths, Progress), Explore (Articles, Votube), App (Settings,
+Plan (Paths, Progress), Explore (Articles, VoTube), App (Settings,
 Share, Backup & move) and VOLISH (Community, About; external) — from
 each item's `youGroup`. Rows are at least 56px (icon tile, label, count,
 chevron or external mark); the footer is exactly "Your words stay on
@@ -56,18 +56,18 @@ dialect sheet Settings uses. There is no ≥600px redirect.
 Active-state ownership: exactly one Main landmark and one
 `aria-current="page"` per band, rendered only on the visible copy. The
 activities keep Practice current; `#/library?…` keeps Library and
-`#/wallet?…` keeps Wallet; Articles and Votube carry their own items.
-On the rail Articles and Votube carry their own rows; the dock has no
+`#/pocket?…` keeps Pocket; Articles and VoTube carry their own items.
+On the rail Articles and VoTube carry their own rows; the dock has no
 stop for them, so its You stop stands in there too. The dock's You stop
 owns `#/more` and every page with no dock stop of its own (Settings,
 Share, Backup & move, Progress, Paths, Today, To-do, Pairs, Add, Articles and
-Votube); the rail's profile card does the same for the stopless pages
+VoTube); the rail's profile card does the same for the stopless pages
 except on Settings, Pairs and Add, where their own rows are current — so only
 one thing is filled at a time.
 
 Redirects keep old addresses working: `#/data` → `#/backup` and
 `#/transfer` → `#/backup?section=move`. Reachability is in the open:
-Share, Backup & move, Settings, Progress, Articles, Votube and Words you
+Share, Backup & move, Settings, Progress, Articles, VoTube and Words you
 mix up (`#/pairs`) are rail items and You rows (Words you mix up also has
 a door in the word page's More actions), and Recall and Learn new words are Study-group items
 on the rail (on Home and the Practice page below 1024px). The visual
@@ -94,9 +94,9 @@ dialog, no scrim; from 1200px Focus on is a sticky right rail beside
 the tiles, Home's two-column pattern.
 ## Paths
 
-Guided roadmaps sit beside the word library; they do not replace it. The
+Guided paths sit beside the word library; they do not replace it. The
 catalog is static data in `core/paths.js` (`VS.paths.ROADMAPS`, seven
-roadmaps: five CEFR level routes plus IELTS and Work English), each with
+paths: five CEFR level routes plus IELTS and Work English), each with
 estimated hours, four phases, a six-skill time split and free external
 resources. Hours are estimates — every week count and projected finish
 date is derived from them at the learner's chosen daily minutes (30, 45
@@ -104,7 +104,7 @@ or 60), never stored as a promise.
 
 Progress is one singleton, `pathProgress`, in the store's `meta` records
 (`core/db.js` `META_KEYS`, `core/store.js` defaults/normalize): the
-active roadmap id, start key, daily minutes and a `days` map. It is
+active path id, start key, daily minutes and a `days` map. It is
 written only through the store's `_state()`/`_save()` surface (the same
 one `core/celebrate.js` uses) and only by the Paths and Today views;
 `core/paths.js` itself stays pure and stores nothing.
@@ -114,10 +114,10 @@ day a week** (`weekRestLeft`): a rest day counts for the streak and sets
 no tasks. The streak rule lives in `core/paths.js` — consecutive complete
 days (four tasks done, a rest day, or a Sunday check-in), with today
 still incomplete allowed to look back to yesterday. A day's four tasks
-are generated deterministically from roadmap + phase + date + minutes
+are generated deterministically from path + phase + date + minutes
 (`generateDay`); the vocabulary task launches the real thing (`#/recall`,
 the words due today), the others open their named free resources, and a
 day is banked only by the learner's explicit "Finish today" tap.
-Switching roadmaps archives the old progress on the new singleton's
-plain `previous` field — nothing is lost, and the archived roadmap's
+Switching paths archives the old progress on the new singleton's
+plain `previous` field — nothing is lost, and the archived path's
 page offers Resume, which swaps the two back.

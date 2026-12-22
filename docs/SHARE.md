@@ -21,7 +21,7 @@
 ## Rules it keeps
 
 - **Nothing private travels.** Progress, notes, your own sentences and the
-  wallet are never in a link unless you tick them (only "where you met it"
+  pocket are never in a link unless you tick them (only "where you met it"
   can be ticked). The page says what goes.
 - **Nothing passes through a server.** The words are in the link's `#`
   part, which browsers never send to any server.
@@ -73,11 +73,11 @@ words" that brings you to it.
   the library.
 - Options: a tag (the title, so the list stays together) and "Keep Arabic
   meanings for your word cards" (a data choice for the Library card).
-- `Add N to my words` (primary) and `Save N for later` (to the wallet's
+- `Add N to my words` (primary) and `Save N for later` (to the pocket's
   **Shared** folder).
 - After adding: the words are in the library; `Learn them now` opens
   `#/pick/cards?tag=…`, and `Share them on` closes the loop. After saving for
-  later, `Open Shared` opens `#/wallet?folder=shared`.
+  later, `Open Shared` opens `#/pocket?folder=shared`.
 - First run: the friend sees the shared list before the level/dialect sheet.
 
 ## Sharing a word *into* the app
@@ -87,13 +87,13 @@ the other direction: a word selected in a book, a browser or another app is
 sent to VOLISH.
 
 - **One word or a short phrase** (≤4 words, no sentence punctuation) is
-  already a decision: `readShare()` puts it in the Wallet with
-  `walletAdd(..., "shared")`, shows a toast and opens `#/wallet`. No Add
+  already a decision: `readShare()` puts it in the Pocket with
+  `walletAdd(..., "shared")`, shows a toast and opens `#/pocket`. No Add
   screen, no second confirmation.
 - **A sentence or longer passage** keeps the Add → From text route, where the
   learner taps the words they mean.
 - **Already known** is reported in a toast, never duplicated: a word in the
-  library is not added to the Wallet; one already in the Wallet is not added
+  library is not added to the Pocket; one already in the Pocket is not added
   twice.
 
 ## Entry points

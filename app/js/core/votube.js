@@ -1,4 +1,4 @@
-/* core/votube.js — Votube (local YouTube): pasted links in, a channel's
+/* core/votube.js — VoTube (local YouTube): pasted links in, a channel's
    recent videos out, played inside the app. No account, no API key.
    ------------------------------------------------------------------
    YouTube serves channel RSS at feeds/videos.xml, but that endpoint

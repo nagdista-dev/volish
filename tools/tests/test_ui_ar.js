@@ -153,7 +153,7 @@ assert.equal(VS.msg("Next recall: {count} {when}.", { count: VS.uiCount(48, "wor
 for (const k of ["Keep it going today", "Finish today",
   "All four tasks done. Finish the day to bank it.",
   "Finish all 4 tasks to complete today.", "Check-in done. See you tomorrow.",
-  "Pick a roadmap and VOLISH will lay out one day at a time — today's tasks, your streak, and a weekly check-in every Sunday.",
+  "Pick a path and VOLISH will lay out one day at a time — today's tasks, your streak, and a weekly check-in every Sunday.",
   "Finish or mark done today's tasks first — a rest day replaces today.",
   "No rest days left this week.", "No rest days left this week"])
   assert.equal(VS.t(k), k, k);
@@ -327,7 +327,7 @@ assert.equal(VS.msg("{words} waiting · not studied until you add {them}.", { wo
   "1 word waiting · not studied until you add it.");
 // Paths chrome: English identity for the data-value compositions.
 assert.equal(VS.msg("Recommended · your level is {level}", { level: "B1" }), "Recommended · your level is B1");
-assert.equal(VS.msg("{title} roadmap", { title: "Upper-intermediate" }), "Upper-intermediate roadmap");
+assert.equal(VS.msg("{title} path", { title: "Upper-intermediate" }), "Upper-intermediate path");
 assert.equal(VS.msg("About {weeks} at 45 min a day · all six skills · free", { weeks: "39 weeks" }), "About 39 weeks at 45 min a day · all six skills · free");
 assert.equal(VS.msg("Weeks {a}–{b} · more {skill}", { a: 1, b: 10, skill: "listening" }), "Weeks 1–10 · more listening");
 // Progress/week: English identity for the composed fragments.
@@ -546,7 +546,7 @@ assert.equal(VS.t("Saves to"), "يُحفظ في");
 assert.equal(VS.t("General"), "عام");
 assert.equal(VS.t("Shared"), "المشتركة");
 assert.equal(VS.t("Arabic is kept exactly as you write it."), "تُحفظ العربية تمامًا كما تكتبها.");
-assert.equal(VS.msg("Search {where}", { where: VS.t("your wallet") }), "ابحث في محفظتك");
+assert.equal(VS.msg("Search {where}", { where: VS.t("your pocket") }), "ابحث في جيبك");
 assert.equal(VS.msg("{shown} of {total}", { shown: 3, total: 10 }), "3 من 10");
 assert.equal(
   VS.msg("The two you keep confusing, like {a} and {b} or {c} and {d}.", {
@@ -554,7 +554,7 @@ assert.equal(
     c: '<span lang="en" dir="ltr">borrow</span>', d: '<span lang="en" dir="ltr">lend</span>',
   }),
   'الكلمتان اللتان تخلط بينهما، مثل <span lang="en" dir="ltr">affect</span> و<span lang="en" dir="ltr">effect</span> أو <span lang="en" dir="ltr">borrow</span> و<span lang="en" dir="ltr">lend</span>.');
-assert.equal(VS.msg("Remove “{word}” from your wallet", { word: "borrow" }), "أزل «borrow» من محفظتك");
+assert.equal(VS.msg("Remove “{word}” from your pocket", { word: "borrow" }), "أزل «borrow» من جيبك");
 // Wallet headcount pronoun: Arabic takes the keyed forms (the Wallet view
 // branches on VS.isAr() exactly like this, as Home's streak units do).
 assert.equal(VS.msg("{words} waiting · not studied until you add {them}.", { words: "7 words", them: VS.t("them:many") }),
@@ -563,7 +563,7 @@ assert.equal(VS.msg("{words} waiting · not studied until you add {them}.", { wo
   "1 word في الانتظار · لا تُدرَس حتى تضيف الواحدة.");
 // Paths chrome in Arabic: whole-sentence order, uiCount agreement, LTR codes.
 assert.equal(VS.msg("Recommended · your level is {level}", { level: "B1" }), "موصى به · مستواك B1");
-assert.equal(VS.msg("{title} roadmap", { title: VS.t("Upper-intermediate") }), "مسار فوق المتوسط");
+assert.equal(VS.msg("{title} path", { title: VS.t("Upper-intermediate") }), "مسار فوق المتوسط");
 assert.equal(VS.msg("About {weeks} at 45 min a day · all six skills · free", { weeks: VS.uiCount(39, "week") }), "حوالي 39 أسبوع عند 45 دقيقة يوميًا · كل المهارات الست · مجاني");
 assert.equal(VS.msg("About {weeks} at 45 min a day · all six skills · free", { weeks: VS.uiCount(5, "week") }), "حوالي 5 أسابيع عند 45 دقيقة يوميًا · كل المهارات الست · مجاني");
 assert.equal(VS.t("30, 45 or 60 minutes a day. The plan shows your weeks and finish date."), "30 أو 45 أو 60 دقيقة يوميًا. وستعرض الخطة عدد الأسابيع وتاريخ الانتهاء.");
@@ -602,7 +602,7 @@ assert.equal(VS.msg("Remove {what}", { what: VS.msg("the filter {label}", { labe
 assert.equal(VS.msg("comes back in {box}", { box: VS.t("3 days") }), "يعود بعد 3 أيام");
 assert.equal(VS.t("Share these words"), "شارك هذه الكلمات");
 assert.equal(VS.t("count:word:two:acc"), "كلمتين");
-assert.equal(VS.t("Votube"), "ڤوتيوب");
+assert.equal(VS.t("VoTube"), "ڤوتيوب");
 assert.equal(VS.t("Allow and check"), "اسمح وتحقّق");
 assert.equal(VS.t("Arab"), "العرب");
 assert.equal(VS.t("Podcasts"), "البودكاست");
@@ -711,7 +711,7 @@ for (const [k, v] of [
   ["All four tasks done. Finish the day to bank it.", "اكتملت المهام الأربع. انهِ اليومَ لتثبيته في سجلّك."],
   ["Finish all 4 tasks to complete today.", "أنهِ المهام الأربع كلها لإكمال اليوم."],
   ["Check-in done. See you tomorrow.", "اكتملت المتابعة. نراك غدًا."],
-  ["Pick a roadmap and VOLISH will lay out one day at a time — today's tasks, your streak, and a weekly check-in every Sunday.", "اختر مسارًا وسيُجهّز لك ڤوليش يومًا واحدًا في كل مرة: مهام اليوم، وسلسلتك، ومتابعة أسبوعية كل يوم أحد."],
+  ["Pick a path and VOLISH will lay out one day at a time — today's tasks, your streak, and a weekly check-in every Sunday.", "اختر مسارًا وسيُجهّز لك ڤوليش يومًا واحدًا في كل مرة: مهام اليوم، وسلسلتك، ومتابعة أسبوعية كل يوم أحد."],
   ["Finish or mark done today's tasks first — a rest day replaces today.", "أنهِ مهام اليوم أو حدّدها كمكتملة أولاً — يوم الراحة يستبدل اليوم."],
   ["No rest days left this week.", "لا أيام راحة متبقية هذا الأسبوع."],
   ["No rest days left this week", "لا أيام راحة متبقية هذا الأسبوع"],

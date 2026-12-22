@@ -1,7 +1,7 @@
-/* views/today.js — Today (#/today): one day of the active roadmap.
+/* views/today.js — Today (#/today): one day of the active path.
    ------------------------------------------------------------------
-   Today is generated, never stored: generateDay(roadmap, phase,
-   date, minutes) is deterministic, so the same roadmap on the same
+   Today is generated, never stored: generateDay(path, phase,
+   date, minutes) is deterministic, so the same path on the same
    date always lays out the same four tasks. The vocabulary task
    launches the real Recall screen (#/recall, the words due today);
    the other tasks open their free resources in a new tab (the urls
@@ -10,7 +10,7 @@
    and a day is banked only when the learner taps "Finish today".
    Sundays carry no tasks: the week ends with a check-in instead.
 
-   Persistence: the active roadmap is the store's pathProgress
+   Persistence: the active path is the store's pathProgress
    singleton, owned by the store layer (core/store.js + core/db.js).
    This view reads VS.store._state().pathProgress and writes the
    transformed progress back with VS.store._save() — the same
@@ -164,10 +164,10 @@
           <div class="page view-enter">
             <header class="page-head"><div><h1>Today</h1></div></header>
             <div class="empty paths-today-empty">
-              <h2>Choose a roadmap first</h2>
-              <p>Pick a roadmap and VOLISH will lay out one day at a time — today's tasks, your streak, and a weekly check-in every Sunday.</p>
+              <h2>Choose a path first</h2>
+              <p>Pick a path and VOLISH will lay out one day at a time — today's tasks, your streak, and a weekly check-in every Sunday.</p>
               <div class="empty-actions">
-                <a class="btn btn-primary" href="#/paths">Browse roadmaps</a>
+                <a class="btn btn-primary" href="#/paths">Browse paths</a>
               </div>
             </div>
           </div>`;

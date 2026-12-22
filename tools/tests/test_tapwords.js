@@ -334,6 +334,32 @@ if (typeof VS.openWordPop === "function") {
     check("lookup Keep swaps footer to kept state + wallet link", footEl._html.includes("Kept in your pocket") && footEl._html.includes('#/pocket?folder=general'), footEl._html);
     check("lookup Keep focuses the Open link", openLink._focused === true);
 
+    // Footer doors (the Pocket slip's pair): Add to words + Make with AI.
+    r = await openLookup(qs({ word: "cat", raw: "cat", sentence: "A cat sat down.", source: "Test source", kind: "example", via: "tap" }));
+    check("lookup footer offers Add to words + Make with AI doors", r.htmlOut.includes('data-action="lookup-add"') && r.htmlOut.includes("Add to words") && r.htmlOut.includes('data-action="lookup-ai"') && r.htmlOut.includes("Make with AI"), r.htmlOut);
+
+    // lookup-add pins the shown sense (Arabic + definition) via VS.addWord.
+    const addCalls = [];
+    const realFindWord = VS.findWord;
+    VS.addWord = (f) => { addCalls.push(f); return { id: "added-cat-id", word: "cat" }; };
+    VS.findWord = () => null;
+    const addFoot = stubEl("div");
+    const addOpen = stubEl("a");
+    addFoot.querySelector = () => addOpen;
+    doc.querySelector = (sel) => sel === ".word-pop-foot" ? addFoot : origDocQuery(sel);
+    await lookupView.actions["lookup-add"]({});
+    doc.querySelector = origDocQuery;
+    check("lookup Add to words pins the shown sense", addCalls.length === 1 && addCalls[0].word === "cat" && addCalls[0].arabic === MOCK_ARABIC && addCalls[0].definition === "A small animal." && addCalls[0].context === "A cat sat down.", JSON.stringify(addCalls));
+    check("lookup Add swaps footer to known state + focuses Open", addFoot._html.includes("Already one of your words") && addFoot._html.includes("#/word?id=added-cat-id") && addOpen._focused === true, addFoot._html);
+    delete VS.addWord;
+    VS.findWord = realFindWord;
+
+    // lookup-ai hands the word + sentence + shown Arabic to Add → With AI.
+    resetHash();
+    await lookupView.actions["lookup-ai"]({});
+    check("lookup Make with AI hands off to With AI ask step", VS.walletDraft && VS.walletDraft.ai === true && VS.walletDraft.items[0].word === "cat" && VS.walletDraft.items[0].sentence === "A cat sat down." && VS.walletDraft.items[0].arabic === MOCK_ARABIC && hashSets.includes("#/add?tab=ai"), JSON.stringify(VS.walletDraft) + " hashes=" + hashSets.join(","));
+    VS.walletDraft = null;
+
     // Priority + honesty: a known word's gloss wins, labelled with ITS type.
     VS.words = [{ word: "cat", arabic: MOCK_KNOWN_ARABIC, type: "Adjective", id: "known-cat-id" }];
     r = await openLookup("word=cat");

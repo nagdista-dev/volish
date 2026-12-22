@@ -198,6 +198,11 @@
 
 .word-pop-foot { display: grid; border-top: 1px solid var(--line); padding-top: var(--s-3); }
 .word-pop-keep { width: 100%; min-height: var(--tap); justify-content: center; }
+/* The footer doors (Add to words · Make with AI · Keep): the Pocket slip's
+   pair side by side, Keep quiet beside them. */
+.word-pop-doors { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.word-pop-doors .btn { flex: 1 1 auto; min-height: var(--tap); }
+.word-pop-doors .word-pop-keep { width: auto; justify-content: flex-start; }
 .word-pop-state {
   display: flex; align-items: center; gap: var(--s-2); min-height: var(--tap); margin: 0;
   color: var(--ink-2); font-size: var(--text-sm); font-weight: 600;

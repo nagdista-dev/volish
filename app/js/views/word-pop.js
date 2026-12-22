@@ -386,7 +386,14 @@
   function footMarkup(known, kept, word) {
     if (known) return html`<p class="word-pop-state">${icon("check", "icon-sm")} Already one of your words <a class="link-btn word-pop-open-known" href="#/word?id=${encodeURIComponent(known.id)}" aria-label="${VS.msg("Open “{phrase}” in your library", { phrase: word })}">Open</a></p>`;
     if (kept) return html`<p class="word-pop-state">${icon("pocket", "icon-sm")} In your pocket · <a href="#/pocket?folder=${encodeURIComponent(kept.folder)}">Open</a></p>`;
-    return html`<button class="btn btn-tonal word-pop-keep" type="button" data-action="lookup-keep">${icon("pocket", "icon-sm")} Keep in pocket</button>`;
+    /* The Pocket slip's two doors (views/wallet.js), plus Keep quiet beside
+       them: add the shown meaning now, make a full card with AI, or file
+       the word for later. */
+    return html`<div class="word-pop-doors">
+      <button class="btn btn-tonal word-pop-add" type="button" data-action="lookup-add">${icon("plus", "icon-sm")} ${VS.t("Add to words")}</button>
+      <button class="btn word-pop-ai" type="button" data-action="lookup-ai">${icon("bolt", "icon-sm")} ${VS.t("Make with AI")}</button>
+      <button class="btn btn-quiet word-pop-keep" type="button" data-action="lookup-keep">${icon("pocket", "icon-sm")} ${VS.t("Keep in pocket")}</button>
+    </div>`;
   }
 
   function backFromLookup() {
@@ -517,6 +524,35 @@
         const sense = lkMainSense || {};
         VS.walletDraft = { word: lk.word, context: lk.sentence || "", source: lk.source || "", arabic: sense.arabic || "" };
         location.hash = "#/add?tab=type";
+      },
+
+      /* Add to words now (the Pocket slip's main door): the shown sense is
+         pinned — its Arabic, definition, type and example ride along — and
+         auto-fill completes whatever is still missing. With auto-fill off
+         nothing leaves the device, so the filled form opens instead. The
+         footer swaps in place to the known-word state, like Keep does. */
+      "lookup-add"() {
+        if (!lk) return;
+        const sense = lkMainSense || {};
+        const fields = { word: lk.word, context: lk.sentence || "", source: lk.source || "",
+          arabic: sense.arabic || "", definition: sense.definition || "", type: sense.type || "", example: sense.example || "" };
+        if (!VS.autofill.enabled()) {
+          VS.walletDraft = fields;
+          location.hash = "#/add?tab=type";
+          return;
+        }
+        const w = VS.addWord(fields);
+        if (!w) return;   // VS.addWord has already toasted why
+        if (VS.app && VS.app.bar) VS.app.bar();
+        const foot = document.querySelector(".word-pop-foot");
+        if (foot) foot.innerHTML = String(footMarkup(VS.findWord ? (VS.findWord(lk.word) || w) : w, null, lk.word));
+        VS.toast(VS.msg("“{word}” added to your words — its meaning fills in by itself. Edit it any time.", { word: w.word }), {
+          label: "Undo",
+          run: () => { VS.store.deleteUserWords([w.id]); if (VS.app && VS.app.render) VS.app.render(); },
+        });
+        announcePop(VS.msg("“{word}” added to your words.", { word: lk.word }));
+        const open = foot && foot.querySelector ? foot.querySelector("a") : null;
+        if (open && open.focus) open.focus({ preventScroll: true });
       },
 
       /* More examples (the word page's Tatoeba pattern, views/shared.js):

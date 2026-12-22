@@ -60,7 +60,10 @@ panel after step 1 ends with a quiet Back link. Copy or open calls
 `showStep(3, { focus: "paste" })`; a paste that parses at least one row calls
 `showStep(4, { focus: "review" })`; typing never moves. Step 4 focuses the
 tags field and scrolls the review bar to the start, so the rows are not under
-the fixed Add bar. Step 1 values live in `st.ai` (`words`, `topic`, `ar`,
+the fixed Add bar. A wallet **Make with AI** handoff arrives with its words (or Arabic) already
+filled, so `takeWalletDraft` lands it straight on step 2 — no Next first; the level picker above
+the flow stays reachable when the profile is not set yet, with the ask buttons waiting behind
+their hint. Step 1 values live in `st.ai` (`words`, `topic`, `ar`,
 `count`, `mode`).
 
 The ask row is shared: **ChatGPT**, **Claude** and **Copy prompt**

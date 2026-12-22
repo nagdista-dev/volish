@@ -39,7 +39,7 @@ up its English definition afterwards via auto-fill `senses()` (Auto-fill on
 and online only) — storing the definition for the slip and the sense's
 Arabic silently for the later word card. The pocket's search appears from
 two entries, and its doors hand a word to Add through `VS.walletDraft`: `{ ai: true, items, tag }` opens
-Add → With AI with the words typed and their sentences and Arabic in
+Add → With AI straight on the Ask step with the words typed and their sentences and Arabic in
 `st.ai.ctx`, so `VS.aiPrompt` / `VS.aiPromptMany` carry them ("use THAT
 meaning") and each added row keeps its `context`, `source` and (when missing)
 its pocket `arabic`; a folder batch also sets the visible batch tag and offers

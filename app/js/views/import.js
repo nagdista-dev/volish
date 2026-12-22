@@ -244,6 +244,7 @@
   let textDraftCache, textDraftAt = 0, textDraftStarted = false, textDraftApplied = false;
   let typeDraftCache, typeDraftStarted = false, typeDraftApplied = false;
   let tabLocked = false, userChoseTab = false, aiModeAligned = false, importEntered = false, purgeEpoch = 0;
+  let aiAskLanding = false;   // a wallet "Make with AI" handoff: focus the Ask step once on landing
 
   function onImportView() {
     try { return !VS.app || !VS.app.current || VS.app.current() === "import"; }
@@ -618,13 +619,14 @@
     VS.walletDraft = null;
     if (d.ar) {
       // An Arabic slip: "From Arabic" with the learner's own words already in
-      // the box. The AI answers with the natural English and a full card.
-      // Once that card is added, the slip has done its job and leaves.
+      // the box — ready to ask, so it lands on the Ask step (2). The AI
+      // answers with the natural English and a full card. Once that card
+      // is added, the slip has done its job and leaves.
       st.tab = "ai-ar";
       st.lastAi = "ai-ar";
       st.ai.ctx = {};
       st.ai.fromFolder = "";
-      Object.assign(st.ai, { ar: d.ar, answer: "", rows: [], walletIds: (d.items || []).map((e) => e.id), step: 1, via: "" });
+      Object.assign(st.ai, { ar: d.ar, answer: "", rows: [], walletIds: (d.items || []).map((e) => e.id), step: 2, via: "" });
       st.ai.mode = VS.importAi.AI_TAB_MODE[st.tab];
       aiModeAligned = true;
       saveAiDraft();
@@ -633,7 +635,8 @@
     }
     if (d.ai) {
       // "Make with AI": With AI, the words typed, each one's sentence
-      // and Arabic kept for the prompt.
+      // and Arabic kept for the prompt — ready to ask, so it lands on
+      // the Ask step (2) instead of making the learner press Next first.
       st.tab = "ai";
       st.lastAi = "ai";
       st.ai.ctx = {};
@@ -646,7 +649,7 @@
         id: e.id, context: e.sentence || "", arabic: e.arabic || "",
         source: e.source ? VS.cap(e.source) : "",
       }; });
-      Object.assign(st.ai, { words: d.items.map((e) => e.word).join("\n"), answer: "", rows: [], step: 1, via: "" });
+      Object.assign(st.ai, { words: d.items.map((e) => e.word).join("\n"), answer: "", rows: [], step: 2, via: "" });
       st.ai.mode = VS.importAi.AI_TAB_MODE[st.tab];
       aiModeAligned = true;
       saveAiDraft();
@@ -689,6 +692,7 @@
       importEntered = true;
       tabLocked = false;
       aiModeAligned = false;
+      aiAskLanding = false;
       // A fresh page load opens on "type" until a draft lands; a later
       // entry in the same page load resumes the live tab (the place the
       // learner left), unless a deep link or a handoff says otherwise.
@@ -704,6 +708,7 @@
       fetchTypeDraft();
       const hadHandoff = takeWalletDraft() || takeCapture();
       if (hadHandoff) tabLocked = true;
+      if (hadHandoff && isAiTab(st.tab)) aiAskLanding = true;
       applyPendingDrafts();
       if (!tabLocked && !userChoseTab && !firstEntry && !anyDraftTouched() && !aiDraftApplied && !textDraftApplied) chooseDraftTab();
       if (isAiTab(st.tab)) loadAiSlotForMode(VS.importAi.AI_TAB_MODE[st.tab]);
@@ -936,6 +941,13 @@
           saveAiDraft();
           VS.importAi.refreshAiReview();
         });
+      }
+      // Landed here by a wallet "Make with AI" handoff: the Ask step is
+      // already open, so focus its heading like Next does — once.
+      if (aiAskLanding) {
+        aiAskLanding = false;
+        const askTitle = VS.$("#aiStepTitle2", root);
+        if (askTitle && st.ai.step === 2) askTitle.focus();
       }
       VS.ui.watchMark(VS.$("#addWord", root));
       VS.ui.watchKeyboard(VS.$("#addWord", root), { lookup: true });

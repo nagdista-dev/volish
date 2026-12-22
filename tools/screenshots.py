@@ -51,6 +51,8 @@ SCREENS = {
     "shelf": "index.html#/shelves/a1-essentials",
     "shelf-ielts": "index.html#/shelves/ielts-core",
     "shelf-idioms": "index.html#/shelves/idioms-phrases",
+    "shelf-toefl": "index.html#/shelves/toefl-core",
+    "shelf-phrasal": "index.html#/shelves/phrasal-verbs",
     "courses": "index.html#/courses",
     "course": "index.html#/courses/conversation-level-1",
     "course-watch": "index.html#/courses/conversation-level-1/watch/82a1udwePtk",

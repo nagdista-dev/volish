@@ -77,7 +77,7 @@
     return (VS.store.settings().voice === "uk" ? audio.uk || audio.us : audio.us || audio.uk) || "";
   }
 
-  function findRecording(word, text, button, rate, quiet, onDone) {
+  function findRecording(word, text, button, rate, quiet, onDone, onBoundary) {
     const controller = new AbortController();
     if (button) button.classList.add("is-speaking");
     const timer = setTimeout(() => finish(""), RECORDING_LOOKUP_MS);
@@ -94,17 +94,18 @@
     function finish(url) {
       if (!cancel() || !VS.store.settings().sound) return;
       if (url && VS.store.settings().recorded === true && VS.autofill.enabled() && navigator.onLine) {
-        play(url, text, button, rate, quiet, null, 4000, onDone);
+        play(url, text, button, rate, quiet, null, 4000, onDone, onBoundary);
       } else {
-        speak(text, button, rate, quiet, null, onDone);
+        speak(text, button, rate, quiet, null, onDone, onBoundary);
       }
     }
     VS.autofill.pronunciation(word, controller.signal).then((audio) => finish(chooseRecording(audio)), () => finish(""));
   }
 
-  function speak(text, button, rate, quiet, retry = null, onDone) {
+  function speak(text, button, rate, quiet, retry = null, onDone, onBoundary) {
     if (!synth) {
       if (!quiet) notice(VS.t("This browser has no voice. Open the app in Chrome, Edge or Safari to hear words."));
+      if (onDone) onDone(false);
       return;
     }
     const lang = VS.store.settings().voice === "uk" ? "en-GB" : "en-US";
@@ -121,22 +122,25 @@
     let timer = 0;
     const entry = {
       fired: false,
-      done() {
+      done(ok) {
         if (activeSpeech !== entry) return;
         activeSpeech = null;
         clearTimeout(timer);
         if (button) button.classList.remove("is-speaking");
         /* The caller's queue hook (reading an article aloud): exactly
            once, and also on cancel — stop() calls done() — so a queue
-           owner must guard with its own generation token. */
-        if (!entry.fired) { entry.fired = true; if (onDone) onDone(); }
+           owner must guard with its own generation token. `ok` is false
+           when the voice itself failed, so a queue stops instead of
+           racing silently to the end of the article. */
+        if (!entry.fired) { entry.fired = true; if (onDone) onDone(ok); }
       },
     };
     const canRetry = () => !retry && (selected || voicesFor(lang).some((v) => v.localService === true));
     function restart() {
+      entry.fired = true;   // a retry, not a finish: the retry owns onDone
       entry.done();
       synth.cancel();
-      speak(text, button, rate, quiet, { voiceURI: selected?.voiceURI }, onDone);
+      speak(text, button, rate, quiet, { voiceURI: selected?.voiceURI }, onDone, onBoundary);
     }
     u.onstart = () => {
       if (activeSpeech !== entry) return;
@@ -144,7 +148,14 @@
       clearTimeout(timer);
       hideDelayNote();
     };
-    u.onend = entry.done;
+    /* Karaoke feed for queue owners (reading aloud): word boundaries
+       as the voice reaches them. Engines differ — silent where the
+       platform sends none, and the owner falls back to estimating. */
+    u.onboundary = (e) => {
+      if (activeSpeech !== entry || !onBoundary) return;
+      if (e && typeof e.charIndex === "number") onBoundary(e.charIndex, e.charLength || 0);
+    };
+    u.onend = () => entry.done(true);
     u.onerror = (e) => {
       if (activeSpeech !== entry) return;
       const code = e && e.error;
@@ -152,14 +163,14 @@
         restart();
         return;
       }
-      entry.done();
+      entry.done(code === "canceled" || code === "interrupted" ? undefined : false);
       // An interrupted pronunciation cannot change a newer button or show a stale error.
       if (code !== "canceled" && code !== "interrupted" && !quiet) notice(reasonFor(code));
     };
     timer = setTimeout(() => {
       if (activeSpeech !== entry || started) return;
       if (canRetry()) { restart(); return; }
-      entry.done();
+      entry.done(false);
       synth.cancel();
       if (!quiet) notice(reasonFor(), null, "delay");
     }, retry || !selected ? RETRY_START_MS : VOICE_START_MS);
@@ -170,12 +181,12 @@
       if (synth.paused) synth.resume();
       synth.speak(u);
     } catch (err) {
-      entry.done();
+      entry.done(false);
       if (!quiet) notice(VS.t("The voice engine refused. Tap again — if it stays quiet, restart the browser."));
     }
   }
 
-  function play(url, text, button, rate, quiet, recover, startMS = RECORDING_START_MS, onDone) {
+  function play(url, text, button, rate, quiet, recover, startMS = RECORDING_START_MS, onDone, onBoundary) {
     const audio = new Audio(url);
     const entry = { audio, done };
     player = entry;
@@ -198,7 +209,7 @@
       audio.removeAttribute("src");
       audio.load();
       if (recover) recover();
-      else speak(text, button, rate, quiet, null, onDone);
+      else speak(text, button, rate, quiet, null, onDone, onBoundary);
     }
     if (button) button.classList.add("is-speaking");
     audio.addEventListener("playing", () => {
@@ -251,11 +262,13 @@
         `quiet` is for automatic speech: it never explains a silence.
         `onDone` (optional) fires exactly once when this utterance ends,
         errors, or is cancelled by stop() — queue owners guard with a
-        generation token of their own. */
-    say(text, button, rate, quiet, onDone) {
+        generation token of their own. `onBoundary` (optional) receives
+        (charIndex, charLength) as the voice reaches each word. */
+    say(text, button, rate, quiet, onDone, onBoundary) {
       if (!text) return;
       if (!VS.store.settings().sound) {
         if (!quiet) notice(VS.t("Sound is off, so the word stays quiet. Turn it on in Settings to hear words."), settingsAction(), "sound-off");
+        if (onDone) onDone(false);
         return;
       }
       this.stop();
@@ -266,15 +279,15 @@
         // Do not look up sentences, autoplayed text, or words when Auto-fill is off.
         const canLookUp = !quiet && /^[a-z]+(?:['-][a-z]+)*$/i.test(word?.word || "") &&
           word.word.toLowerCase() === text.toLowerCase() && VS.autofill?.enabled();
-        const lookup = () => findRecording(word.word, text, button, rate, quiet, onDone);
+        const lookup = () => findRecording(word.word, text, button, rate, quiet, onDone, onBoundary);
         if (url) {
           const retry = canLookUp && /^https:\/\/api\.dictionaryapi\.dev\//.test(url) ? lookup : null;
-          play(url, text, button, rate, quiet, retry, RECORDING_START_MS, onDone);
+          play(url, text, button, rate, quiet, retry, RECORDING_START_MS, onDone, onBoundary);
           return;
         }
         if (canLookUp) { lookup(); return; }
       }
-      speak(text, button, rate, quiet, null, onDone);
+      speak(text, button, rate, quiet, null, onDone, onBoundary);
     },
 
     stop() {

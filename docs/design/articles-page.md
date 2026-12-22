@@ -65,12 +65,19 @@ opened externally) and the per-source licence line.
 - Size, face, lead and word marks are the learner's (`Aa` reading
   prefs); hiding word marks hides the hover line, never the kept
   highlighting.
-- **Listen** (head actions) reads the article aloud block by block
-  through the browser voice in sentence chunks (≤180 chars, starting
-  at the first block on screen), the current block marked in
-  `--brand-soft`; auto-scroll follows until the learner scrolls by
-  hand, and leaving, a word tap, or opening reading settings stops
-  playback through the one `VS.speech.stop()` home. **Focus**
+- **Listen** (mini-head, so it survives Focus) reads the article aloud
+  block by block through the browser voice in sentence chunks (≤180
+  chars, starting at the first block on screen), the current block
+  marked in `--brand-soft` and the very word being spoken carrying a
+  karaoke outline (boundary events where the engine sends them, a
+  timed estimate where it does not — brand-soft/brand, never the
+  memory yellow). Voices are awaited (`voiceschanged`) before the
+  first chunk, and a failed voice stops playback with one honest line
+  instead of racing silently to the end; auto-scroll follows until
+  the learner scrolls by hand, and leaving, a word tap, or opening
+  reading settings stops playback through the one `VS.speech.stop()`
+  home. In element fullscreen the reader is the scroller, so progress
+  and the saved place measure it, not the window. **Focus**
   (mini-head) hides margin, hint and head actions for a quiet page;
   browser fullscreen on the reader root is an enhancement where the
   element API exists and silently absent where it does not. **Find**

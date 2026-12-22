@@ -64,6 +64,7 @@
   let listenState = null, listenGen = 0;
   let findState = null, findTimer = null;
   let focusOn = false, marginScroll = null, keptBarObserver = null, fsBound = false;
+  let readerRoot = null;
   let prevHash = location.hash;
 
   window.addEventListener("hashchange", () => {
@@ -1313,7 +1314,9 @@
     const sig = readerSig();
     if (!sig) return;
     let anchor = null;
-    const body = window.scrollY > 0 ? VS.$(".reading-body") : null;
+    const fsEl = document.fullscreenElement;
+    const yNow = fsEl ? fsEl.scrollTop : window.scrollY;
+    const body = yNow > 0 ? VS.$(".reading-body") : null;
     if (body) {
       const kids = body.children;
       for (let i = 0; i < kids.length; i++) {
@@ -1440,10 +1443,49 @@
     if (label) label.textContent = VS.t(listenState ? "Stop" : "Listen");
   }
   function clearListeningMarks() {
-    document.querySelectorAll(".reading-body .is-listening")
-      .forEach((el) => el.classList.remove("is-listening"));
+    document.querySelectorAll(".reading-body .is-listening, .reading-body .is-karaoke")
+      .forEach((el) => el.classList.remove("is-listening", "is-karaoke"));
+    if (listenState) listenState.karaokeEl = null;
+  }
+  function clearKaraokeTimer() {
+    if (listenState && listenState.karaokeTimer) {
+      clearTimeout(listenState.karaokeTimer);
+      listenState.karaokeTimer = null;
+    }
+  }
+  /* The karaoke marker: the single tap-word being spoken right now,
+     in brand-soft with a brand outline — never the memory yellow. */
+  function highlightKaraokeAt(globalOffset) {
+    if (!listenState) return;
+    const el = bodyBlockEl(listenState.idx);
+    if (!el) return;
+    const spans = tapWordSpans(el);
+    const span = spans.find((s) => globalOffset >= s.start && globalOffset < s.end)
+      || spans.find((s) => globalOffset < s.end);
+    if (!span || span.btn === listenState.karaokeEl) return;
+    if (listenState.karaokeEl) listenState.karaokeEl.classList.remove("is-karaoke");
+    span.btn.classList.add("is-karaoke");
+    listenState.karaokeEl = span.btn;
+  }
+  function startKaraokeEstimate(gen, chunkText, chunkOffset) {
+    const offsets = [];
+    const re = /\S+/g;
+    let m;
+    while ((m = re.exec(chunkText))) offsets.push(m.index);
+    if (!offsets.length) return;
+    const rate = VS.store.settings().rate || 0.9;
+    const msPerWord = 1000 / (2.4 * rate);
+    let i = 0;
+    const step = () => {
+      if (!listenState || gen !== listenGen) return;
+      highlightKaraokeAt(chunkOffset + offsets[i]);
+      i++;
+      if (i < offsets.length) listenState.karaokeTimer = setTimeout(step, msPerWord);
+    };
+    step();
   }
   function stopListen() {
+    clearKaraokeTimer();
     listenState = null;
     listenGen++;
     clearListeningMarks();
@@ -1468,14 +1510,41 @@
         el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
       }
     }
+    listenState.chunkCursor = 0;
     speakListenChunk(gen, 0, VS.speech._chunks(blocks[listenState.idx].text));
   }
   function speakListenChunk(gen, ci, chunks) {
     if (!listenState || gen !== listenGen) return;
     if (ci >= chunks.length) { listenState.idx++; speakListenBlock(gen); return; }
-    VS.speech.say(chunks[ci], null, null, true, () => {
-      if (listenState && gen === listenGen) speakListenChunk(gen, ci + 1, chunks);
+    const blockText = (listenState.a.body[listenState.idx] || {}).text || "";
+    const at = blockText.indexOf(chunks[ci], listenState.chunkCursor || 0);
+    const chunkOffset = at >= 0 ? at : (listenState.chunkCursor || 0);
+    listenState.chunkCursor = chunkOffset + chunks[ci].length;
+    let boundarySeen = false;
+    VS.speech.say(chunks[ci], null, null, true, (ok) => {
+      if (!listenState || gen !== listenGen) return;
+      clearKaraokeTimer();
+      /* A failed voice stops the reading with one honest line instead
+         of racing silently through every block to the end. */
+      if (ok === false) {
+        stopListen();
+        VS.toast(VS.t("The voice didn't start. Check your volume, then tap again."));
+        return;
+      }
+      speakListenChunk(gen, ci + 1, chunks);
+    }, (charIndex) => {
+      if (!listenState || gen !== listenGen) return;
+      boundarySeen = true;
+      clearKaraokeTimer();
+      highlightKaraokeAt(chunkOffset + charIndex);
     });
+    /* Engines that send no boundary events get the estimate: if none
+       arrived shortly after speaking started, step the marker by time. */
+    listenState.karaokeTimer = setTimeout(() => {
+      if (!listenState || gen !== listenGen || boundarySeen) return;
+      listenState.karaokeTimer = null;
+      startKaraokeEstimate(gen, chunks[ci], chunkOffset);
+    }, 450);
   }
   function startListen(a) {
     if (!VS.speech || !VS.speech.supported) {
@@ -1486,19 +1555,42 @@
       VS.toast(VS.t("Sound is off, so the word stays quiet. Turn it on in Settings to hear words."));
       return;
     }
-    const body = document.querySelector(".reading-body");
-    let start = 0;
-    if (body) {
-      for (let i = 0; i < body.children.length; i++) {
-        const r = body.children[i].getBoundingClientRect();
-        if (r.bottom > 140) { start = i; break; }
-        start = i;
+    const begin = () => {
+      if (!document.contains(document.querySelector(".reading-body"))) return;
+      const body = document.querySelector(".reading-body");
+      let start = 0;
+      if (body) {
+        for (let i = 0; i < body.children.length; i++) {
+          const r = body.children[i].getBoundingClientRect();
+          if (r.bottom > 140) { start = i; break; }
+          start = i;
+        }
       }
+      listenState = { a, idx: start, follow: true, expectUntil: 0 };
+      const gen = ++listenGen;
+      listenSyncBtn();
+      speakListenBlock(gen);
+    };
+    /* Chrome hands out no voices until voiceschanged fires; speaking
+       before that is silently lost chunk after chunk. Wait (briefly)
+       for the list, then begin — a timeout still begins, and a voice
+       failure now stops the queue instead of racing to the end. */
+    const synth = window.speechSynthesis;
+    if (synth && !synth.getVoices().length && synth.addEventListener) {
+      let gone = false;
+      const go = () => {
+        if (gone) return;
+        gone = true;
+        synth.removeEventListener("voiceschanged", go);
+        if (listenState && listenState.pending) begin();
+      };
+      synth.addEventListener("voiceschanged", go);
+      setTimeout(go, 2000);
+      listenState = { a, idx: 0, follow: true, expectUntil: 0, pending: true };
+      listenSyncBtn();
+      return;
     }
-    listenState = { a, idx: start, follow: true, expectUntil: 0 };
-    const gen = ++listenGen;
-    listenSyncBtn();
-    speakListenBlock(gen);
+    begin();
   }
 
   /* Focus mode: a quiet page first (CSS), browser fullscreen only as an
@@ -1741,6 +1833,7 @@
                 <span class="reading-progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></span>
                 <span class="reading-progress-text" aria-hidden="true">0%</span>
               </span>
+              <button class="reading-aa reading-listen-btn" type="button" data-action="reading-listen" aria-pressed="false" aria-label="${VS.t("Listen to this article")}" title="${VS.t("Listen")}">${icon("headphones", "icon-sm")}<span class="reading-aa-label reading-listen-text">${VS.t("Listen")}</span></button>
               <button class="reading-aa" id="readingFindBtn" type="button" data-action="reading-find-open" aria-pressed="false" aria-label="${VS.t("Find in this article")}" title="${VS.t("Find")}">${icon("search", "icon-sm")}<span class="reading-aa-label">${VS.t("Find")}</span></button>
               <button class="reading-aa" id="readingFocusBtn" type="button" data-action="reading-focus" aria-pressed="false" aria-label="${VS.t("Focus mode")}" title="${VS.t("Focus")}">${icon("maximize", "icon-sm")}<span class="reading-aa-label">${VS.t("Focus")}</span></button>
               <button class="reading-aa" type="button" data-action="reading-prefs-open" aria-label="Aa Text: reading settings" aria-haspopup="dialog" aria-controls="readingPrefs" title="Reading settings">
@@ -1775,7 +1868,6 @@
               ${byline(a)}
               <p class="reading-hint">${icon("volume", "icon-sm")} Tap any word to hear it first, then see its meaning and keep it.</p>
               <div class="reading-head-actions">
-                <button class="btn btn-tonal reading-listen-btn" type="button" data-action="reading-listen" aria-pressed="false">${icon("headphones", "icon-sm")}<span class="reading-listen-text">${VS.t("Listen")}</span></button>
                 ${saveButton(a, "reader")}
                 ${kept ? html`<span class="reading-kept-chip">${icon("pocket", "icon-sm")} ${VS.uiCount(kept, "word")} kept</span>` : ""}
                 <span class="reading-head-meta">${dated(a)}${a.minutes ? " · " + VS.msg("{count} min read", { count: VS.isAr() ? VS.uiCount(a.minutes, "minute") : a.minutes }) : ""}</span>
@@ -1827,6 +1919,7 @@
     },
 
     mount(root, p) {
+      readerRoot = root;
       const a = find(p.id);
       if (!a) return;
       /* Bodies for the list-only sources arrive on open (single fetch,
@@ -1864,12 +1957,16 @@
       const opened = performance.now();
       const tick = () => {
         if (!live) return;
-        if (window.scrollY > 8) scrolled = true;
+        /* In element fullscreen the reader itself is the scroller, so
+           the window's scroll stays at 0 while the article moves. */
+        const fsEl = document.fullscreenElement;
+        const yNow = fsEl ? fsEl.scrollTop : window.scrollY;
+        if (yNow > 8) scrolled = true;
         const doc = document.documentElement;
-        const max = doc.scrollHeight - window.innerHeight;
+        const max = fsEl ? fsEl.scrollHeight - fsEl.clientHeight : doc.scrollHeight - window.innerHeight;
         // A page shorter than the viewport has no distance to measure. It
         // should not announce 100% (or mark itself read) just for being open.
-        const ratio = max > 20 ? Math.min(1, Math.max(0, window.scrollY / max)) : (scrolled ? 1 : 0);
+        const ratio = max > 20 ? Math.min(1, Math.max(0, yNow / max)) : (scrolled ? 1 : 0);
         const percent = Math.round(ratio * 100);
         if (fill && !nativeScroll) fill.style.transform = "scaleX(" + ratio + ")";
         if (bar) {
@@ -1893,6 +1990,7 @@
       };
       onScroll = tick;
       window.addEventListener("scroll", tick, { passive: true });
+      root.addEventListener("scroll", tick, { passive: true });
       window.addEventListener("resize", tick);
       mountedTimer = window.setTimeout(tick, 6600);
       /* The saved place comes back now, before the first tick below: the
@@ -2056,6 +2154,7 @@
       clearFindMarks();
       if (findTimer) { window.clearTimeout(findTimer); findTimer = null; }
       if (keptBarObserver) { keptBarObserver.disconnect(); keptBarObserver = null; }
+      if (readerRoot) { readerRoot.removeEventListener("scroll", onScroll); readerRoot = null; }
       if (focusOn) {
         focusOn = false;
         if (document.fullscreenElement && document.exitFullscreen) {

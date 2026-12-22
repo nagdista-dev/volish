@@ -233,6 +233,161 @@
     return out;
   }
 
+  /* ── Pasted articles: the learner's own copy, plain text in ────────
+     A paste is never fetched and never sent anywhere: the learner copies
+     text from any page (or opens a .txt/.md file) and VOLISH keeps that
+     one copy on this device, read with the same tap-word reader as every
+     fetched piece. Text only — markup in a paste is stripped to words,
+     never kept, so a pasted page cannot script this one. Caps are the
+     reader's sanity, not a paywall for long books split by the learner:
+     100,000 chars in, paragraphs split so no block outgrows the reader. */
+  const PASTE_MAX_CHARS = 100000;
+  const PASTE_MIN_WORDS = 20;
+  const PASTE_BLOCK_MAX = 1500;
+
+  function pushPaste(out, kind, text) {
+    const t = decodeEntities(String(text || "").replace(/<[^>]+>/g, " "))
+      .replace(/[\s\u00a0\u200b\u00ad]+/g, " ").trim();
+    if (!t || BOILERPLATE.test(t)) return;
+    if (kind === "p" && t.length > PASTE_BLOCK_MAX) {
+      let rest = t;
+      while (rest.length > PASTE_BLOCK_MAX) {
+        let cut = rest.lastIndexOf(" ", PASTE_BLOCK_MAX);
+        if (cut < 200) cut = PASTE_BLOCK_MAX;
+        pushPaste(out, "p", rest.slice(0, cut));
+        rest = rest.slice(cut).trim();
+      }
+      if (rest) pushPaste(out, "p", rest);
+      return;
+    }
+    if (out.length && out[out.length - 1].text === t) return;
+    out.push({ t: kind || "p", text: t });
+  }
+
+  /* Plain text (or a pasted HTML fragment) → the reader's blocks.
+     Hard-wrapped lines join into one paragraph; blank lines split them;
+     Markdown `#`/`>`/list lines keep their shape as text, never markup. */
+  function blocksFromText(raw) {
+    const s = String(raw || "");
+    if (/<\s*\/?\s*[a-zA-Z][^>]*>/.test(s)) return blocksFromHtml(s);
+    const out = [];
+    let buf = "", quote = "";
+    const flushP = () => { if (buf) { pushPaste(out, "p", buf); buf = ""; } };
+    const flushQ = () => { if (quote) { pushPaste(out, "blockquote", quote); quote = ""; } };
+    const flushAll = () => { flushP(); flushQ(); };
+    for (const rawLine of s.split(/\r\n|\r|\n/)) {
+      const line = rawLine.replace(/\s+/g, " ").trim();
+      if (!line) { flushAll(); continue; }
+      const head = line.match(/^(#{1,6})\s+(.*?)\s*#*$/);
+      if (head) {
+        flushAll();
+        pushPaste(out, head[1].length <= 2 ? "h2" : "h3", head[2]);
+        continue;
+      }
+      if (buf && /^(={3,}|-{3,})$/.test(line)) {
+        pushPaste(out, "h2", buf); buf = ""; flushQ();
+        continue;
+      }
+      if (/^>\s?/.test(line)) {
+        flushP();
+        quote = (quote ? quote + " " : "") + line.replace(/^>\s?/, "");
+        continue;
+      }
+      const item = line.match(/^(?:[-*+]\s+|\d+[.)]\s+)(.*)$/);
+      if (item) {
+        flushAll();
+        pushPaste(out, "p", item[1]);
+        continue;
+      }
+      flushQ();
+      buf = (buf ? buf + " " : "") + line;
+    }
+    flushAll();
+    while (out.length > 1 && out[out.length - 1].t !== "p") out.pop();
+    return out;
+  }
+
+  function pastedArticle(opts) {
+    const o = opts || {};
+    const text = typeof o.text === "string" ? o.text : "";
+    if (!text.trim()) return { ok: false, error: "empty" };
+    if (text.length > PASTE_MAX_CHARS) return { ok: false, error: "long" };
+    let title = cleanText(o.title || "").slice(0, 120);
+    let blocks;
+    if (!title && /<\s*\/?\s*[a-zA-Z][^>]*>/.test(text)) {
+      blocks = blocksFromHtml(text);
+      if (blocks.length && blocks[0].t === "h2") {
+        title = blocks[0].text.slice(0, 120);
+        blocks = blocks.slice(1);
+      }
+    } else {
+      let bodyText = text;
+      if (!title) {
+        const lines = text.split(/\r\n|\r|\n/);
+        const firstAt = lines.findIndex((l) => l.trim());
+        const first = firstAt >= 0 ? lines[firstAt].replace(/\s+/g, " ").trim() : "";
+        const afterBlank = firstAt >= 0 && lines.slice(firstAt + 1).some((l) => !l.trim());
+        if (first && first.length <= 140 && !/[.!?…]$/.test(first) &&
+            first.split(/\s+/).filter(Boolean).length <= 20 && afterBlank &&
+            lines.slice(firstAt + 1).some((l) => l.trim())) {
+          title = first;
+          bodyText = lines.slice(firstAt + 1).join("\n");
+        }
+      }
+      blocks = blocksFromText(bodyText);
+    }
+    const words = wordCount(blocks.map((b) => b.text).join("\n\n"));
+    if (words < PASTE_MIN_WORDS) return { ok: false, error: "short" };
+    if (!title) title = (blocks[0] ? blocks[0].text : "").slice(0, 80) || "Untitled article";
+    const cat = categoryOf(o.category || "world");
+    const url = /^https?:\/\/[^\s]+$/i.test(String(o.url || "").trim())
+      ? String(o.url).trim().slice(0, 300) : "";
+    const now = Date.now();
+    return {
+      ok: true,
+      article: {
+        id: "paste-" + now.toString(36) + Math.random().toString(36).slice(2, 6),
+        title,
+        summary: firstSentence(blocks),
+        category: cat,
+        categoryName: categoryName(cat),
+        author: "",
+        origin: cleanText(o.source || "").slice(0, 120),
+        published: new Date(now).toISOString(),
+        created: now,
+        url,
+        source: "Pasted by you",
+        sourceKey: "paste",
+        license: null,
+        licenseUrl: "",
+        changes: "Your own copy, kept only on this device. Nothing was sent anywhere.",
+        levelBand: null,
+        level: null,
+        words,
+        minutes: minutesOf(words),
+        body: blocks,
+      },
+    };
+  }
+
+  /* Find-in-article matches over block texts (views/articles.js paints
+     them). Char offsets are into the block's own text, so a Range can be
+     built over the rendered nodes without touching the DOM. */
+  function findInBlocks(blocksToSearch, query) {
+    const q = String(query || "").trim().toLowerCase();
+    if (!q || !Array.isArray(blocksToSearch)) return [];
+    const hits = [];
+    blocksToSearch.forEach((b, i) => {
+      const hay = String((b && b.text) || "").toLowerCase();
+      let at = hay.indexOf(q);
+      while (at >= 0) {
+        hits.push({ block: i, at, len: q.length });
+        at = hay.indexOf(q, at + Math.max(1, q.length));
+      }
+    });
+    return hits;
+  }
+
   const firstSentence = (blocks) => {
     for (const b of blocks || []) {
       if (b.t !== "p") continue;
@@ -1000,6 +1155,10 @@
     normalizeGvPosts,
     normalizeGvSingle,
     normalizeConvItem,
+    blocksFromText,
+    pastedArticle,
+    findInBlocks,
+    PASTE_MAX_CHARS,
     dedupe,
     load,
     loadBody,

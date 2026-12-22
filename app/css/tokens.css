@@ -262,6 +262,10 @@
 
   /* Layout */
   --content-max: 1120px;
+  --articles-wide: 1280px;   /* Articles index measure from 1200px: two slip columns, lines stay short */
+  --reading-max: 1240px;     /* reader measure from 1024px: text column + margin column */
+  --reading-margin-w: 300px; /* the reader margin beside the text from 1200px */
+  --reading-margin-w-md: 240px; /* the reader margin beside the text at 1024–1199px */
   --site-max: 1080px;      /* website reading measure (about.css, footer.css --foot-width) */
   --activity-max: 720px;
   --activity-wide: 860px;  /* Match and Pairs: two columns need the wider desk */
@@ -343,7 +347,6 @@
      narrow values; the 1024 overrides below retune them once the labelled
      rail takes its 240px (main columns keep their measure). */
   --home-rail-w: 320px;
-  --home-side-w: 196px;   /* the Home hero's cream goal margin: 600–1023px */
   --print-side-w: 340px;
   --votube-rail-w: 320px;
   --shadow-rail-w: 320px; /* the Shadowing room's transcript rail (views/shadow.css) */
@@ -386,7 +389,6 @@
     --dock-h: 0px;
     --dock-clear: 0px;
     --home-rail-w: 300px;
-    --home-side-w: 232px;
     --print-side-w: 300px;
     --votube-rail-w: 300px;
     --shadow-rail-w: 300px;

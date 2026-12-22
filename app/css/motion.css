@@ -86,6 +86,12 @@ main[data-view] > .view-enter { animation-name: screen-in; animation-duration: v
   animation: screen-in var(--base) var(--ease) backwards;
   animation-delay: calc(min(var(--i, 0), 8) * 40ms);
 }
+/* Article slips settle the same quiet way on a fresh arrival only;
+   filtering re-renders drop .view-enter, so the list never replays it. */
+.view-enter .article-slip {
+  animation: screen-in var(--base) var(--ease) backwards;
+  animation-delay: calc(min(var(--i, 0), 8) * 40ms);
+}
 /* Practice: the plan's marks land in order and the mode tiles settle
    as one grid getting ready — capped staggers, under a second. */
 .view-enter .practice-stage-node {

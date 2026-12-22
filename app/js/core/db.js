@@ -17,6 +17,7 @@
        pairs          "id"      { id, a, b, …, seq, pairKey }
        noteDocs       "id"      { id, title, body, created, updated, seq }
        todoTasks      "id"      { id, title, note, minutes, day, repeat, done, link, created, updated, seq }
+       pastedArticles "id"      { id, title, body, sourceKey:"paste", created, … , seq }
        shadowVideos   "id"      { id, title, durationSec, trackLang, trackKind, source, segments, progress, createdAt, updatedAt, seq }
        history        "date"    { date, answered, right, seconds, newWords, mastered }
 
@@ -60,8 +61,9 @@
      upgrade below; every v1 store is untouched. Version 3 (the to-do
      list) adds todoTasks the same way; v2 stores are untouched.
      Version 4 (the Shadowing room) adds shadowVideos the same way;
-     earlier stores are untouched. */
-  const DB_VERSION = 4;
+     earlier stores are untouched. Version 5 (pasted articles) adds
+     pastedArticles the same way; earlier stores are untouched. */
+  const DB_VERSION = 5;
 
   /* Store → { keyPath, indexes: { name: [fields, unique] } } */
   const SCHEMA = {
@@ -75,6 +77,7 @@
     pairs: { keyPath: "id", indexes: [["byPairKey", "pairKey"], ["bySeq", "seq"]] },
     noteDocs: { keyPath: "id", indexes: [["byUpdated", "updated"], ["bySeq", "seq"]] },
     todoTasks: { keyPath: "id", indexes: [["byDay", "day"], ["byUpdated", "updated"], ["bySeq", "seq"]] },
+    pastedArticles: { keyPath: "id", indexes: [["byCreated", "created"], ["bySeq", "seq"]] },
     shadowVideos: { keyPath: "id", indexes: [["byUpdated", "updatedAt"], ["bySeq", "seq"]] },
     history: { keyPath: "date" },
   };
@@ -83,7 +86,7 @@
   /* The singletons live in meta under their state names. */
   const META_KEYS = [
     "settings", "streak", "today", "done", "best",
-    "readArticles", "savedArticles", "votube",
+    "readArticles", "savedArticles", "lastArticle", "votube",
     "lastBackup", "backupNudgeIgnored", "communityHiddenAt", "storageBarHiddenAt",
     "reminder", "weekSeen", "milestone", "celebrated", "pathProgress", "wotd", "courseProgress", "todoSeen",
   ];
@@ -125,6 +128,7 @@
       pairs: (s.pairs || []).map((p, i) => Object.assign({}, p, { seq: i, pairKey: VS.pairKey(p.a, p.b) })),
       noteDocs: (s.noteDocs || []).map((d, i) => Object.assign({}, d, { seq: i })),
       todoTasks: (s.todoTasks || []).map((t, i) => Object.assign({}, t, { seq: i })),
+      pastedArticles: (s.pastedArticles || []).map((a, i) => Object.assign({}, a, { seq: i })),
       shadowVideos: (s.shadowVideos || []).map((r, i) => Object.assign({}, r, { seq: i })),
       history: Object.entries(s.history || {}).map(([date, r]) => ({
         date, answered: r[0], right: r[1], seconds: r[2], newWords: r[3], mastered: r[4],
@@ -173,6 +177,11 @@
       const t = Object.assign({}, r);
       delete t.seq;
       return t;
+    });
+    out.pastedArticles = (records.pastedArticles || []).slice().sort(bySeq).map((r) => {
+      const a = Object.assign({}, r);
+      delete a.seq;
+      return a;
     });
     out.shadowVideos = (records.shadowVideos || []).slice().sort(bySeq).map((r) => {
       const rec = Object.assign({}, r);

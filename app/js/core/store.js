@@ -58,6 +58,8 @@
     todoTasks: [],                                 // the learner's to-do list: [{ id, title, note, minutes, day, repeat, done, link, created, updated }] (core/store-todo.js)
     todoSeen: "",                                  // the day the overdue note was last shown on the to-do screen
     shadowVideos: [],                              // saved Shadowing rooms: [{ id, title, segments, progress, … }] (core/store-shadow.js)
+    pastedArticles: [],                            // articles the learner pasted/filed in: [{ id:"paste-…", title, body, … }] (core/store-articles.js)
+    lastArticle: null,                             // last article opened: { id, at, pct } for Continue (views/articles.js)
     votube: {
       channels: [],                                // the learner's channels, seeded once with starter channels (core/store-votube.js)
       lists: [                                       // starter shelves; the learner can rename or delete any of them
@@ -116,6 +118,7 @@
         typeof VS.store._normalizeNoteDocs !== "function" ||
         typeof VS.store._normalizeTodoTasks !== "function" ||
         typeof VS.store._normalizeShadowVideos !== "function" ||
+        typeof VS.store._normalizePastedArticles !== "function" ||
         typeof VS.store._normalizeVotube !== "function") return null;
     try {
       const st = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), saved, {
@@ -170,7 +173,21 @@
       VS.store._normalizeNoteDocs(st);
       VS.store._normalizeTodoTasks(st);
       VS.store._normalizeShadowVideos(st);
+      VS.store._normalizePastedArticles(st);
       VS.store._normalizeVotube(st);
+      // The Continue pointer is one small fact; anything else in a
+      // hand-made save is no pointer at all.
+      if (!st.lastArticle || typeof st.lastArticle !== "object" || Array.isArray(st.lastArticle) ||
+          typeof st.lastArticle.id !== "string" || !st.lastArticle.id ||
+          typeof st.lastArticle.pct !== "number" || !isFinite(st.lastArticle.pct)) {
+        st.lastArticle = null;
+      } else {
+        st.lastArticle = {
+          id: st.lastArticle.id,
+          at: typeof st.lastArticle.at === "number" && isFinite(st.lastArticle.at) ? st.lastArticle.at : 0,
+          pct: Math.max(0, Math.min(100, Math.round(st.lastArticle.pct))),
+        };
+      }
       // The old "this word has more than one meaning" question is gone. Drop
       // its stored flag so an old save never resurrects it; a spelling flag stays.
       if (!Array.isArray(st.library)) st.library = [];
@@ -688,6 +705,7 @@
           typeof VS.store._normalizeNoteDocs === "function" &&
           typeof VS.store._normalizeTodoTasks === "function" &&
           typeof VS.store._normalizeShadowVideos === "function" &&
+          typeof VS.store._normalizePastedArticles === "function" &&
           typeof VS.store._normalizeVotube === "function") break;
       await new Promise((resolve) => setTimeout(resolve, 25));
     }

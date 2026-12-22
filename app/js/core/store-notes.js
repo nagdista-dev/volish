@@ -153,5 +153,6 @@
     },
   });
   VS.store._normalizeNoteDocs = normalizeNoteDocs;
+  VS.store._flushOrRollback = flushOrRollback;
   VS.store._MAX_NOTEDOCS = MAX_DOCS;
 })();

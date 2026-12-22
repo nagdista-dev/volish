@@ -8,12 +8,15 @@
    copy of each on this device for offline reading. Photographs are
    left out, because their licences are separate.
 
-   The reader's own copy, with a margin:
+   The reader's own copy, with a margin — plus the learner's pastes:
 
      #/articles?cat=science   a daftar index: pick by interest and level, no
                               folios, no feature plate, no rail at any width —
                               a sticky level row over a topic-chip row, a live
-                              search, then editorial slips on hairlines
+                              search, then editorial slips on hairlines (two
+                              columns from 1200px). Add an article pastes a
+                              text/file copy in (?src=paste, "Yours"); the
+                              last piece opened hangs on a Continue strip.
      #/articles?level=easy    the Easier shelf: pages written in simple
                               words for learners, plus any piece rated A1-B1
                               (?cat=easy and ?cat=saved from older links fold
@@ -21,7 +24,10 @@
      #/articles/<id>          clean page text on the desk; tap any word to
                               hear it first, then look it up and keep it.
                               Kept words stay highlighted in the text and
-                              gather in the margin beside it.
+                              gather in the margin beside it (from 1024px;
+                              a sheet from the kept bar below that).
+                              Listen, Focus and Find live in the mini-head
+                              and head actions.
 
    Reading progress is one small fact per article (store.articleMarkRead).
    A bookmark is a second, separate fact (store.articleToggleSave): "Saved"
@@ -55,6 +61,9 @@
   let readerId = "", readerPendingRestore = false, readerRestoreBusy = false;
   let endObserver = null;
   let prefScroll = null;
+  let listenState = null, listenGen = 0;
+  let findState = null, findTimer = null;
+  let focusOn = false, marginScroll = null, keptBarObserver = null, fsBound = false;
   let prevHash = location.hash;
 
   window.addEventListener("hashchange", () => {
@@ -64,8 +73,21 @@
     prevHash = location.hash;
   });
 
-  const all = () => artState.articles;
+  /* Fetched pieces plus the learner's pasted copies (core/store-articles.js),
+     newest first either way. Pasted ids (paste-…) can never collide with a
+     fetched id, and a paste reads even when every source failed to load. */
+  const all = () => {
+    const pasted = VS.store.pastedArticles ? VS.store.pastedArticles() : [];
+    if (!pasted.length) return artState.articles;
+    return artState.articles.concat(pasted).slice()
+      .sort((x, y) => String(y.published || "").localeCompare(String(x.published || "")));
+  };
   const find = (id) => all().find((a) => String(a.id) === String(id)) || null;
+  const isPaste = (a) => !!a && a.sourceKey === "paste";
+  /* Kept words name their source per article. A paste keys on its id as
+     well as its title, so two pastes sharing a title (or a fetched title)
+     never merge each other's margin. */
+  const sourceOf = (a) => (isPaste(a) ? a.id + "|" + a.title : a.title);
 
   /* Declared level bands (decision 8.2): a source either declares its
      band or the piece carries none. The Easier door holds both bands. */
@@ -79,7 +101,7 @@
     return (VS.articlesFetch && VS.articlesFetch.TAXONOMY) || [];
   }
   const topicOk = (key) => key === "all" || taxonomy().some((c) => c.key === key);
-  const srcOk = (key) => key === "all"
+  const srcOk = (key) => key === "all" || key === "paste"
     || (VS.articlesFetch && VS.articlesFetch.SOURCE_KEYS.includes(key));
 
   /* Does this piece sit on the level row's current choice? "saved" never
@@ -210,7 +232,7 @@
     const off = !(VS.articlesFetch && VS.articlesFetch.online());
     return html`<div class="page articles-page view-enter"><div class="empty articles-empty"><h2>${VS.t(off ? "Articles online is off" : "Articles couldn't load")}</h2><p>${VS.t(off
       ? "Turn Articles online on in Settings to fetch fresh articles. Nothing has been downloaded yet on this device."
-      : "Articles need one connection to download. Check yours and try again.")}</p><button class="btn btn-primary" type="button" data-action="article-retry">Try again</button></div></div>`;
+      : "Articles need one connection to download. Check yours and try again.")}</p><button class="btn btn-primary" type="button" data-action="article-retry">Try again</button><button class="btn btn-tonal" type="button" data-action="paste-open">${icon("plus", "icon-sm")} ${VS.t("Add an article")}</button></div>${pasteSheet()}</div>`;
   }
 
   /* Reading settings live in the same place as every other preference, so
@@ -259,6 +281,7 @@
   }
 
   function byline(a) {
+    if (isPaste(a)) return html`<div class="reading-byline">Pasted by you${a.origin ? `, from ${a.origin}` : ""}</div>`;
     if (isSimple(a)) return html`<div class="reading-byline">From ${a.source || "Simple English Wikipedia"}, written by volunteers</div>`;
     /* Global Voices asks for the attribution at the head of the piece, so
        its name leads the byline instead of waiting for the foot credit. */
@@ -332,9 +355,21 @@
       stored source is the full title, so the opening words are the stable
       key. Deduped by word + sentence so the margin, the chips and the
       count always agree. */
-  function keptEntries(a) {
+  /* The source prefix this article's kept words carry: the title's
+     opening words for fetched pieces, id|title for pastes (sourceOf). */
+  function sourceHeads(a) {
     const head = headOf(a);
     if (!head) return [];
+    return isPaste(a) ? [normSource(a.id + "|" + a.title).slice(0, 48 + a.id.length + 1)] : [head];
+  }
+  const sourceMatches = (heads, source) => {
+    const s = normSource(source);
+    return heads.some((h) => s.startsWith(h));
+  };
+
+  function keptEntries(a) {
+    const heads = sourceHeads(a);
+    if (!heads.length) return [];
     const seen = new Set();
     const out = [];
     const push = (word, sentence) => {
@@ -344,10 +379,10 @@
       out.push({ word, sentence: sentence || "" });
     };
     VS.store.wallet().forEach((e) => {
-      if (normSource(e.source).startsWith(head)) push(e.word, e.sentence);
+      if (sourceMatches(heads, e.source)) push(e.word, e.sentence);
     });
     VS.allWords().forEach((w) => {
-      if (normSource(w.source).startsWith(head)) push(w.word, w.context || w.example || "");
+      if (sourceMatches(heads, w.source)) push(w.word, w.context || w.example || "");
     });
     return out;
   }
@@ -356,9 +391,9 @@
       lower-cased — the set that wears the highlighter in the text. */
   function keptWordSet(a) {
     const set = new Set(keptEntries(a).map((e) => String(e.word || "").toLowerCase()));
-    const head = headOf(a);
-    if (head) VS.allWords().forEach((w) => {
-      if (normSource(w.source).startsWith(head)) set.add(String(w.word || "").toLowerCase());
+    const heads = sourceHeads(a);
+    if (heads.length) VS.allWords().forEach((w) => {
+      if (sourceMatches(heads, w.source)) set.add(String(w.word || "").toLowerCase());
     });
     set.delete("");
     return set;
@@ -374,8 +409,8 @@
       .map((s) => s.toLowerCase().replace(/\s+/g, " "));
     const map = {};
     all().forEach((a) => {
-      const head = String(a.title || "").toLowerCase().replace(/\s+/g, " ").slice(0, 48);
-      map[a.id] = head ? sources.filter((s) => s.startsWith(head)).length : 0;
+      const heads = sourceHeads(a);
+      map[a.id] = heads.length ? sources.filter((s) => sourceMatches(heads, s)).length : 0;
     });
     return map;
   }
@@ -523,7 +558,8 @@
 
   /** Who wrote it, as a signpost: a person for The Conversation, the
       source itself for Simple English Wikipedia (written by volunteers). */
-  const signpost = (a) => isSimple(a) ? (a.source || "Simple English Wikipedia")
+  const signpost = (a) => isPaste(a) ? "Pasted by you"
+    : isSimple(a) ? (a.source || "Simple English Wikipedia")
     : author(a) ? "By " + author(a) : (a.source || "");
   /** A wiki page has no publication day, only its last change. */
   const dated = (a) => isSimple(a) ? "Updated " + day(a.published) : day(a.published);
@@ -532,7 +568,7 @@
     return html`
       <p class="article-meta">
         <span class="article-byline">${signpost(a)}</span>
-        ${isSimple(a) ? "" : html`<span class="article-meta-item">${a.source}</span>`}
+        ${isSimple(a) || isPaste(a) ? "" : html`<span class="article-meta-item">${a.source}</span>`}
         <span class="article-meta-item">${dated(a)}</span>
         ${a.minutes ? html`<span class="article-meta-item">${VS.msg("{count} min read", { count: VS.isAr() ? VS.uiCount(a.minutes, "minute") : a.minutes })}</span>` : ""}
         ${a.level ? VS.ui.levelBadge({ level: a.level }) : ""}
@@ -544,14 +580,16 @@
      filtered list leads (`is-lead`): a larger title, still no box. The
      title link's invisible overlay makes the whole slip open; Save sits
      above the overlay. */
-  function slip(a, keptCount, lead) {
+  function slip(a, keptCount, lead, i) {
     const read = VS.store.articleIsRead(a.id);
     return html`
-      <article class="article-slip${lead ? " is-lead" : ""}">
+      <article class="article-slip${lead ? " is-lead" : ""}" style="--i:${i || 0}">
         <div class="article-slip-top">
           <span class="article-slip-topic">${VS.t(a.categoryName)}</span>
           ${read ? html`<span class="article-read-state">${icon("check", "icon-sm")} ${VS.t("Read")}</span>` : ""}
           ${saveButton(a)}
+          ${isPaste(a) ? html`<button class="icon-btn article-delete" type="button" data-action="article-delete" data-id="${a.id}"
+            aria-label="${VS.msg("Delete pasted article: {title}", { title: a.title })}" title="${VS.t("Delete")}">${icon("trash", "icon-sm")}</button>` : ""}
         </div>
         <h2 class="article-slip-title">
           <a class="article-card-link article-slip-link" href="${articleHref(a)}">${a.title}</a>
@@ -633,13 +671,123 @@
       </section>`;
   }
 
+  /* ── Add an article: paste text or open a text file ──────────────
+     The learner's own copy, kept only on this device. Text only: the
+     parser (core/articles-fetch.js) strips markup to words, so nothing
+     pasted can script this page. The draft lives in pasteDraft for the
+     session — an accidental Esc asks before it clears a long paste. */
+  let pasteDraft = { text: "", title: "", from: "", link: "", category: "world", fileName: "" };
+  let pasteConfirming = false;
+  function pasteDirty() {
+    const t = document.getElementById("pasteText");
+    return !!((t && t.value.trim()) || pasteDraft.text.trim());
+  }
+  function pasteCloseGuarded() {
+    const dlg = document.getElementById("pasteSheet");
+    if (!dlg || !dlg.open) return;
+    if (pasteDirty() && !pasteConfirming) {
+      pasteConfirming = true;
+      VS.confirm({
+        title: "Discard the pasted text?",
+        body: "This text has not been added yet. Discarding clears it from this sheet.",
+        confirmLabel: "Discard text",
+        tone: "danger",
+      }).then((yes) => {
+        pasteConfirming = false;
+        if (!yes) return;
+        pasteDraft.text = "";
+        const t = document.getElementById("pasteText");
+        if (t) t.value = "";
+        if (dlg.open) dlg.close();
+      });
+      return;
+    }
+    dlg.close();
+  }
+  function pasteCountSync() {
+    const t = document.getElementById("pasteText");
+    const el = document.getElementById("pasteCount");
+    if (!t || !el) return;
+    const n = (t.value.match(/[A-Za-z][A-Za-z'’-]*[A-Za-z]|[A-Za-z]/g) || []).length;
+    el.textContent = n ? VS.uiCount(n, "word") : "";
+  }
+  function pasteSheet() {
+    return html`
+      <dialog class="sheet articles-paste" id="pasteSheet" closedby="any" aria-labelledby="pasteSheetTitle">
+        <div class="sheet-head">
+          <h2 id="pasteSheetTitle">Add an article</h2>
+          <button class="icon-btn" type="button" data-action="paste-close" aria-label="${VS.t("Close")}">${icon("x")}</button>
+        </div>
+        <div class="sheet-body articles-paste-body">
+          <p class="hint">${VS.t("Paste the article text, or open a text file. You read it here, and every word works the same: tap to hear it, then keep it.")}</p>
+          <label class="form-field"><span>${VS.t("Title")} <span class="hint">(${VS.t("optional")})</span></span>
+            <input id="pasteTitle" type="text" dir="auto" value="${pasteDraft.title}" placeholder="${VS.t("Leave blank to use the first line")}" autocomplete="off">
+          </label>
+          <label class="form-field"><span>${VS.t("Where from")} <span class="hint">(${VS.t("optional")})</span></span>
+            <input id="pasteFrom" type="text" dir="auto" value="${pasteDraft.from}" placeholder="${VS.t("A website, a book, a friend…")}" autocomplete="off">
+          </label>
+          <label class="form-field"><span>${VS.t("Link")} <span class="hint">(${VS.t("optional")})</span></span>
+            <input id="pasteLink" type="url" dir="ltr" lang="en" value="${pasteDraft.link}" placeholder="https://…" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </label>
+          <label class="form-field"><span>${VS.t("Topic")}</span>
+            <select id="pasteTopic">
+              ${taxonomy().map((c) => html`<option value="${c.key}"${c.key === pasteDraft.category ? " selected" : ""}>${VS.t(c.label)}</option>`)}
+            </select>
+          </label>
+          <label class="form-field"><span>${VS.t("Article text")}</span>
+            <textarea id="pasteText" rows="7" dir="auto" lang="en" spellcheck="false" autofocus placeholder="${VS.t("Paste the whole article here")}">${pasteDraft.text}</textarea>
+          </label>
+          <div class="articles-paste-row">
+            <label class="btn btn-tonal articles-paste-file">${icon("upload", "icon-sm")} ${VS.t("Open a text file")}
+              <input id="pasteFile" class="sr-only" type="file" accept=".txt,.md,text/plain,text/markdown">
+            </label>
+            <span class="articles-paste-filename" id="pasteFileName">${pasteDraft.fileName}</span>
+            <span class="articles-paste-count" id="pasteCount" aria-live="polite"></span>
+          </div>
+          <p class="articles-paste-error" id="pasteError" role="alert" hidden></p>
+          <p class="hint">${VS.t("Kept only on this device. Nothing is sent anywhere.")}</p>
+        </div>
+        <div class="sheet-foot">
+          <button class="link-btn" type="button" data-action="paste-close">${VS.t("Cancel")}</button>
+          <button class="btn btn-primary" type="button" data-action="paste-add">${VS.t("Add to Articles")}</button>
+        </div>
+      </dialog>`;
+  }
+  function pasteShowError(msg) {
+    const el = document.getElementById("pasteError");
+    if (!el) return;
+    el.hidden = false;
+    el.textContent = VS.t(msg);
+  }
+
+  /* Continue reading: the last piece opened, unfinished. The place
+     itself is restored by the reader's browse record; this strip only
+     names it and how far it got. */
+  function continueStrip() {
+    const last = VS.store.articleLast ? VS.store.articleLast() : null;
+    if (!last || last.pct >= 82) return "";
+    const a = find(last.id);
+    if (!a || VS.store.articleIsRead(a.id)) return "";
+    const when = last.at ? day(new Date(last.at).toISOString()) : "";
+    return html`
+      <a class="articles-continue" href="${articleHref(a)}">
+        ${icon("play", "icon-sm")}
+        <span class="articles-continue-text">
+          <span class="articles-continue-name">${VS.msg("Continue · {title}", { title: a.title })}</span>
+          <span class="articles-continue-meta">${VS.msg("{pct}% read", { pct: last.pct })}${when ? " · " + when : ""}</span>
+        </span>
+        ${icon("arrow-right", "icon-sm")}
+      </a>`;
+  }
+
   function empty() {
     return html`
       <div class="empty articles-empty">
         <h2>Articles are empty</h2>
         <p>No articles could be fetched right now. Check your connection and try again — anything you saved stays on this device.</p>
         <a class="btn" href="#/library">${icon("home", "icon-sm")} Back to Library</a>
-      </div>`;
+        <button class="btn btn-tonal" type="button" data-action="paste-open">${icon("plus", "icon-sm")} ${VS.t("Add an article")}</button>
+      </div>${pasteSheet()}`;
   }
 
   function savedEmpty() {
@@ -696,7 +844,7 @@
 
     render() {
       if (!articlesReady()) return dataLoading();
-      if (artState.failedAll) return dataFailedPage();
+      if (artState.failedAll && !(VS.store.pastedArticles && VS.store.pastedArticles().length)) return dataFailedPage();
       const list = all();
       if (!list.length) return html`<div class="page articles-page view-enter">${empty()}</div>`;
 
@@ -721,7 +869,8 @@
       if (query) srcPool = srcPool.filter(queryOk);
       const srcTally = {};
       srcPool.forEach((a) => { srcTally[a.sourceKey] = (srcTally[a.sourceKey] || 0) + 1; });
-      const srcPresent = VS.articlesFetch.SOURCE_KEYS.filter((k) => srcTally[k] > 0 || k === src);
+      const srcPresent = VS.articlesFetch.SOURCE_KEYS.filter((k) => srcTally[k] > 0 || k === src)
+        .concat(srcTally.paste > 0 || src === "paste" ? ["paste"] : []);
       const topicLabel = topic === "all" ? ""
         : (counts.find((c) => c.key === topic) || taxonomy().find((c) => c.key === topic) || { label: "" }).label;
       const kept = keptMap();
@@ -773,11 +922,15 @@
             <div class="page-head-copy">
               <h1>Articles</h1>
             </div>
+            <div class="page-head-actions">
+              <button class="btn btn-tonal" type="button" data-action="paste-open">${icon("plus", "icon-sm")} ${VS.t("Add an article")}</button>
+            </div>
           </header>
 
           ${freshLine()}
           ${failNote()}
           ${fitNote(easier.length)}
+          ${continueStrip()}
 
           <label class="field articles-search-field">
             ${icon("search", "icon-sm")}
@@ -806,18 +959,19 @@
             </div>
             <div class="chip-row articles-sources-row" role="group" aria-label="${VS.t("Sources")}">
               <button class="chip" type="button" data-action="article-source" data-value="all" aria-pressed="${src === "all"}">All sources <span class="chip-n">${srcPool.length}</span></button>
-              ${srcPresent.map((k) => html`<button class="chip" type="button" data-action="article-source" data-value="${k}" aria-pressed="${src === k}">${VS.articlesFetch.SOURCE_NAMES[k]} <span class="chip-n">${srcTally[k] || 0}</span></button>`)}
+              ${srcPresent.map((k) => html`<button class="chip" type="button" data-action="article-source" data-value="${k}" aria-pressed="${src === k}">${k === "paste" ? VS.t("Yours") : VS.articlesFetch.SOURCE_NAMES[k]} <span class="chip-n">${srcTally[k] || 0}</span></button>`)}
             </div>
           </div>
 
           <p class="articles-countline" aria-live="polite">${countLine}</p>
 
           <div class="articles-entries">
-            ${filtered.length ? filtered.map((a, i) => slip(a, kept[a.id] || 0, i === 0)) : emptyState}
+            ${filtered.length ? filtered.map((a, i) => slip(a, kept[a.id] || 0, i === 0, i)) : emptyState}
           </div>
 
           ${practiceShelf()}
           ${sourceLine()}
+          ${pasteSheet()}
         </div>`;
     },
 
@@ -946,6 +1100,46 @@
           searchEl.blur();
         });
       }
+      /* Paste sheet wiring (rebound per render, the node is fresh):
+         every keystroke mirrors into pasteDraft, so even a backdrop
+         light-dismiss keeps the text for the next open; Esc asks first. */
+      const pasteDlg = root.querySelector("#pasteSheet");
+      if (pasteDlg && !pasteDlg.dataset.bound) {
+        pasteDlg.dataset.bound = "true";
+        const ta = pasteDlg.querySelector("#pasteText");
+        if (ta) ta.addEventListener("input", () => { pasteDraft.text = ta.value; pasteCountSync(); });
+        [["pasteTitle", "title"], ["pasteFrom", "from"], ["pasteLink", "link"]].forEach(([id, key]) => {
+          const el = pasteDlg.querySelector("#" + id);
+          if (el) el.addEventListener("input", () => { pasteDraft[key] = el.value; });
+        });
+        const topicEl = pasteDlg.querySelector("#pasteTopic");
+        if (topicEl) topicEl.addEventListener("change", () => { pasteDraft.category = topicEl.value; });
+        const fileEl = pasteDlg.querySelector("#pasteFile");
+        if (fileEl) fileEl.addEventListener("change", async () => {
+          const f = fileEl.files && fileEl.files[0];
+          if (!f) return;
+          if (f.size > 512 * 1024) { pasteShowError("That file is too big here. Open a smaller text file."); return; }
+          try {
+            const text = await f.text();
+            if (typeof text !== "string") throw new Error("not text");
+            if (ta) { ta.value = text.slice(0, 120000); pasteDraft.text = ta.value; }
+            pasteDraft.fileName = f.name;
+            const nameEl = pasteDlg.querySelector("#pasteFileName");
+            if (nameEl) nameEl.textContent = f.name;
+            const errEl = pasteDlg.querySelector("#pasteError");
+            if (errEl) errEl.hidden = true;
+            pasteCountSync();
+          } catch (e) {
+            pasteShowError("That file couldn't be read as text. Try a .txt or .md file.");
+          }
+          fileEl.value = "";
+        });
+        pasteDlg.addEventListener("cancel", (e) => {
+          if (pasteDirty() && !pasteConfirming) { e.preventDefault(); pasteCloseGuarded(); }
+        });
+        pasteDlg.addEventListener("click", (e) => { if (e.target === pasteDlg) pasteCloseGuarded(); });
+        pasteCountSync();
+      }
       if (searchFocusBack) {
         searchFocusBack = false;
         const s = root.querySelector("#articlesSearch");
@@ -1014,6 +1208,67 @@
         if (s) s.focus({ preventScroll: true });
       },
       "article-save": saveAction,
+      "paste-open"() {
+        const dlg = document.getElementById("pasteSheet");
+        if (dlg && !dlg.open) {
+          dlg.showModal();
+          const t = dlg.querySelector("#pasteText");
+          if (t) t.focus({ preventScroll: true });
+        }
+      },
+      "paste-close"() { pasteCloseGuarded(); },
+      async "paste-add"() {
+        const val = (id) => { const el = document.getElementById(id); return el ? el.value : ""; };
+        pasteDraft.title = val("pasteTitle");
+        pasteDraft.from = val("pasteFrom");
+        pasteDraft.link = val("pasteLink");
+        pasteDraft.category = val("pasteTopic") || "world";
+        pasteDraft.text = val("pasteText");
+        const made = VS.articlesFetch.pastedArticle({
+          title: pasteDraft.title, source: pasteDraft.from, url: pasteDraft.link,
+          category: pasteDraft.category, text: pasteDraft.text,
+        });
+        if (!made.ok) {
+          pasteShowError(made.error === "short"
+            ? "That text is a bit short to read as an article. Paste a longer passage."
+            : made.error === "long"
+              ? "That text is too long for one article here. Paste the part you want to read."
+              : "Paste some article text first — or open a text file.");
+          return;
+        }
+        const res = await VS.store.pastedAdd(made.article);
+        if (!res.ok) {
+          pasteShowError(res.error === "full"
+            ? "Your pasted articles shelf is full. Delete a pasted article you no longer need, then add this one."
+            : "Couldn't save it on this device. Your clipboard text is untouched — try again.");
+          return;
+        }
+        pasteDraft = { text: "", title: "", from: "", link: "", category: "world", fileName: "" };
+        const dlg = document.getElementById("pasteSheet");
+        if (dlg && dlg.open) dlg.close();
+        VS.toast(VS.t("Article added to your articles."));
+        location.hash = "#/articles/" + res.article.id;
+      },
+      async "article-delete"(el) {
+        const a = find(el.dataset.id);
+        if (!a || !isPaste(a)) return;
+        const yes = await VS.confirm({
+          title: "Delete this pasted article?",
+          body: VS.msg("“{title}” will be removed from this device. Words you kept from it stay in your Pocket.", { title: a.title }),
+          confirmLabel: "Delete",
+          tone: "danger",
+        });
+        if (!yes) return;
+        const gone = await VS.store.pastedRemove(a.id);
+        if (!gone) { VS.toast(VS.t("Couldn't delete it. Try again.")); return; }
+        VS.toast(VS.t("Pasted article deleted."), {
+          label: "Undo",
+          run: async () => { await VS.store.pastedRestore(gone); VS.app.render(); },
+        });
+        VS.app.render();
+        const back = VS.$('[data-action="article-source"]');
+        if (back) back.focus({ preventScroll: true });
+      },
     },
   };
 
@@ -1026,17 +1281,17 @@
   function paragraph(b, a, first, seenH2) {
     /* F3: a body that opens at h3 data renders as h2 until an h2 has been seen,
        so the outline under the reading-title h1 never skips a level. */
-    if (b.t === "h2") return html`<h2 class="reading-h2"><span class="tap-line" data-sentence="${b.text}" data-source="${a.title}" data-kind="article">${VS.ui.tapWords(b.text, { all: true, tab: false, punctuation: true })}</span></h2>`;
+    if (b.t === "h2") return html`<h2 class="reading-h2"><span class="tap-line" data-sentence="${b.text}" data-source="${sourceOf(a)}" data-kind="article">${VS.ui.tapWords(b.text, { all: true, tab: false, punctuation: true })}</span></h2>`;
     if (b.t === "h3") {
       const level = seenH2 ? 3 : 2;
       return level === 3
-        ? html`<h3 class="reading-h3"><span class="tap-line" data-sentence="${b.text}" data-source="${a.title}" data-kind="article">${VS.ui.tapWords(b.text, { all: true, tab: false, punctuation: true })}</span></h3>`
-        : html`<h2 class="reading-h2"><span class="tap-line" data-sentence="${b.text}" data-source="${a.title}" data-kind="article">${VS.ui.tapWords(b.text, { all: true, tab: false, punctuation: true })}</span></h2>`;
+        ? html`<h3 class="reading-h3"><span class="tap-line" data-sentence="${b.text}" data-source="${sourceOf(a)}" data-kind="article">${VS.ui.tapWords(b.text, { all: true, tab: false, punctuation: true })}</span></h3>`
+        : html`<h2 class="reading-h2"><span class="tap-line" data-sentence="${b.text}" data-source="${sourceOf(a)}" data-kind="article">${VS.ui.tapWords(b.text, { all: true, tab: false, punctuation: true })}</span></h2>`;
     }
     if (b.t === "blockquote") {
-      return html`<blockquote class="reading-quote" data-sentence="${b.text}" data-source="${a.title}" data-kind="article">${VS.ui.tapWords(b.text, { all: true, tab: false, punctuation: true })}</blockquote>`;
+      return html`<blockquote class="reading-quote" data-sentence="${b.text}" data-source="${sourceOf(a)}" data-kind="article">${VS.ui.tapWords(b.text, { all: true, tab: false, punctuation: true })}</blockquote>`;
     }
-    return html`<p class="reading-p${first ? " reading-open" : ""}" data-sentence="${b.text}" data-source="${a.title}" data-kind="article">${VS.ui.tapWords(b.text, { all: true, tab: false, punctuation: true })}</p>`;
+    return html`<p class="reading-p${first ? " reading-open" : ""}" data-sentence="${b.text}" data-source="${sourceOf(a)}" data-kind="article">${VS.ui.tapWords(b.text, { all: true, tab: false, punctuation: true })}</p>`;
   }
 
   /** Back keeps the shelf the learner came from: level, topic and search. */
@@ -1086,16 +1341,28 @@
       finished, offer the newest article instead of a dead end. */
   function nextIn(a) {
     const list = all().filter((x) => x.id !== a.id);
+    /* A paste leads to the learner's other pastes before the fetched shelf. */
+    const same = list.filter((x) => x.sourceKey === a.sourceKey);
     /* An easier read leads to another easier read before the harder room. */
     const easy = isEasier(a) ? list.filter(isEasier) : [];
-    return easy.find((x) => x.category === a.category && !VS.store.articleIsRead(x.id))
+    return same.find((x) => x.category === a.category && !VS.store.articleIsRead(x.id))
+      || same.find((x) => !VS.store.articleIsRead(x.id))
+      || easy.find((x) => x.category === a.category && !VS.store.articleIsRead(x.id))
       || easy.find((x) => !VS.store.articleIsRead(x.id))
       || list.find((x) => x.category === a.category && !VS.store.articleIsRead(x.id))
       || list.find((x) => !VS.store.articleIsRead(x.id))
-      || list[0] || null;
+      || same[0] || list[0] || null;
   }
 
   function credit(a) {
+    if (isPaste(a)) {
+      return html`
+        <details class="reading-credit">
+          <summary>About this copy</summary>
+          <p><b>${a.title}</b> is your own copy, kept only on this device. Nothing was sent anywhere.
+            ${a.url ? html`Originally at <a href="${a.url}" target="_blank" rel="noopener">${VS.escape(a.origin || a.url)}</a>.` : ""}</p>
+        </details>`;
+    }
     const licenseUrl = a.licenseUrl || "https://creativecommons.org/licenses/by-nd/4.0/";
     if (isSimple(a)) {
       return html`
@@ -1129,7 +1396,7 @@
     return html`
       <aside class="reading-margin" aria-labelledby="readingMarginTitle">
         <div class="reading-margin-head">
-          <h2 id="readingMarginTitle">In your margin</h2>
+          <h2 id="readingMarginTitle" tabindex="-1">In your margin</h2>
           <p class="reading-margin-note">Words you keep while reading stay highlighted in the text and gather here, with the sentence you met them in.</p>
         </div>
         ${entries.length ? html`
@@ -1160,6 +1427,263 @@
       </aside>`;
   }
 
+  /* ── Listen, Focus, Find and the mobile margin ───────────────────
+     Listen speaks block by block through VS.speech (sentence chunks,
+     the current block underlined in brand-soft — yellow stays memory).
+     A generation token is the guard: stop() fires the utterance's done
+     hook, so every callback checks it still belongs to this playback. */
+  function listenSyncBtn() {
+    const btn = document.querySelector(".reading-listen-btn");
+    if (!btn) return;
+    btn.setAttribute("aria-pressed", String(!!listenState));
+    const label = btn.querySelector(".reading-listen-text");
+    if (label) label.textContent = VS.t(listenState ? "Stop" : "Listen");
+  }
+  function clearListeningMarks() {
+    document.querySelectorAll(".reading-body .is-listening")
+      .forEach((el) => el.classList.remove("is-listening"));
+  }
+  function stopListen() {
+    listenState = null;
+    listenGen++;
+    clearListeningMarks();
+    if (VS.speech && VS.speech.stop) VS.speech.stop();
+    listenSyncBtn();
+  }
+  function bodyBlockEl(i) {
+    const body = document.querySelector(".reading-body");
+    return body && body.children[i] ? body.children[i] : null;
+  }
+  function speakListenBlock(gen) {
+    if (!listenState || gen !== listenGen) return;
+    const blocks = listenState.a.body || [];
+    if (listenState.idx >= blocks.length) { stopListen(); return; }
+    clearListeningMarks();
+    const el = bodyBlockEl(listenState.idx);
+    if (el) {
+      el.classList.add("is-listening");
+      if (listenState.follow) {
+        listenState.expectUntil = Date.now() + 900;
+        const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+      }
+    }
+    speakListenChunk(gen, 0, VS.speech._chunks(blocks[listenState.idx].text));
+  }
+  function speakListenChunk(gen, ci, chunks) {
+    if (!listenState || gen !== listenGen) return;
+    if (ci >= chunks.length) { listenState.idx++; speakListenBlock(gen); return; }
+    VS.speech.say(chunks[ci], null, null, true, () => {
+      if (listenState && gen === listenGen) speakListenChunk(gen, ci + 1, chunks);
+    });
+  }
+  function startListen(a) {
+    if (!VS.speech || !VS.speech.supported) {
+      VS.toast(VS.t("This browser has no voice. Open the app in Chrome, Edge or Safari to hear words."));
+      return;
+    }
+    if (!VS.store.settings().sound) {
+      VS.toast(VS.t("Sound is off, so the word stays quiet. Turn it on in Settings to hear words."));
+      return;
+    }
+    const body = document.querySelector(".reading-body");
+    let start = 0;
+    if (body) {
+      for (let i = 0; i < body.children.length; i++) {
+        const r = body.children[i].getBoundingClientRect();
+        if (r.bottom > 140) { start = i; break; }
+        start = i;
+      }
+    }
+    listenState = { a, idx: start, follow: true, expectUntil: 0 };
+    const gen = ++listenGen;
+    listenSyncBtn();
+    speakListenBlock(gen);
+  }
+
+  /* Focus mode: a quiet page first (CSS), browser fullscreen only as an
+     enhancement where the element API exists — iPhone Safari simply
+     never enters it and the quiet page is the whole feature there. */
+  function focusSyncBtn() {
+    const btn = document.getElementById("readingFocusBtn");
+    if (!btn) return;
+    btn.setAttribute("aria-pressed", String(focusOn));
+    btn.innerHTML = String(html`${icon(focusOn ? "minimize" : "maximize", "icon-sm")}<span class="reading-aa-label">${VS.t(focusOn ? "Exit focus" : "Focus")}</span>`);
+  }
+  function setFocus(on) {
+    focusOn = on;
+    const root = document.querySelector(".reading");
+    if (root) root.classList.toggle("is-focus", on);
+    focusSyncBtn();
+    if (on) {
+      if (root && document.fullscreenEnabled && root.requestFullscreen) {
+        try {
+          const p = root.requestFullscreen({ navigationUI: "hide" });
+          if (p && p.catch) p.catch(() => {});
+        } catch (e) { /* quiet mode alone still stands */ }
+      }
+    } else if (root && document.fullscreenElement === root && document.exitFullscreen) {
+      try {
+        const p = document.exitFullscreen();
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) { /* the browser already left fullscreen */ }
+    }
+  }
+  function syncFocusFullscreen() {
+    if (!document.fullscreenElement && focusOn) setFocus(false);
+  }
+
+  /* Find: ranges over the rendered text (CSS Custom Highlight where
+     available, tap-word classes as the fallback). No DOM text changes,
+     so tap-words keep working inside a highlight. */
+  function tapWordSpans(el) {
+    const spans = [];
+    if (!el || !document.createTreeWalker) return spans;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let pos = 0, node;
+    const byBtn = new Map();
+    while ((node = walker.nextNode())) {
+      const len = node.nodeValue.length;
+      const btn = node.parentElement && node.parentElement.closest
+        ? node.parentElement.closest(".tap-word") : null;
+      if (btn) {
+        if (!byBtn.has(btn)) { const s = { btn, start: pos, end: pos + len }; byBtn.set(btn, s); spans.push(s); }
+        else byBtn.get(btn).end = pos + len;
+      }
+      pos += len;
+    }
+    return spans;
+  }
+  function rangeOverText(el, start, end) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let pos = 0, node, sNode = null, sOff = 0, eNode = null, eOff = 0;
+    while ((node = walker.nextNode())) {
+      const len = node.nodeValue.length;
+      if (!sNode && pos + len > start) { sNode = node; sOff = start - pos; }
+      if (pos + len >= end) { eNode = node; eOff = end - pos; break; }
+      pos += len;
+    }
+    if (!sNode || !eNode) return null;
+    const r = document.createRange();
+    r.setStart(sNode, sOff);
+    r.setEnd(eNode, eOff);
+    return r;
+  }
+  function clearFindMarks() {
+    document.querySelectorAll(".reading-body .is-find, .reading-body .is-find-current")
+      .forEach((el) => el.classList.remove("is-find", "is-find-current"));
+    if (window.CSS && CSS.highlights) {
+      CSS.highlights.delete("reading-find");
+      CSS.highlights.delete("reading-find-current");
+    }
+  }
+  function paintFind() {
+    clearFindMarks();
+    if (!findState || !findState.hits.length) return;
+    const custom = !!(window.CSS && CSS.highlights && typeof Highlight !== "undefined");
+    const allRanges = [], curRanges = [];
+    findState.hits.forEach((hit, hi) => {
+      const el = bodyBlockEl(hit.block);
+      if (!el) return;
+      const current = hi === findState.idx;
+      let painted = false;
+      if (custom) {
+        const r = rangeOverText(el, hit.at, hit.at + hit.len);
+        if (r) { (current ? curRanges : allRanges).push(r); painted = true; }
+      }
+      if (!painted) {
+        tapWordSpans(el).forEach((s) => {
+          if (hit.at < s.end && hit.at + hit.len > s.start) {
+            s.btn.classList.add(current ? "is-find-current" : "is-find");
+          }
+        });
+      }
+    });
+    if (custom) {
+      try {
+        if (allRanges.length) CSS.highlights.set("reading-find", new Highlight(...allRanges));
+        if (curRanges.length) CSS.highlights.set("reading-find-current", new Highlight(...curRanges));
+      } catch (e) { /* classes paint on the next apply */ }
+    }
+  }
+  function findCountSync() {
+    const el = document.getElementById("readingFindCount");
+    if (!el) return;
+    if (!findState || !findState.hits.length) {
+      el.textContent = findState && findState.q ? VS.t("No matches") : "";
+      return;
+    }
+    el.textContent = VS.msg("{cur} of {total}", { cur: findState.idx + 1, total: findState.hits.length });
+  }
+  function showFindCurrent(focusWord) {
+    if (!findState || !findState.hits.length) return;
+    paintFind();
+    findCountSync();
+    const hit = findState.hits[findState.idx];
+    const el = bodyBlockEl(hit.block);
+    if (!el) return;
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    if (focusWord) {
+      const span = tapWordSpans(el).find((s) => hit.at < s.end && hit.at + hit.len > s.start);
+      if (span) span.btn.focus({ preventScroll: true });
+    }
+  }
+  function applyFind(a) {
+    const inp = document.getElementById("readingFindInput");
+    const q = inp ? inp.value : "";
+    const hits = a && Array.isArray(a.body) ? VS.articlesFetch.findInBlocks(a.body, q) : [];
+    findState = { hits, idx: 0, q };
+    paintFind();
+    findCountSync();
+    if (hits.length) showFindCurrent(false);
+  }
+  function gotoFind(dir) {
+    if (!findState || !findState.hits.length) return;
+    const n = findState.hits.length;
+    findState.idx = ((findState.idx + dir) % n + n) % n;
+    showFindCurrent(true);
+  }
+  function closeFindBar() {
+    const bar = document.getElementById("readingFindbar");
+    if (bar) bar.hidden = true;
+    const btn = document.getElementById("readingFindBtn");
+    if (btn) btn.setAttribute("aria-pressed", "false");
+    findState = null;
+    clearFindMarks();
+    const count = document.getElementById("readingFindCount");
+    if (count) count.textContent = "";
+    if (btn) btn.focus({ preventScroll: true });
+  }
+
+  /* The margin on small screens lives in a sheet: the one aside node
+     moves into the dialog and back on close, scroll restored. */
+  function openMarginSheet() {
+    const aside = document.querySelector(".reading-margin");
+    const slot = document.getElementById("readingMarginSlot");
+    const dlg = document.getElementById("readingMarginSheet");
+    if (!aside || !slot || !dlg || dlg.open) return;
+    marginScroll = window.scrollY;
+    if (slot.moveBefore) slot.moveBefore(aside, null);
+    else slot.appendChild(aside);
+    dlg.showModal();
+    const h = aside.querySelector("#readingMarginTitle");
+    if (h) h.focus({ preventScroll: true });
+  }
+  function closeMarginSheet() {
+    const dlg = document.getElementById("readingMarginSheet");
+    if (dlg && dlg.open) dlg.close();
+  }
+  function restoreMarginAside() {
+    const dlg = document.getElementById("readingMarginSheet");
+    const aside = dlg ? dlg.querySelector(".reading-margin") : null;
+    const layout = document.querySelector(".reading-layout");
+    if (aside && layout) layout.appendChild(aside);
+    if (marginScroll != null) { window.scrollTo(0, marginScroll); marginScroll = null; }
+    const bar = document.getElementById("readingKeptbar");
+    if (bar) bar.focus({ preventScroll: true });
+  }
+
   VS.views.article = {
     title: () => "Article",
     contentTitle: (p) => (find(p.id) || {}).title,
@@ -1170,6 +1694,9 @@
        All, as a refresh of a bare link has always meant. */
     start(p) {
       ensureData();
+      focusOn = false;
+      stopListen();
+      findState = null;
       readerId = p && p.id != null ? String(p.id) : "";
       const shelf = parseShelf((p && p.query) || "");
       topic = shelf.topic;
@@ -1214,12 +1741,27 @@
                 <span class="reading-progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></span>
                 <span class="reading-progress-text" aria-hidden="true">0%</span>
               </span>
+              <button class="reading-aa" id="readingFindBtn" type="button" data-action="reading-find-open" aria-pressed="false" aria-label="${VS.t("Find in this article")}" title="${VS.t("Find")}">${icon("search", "icon-sm")}<span class="reading-aa-label">${VS.t("Find")}</span></button>
+              <button class="reading-aa" id="readingFocusBtn" type="button" data-action="reading-focus" aria-pressed="false" aria-label="${VS.t("Focus mode")}" title="${VS.t("Focus")}">${icon("maximize", "icon-sm")}<span class="reading-aa-label">${VS.t("Focus")}</span></button>
               <button class="reading-aa" type="button" data-action="reading-prefs-open" aria-label="Aa Text: reading settings" aria-haspopup="dialog" aria-controls="readingPrefs" title="Reading settings">
                 <span class="reading-aa-mark" aria-hidden="true">Aa</span>
                 <span class="reading-aa-label">Text</span>
               </button>
             </div>
           </div>
+
+          <div class="reading-findbar" id="readingFindbar" hidden>
+            <span class="reading-find-icon" aria-hidden="true">${icon("search", "icon-sm")}</span>
+            <label class="sr-only" for="readingFindInput">${VS.t("Find in this article")}</label>
+            <input id="readingFindInput" type="search" placeholder="${VS.t("Find in this article")}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+            <span class="reading-find-count" id="readingFindCount" aria-live="polite"></span>
+            <button class="icon-btn" type="button" data-action="reading-find-prev" aria-label="${VS.t("Previous match")}">${icon("chevron-up", "icon-sm")}</button>
+            <button class="icon-btn" type="button" data-action="reading-find-next" aria-label="${VS.t("Next match")}">${icon("chevron-down", "icon-sm")}</button>
+            <button class="icon-btn" type="button" data-action="reading-find-close" aria-label="${VS.t("Close find")}">${icon("x", "icon-sm")}</button>
+          </div>
+          <button class="reading-keptbar is-off" id="readingKeptbar" type="button" data-action="reading-kept-open">
+            ${icon("pocket", "icon-sm")}<span>${kept ? VS.msg("{words} kept · View margin", { words: VS.uiCount(kept, "word") }) : VS.t("In your margin")}</span>
+          </button>
 
           <article class="reading-article">
             <header class="reading-head">
@@ -1233,6 +1775,7 @@
               ${byline(a)}
               <p class="reading-hint">${icon("volume", "icon-sm")} Tap any word to hear it first, then see its meaning and keep it.</p>
               <div class="reading-head-actions">
+                <button class="btn btn-tonal reading-listen-btn" type="button" data-action="reading-listen" aria-pressed="false">${icon("headphones", "icon-sm")}<span class="reading-listen-text">${VS.t("Listen")}</span></button>
                 ${saveButton(a, "reader")}
                 ${kept ? html`<span class="reading-kept-chip">${icon("pocket", "icon-sm")} ${VS.uiCount(kept, "word")} kept</span>` : ""}
                 <span class="reading-head-meta">${dated(a)}${a.minutes ? " · " + VS.msg("{count} min read", { count: VS.isAr() ? VS.uiCount(a.minutes, "minute") : a.minutes }) : ""}</span>
@@ -1272,6 +1815,13 @@
                 ${icon("arrow-right", "icon-sm")}
               </a>` : ""}
           </footer>
+          <dialog class="sheet reading-margin-sheet" id="readingMarginSheet" closedby="any" aria-labelledby="readingMarginSheetTitle">
+            <div class="sheet-head">
+              <h2 id="readingMarginSheetTitle">In your margin</h2>
+              <button class="icon-btn" type="button" data-action="reading-kept-close" aria-label="${VS.t("Close margin")}">${icon("x")}</button>
+            </div>
+            <div class="sheet-body"><div id="readingMarginSlot"></div></div>
+          </dialog>
           ${readingPrefs(prefs)}
         </div>`;
     },
@@ -1327,6 +1877,7 @@
           bar.setAttribute("aria-valuetext", VS.msg("{pct}% read", { pct: percent }));
         }
         if (pct) pct.textContent = percent + "%";
+        if (VS.store.articleTouch) VS.store.articleTouch(a.id, percent);
         // The reading place, saved as the learner moves (throttled here,
         // in the one scroll handler the reader already keeps). Suppressed
         // while a restore is in flight, so it cannot overwrite the place
@@ -1375,6 +1926,7 @@
           const btn = e.target && e.target.closest ? e.target.closest(".tap-word") : null;
           if (!btn) return;
           const w = btn.dataset.word || btn.textContent.trim();
+          if (listenState) stopListen();
           if (w && VS.speech && VS.speech.say) VS.speech.say(w, btn);
         }, true);
       }
@@ -1408,6 +1960,51 @@
       onAfterPrint = () => { if (credit) credit.open = creditWasOpen; };
       window.addEventListener("beforeprint", onPrint);
       window.addEventListener("afterprint", onAfterPrint);
+
+      /* Listen yields the moment the learner scrolls by hand (our own
+         auto-scroll sets expectUntil first, so it never yields to itself). */
+      if (!root.dataset.listenBound) {
+        root.dataset.listenBound = "true";
+        const yieldFollow = () => {
+          if (listenState && Date.now() > listenState.expectUntil) listenState.follow = false;
+        };
+        root.addEventListener("wheel", yieldFollow, { passive: true });
+        root.addEventListener("touchmove", yieldFollow, { passive: true });
+      }
+      /* The mobile kept bar: shown under 1024px (CSS), hidden while the
+         finish block is on screen so it never covers the next step. */
+      const keptBar = root.querySelector("#readingKeptbar");
+      if (keptBar) keptBar.classList.remove("is-off");
+      if (keptBarObserver) { keptBarObserver.disconnect(); keptBarObserver = null; }
+      const endForBar = root.querySelector(".reading-end");
+      if (keptBar && endForBar && "IntersectionObserver" in window) {
+        keptBarObserver = new IntersectionObserver((entries) => {
+          entries.forEach((en) => keptBar.classList.toggle("is-end-visible", en.isIntersecting));
+        }, { threshold: 0.2 });
+        keptBarObserver.observe(endForBar);
+      }
+      if (!fsBound) {
+        fsBound = true;
+        document.addEventListener("fullscreenchange", syncFocusFullscreen);
+      }
+      const marginDlg = root.querySelector("#readingMarginSheet");
+      if (marginDlg && !marginDlg.dataset.bound) {
+        marginDlg.dataset.bound = "true";
+        marginDlg.addEventListener("close", restoreMarginAside);
+        marginDlg.addEventListener("click", (e) => { if (e.target === marginDlg) closeMarginSheet(); });
+      }
+      const findInp = root.querySelector("#readingFindInput");
+      if (findInp && !findInp.dataset.bound) {
+        findInp.dataset.bound = "true";
+        findInp.addEventListener("input", () => {
+          if (findTimer) window.clearTimeout(findTimer);
+          findTimer = window.setTimeout(() => { findTimer = null; applyFind(find(readerId)); }, 180);
+        });
+        findInp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); gotoFind(e.shiftKey ? -1 : 1); }
+          else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeFindBar(); }
+        });
+      }
 
       const prefs = root.querySelector("#readingPrefs");
       if (prefs && !prefs.dataset.bound) {
@@ -1454,6 +2051,17 @@
     },
 
     leave() {
+      stopListen();
+      findState = null;
+      clearFindMarks();
+      if (findTimer) { window.clearTimeout(findTimer); findTimer = null; }
+      if (keptBarObserver) { keptBarObserver.disconnect(); keptBarObserver = null; }
+      if (focusOn) {
+        focusOn = false;
+        if (document.fullscreenElement && document.exitFullscreen) {
+          try { const p = document.exitFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* already out */ }
+        }
+      }
       captureReader();
       if (readerCapture) readerCapture.cancel();
       if (onScroll) {
@@ -1476,6 +2084,29 @@
 
     actions: {
       "article-save": saveAction,
+      "reading-listen"() {
+        if (listenState) { stopListen(); return; }
+        const a = find(readerId);
+        if (a && Array.isArray(a.body)) startListen(a);
+      },
+      "reading-focus"() { setFocus(!focusOn); },
+      "reading-find-open"() {
+        const bar = document.getElementById("readingFindbar");
+        if (bar) bar.hidden = false;
+        const btn = document.getElementById("readingFindBtn");
+        if (btn) btn.setAttribute("aria-pressed", "true");
+        const inp = document.getElementById("readingFindInput");
+        if (inp) {
+          inp.focus({ preventScroll: true });
+          if (inp.select) inp.select();
+          if (inp.value) applyFind(find(readerId));
+        }
+      },
+      "reading-find-close"() { closeFindBar(); },
+      "reading-find-next"() { gotoFind(1); },
+      "reading-find-prev"() { gotoFind(-1); },
+      "reading-kept-open"() { openMarginSheet(); },
+      "reading-kept-close"() { closeMarginSheet(); },
       "reading-kept-jump"(el) {
         const wanted = String(el.dataset.word || "").toLowerCase();
         const firstToken = wanted.split(/\s+/)[0] || wanted;
@@ -1502,13 +2133,14 @@
         if (!phrase) return;
         const a = find(readerId);
         if (VS.speech && VS.speech.say) VS.speech.say(phrase, null);
-        if (VS.openWordPop) VS.openWordPop({ phrase, rawText: phrase, sentence: "", source: a ? a.title : "", kind: "article", mode: "tap" });
+        if (VS.openWordPop) VS.openWordPop({ phrase, rawText: phrase, sentence: "", source: a ? sourceOf(a) : "", kind: "article", mode: "tap" });
       },
       "reading-mark"(el) {
         if (!VS.store.articleMarkRead(el.dataset.id)) return;
         el.outerHTML = String(html`<span class="badge is-known">${icon("check", "icon-sm")} ${VS.t("Read")}</span>`);
       },
       "reading-prefs-open"() {
+        stopListen();
         const d = document.getElementById("readingPrefs");
         if (d && !d.open) {
           prefScroll = window.scrollY;

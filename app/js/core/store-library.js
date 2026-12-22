@@ -133,6 +133,21 @@
         });
         VS.store._normalizeShadowVideos(VS.store._state());
       }
+      // Pasted articles join by id like paper notes: the later-created
+      // copy wins whole (a paste is never edited after landing), a piece
+      // only the other device has is added (capped by the normalizer,
+      // which also re-validates every block on the way in).
+      if (Array.isArray(data.pastedArticles) && typeof VS.store._normalizePastedArticles === "function") {
+        const pastes = VS.store._state().pastedArticles || (VS.store._state().pastedArticles = []);
+        const byId = new Map(pastes.map((a) => [a.id, a]));
+        data.pastedArticles.forEach((a) => {
+          if (!a || typeof a !== "object" || typeof a.id !== "string") return;
+          const mine = byId.get(a.id);
+          if (!mine) { pastes.push(Object.assign({}, a)); return; }
+          if ((Number(a.created) || 0) > (Number(mine.created) || 0)) Object.assign(mine, a);
+        });
+        VS.store._normalizePastedArticles(VS.store._state());
+      }
       // Folders first: the same id wins; a new id with the same name joins
       // the local folder; anything else is added. Entries are remapped.
       const folderMap = {};
@@ -258,6 +273,7 @@
       if (typeof VS.store._normalizeNoteDocs === "function") VS.store._normalizeNoteDocs(VS.store._state());
       if (typeof VS.store._normalizeTodoTasks === "function") VS.store._normalizeTodoTasks(VS.store._state());
       if (typeof VS.store._normalizeShadowVideos === "function") VS.store._normalizeShadowVideos(VS.store._state());
+      if (typeof VS.store._normalizePastedArticles === "function") VS.store._normalizePastedArticles(VS.store._state());
       if (typeof VS.store._normalizeVotube === "function") VS.store._normalizeVotube(VS.store._state());
       // Same word-of-the-day shape guard as normalizeSaved (core/store.js).
       if (typeof VS.store._validWotdCard === "function" && !VS.store._validWotdCard(VS.store._state().wotd)) {

@@ -77,7 +77,7 @@
     return (VS.store.settings().voice === "uk" ? audio.uk || audio.us : audio.us || audio.uk) || "";
   }
 
-  function findRecording(word, text, button, rate, quiet) {
+  function findRecording(word, text, button, rate, quiet, onDone) {
     const controller = new AbortController();
     if (button) button.classList.add("is-speaking");
     const timer = setTimeout(() => finish(""), RECORDING_LOOKUP_MS);
@@ -94,15 +94,15 @@
     function finish(url) {
       if (!cancel() || !VS.store.settings().sound) return;
       if (url && VS.store.settings().recorded === true && VS.autofill.enabled() && navigator.onLine) {
-        play(url, text, button, rate, quiet, null, 4000);
+        play(url, text, button, rate, quiet, null, 4000, onDone);
       } else {
-        speak(text, button, rate, quiet);
+        speak(text, button, rate, quiet, null, onDone);
       }
     }
     VS.autofill.pronunciation(word, controller.signal).then((audio) => finish(chooseRecording(audio)), () => finish(""));
   }
 
-  function speak(text, button, rate, quiet, retry = null) {
+  function speak(text, button, rate, quiet, retry = null, onDone) {
     if (!synth) {
       if (!quiet) notice(VS.t("This browser has no voice. Open the app in Chrome, Edge or Safari to hear words."));
       return;
@@ -120,18 +120,23 @@
     let started = false;
     let timer = 0;
     const entry = {
+      fired: false,
       done() {
         if (activeSpeech !== entry) return;
         activeSpeech = null;
         clearTimeout(timer);
         if (button) button.classList.remove("is-speaking");
+        /* The caller's queue hook (reading an article aloud): exactly
+           once, and also on cancel — stop() calls done() — so a queue
+           owner must guard with its own generation token. */
+        if (!entry.fired) { entry.fired = true; if (onDone) onDone(); }
       },
     };
     const canRetry = () => !retry && (selected || voicesFor(lang).some((v) => v.localService === true));
     function restart() {
       entry.done();
       synth.cancel();
-      speak(text, button, rate, quiet, { voiceURI: selected?.voiceURI });
+      speak(text, button, rate, quiet, { voiceURI: selected?.voiceURI }, onDone);
     }
     u.onstart = () => {
       if (activeSpeech !== entry) return;
@@ -170,7 +175,7 @@
     }
   }
 
-  function play(url, text, button, rate, quiet, recover, startMS = RECORDING_START_MS) {
+  function play(url, text, button, rate, quiet, recover, startMS = RECORDING_START_MS, onDone) {
     const audio = new Audio(url);
     const entry = { audio, done };
     player = entry;
@@ -183,15 +188,17 @@
       player = null;
       clearTimeout(timer);
       if (button) button.classList.remove("is-speaking");
+      if (!entry.fired) { entry.fired = true; if (onDone) onDone(); }
       return true;
     }
     function fallback() {
+      entry.fired = true;   // the TTS retry below owns onDone now, not this failed play
       if (!done()) return;
       audio.pause();
       audio.removeAttribute("src");
       audio.load();
       if (recover) recover();
-      else speak(text, button, rate, quiet);
+      else speak(text, button, rate, quiet, null, onDone);
     }
     if (button) button.classList.add("is-speaking");
     audio.addEventListener("playing", () => {
@@ -204,14 +211,48 @@
     audio.play().catch(fallback);
   }
 
+  /* Sentence chunks for reading a whole passage aloud: some engines
+     stall on very long utterances, so a paragraph is spoken sentence
+     by sentence (packed to ≤180 chars) instead of in one breath. */
+  function chunksOf(text) {
+    const t = String(text || "").replace(/\s+/g, " ").trim();
+    if (!t) return [];
+    const sentences = t.match(/[^.!?]+[.!?]+["”)]?\s*|[^.!?]+$/g) || [t];
+    const out = [];
+    let cur = "";
+    const pushLong = (s) => {
+      let rest = s;
+      while (rest.length > 180) {
+        let cut = rest.lastIndexOf(" ", 180);
+        if (cut < 60) cut = 180;
+        out.push(rest.slice(0, cut).trim());
+        rest = rest.slice(cut).trim();
+      }
+      if (rest) out.push(rest);
+    };
+    sentences.forEach((s) => {
+      const sent = s.trim();
+      if (!sent) return;
+      if (sent.length > 180) { if (cur) { out.push(cur); cur = ""; } pushLong(sent); return; }
+      if (cur && (cur + " " + sent).length > 180) { out.push(cur); cur = sent; }
+      else cur = cur ? cur + " " + sent : sent;
+    });
+    if (cur) out.push(cur);
+    return out;
+  }
+
   const settingsAction = () => ({ label: "Settings", run: () => { location.hash = "#/settings"; } });
 
   VS.speech = {
     supported: !!synth,
+    _chunks: chunksOf,
 
     /** Say text. `button` (optional) shows a speaking state while it plays.
-        `quiet` is for automatic speech: it never explains a silence. */
-    say(text, button, rate, quiet) {
+        `quiet` is for automatic speech: it never explains a silence.
+        `onDone` (optional) fires exactly once when this utterance ends,
+        errors, or is cancelled by stop() — queue owners guard with a
+        generation token of their own. */
+    say(text, button, rate, quiet, onDone) {
       if (!text) return;
       if (!VS.store.settings().sound) {
         if (!quiet) notice(VS.t("Sound is off, so the word stays quiet. Turn it on in Settings to hear words."), settingsAction(), "sound-off");
@@ -225,15 +266,15 @@
         // Do not look up sentences, autoplayed text, or words when Auto-fill is off.
         const canLookUp = !quiet && /^[a-z]+(?:['-][a-z]+)*$/i.test(word?.word || "") &&
           word.word.toLowerCase() === text.toLowerCase() && VS.autofill?.enabled();
-        const lookup = () => findRecording(word.word, text, button, rate, quiet);
+        const lookup = () => findRecording(word.word, text, button, rate, quiet, onDone);
         if (url) {
           const retry = canLookUp && /^https:\/\/api\.dictionaryapi\.dev\//.test(url) ? lookup : null;
-          play(url, text, button, rate, quiet, retry);
+          play(url, text, button, rate, quiet, retry, RECORDING_START_MS, onDone);
           return;
         }
         if (canLookUp) { lookup(); return; }
       }
-      speak(text, button, rate, quiet);
+      speak(text, button, rate, quiet, null, onDone);
     },
 
     stop() {

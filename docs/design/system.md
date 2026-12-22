@@ -137,6 +137,9 @@ right-answer streak (combo) is green.
 | You | the dock's fifth stop and its page (`#/more`) — identity, today's numbers and the Plan, Explore, App and VOLISH groups | Profile, Menu |
 | Backup & move | the one page (`#/backup`) holding Backup & export and Move to another device | Data, Transfer (as place names) |
 | Articles | the reading place (`#/articles`) and the articles in it | Reading room, Read (as a place name) |
+| Add an article | pasting or filing in your own copy to read here (`?src=paste` pieces are "Yours") | Import article, Fetch article |
+| Listen | hearing the article read aloud in the reader | Play article, Audiobook |
+| Continue | the strip on the index naming the last piece opened, unfinished | Resume reading, Jump back in |
 | VoTube | the local watch place (`#/votube`) | YouTube feed, Subscriptions |
 | Where you met it | the learner's own sentence | Context, Source |
 | Checked by hand | a meaning from `overrides.js` | Verified, Official |

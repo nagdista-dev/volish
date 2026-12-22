@@ -20,6 +20,18 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Added
 
+- **Paste an article**: copy text from anywhere (or open a `.txt`/`.md`
+  file) with **Add an article** on the Articles page, and read it right
+  here — tap any word to hear it, see its meaning and keep it, exactly
+  like a fetched article. Your pastes stay only on this device, appear
+  under the **Yours** source, print with their credit, and can be
+  deleted from their card. The reader margin now stands beside the text
+  from 1024px (a kept bar on phones opens it in a sheet), the index
+  spreads into two columns on wide screens, and the reader gains
+  **Continue** on the index, **Listen** (hear it read aloud), **Focus**
+  (a quiet page) and **Find** in the article. See
+  [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-22).
+
 - Lookup page doors: **Add to words** (pins the meaning on screen), **Make
   with AI** and **Copy result** join Keep in pocket in the footer; other
   meanings can be picked with Use this meaning; a word known only in Arabic

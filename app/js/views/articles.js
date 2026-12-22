@@ -1454,7 +1454,8 @@
     }
   }
   /* The karaoke marker: the single tap-word being spoken right now,
-     in brand-soft with a brand outline — never the memory yellow. */
+     wearing our yellow highlighter with a brand outline, so the word
+     being said reads apart from a kept word's still yellow. */
   function highlightKaraokeAt(globalOffset) {
     if (!listenState) return;
     const el = bodyBlockEl(listenState.idx);

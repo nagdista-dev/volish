@@ -69,9 +69,10 @@ opened externally) and the per-source licence line.
   block by block through the browser voice in sentence chunks (≤180
   chars, starting at the first block on screen), the current block
   marked in `--brand-soft` and the very word being spoken carrying a
-  karaoke outline (boundary events where the engine sends them, a
-  timed estimate where it does not — brand-soft/brand, never the
-  memory yellow). Voices are awaited (`voiceschanged`) before the
+  karaoke marker (boundary events where the engine sends them, a
+  timed estimate where it does not): our yellow highlighter
+  (`--mark`) with a brand outline, so the spoken word reads apart
+  from a kept word's still yellow (founder correction, 2026-12-22). Voices are awaited (`voiceschanged`) before the
   first chunk, and a failed voice stops playback with one honest line
   instead of racing silently to the end; auto-scroll follows until
   the learner scrolls by hand, and leaving, a word tap, or opening

@@ -469,3 +469,20 @@ via My submissions next run before claiming any status. Shipped
 memorize Applying sub + few-words closing, vs-Anki 3-home fix + trio +
 limit distinguisher, EN/AR); dates → 2026-12-21; live-verified,
 IndexNow 200/200, Reviewer PASS.
+2026-12-22 morning addendum (09:00 slot): AlternativeTo status
+RESOLVED via Brave — about URL HTTP 200 again with "waiting to be
+reviewed — only you can see this app" (Dec-21 404 was transient);
+still free queue, owner-visible only. GSC via Brave: indexed 9
+unchanged; AR URLs still last crawled Dec 14, 2026 (8 days). Bing
+Webmaster: Signed out in Brave (one attempt, blocker logged; Bing
+still receives every ship via IndexNow 200s). Websearch (n=1/query,
+labeled — NOT Google EG): brand EN → VOLISH pages first (pricing.md
+snippet still Dec-10 snapshot); qualified Arabic → /ar/ first on this
+surface, snippet now trio-aware dated 19 Dec. AI probe (Perplexity
+brand, n=1): FIRST full-scope answer — names Articles, VoTube,
+Courses (free playlists), guided Paths roadmaps and paper-style
+Notes, cited to volish.nagdista.com + GitHub (Arabic meaning
+compressed to "word card" AI-side; sources state 3 homes). Shipped
+`ad69520`: README parity (trio bullets + named in intro/catalogue/
+AI-assistants paragraph), verified on raw.githubusercontent.com;
+repo-only change, no IndexNow; Reviewer PASS.

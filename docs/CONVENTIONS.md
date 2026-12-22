@@ -14,8 +14,10 @@ and links to the owners instead of restating them.
   written by `tools/build.py`.
 - Reading pages are generated from `website/content/<lang>/<slug>.html` by
   `tools/build_guides.py`. Edit the fragments, not the generated HTML.
-- The app ships empty: no bundled word lists beyond the 30 starter cards, and
-  the learner's library stays on their device (see [PRODUCT.md](PRODUCT.md)).
+- The app ships with no learner words: the 30 starter cards and the Shelves
+  catalogue (`app/data/shelves.js`, ready-made cards the learner adds by
+  hand) are the only bundled words, and the learner's library stays on
+  their device (see [PRODUCT.md](PRODUCT.md)).
   The word of the day is fetched live each day from a free external source,
   never bundled, and joins the library only when the learner adds it.
 
@@ -67,8 +69,9 @@ docs/               internal docs (not published)
   convention + review, not gate. Full table:
   [design/design-system.md](design/design-system.md) → The gate.
 - Learning content stays English in both interface languages. A word's
-  Arabic meaning is displayed in exactly three places: the Library word
-  card's field, the lookup page, and the card image exported from a word
+  Arabic meaning is displayed in exactly four places: the Library word
+  card's field, the lookup page, the card image exported from a word, and
+  a Shelves catalogue card (bundled words only)
   (D-019, see [PRODUCT.md](PRODUCT.md)). App chrome in Arabic comes only
   from the sanctioned i18n homes — the catalogue `app/data/ui-ar.json`
   (data, excluded from the R2 code scan by name) and the pinned

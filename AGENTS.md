@@ -14,13 +14,16 @@ and JavaScript — no framework, no bundler, no npm.
   languages; the chrome follows the learner's choice (Arabic MSA
   pre-selected at first run for a new learner, English available there
   and in Settings; existing learners stay in English until they switch).
-  The Arabic meaning of a word is displayed in exactly three places: the
+  The Arabic meaning of a word is displayed in exactly four places: the
   Library word card's 'In Arabic' field, the word/selection lookup page
   when the learner opens it (Arabic primary there, English definition
-  secondary below), and the card image exported from a word (the
+  secondary below), the card image exported from a word (the
   learner's Arabic meaning on the card; the rest of the image stays
-  English) (docs/PRODUCT.md Principle 4; management decisions D-018,
-  D-019 as amended 2026-12-16).
+  English), and a Shelves catalogue card (a bundled word's gloss in
+  clear Modern Standard Arabic beside its English definition; the
+  learner edits it in the Library after adding) (docs/PRODUCT.md
+  Principle 4; management decisions D-018, D-019 as amended 2026-12-16
+  and 2026-12-22).
   `python3 tools/build.py` (which runs tools/check.py) enforces this — a
   new Arabic display outside the sanctioned homes (the catalogue
   `app/data/ui-ar.json` and the pinned splash lines) fails the build on

@@ -31,8 +31,8 @@ The full rules live in one owner each — read them before changing code:
   look — existing components and tokens, page patterns, states,
   accessibility, and the Arab-identity test.
 - [docs/PRODUCT.md](docs/PRODUCT.md): principles, the English-immersion
-  rule (Arabic meaning in exactly three places, including the exported
-  card image, enforced by `check.py`),
+  rule (Arabic meaning in exactly four places, the Shelves catalogue
+  cards included, enforced by `check.py`),
   free-forever and local-first constraints.
 
 In short: edit sources, never generated files; tokens only; shared logic

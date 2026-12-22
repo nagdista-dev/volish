@@ -12,7 +12,9 @@ fixture (mock content only; tools/ is not shipped or scanned):
   (m) Arabic in the ui-ar.json catalogue passes by data exclusion
       (the file IS an R2 candidate, skipped only by the named set),
   (n) an Arabic literal in app/js/core/nav.js fails R2 (core scanned),
-  (o) an allowlisted core detection line passes R2 (exact needle pin).
+  (o) an allowlisted core detection line passes R2 (exact needle pin),
+  (r) the Shelves shelfArabicLine helper passes R1 (fourth home),
+  (s) a stray .arabic render in shelves.js still fails R1.
 
     python3 tools/tests/test_arabic_gate.py   (tools/check.py runs it too)
 """
@@ -72,13 +74,26 @@ expect("(b) .arabic interpolation elsewhere fails R1",
        any("other.js" in e for e in r1), "; ".join(r1))
 
 # (a2) The Library card's existing arabicLine helper passes R1 — the first
-# of the three sanctioned homes (D-019 three-home rule).
+# of the four sanctioned homes (D-019 as amended 2026-12-22).
 errors = run_fixture({
     "app/js/views/shared.js":
         '    arabicLine: (w) => (w && w.arabic ? html`<p lang="ar" dir="rtl">${w.arabic}</p>` : ""),\n',
 })
 r1 = [e for e in errors if "R1" in e]
 expect("(a2) Library arabicLine passes R1", not r1, "; ".join(r1))
+
+# (r) The Shelves catalogue gloss helper passes R1 (fourth home); (s) a
+# stray .arabic render in the same file still fails closed.
+errors = run_fixture({
+    "app/js/views/shelves.js":
+        '  shelfArabicLine: (entry) => html`<p lang="ar" dir="rtl">${entry.arabic}</p>`,\n'
+        'const bad = html`<p>${entry.arabic}</p>`;\n',
+})
+r1 = [e for e in errors if "R1" in e]
+expect("(r) Shelves shelfArabicLine passes R1",
+       not any("shelves.js:1" in e for e in r1), "; ".join(r1))
+expect("(s) stray .arabic in shelves.js fails R1",
+       any("shelves.js:2" in e for e in r1), "; ".join(r1))
 
 # (e) the enumerated POP_POS_AR line passes R2; (f) an unlisted key on
 # that same line shape fails closed.

@@ -43,9 +43,10 @@ in the learner's browser. MIT licensed. Not Lovish, Velish, Voloco or
 Volish Echo (vape) — unrelated products; VOLISH has no App Store or Google
 Play app by design, it is an installable web app.
 Display rule (`docs/PRODUCT.md` Principle 4): English everywhere; the Arabic
-meaning is shown in exactly three places — the Library word card's "In Arabic"
-field, the lookup page when the learner opens it, and the card image exported
-from a word.
+meaning is shown in exactly four places — the Library word card's "In Arabic"
+field, the lookup page when the learner opens it, the card image exported
+from a word, and a Shelves catalogue card (a bundled word's clear Arabic
+gloss beside its English definition).
 
 Read the complete machine-readable sources here:
 
@@ -123,10 +124,12 @@ Read the complete machine-readable sources here:
 - **Speak**: say the word out loud and the app tells you what it heard.
 - **Arabic keyboard warning**: typed «ش» instead of "a"? You get a calm
   "switch your keyboard to English", not a wrong answer.
-- **Arabic meaning in three places**: the Library word card's "In Arabic"
+- **Arabic meaning in four places**: the Library word card's "In Arabic"
   field, sized for easy reading, right to left; the lookup page when
   the learner opens it (Arabic primary there); and the card image exported
-  from a word, where the Arabic meaning sits on an otherwise English card
+  from a word, where the Arabic meaning sits on an otherwise English card;
+  and the Shelves catalogue card, where a ready-made word carries its
+  clear Arabic gloss beside its English definition before you keep it
   — learning everywhere else is in English.
 
 ## Features

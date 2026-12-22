@@ -928,17 +928,20 @@ def check_custom_properties(errors: list[str]) -> None:
 
 
 # ── Arabic-display gate. A word's Arabic meaning is shown in exactly
-# three sanctioned homes only: the Library word card's "In Arabic" field
+# four sanctioned homes only: the Library word card's "In Arabic" field
 # in views/shared.js, the word/selection lookup popup in
-# views/word-pop.js, and the exported card image's canvas line in
-# views/word-image-draw.js (D-019, unchanged). Since 2026-12-16 the
+# views/word-pop.js, the exported card image's canvas line in
+# views/word-image-draw.js, and the Shelves catalogue card's gloss line
+# in views/shelves.js (bundled catalogue words only; D-019 as amended
+# 2026-12-22). Since 2026-12-16 the
 # learner may also opt into an Arabic interface: UI chrome text then
 # comes from the catalogue in app/data/ui-ar.json (a data file, excluded
 # from R2 by name below) plus the six pinned bilingual splash lines in
 # app/page.html. Learning content stays English in both languages. ────
 # R1: a word's `.arabic` field interpolated (${…}) or assigned via
 #     textContent outside the sanctioned display helpers (arabicLine() in
-#     views/shared.js; popArabicLine() in views/word-pop.js), scanned
+#     views/shared.js; popArabicLine() in views/word-pop.js;
+#     shelfArabicLine() in views/shelves.js), scanned
 #     over views/, core/, shell-*.js and
 #     app.js. The third home — the exported card image — paints the
 #     word's field on a canvas in views/word-image-draw.js; canvas text
@@ -975,6 +978,11 @@ ARABIC_R1_ALLOWLIST = [
     # Translate in the selection toolbar), English definition secondary
     # below it — never ambient, never a persisted display preference.
     {"file": "app/js/views/word-pop.js", "needle": "popArabicLine: (sense)"},
+    # The Shelves catalogue card's gloss line (views/shelves.js, D-019 as
+    # amended 2026-12-22): bundled catalogue words only — the fourth
+    # sanctioned home. One helper line; any other .arabic render in
+    # shelves.js still fails closed.
+    {"file": "app/js/views/shelves.js", "needle": "shelfArabicLine: (entry)"},
     # The <input> for the arabic field itself in the AI-check rows
     # (views/import-ai.js): editing the field, not rendering a meaning.
     {"file": "app/js/views/import-ai.js", "needle": 'data-ai-k="arabic"'},
@@ -1204,9 +1212,9 @@ def _arabic_allowlisted(allowlist: list[dict], rel: str, line: str) -> bool:
 
 
 def check_arabic_display(errors: list[str]) -> None:
-    """A word's Arabic meaning is displayed only in its three sanctioned
-    homes (D-019): the Library card, the lookup page and the exported
-    card image. Arabic UI chrome (2026-12-16, opt-in) lives only in the
+    """A word's Arabic meaning is displayed only in its four sanctioned
+    homes (D-019): the Library card, the lookup page, the exported
+    card image and the Shelves catalogue card. Arabic UI chrome (2026-12-16, opt-in) lives only in the
     catalogue data file and the six pinned splash lines; R1 stays
     fail-closed on `.arabic` interpolation outside the helpers."""
     # R1 — `.arabic` interpolated into template/HTML output.
@@ -1232,7 +1240,7 @@ def check_arabic_display(errors: list[str]) -> None:
                 if not _arabic_allowlisted(ARABIC_R1_ALLOWLIST, rel, line):
                     errors.append(
                         f"{rel}:{n}: arabic-display R1 — .arabic rendered via textContent "
-                        "outside the sanctioned arabicLine/popArabicLine helpers")
+                        "outside the sanctioned arabicLine/popArabicLine/shelfArabicLine helpers")
                 continue
             if "${" not in line:
                 continue
@@ -1245,7 +1253,7 @@ def check_arabic_display(errors: list[str]) -> None:
                 continue
             errors.append(
                 f"{rel}:{n}: arabic-display R1 — .arabic rendered into template/HTML "
-                "outside the sanctioned arabicLine/popArabicLine helpers")
+                "outside the sanctioned arabicLine/popArabicLine/shelfArabicLine helpers")
     # R2 — Arabic-script literals.
     r2_files = (
         sorted((ROOT / "app" / "js" / "views").glob("*.js"))
@@ -1298,7 +1306,7 @@ def check_arabic_display(errors: list[str]) -> None:
             if (_ARABIC_SCRIPT.search(work) or _ARABIC_ESCAPE.search(work)) and not _arabic_allowlisted(ARABIC_R2_ALLOWLIST, rel, work):
                 errors.append(
                     f"{rel}:{n}: arabic-display R2 — Arabic-script literal "
-                    "(allowed only in the three word-meaning homes, the pinned splash lines, "
+                    "(allowed only in the four word-meaning homes, the pinned splash lines, "
                     "and the other allowlisted lines; UI Arabic otherwise comes from app/data/ui-ar.json)")
     # R3 — cardFront anywhere under assets/js/.
     for f in sorted((ROOT / "app" / "js").rglob("*.js")):

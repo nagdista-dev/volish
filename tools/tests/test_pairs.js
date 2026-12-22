@@ -17,6 +17,7 @@ const VS = global.window.VS;
    the core reads the bare VS/window globals like every other core file. */
 global.VS = VS;
 VS.wordKey = (w) => String(w || "").trim().toLowerCase();
+VS.pairKey = (a, b) => [VS.wordKey(a), VS.wordKey(b)].sort().join(" | ");
 require(path.join(__dirname, "..", "..", "app", "data", "pair-suggestions.js"));
 require(path.join(__dirname, "..", "..", "app", "js", "core", "pair-suggestions.js"));
 
@@ -380,38 +381,36 @@ check("when to use the affect word", [
   bWhen: "Use it for the result.",
 });
 
-/* 20. Ready-made suggestions: the catalogue, the saved-pair filter, and
-   the round-trip — answerFor() rebuilds the nine labels, so the parser
-   reads a ready-made comparison exactly like a pasted AI answer. */
+/* 20. Ready-made classics: the catalogue, the seed's missing-pair filter,
+   and the round-trip — answerFor() rebuilds the nine labels, so the parser
+   reads a classic exactly like a pasted AI answer, and visible() (the
+   seed's list) skips a pair already saved in either order or case. */
 {
   cases++;
   const PS = VS.pairSuggestions;
   const all = PS.all();
   if (!PS) fail("suggestions: VS.pairSuggestions missing");
   if (all.length !== 8) fail("suggestions: expected 8 pairs, got " + all.length);
-  const slugs = new Set();
+  const keys = new Set();
   all.forEach((s) => {
     cases++;
-    const slug = PS.slugOf(s);
-    if (slugs.has(slug)) fail("suggestions: duplicate slug " + slug);
-    slugs.add(slug);
-    if (PS.bySlug(slug) !== s) fail("suggestions: bySlug misses " + slug);
-    if (!PS.matches(s, s.b.toUpperCase(), s.a)) fail("suggestions: matches rejects reversed/cased words for " + slug);
+    const key = PS.pairKey(s.a, s.b);
+    if (keys.has(key)) fail("suggestions: duplicate pair " + key);
+    keys.add(key);
     const got = VS.parsePairAnswer(PS.answerFor(s), s.a, s.b);
-    if (got.found.length !== 9) fail("suggestions " + slug + ": found " + got.found.length + " of 9 sections");
+    if (got.found.length !== 9) fail("suggestions " + s.a + "/" + s.b + ": found " + got.found.length + " of 9 sections");
     [["difference", s.difference], ["aWhen", s.aWhen], ["aExample", s.aExample],
      ["bWhen", s.bWhen], ["bExample", s.bExample], ["trap", s.trap],
      ["wrong", s.wrong], ["right", s.right], ["memory", s.memory]].forEach(([k, want]) => {
-      if (got[k] !== want) fail("suggestions " + slug + " " + k + ": got " + JSON.stringify(got[k]) + ", expected " + JSON.stringify(want));
+      if (got[k] !== want) fail("suggestions " + s.a + "/" + s.b + " " + k + ": got " + JSON.stringify(got[k]) + ", expected " + JSON.stringify(want));
     });
   });
-  if (PS.bySlug("no-such-pair")) fail("suggestions: bySlug invents an unknown pair");
   if (PS.answerFor(null) !== "") fail("suggestions: answerFor(null) is not empty");
   const afterSaved = PS.visible([{ a: "Effect", b: "AFFECT" }]);
-  if (afterSaved.length !== 7 || afterSaved.some((s) => PS.matches(s, "affect", "effect"))) {
-    fail("suggestions: a saved pair (either order, any case) still shows");
+  if (afterSaved.length !== 7 || afterSaved.some((s) => PS.pairKey(s.a, s.b) === PS.pairKey("affect", "effect"))) {
+    fail("suggestions: a saved pair (either order, any case) would be planted twice");
   }
-  if (PS.visible(all).length !== 0) fail("suggestions: saving all eight still shows some");
+  if (PS.visible(all).length !== 0) fail("suggestions: saving all eight still leaves some to plant");
 }
 
 if (failed) {

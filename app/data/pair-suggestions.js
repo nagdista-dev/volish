@@ -1,17 +1,18 @@
 /* app/data/pair-suggestions.js — eight ready-made classic comparisons.
    ------------------------------------------------------------------
-   The pairs Arab learners mix up most, written out in full so a tap on
-   one fills the compare form (views/pairs.js) with the two words and a
-   complete answer in the parser's nine labels — no AI round-trip needed
-   to see what the page is for. The learner still reviews and presses
-   Save; "Ask again with AI" stays available for a fresher version.
+   The pairs Arab learners mix up most, written out in full. They are
+   seeded once as ordinary saved pairs (views/pairs.js plants them the
+   first time the pairs page opens), so a new learner's list is never a
+   blank page: each classic opens, edits ("Ask again", Edit) and
+   removes exactly like a pair the learner saved, and a removed one
+   stays removed — the one-time seed flag never re-plants it.
 
-   Data, not learner content: nothing here is saved until the learner
-   saves it, and the fields are the parser's own shape (core/pair-parse.js)
-   so core/pair-suggestions.js can rebuild the labelled answer verbatim.
-   Learning content stays English (D-019): no Arabic gloss lives here —
-   the comparison's own example sentences do the teaching, in both
-   interface languages.
+   Data, not learner progress: a classic the learner edits becomes
+   their own pair (it keeps its first day, like any update). The fields
+   are the parser's own shape (core/pair-parse.js), so
+   core/pair-suggestions.js rebuilds the labelled answer verbatim and
+   the seed saves the parsed fields through the normal store path.
+   Learning content stays English (D-019): no Arabic gloss lives here.
 
    tools/check.py (check_pair_suggestions) enforces the shape: exactly
    eight pairs, every field filled, each example carrying its word. */

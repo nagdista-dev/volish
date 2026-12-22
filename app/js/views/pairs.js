@@ -7,6 +7,10 @@
    The comparison is content, not progress (core/store.js): it survives Reset
    progress, travels in a backup, and survives "Ask again". The same two words
    in either order are one pair, so effect / affect can never make a twin.
+   The eight bundled classics (app/data/pair-suggestions.js) are planted
+   once as ordinary saved pairs (ensureClassicSeed below), so the list
+   starts full instead of blank; after that they are the learner's own —
+   edited or removed like any pair, and never re-planted.
 
      #/pairs        every pair, newest first (a find field from six)
      #/pairs/new    the two words → ask an AI → paste its answer → save
@@ -60,6 +64,8 @@
      is async, so start() kicks draftFetch() and applies the draft when
      it lands — but only onto a form nobody has typed in yet. */
   const DRAFT_KEY = "pairDraft";
+  const CLASSIC_SEED_KEY = "pairClassicsSeeded";
+  let seedPromise = null;
   const DRAFT_TTL = 7 * 24 * 60 * 60 * 1000;
   let draftCache;   // undefined: not fetched yet · null: none · object: the draft
   let draftWriteTimer = 0;
@@ -100,6 +106,10 @@
       clearTimeout(draftWriteTimer);
       draftCache = null;
       draftTouched = true;
+      /* A purge starts the device over: the classics may plant again
+         on the next visit, exactly as on a fresh device. */
+      seedPromise = null;
+      try { if (VS.db && VS.db.kvDel) Promise.resolve(VS.db.kvDel(CLASSIC_SEED_KEY)).catch(() => {}); } catch (e) { /* gone */ }
     });
   }
   function draftFetch() {
@@ -119,6 +129,40 @@
         VS.app.render();
       }
     });
+  }
+
+  /* ── The ready-made classics, planted once ───────────────────────
+     The eight bundled comparisons become ordinary saved pairs the
+     first time this page opens, so the list is never a blank page:
+     each opens, edits and removes like a pair the learner saved, and
+     because the seed flag is set after the pass, a classic the learner
+     removes stays removed. A pair already saved (in either order) is
+     skipped by visible(), and pairFind re-checks inside the loop for
+     one restored or added meanwhile. Seeding must never block the
+     page: a failure leaves the flag unset and the next visit retries,
+     and a completed plant re-renders once if this page is still up. */
+  function ensureClassicSeed() {
+    if (seedPromise) return seedPromise;
+    if (!VS.pairSuggestions || !VS.db || !VS.store.pairSave || !VS.parsePairAnswer) return null;
+    seedPromise = (async () => {
+      let added = false;
+      try {
+        if (await VS.db.kvGet(CLASSIC_SEED_KEY)) return false;
+        const missing = VS.pairSuggestions.visible(VS.store.pairs());
+        for (const s of missing) {
+          if (VS.store.pairFind(s.a, s.b)) continue;
+          const parsed = VS.parsePairAnswer(VS.pairSuggestions.answerFor(s), s.a, s.b);
+          const r = await VS.store.pairSave(Object.assign({ a: s.a, b: s.b }, parsed));
+          if (r && r.ok) added = true;
+        }
+        await VS.db.kvSet(CLASSIC_SEED_KEY, 1);
+      } catch (e) { seedPromise = null; /* next visit retries */ }
+      return added;
+    })();
+    seedPromise.then((added) => {
+      if (added && VS.app && VS.app.current() === "pairs") VS.app.render();
+    }).catch(() => {});
+    return seedPromise;
   }
 
   function parseNow() {
@@ -238,73 +282,6 @@
 
   /** The three beats of a comparison, said once on the empty page and
       once beside the form on wide screens. */
-  /** Is the form already holding this suggestion, words and ready-made
-      answer alike? It is what the classic chip's pressed state means. */
-  function suggestionActive(s, a, b) {
-    return !!(VS.pairSuggestions && s &&
-      VS.pairSuggestions.matches(s, a, b) &&
-      String(st.answer || "").trim() === VS.pairSuggestions.answerFor(s));
-  }
-
-  /** One ready-made pair as a slip on the list: the same card the saved
-      pairs wear, with the difference doing the explaining and a
-      "Ready-made comparison" line where the saved day sits. */
-  function suggestionCard(s) {
-    const href = "#/pairs/new?one=" + encodeURIComponent(s.a) +
-      "&two=" + encodeURIComponent(s.b) +
-      "&ready=" + encodeURIComponent(VS.pairSuggestions.slugOf(s));
-    return html`
-      <li class="pairs-item">
-        <a class="pairs-card" href="${href}">
-          <span class="pairs-card-words${longPair(s) ? " is-long" : ""}">
-            <span class="pairs-card-side is-a"><span class="pairs-tag" aria-hidden="true">A</span><span class="pairs-card-word" lang="en">${VS.cap(s.a)}</span></span>
-            <span class="sr-only"> and </span>
-            <span class="pairs-vs" aria-hidden="true">vs</span>
-            <span class="pairs-card-side is-b"><span class="pairs-tag" aria-hidden="true">B</span><span class="pairs-card-word" lang="en">${VS.cap(s.b)}</span></span>
-          </span>
-          <span class="pairs-card-diff" dir="auto" lang="en">${s.difference}</span>
-          <span class="pairs-card-meta">
-            <span>${VS.t("Ready-made comparison")}</span>
-            <span class="pairs-go" aria-hidden="true">${icon("arrow-right", "icon-sm")}</span>
-          </span>
-        </a>
-      </li>`;
-  }
-
-  /** The ready-made classics the learner has not saved yet. Shown under
-      the saved pairs (and under the empty state) so the page explains
-      itself by example: tap one and the form opens already filled. */
-  function suggestionsSection() {
-    if (!VS.pairSuggestions) return "";
-    const shown = VS.pairSuggestions.visible(VS.store.pairs());
-    if (!shown.length) return "";
-    return html`
-      <section class="pairs-shelf pairs-suggestions" aria-labelledby="pairsSuggestionsTitle">
-        <h2 class="pairs-suggestions-title" id="pairsSuggestionsTitle">Try a classic pair</h2>
-        <ul class="pairs-list">${shown.map((s) => suggestionCard(s))}</ul>
-      </section>`;
-  }
-
-  /** Step 1's classics: one native button per pair. Pressing it fills
-      the two words and the ready-made answer in place (the action below);
-      aria-pressed says the form already holds exactly that pair. */
-  function classicChips() {
-    if (!VS.pairSuggestions) return "";
-    const list = VS.pairSuggestions.all();
-    if (!list.length) return "";
-    const [a, b] = words();
-    return html`
-      <div class="pairs-classic">
-        <p class="pairs-label pairs-classic-label">Classic pairs</p>
-        <div class="pairs-classic-row" role="group" aria-label="${VS.t("Classic pairs")}">
-          ${list.map((s) => html`<button class="chip" type="button" data-action="pair-fill-suggestion" data-slug="${VS.pairSuggestions.slugOf(s)}"
-            aria-pressed="${suggestionActive(s, a, b) ? "true" : "false"}"
-            aria-label="${VS.msg("Fill in {pair} with a ready-made comparison", { pair: VS.cap(s.a) + " vs " + VS.cap(s.b) })}">
-            <span lang="en" dir="ltr">${VS.cap(s.a)} vs ${VS.cap(s.b)}</span></button>`)}
-        </div>
-      </div>`;
-  }
-
   const HOW = [
     ["Write the two words", "The two you keep confusing, like affect and effect or borrow and lend."],
     ["Ask an AI", "VOLISH writes the prompt for your level. Open a chat or copy it."],
@@ -384,7 +361,6 @@
             <p class="pairs-none" data-pairs-none role="status" ${q && !shown ? "" : VS.raw("hidden")}>${q && !shown ? noneMarkup() : ""}</p>
           </section>`
           : emptyState()}
-        ${suggestionsSection()}
       </div>`;
   }
 
@@ -631,7 +607,6 @@
             <p class="pairs-error" id="pairsWordsError" data-pair-error="words" role="alert" hidden></p>
             <p class="pairs-note pairs-words-hint" id="pairsWordsHint" data-pair-words-hint ${issue ? "" : "hidden"}>${VS.t(issue || "")}</p>
             <p class="pairs-note" data-pair-note ${showNote() ? "" : "hidden"}>${icon("info", "icon-sm")} <span data-pair-note-text>${noteText()}</span></p>
-            ${classicChips()}
             </div>
           </section>
 
@@ -738,17 +713,6 @@
       hint.textContent = text;
       hint.hidden = !text;
     }
-  }
-
-  /** The classic chips' pressed state follows the form: typing the two
-      words by hand, or editing the filled answer, unpresses the chip. */
-  function syncSuggestionChips() {
-    if (!rootEl || !VS.pairSuggestions) return;
-    const [a, b] = words();
-    rootEl.querySelectorAll("[data-action='pair-fill-suggestion']").forEach((btn) => {
-      const s = VS.pairSuggestions.bySlug(btn.dataset.slug);
-      btn.setAttribute("aria-pressed", String(suggestionActive(s, a, b)));
-    });
   }
 
   function updateReceipt() {
@@ -904,17 +868,13 @@
 
     start(p) {
       st.busy = false;
+      ensureClassicSeed();
       if (p.mode !== "new") return;
       draftFetch();
       const q = new URLSearchParams(p.query || "");
-      let qa = clean(q.get("one")).slice(0, 60);
-      let qb = clean(q.get("two")).slice(0, 60);
+      const qa = clean(q.get("one")).slice(0, 60);
+      const qb = clean(q.get("two")).slice(0, 60);
       const qPair = q.get("pair") || "";
-      /* A ready-made tap from the list: ?ready=<slug> names a bundled
-         classic (core/pair-suggestions.js). It carries its two words, so
-         a link with only the slug still fills both fields. */
-      const ready = VS.pairSuggestions ? VS.pairSuggestions.bySlug(q.get("ready") || "") : null;
-      if (ready && !qa && !qb) { qa = ready.a; qb = ready.b; }
       const isEdit = q.get("edit") === "1";
       const draft = draftLoad();
       st.a = qa;
@@ -924,14 +884,7 @@
       if (qa || qb) {
         // Coming from "Ask again" (or a deep link): the words win over an old
         // draft. A draft for these same two words is still the learner's work.
-        if (ready && VS.pairSuggestions.matches(ready, qa, qb)) {
-          // The explicit ready-made tap wins over an older draft for these
-          // words: the bundled answer is what the learner just chose.
-          const found = VS.store.pairFind(qa, qb);
-          st.originId = qPair || (found ? found.id : "");
-          if (draftCache !== undefined) draftClear();
-          st.answer = VS.pairSuggestions.answerFor(ready);
-        } else if (draft && draft.a === qa && draft.b === qb &&
+        if (draft && draft.a === qa && draft.b === qb &&
             (!qPair || !draft.originId || draft.originId === qPair)) {
           st.answer = String(draft.answer || "");
           st.originId = draft.originId || qPair;
@@ -988,7 +941,6 @@
         updateWordsHelp();
         updateReceipt();
         updateSave();
-        syncSuggestionChips();
         draftSave();
       };
       if (a) a.addEventListener("input", () => typed(a));
@@ -1000,7 +952,6 @@
           updateWordsHelp();
           updateReceipt();
           updateSave();
-          syncSuggestionChips();
           draftSave();
         });
         box.addEventListener("keydown", (e) => {
@@ -1033,7 +984,6 @@
         updateWordsHelp();
         updateReceipt();
         updateSave();
-        syncSuggestionChips();
         draftSave();
       }, 0));
 
@@ -1065,40 +1015,9 @@
         updateWordsHelp();
         updateReceipt();
         updateSave();
-        syncSuggestionChips();
         draftSave();
         const swap = rootEl && rootEl.querySelector(".pairs-swap");
         if (swap) swap.focus();
-      },
-
-      /** A classic chip: fill the two words and the ready-made answer
-          in place, through the same live updates typing uses, so the
-          receipt, the Save button and the draft all speak of the new
-          pair at once. The button keeps focus (no re-render), and the
-          receipt's polite live region announces the filled sections. */
-      "pair-fill-suggestion"(el) {
-        if (!VS.pairSuggestions) return;
-        const s = VS.pairSuggestions.bySlug(el.dataset.slug);
-        if (!s) return;
-        st.a = s.a;
-        st.b = s.b;
-        st.answer = VS.pairSuggestions.answerFor(s);
-        const found = VS.store.pairFind(s.a, s.b);
-        st.originId = found ? found.id : "";
-        const a = rootEl && rootEl.querySelector('[data-pair-word="a"]');
-        const b = rootEl && rootEl.querySelector('[data-pair-word="b"]');
-        const box = rootEl && rootEl.querySelector("[data-pair-answer]");
-        if (a) a.value = st.a;
-        if (b) b.value = st.b;
-        if (box) box.value = st.answer;
-        clearErrors();
-        updatePrompt();
-        updateAsk();
-        updateWordsHelp();
-        updateReceipt();
-        updateSave();
-        syncSuggestionChips();
-        draftSave();
       },
 
       "pair-open"(el) {

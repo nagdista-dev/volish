@@ -17,6 +17,10 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   More examples — is a framed button you can see at rest. See
   [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-22).
 
+- Lookup **Back** now returns to the page you tapped the word in — even
+  after the app reloads or resumes onto the lookup page — instead of
+  landing on Home. See [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-22).
+
 - Wallet renamed to **Pocket** (جيبك in the Arabic interface): words you
   save for later — from reading, watching or typing — now wait in your
   pocket, in folders, until you add them to your words. Old `#/wallet`

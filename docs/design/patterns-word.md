@@ -151,7 +151,13 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   stores the English word (+ where you met it) only. **Copy result** copies
   the shown card — word, IPA, Arabic,
   definition, example — as plain text at the learner's tap; the head Copy
-  icon still copies the word alone. The gloss is still displayed only
+  icon still copies the word alone. **Back** returns through in-app
+  history to the place the word was tapped in; when the load has no
+  in-app history (cold deep link, reload, PWA resume at the lookup
+  address) it falls back to the recorded origin (`from`, captured by
+  `openWordPop` and carried through synonym/base-form links; the shadow
+  room's door records it too), and only then to Home (2026-12-22). The
+  gloss is still displayed only
   through the one `popArabicLine` helper (D-019 unchanged).
   When a lookup cannot complete — or no gloss exists — the lookup page
   shows a short Arabic help line under the simple English message (in

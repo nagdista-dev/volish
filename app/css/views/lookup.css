@@ -64,6 +64,10 @@
 /* On the full page the gloss is the primary line (D-019): the page's
    one large line, in the full-width Translation band below. */
 .word-pop-page .word-pop-arabic { font-size: calc(var(--text-xl) * var(--arabic-scale, 1.12)); }
+/* Arabic glosses sit on the same left edge as every other learning zone
+   (the gloss's own dir=rtl is untouched); without this, text-align:start
+   inside the RTL band put the gloss at the opposite edge from Meaning. */
+.word-pop-page .word-pop-arabic { text-align: left; }
 
 .word-pop-meaning {
   display: grid; gap: var(--s-4); min-height: var(--s-8); min-width: 0; align-content: start;
@@ -89,10 +93,13 @@
 @keyframes word-pop-sec-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 .word-pop .word-pop-sec, .word-pop .word-pop-foot { animation: word-pop-sec-in 180ms var(--ease) both; }
 .word-pop .word-pop-sec-translation { animation-delay: 30ms; direction: rtl; }
-/* The mixed label is its own LTR paragraph, right-aligned to the RTL
-   zone's start edge — in a plain RTL paragraph the bidi algorithm
-   scrambles "Translation · <pos>" into "<pos> · Translation". */
-.word-pop-sec-translation .word-pop-sec-label { text-align: right; }
+/* The mixed label is its own LTR paragraph — in a plain RTL paragraph
+   the bidi algorithm scrambles "Translation · <pos>" into
+   "<pos> · Translation". Label and gloss align to the learning zones'
+   one physical start edge (left, like the headword and Meaning in both
+   interface languages); the gloss paragraph itself stays dir=rtl, so
+   the Arabic still reads RTL inside its line. */
+.word-pop-sec-translation .word-pop-sec-label { justify-self: stretch; text-align: left; max-width: none; }
 .word-pop .word-pop-sec-meaning { animation-delay: 60ms; direction: ltr; }
 .word-pop .word-pop-sec-msg { animation-delay: 60ms; }
 .word-pop .word-pop-foot { animation-delay: 90ms; }

@@ -86,6 +86,7 @@
      reaches here — savedList() answers it. */
   const levelOk = (a) => level === "a1a2" ? a.levelBand === "a1a2"
     : level === "easier" ? isEasier(a)
+    : level === "advanced" ? a.levelBand === "advanced"
     : true;
   const sourceOk = (a) => src === "all" || a.sourceKey === src;
 
@@ -99,11 +100,11 @@
     return terms.every((t) => hay.includes(t));
   };
 
-  const LEVELS = ["all", "a1a2", "easier", "saved"];
+  const LEVELS = ["all", "a1a2", "easier", "advanced", "saved"];
   /* One parse for the list and the reader: `?level=` (declared bands),
      `?src=`, `?cat=` and `?q=`. Older links fold in: `?cat=easy` and
      `?level=easy` are the Easier band, `?cat=saved` is Saved, and the
-     retired b2/advanced bands (build-era estimates) fall back to all.
+     the retired b2 band (a build-era estimate) falls back to all.
      Unknown pieces fall back to all. */
   function parseShelf(queryString) {
     let p = new URLSearchParams();
@@ -704,6 +705,7 @@
       const easier = easierList();
       const hasA1A2 = list.some((a) => a.levelBand === "a1a2");
       const hasEasier = list.some((a) => a.levelBand === "easier");
+      const hasAdvanced = list.some((a) => a.levelBand === "advanced");
       let pool = level === "saved" ? saved : list;
       if (level !== "saved") pool = pool.filter(levelOk);
       /* Topic counts scoped to level + source + search; source counts
@@ -727,6 +729,7 @@
       const head = level === "saved" ? "Saved"
         : level === "easier" ? "Easier reads"
         : level === "a1a2" ? "A1–A2 reads"
+        : level === "advanced" ? "Advanced"
         : topicLabel;
       const countLine = VS.isAr()
         ? (level === "saved" ? VS.msg("{count} saved", { count: VS.uiCount(count, "article") })
@@ -792,6 +795,7 @@
               ${hasEasier ? html`<button type="button" data-action="article-level" data-value="easier" aria-pressed="${level === "easier"}">
                 ${icon("book-open", "icon-sm")} ${VS.t("Easier A2–B1")}
               </button>` : ""}
+              ${hasAdvanced ? html`<button type="button" data-action="article-level" data-value="advanced" aria-pressed="${level === "advanced"}">${VS.t("Advanced C1–C2")}</button>` : ""}
               <button type="button" data-action="article-level" data-value="saved" aria-pressed="${level === "saved"}">
                 ${icon("bookmark", "icon-sm")} ${VS.t("Saved")} (${saved.length})
               </button>
@@ -967,6 +971,7 @@
         level = el.dataset.value || "all";
         if (level === "a1a2" && articlesReady() && !all().some((a) => a.levelBand === "a1a2")) level = "all";
         if (level === "easier" && articlesReady() && !easierList().length) level = "all";
+        if (level === "advanced" && articlesReady() && !all().some((a) => a.levelBand === "advanced")) level = "all";
         VS.replaceAddress(shelfHref());
         VS.app.render();
         window.scrollTo(0, 0);
@@ -1196,6 +1201,7 @@
       const shelfLabel = level === "saved" ? "Saved articles"
         : level === "easier" ? "Easier reads"
         : level === "a1a2" ? "A1–A2 reads"
+        : level === "advanced" ? "Advanced reads"
         : topic === "all" ? "Articles"
         : ((taxonomy().find((c) => c.key === topic) || {}).label || "Articles");
       return html`

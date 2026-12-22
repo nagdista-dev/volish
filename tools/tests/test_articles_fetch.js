@@ -127,6 +127,14 @@ eq("gv list summary stripped", gvList[0].summary, "Standfirst text here.");
 eq("gv list body lazy", gvList[0].body, null);
 eq("gv list licence", gvList[0].license, "CC BY 3.0");
 eq("gv author name resolved", gvList[0].author, "Amina Hassan");
+const gvNoAuthorMap = F.normalizeGvPosts([
+  { id: 44, date: "2026-12-21T00:00:00", slug: "no-map",
+    title: { rendered: "No Author Map" },
+    link: "https://globalvoices.org/2026/12/21/no-map/",
+    excerpt: { rendered: "<p>Standfirst.</p>" },
+    categories: [279], author: 3360 },
+], { 279: "technology" });
+eq("gv posts tolerate a missing author map", [gvNoAuthorMap[0].author, gvNoAuthorMap[0].category], ["", "technology"]);
 
 const WORDS = "The river town builds a new library for its children and teachers this year. ";
 const gvFull = F.normalizeGvSingle(
@@ -149,6 +157,14 @@ const classicBook = F.normalizeRestBook({
   licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
 }, "<p>" + WORDS.repeat(20) + "</p>");
 eq("classic display title flattens chapter path", classicBook && classicBook.title, "Pride and Prejudice \u2013 Chapter 1");
+const advancedBook = F.normalizeRestBook({
+  id: "ws-dracula", title: "Dracula/Chapter 1", displayTitle: "Dracula \u2013 Chapter 1",
+  category: "books", url: "https://en.wikisource.org/wiki/Dracula/Chapter_1",
+  source: "Wikisource", license: "CC BY-SA 4.0",
+  licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+  levelBand: "advanced", level: "C1\u2013C2",
+}, "<p>" + WORDS.repeat(20) + "</p>");
+eq("classic carries the advanced band", [advancedBook && advancedBook.levelBand, advancedBook && advancedBook.level], ["advanced", "C1\u2013C2"]);
 const gvPartner = F.normalizeGvSingle(
   { id: 8, title: { rendered: "P" }, content: { rendered:
       "<p>" + WORDS.repeat(20) + "</p><p>It is republished by Global Voices as part of a content partnership agreement.</p>" } },

@@ -117,10 +117,16 @@
     ["Wikijunior:Big Cats", "science"], ["Wikijunior:Solar System", "science"],
   ];
   /* Wikisource book openings (public-domain classics, by chapter). */
+  /* [fetch title, category, display title, declared band] — unadapted
+     literary originals carry the Advanced C1–C2 band: that is what
+     C1/C2 reading lists are made of, stated as our shelf band. */
   const TITLES_BOOKS = [
-    ["Pride and Prejudice/Chapter 1", "books"],
-    ["Alice's Adventures in Wonderland/Chapter 1", "books"],
-    ["A Tale of Two Cities/Chapter 1", "books"],
+    ["Pride and Prejudice/Chapter 1", "books", "Pride and Prejudice – Chapter 1", "advanced"],
+    ["Dracula/Chapter 1", "books", "Dracula – Chapter 1", "advanced"],
+    ["Treasure Island/Chapter 1", "books", "Treasure Island – Chapter 1", "advanced"],
+    ["Jane Eyre (1st edition)/Volume 1/Chapter 1", "books", "Jane Eyre – Chapter 1", "advanced"],
+    ["A Tale of Two Cities/Chapter 1", "books", "A Tale of Two Cities – Chapter 1", "advanced"],
+    ["Alice's Adventures in Wonderland/Chapter 1", "books", "Alice's Adventures in Wonderland – Chapter 1", null],
   ];
 
   const SIMPLE_HOME = "https://simple.wikipedia.org/";
@@ -386,7 +392,7 @@
     const cat = categoryOf(entry.category || "books");
     return {
       id: entry.id,
-      title: displayTitle(entry.title),
+      title: entry.displayTitle || displayTitle(entry.title),
       summary: firstSentence(blocks),
       category: cat,
       categoryName: categoryName(cat),
@@ -425,7 +431,7 @@
     }
     return "world";
   }
-  function normalizeGvPosts(posts, catMap, authorNames) {
+  function normalizeGvPosts(posts, catMap, authorNames = {}) {
     const out = [];
     for (const post of posts || []) {
       const title = cleanText((post.title || {}).rendered || post.title || "");
@@ -626,7 +632,39 @@
         (Array.isArray(users) ? users : []).forEach((u) => { authorNames[u.id] = u.name || ""; });
       } catch (e) { /* bylines fall back to the source name */ }
     }
-    return normalizeGvPosts(d, GV_TOPIC_IDS, authorNames);
+    const main = normalizeGvPosts(d, GV_TOPIC_IDS, authorNames);
+    let sport = [];
+    try { sport = await fetchGvSports(priority); } catch (e) { /* the desk is a bonus shelf */ }
+    const sportIds = new Set(sport.map((a) => a.id));
+    return main.filter((a) => !sportIds.has(a.id)).concat(sport);
+  }
+
+  /* The sport desk: GV has no sports category, so its sport stories
+     are found by search and kept only when the title or standfirst
+     actually says sport. Direct first, worker replay as fallback —
+     and a failure here never sinks the main GV list. */
+  const GV_SPORT_TERMS = ["football", "olympic", "sport"];
+  const GV_SPORT_WORD = /\b(sport|football|soccer|olympics?|athlete|championship|tournament|stadium|medal|league)\b/i;
+  async function fetchGvSports(priority) {
+    const fields = "&_fields=id,date,slug,title,link,excerpt,categories,author";
+    let posts;
+    try {
+      const groups = await Promise.all(GV_SPORT_TERMS.map((term) =>
+        fetchJson("https://globalvoices.org/wp-json/wp/v2/posts?search=" + term + fields,
+          SOURCE_TIMEOUT_MS, priority)));
+      posts = groups.flat();
+    } catch (e) {
+      const base = workerBase();
+      if (!base) throw e;
+      posts = await fetchJson(base + "/gv-search?terms=" + GV_SPORT_TERMS.join(","),
+        SOURCE_TIMEOUT_MS, priority);
+    }
+    const arts = normalizeGvPosts((Array.isArray(posts) ? posts : []).filter((p) => {
+      const hay = cleanText((p.title || {}).rendered || "") + " " + cleanText((p.excerpt || {}).rendered || "");
+      return GV_SPORT_WORD.test(hay);
+    }), GV_TOPIC_IDS);
+    arts.forEach((a) => { a.category = "sports"; a.categoryName = categoryName("sports"); });
+    return arts;
   }
 
   const CONV_PLAN = [
@@ -665,12 +703,21 @@
 
   async function fetchRestBook(title, category, meta) {
     const slug = title.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase();
-    const html = await fetchText(
-      "https://" + meta.host + "/api/rest_v1/page/html/" + encodeURIComponent(title),
-      SOURCE_TIMEOUT_MS);
+    const url = "https://" + meta.host + "/api/rest_v1/page/html/" + encodeURIComponent(title);
+    let html;
+    try {
+      html = await fetchText(url, SOURCE_TIMEOUT_MS);
+    } catch (e) {
+      /* Wikisource rate-limits bursts (429): one retry after a pause
+         lands most of them; the per-source cache keeps the rest. */
+      if (!/http (429|5\d\d)/.test(String(e && e.message))) throw e;
+      await new Promise((r) => setTimeout(r, 900));
+      html = await fetchText(url, SOURCE_TIMEOUT_MS);
+    }
     return normalizeRestBook({
       id: meta.prefix + slug,
       title,
+      displayTitle: meta.displayTitle || null,
       category,
       url: "https://" + meta.host + "/wiki/" + encodeURIComponent(title.replace(/ /g, "_")),
       source: meta.source,
@@ -682,28 +729,34 @@
       author: meta.author || "",
     }, html);
   }
+
   async function fetchBooks(priority) {
-    const jobs = [];
+    void priority;
+    /* Sequential on purpose: the REST endpoints rate-limit bursts
+       (429s), and the per-source cache keeps every win. */
+    const out = [];
     for (const [title, cat] of TITLES_KIDS) {
-      jobs.push(fetchRestBook(title, cat, {
+      const book = await fetchRestBook(title, cat, {
         host: "en.wikibooks.org", prefix: "wb-",
         source: "Wikibooks (Wikijunior)",
         license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
         changes: "The opening part only; pictures are left out. The full book continues at Wikibooks.",
         levelBand: "a1a2", level: "A1–A2", author: "Wikibooks contributors",
-      }).catch(() => null));
+      }).catch(() => null);
+      if (book) out.push(book);
     }
-    for (const [title, cat] of TITLES_BOOKS) {
-      jobs.push(fetchRestBook(title, cat, {
+    for (const [title, cat, display, band] of TITLES_BOOKS) {
+      const book = await fetchRestBook(title, cat, {
         host: "en.wikisource.org", prefix: "ws-",
         source: "Wikisource",
         license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
         changes: "The opening chapter only; pictures are left out. The full text continues at Wikisource.",
-        levelBand: null, level: null, author: "Wikisource contributors",
-      }).catch(() => null));
+        levelBand: band || null, level: band === "advanced" ? "C1–C2" : null,
+        displayTitle: display || null, author: "Wikisource contributors",
+      }).catch(() => null);
+      if (book) out.push(book);
     }
-    void priority;
-    return (await Promise.all(jobs)).filter(Boolean);
+    return out;
   }
 
   const SOURCES = [
@@ -813,9 +866,21 @@
     const mergedByKey = {};
     let anyFresh = false;
     for (const s of SOURCES) {
-      if (Array.isArray(byKey[s.key])) { mergedByKey[s.key] = byKey[s.key]; anyFresh = true; }
-      else if (Array.isArray(prevByKey[s.key])) mergedByKey[s.key] = prevByKey[s.key];
-      else mergedByKey[s.key] = null;
+      /* An empty fresh list never overwrites a stocked cache: a source
+         that rate-limited or timed out into [] keeps its last copy. */
+      if (Array.isArray(byKey[s.key]) && byKey[s.key].length) {
+        mergedByKey[s.key] = byKey[s.key];
+        anyFresh = true;
+      } else if (Array.isArray(prevByKey[s.key]) && prevByKey[s.key].length) {
+        mergedByKey[s.key] = prevByKey[s.key];
+        if (Array.isArray(byKey[s.key])) {
+          const st = sources.find((x) => x.key === s.key);
+          if (st) { st.ok = false; st.error = "empty"; }
+        }
+      } else {
+        mergedByKey[s.key] = Array.isArray(byKey[s.key]) ? byKey[s.key] : null;
+        if (Array.isArray(byKey[s.key])) anyFresh = true;
+      }
     }
     const fetchedAt = anyFresh ? Date.now() : (cached && cached.fetchedAt) || 0;
     if (anyFresh) await writeCache({ fetchedAt, byKey: mergedByKey });

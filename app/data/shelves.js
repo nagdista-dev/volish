@@ -2402,7 +2402,7 @@ window.VS_SHELVES = [
       },
       {
         word: "plagiarism", type: "Noun", level: "C1", ipa: "/ˈpleɪdʒərɪzəm/",
-        arabic: "انتحال وسرقة أدبية", sense: "copying others work as own",
+        arabic: "انتحال وسرقة أدبية", sense: "copying work as own",
         definition: "Copying someone else's work and presenting it as yours.",
         example: "Plagiarism is a serious academic offence here.",
         memory: "Plagiarism is uncountable: plagiarism IS an offence.",
@@ -2420,7 +2420,7 @@ window.VS_SHELVES = [
       },
       {
         word: "reference", type: "Noun", level: "B2", ipa: "/ˈrefrəns/",
-        arabic: "مرجع وإحالة", sense: "source book list at end",
+        arabic: "مرجع وإحالة", sense: "source list at end",
         definition: "A source you used, listed at the end of work.",
         example: "Put every reference at the end of your essay.",
         memory: "A reference LIST (singular attributive): no s before list.",
@@ -2510,7 +2510,7 @@ window.VS_SHELVES = [
       },
       {
         word: "attend", type: "Verb", level: "B2", ipa: "/əˈtend/",
-        arabic: "يحضر", sense: "go to an event class",
+        arabic: "يحضر", sense: "go to an event",
         definition: "To go to a class, meeting or event.",
         example: "You must attend the lecture on Friday morning.",
         memory: "Attend the lecture directly; attend TO means deal with.",

@@ -29,7 +29,9 @@
                               Listen, Focus and Find live in the mini-head
                               and head actions.
 
-   Reading progress is one small fact per article (store.articleMarkRead).
+   Reading progress is one small fact per article, and marking it read
+   is the learner's own tap (store.articleMarkRead/articleUnmarkRead) —
+   never a side effect of opening or scrolling (founder, 2026-12-22).
    A bookmark is a second, separate fact (store.articleToggleSave): "Saved"
    is a shelf the learner built themselves, not a topic the site chose.
    ------------------------------------------------------------------ */
@@ -48,7 +50,6 @@
   let searchTimer = null;
   let searchFocusBack = false;
   let onScroll = null;
-  let mountedTimer = null;
   let onPrint = null, onAfterPrint = null;
   /* The index is a place, not a fresh page every time. Remember where the
      learner was when they opened an article, so Back puts them there. */
@@ -59,7 +60,6 @@
      adds dy to the anchor's document top. */
   let listBrowseScroll = null, listRestoreBusy = false, listPendingRestore = false;
   let readerId = "", readerPendingRestore = false, readerRestoreBusy = false;
-  let endObserver = null;
   let prefScroll = null;
   let listenState = null, listenGen = 0;
   let findState = null, findTimer = null;
@@ -771,7 +771,7 @@
      names it and how far it got. */
   function continueStrip() {
     const last = VS.store.articleLast ? VS.store.articleLast() : null;
-    if (!last || last.pct >= 82) return "";
+    if (!last) return "";
     const a = find(last.id);
     if (!a || VS.store.articleIsRead(a.id)) return "";
     const when = last.at ? day(new Date(last.at).toISOString()) : "";
@@ -2011,7 +2011,9 @@
                   ? html`<a class="btn btn-primary" href="#/pocket">${icon("pocket", "icon-sm")} Open your pocket (${kept})</a>`
                   : html`<a class="btn btn-primary" href="${listHref()}">${icon("arrow-left", "icon-sm")} ${VS.msg("Back to {where}", { where: VS.t(shelfLabel) })}</a>`}
                 ${saveButton(a, "end")}
-                ${read ? "" : html`<button class="link-btn reading-mark" type="button" data-action="reading-mark" data-id="${a.id}">Mark as read</button>`}
+                ${read
+                  ? html`<button class="link-btn reading-unmark" type="button" data-action="reading-unmark" data-id="${a.id}">${VS.t("Mark as unread")}</button>`
+                  : html`<button class="link-btn reading-mark" type="button" data-action="reading-mark" data-id="${a.id}">Mark as read</button>`}
               </div>
             </section>
 
@@ -2068,22 +2070,13 @@
       const bar = root.querySelector(".reading-progress");
       const fill = bar ? bar.querySelector("i") : null;
       const pct = root.querySelector(".reading-progress-text");
-      const markReadUi = () => {
-        const title = root.querySelector("#readingEndTitle");
-        if (title && !title.textContent.startsWith("Finished.")) {
-          title.textContent = VS.t("Finished. Keep what you want to remember.");
-        }
-        const btn = root.querySelector(".reading-mark");
-        if (btn) btn.outerHTML = String(html`<span class="badge is-known">${icon("check", "icon-sm")} ${VS.t("Read")}</span>`);
-      };
       // On browsers with scroll-driven animation the CSS line does the
-      // drawing; this listener still measures progress for "Read" and the
+      // drawing; this listener still measures progress and the
       // accessible value. Others get the same line from the JS fallback.
+      // It never marks the article read: that is the learner's tap.
       const nativeScroll = !!(window.CSS && CSS.supports && CSS.supports("animation-timeline", "scroll()")
         && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-      let done = VS.store.articleIsRead(a.id);
       let live = true, scrolled = false;
-      const opened = performance.now();
       const tick = () => {
         if (!live) return;
         /* In element fullscreen the reader itself is the scroller, so
@@ -2109,19 +2102,11 @@
         // while a restore is in flight, so it cannot overwrite the place
         // it is restoring to with the top of the page.
         if (readerCapture) readerCapture.call(); else captureReader();
-        // "Read" means the end was reached, not that the page opened. A short
-        // article is still given a few seconds before it counts.
-        if (!done && ratio >= 0.82 && performance.now() - opened > 6000) {
-          done = true;
-          VS.store.articleMarkRead(a.id);
-          markReadUi();
-        }
       };
       onScroll = tick;
       window.addEventListener("scroll", tick, { passive: true });
       root.addEventListener("scroll", tick, { passive: true });
       window.addEventListener("resize", tick);
-      mountedTimer = window.setTimeout(tick, 6600);
       /* The saved place comes back now, before the first tick below: the
          tick's own capture stays suppressed (readerRestoreBusy) until the
          restore has landed, so it cannot save the top over the place. */
@@ -2172,23 +2157,6 @@
           }
         }, true);
       }
-      /* Reaching the end is the visible finish: mark the article read
-         when its closing block enters the screen, and say so there. */
-      const endEl = root.querySelector(".reading-end");
-      if (endEl && !done && "IntersectionObserver" in window) {
-        endObserver = new IntersectionObserver((entries) => {
-          entries.forEach((en) => {
-            if (en.isIntersecting && !done) {
-              done = true;
-              VS.store.articleMarkRead(a.id);
-              markReadUi();
-              if (endObserver) endObserver.disconnect();
-            }
-          });
-        }, { threshold: 0.35 });
-        endObserver.observe(endEl);
-      }
-
       // A printed copy must carry its attribution: the source line lives
       // inside a closed disclosure on screen, so open it for the printer
       // and put it back the way the reader left it afterwards.
@@ -2339,11 +2307,6 @@
         onPrint = null;
         onAfterPrint = null;
       }
-      if (endObserver) { endObserver.disconnect(); endObserver = null; }
-      if (mountedTimer) {
-        window.clearTimeout(mountedTimer);
-        mountedTimer = null;
-      }
     },
 
     actions: {
@@ -2432,7 +2395,21 @@
       },
       "reading-mark"(el) {
         if (!VS.store.articleMarkRead(el.dataset.id)) return;
-        el.outerHTML = String(html`<span class="badge is-known">${icon("check", "icon-sm")} ${VS.t("Read")}</span>`);
+        const title = document.getElementById("readingEndTitle");
+        if (title) title.textContent = VS.t("Finished. Keep what you want to remember.");
+        const headTop = document.querySelector(".reading-head-top");
+        if (headTop && !headTop.querySelector(".article-read-state")) {
+          headTop.insertAdjacentHTML("beforeend", String(html`<span class="article-read-state">${icon("check", "icon-sm")} ${VS.t("Read")}</span>`));
+        }
+        el.outerHTML = String(html`<button class="link-btn reading-unmark" type="button" data-action="reading-unmark" data-id="${el.dataset.id}">${VS.t("Mark as unread")}</button>`);
+      },
+      "reading-unmark"(el) {
+        if (!VS.store.articleUnmarkRead(el.dataset.id)) return;
+        const title = document.getElementById("readingEndTitle");
+        if (title) title.textContent = VS.t("Keep what you want to remember.");
+        const headState = document.querySelector(".reading-head-top .article-read-state");
+        if (headState) headState.remove();
+        el.outerHTML = String(html`<button class="link-btn reading-mark" type="button" data-action="reading-mark" data-id="${el.dataset.id}">${VS.t("Mark as read")}</button>`);
       },
       "reading-prefs-open"() {
         stopListen();

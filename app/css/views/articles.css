@@ -619,9 +619,9 @@
   .reading-kept-chip-btn:hover { border-color: var(--brand); }
 }
 .reading-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); }
-.reading-mark { color: var(--ink-3); }
+.reading-mark, .reading-unmark { color: var(--ink-3); }
 @media (hover: hover) {
-  .reading-mark:hover { color: var(--ink); }
+  .reading-mark:hover, .reading-unmark:hover { color: var(--ink); }
 }
 
 .reading-next {
@@ -815,7 +815,7 @@
     --read-gap: 1.4em;
   }
   .reading-body { padding-top: var(--s-5); }
-  .reading-actions .reading-mark { flex-basis: 100%; }
+  .reading-actions .reading-mark, .reading-actions .reading-unmark { flex-basis: 100%; }
 }
 @media (max-width: 374px) {
   .reading-aa-label { display: none; }

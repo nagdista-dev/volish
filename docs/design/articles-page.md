@@ -116,9 +116,14 @@ opened externally) and the per-source licence line.
   restores through the browse records.
 - The finish is one primary action: kept words as highlight chips, then
   Open your wallet (n) when any were kept, otherwise Back to the shelf;
-  Save and Mark as read stay quiet. Read is marked at 82% of the scroll
-  after 6 seconds, or when the closing block enters the screen, and the
-  heading says Finished. Print hides the mini-head, margin and foot, and
+  Save stays quiet. Read is the learner's own tap (founder,
+  2026-12-22): neither opening, scrolling to the end, nor a timed tick
+  marks anything — the old 82% rule and the end-block observer are
+  gone (the observer marked short articles read the moment they
+  opened, their finish already on screen). **Mark as read** at the
+  finish sets the Read badge and the Finished heading; **Mark as
+  unread** beside it undoes either. The percent still only feeds
+  Continue and the progress line. Print hides the mini-head, margin and foot, and
   keeps the credit.
 
 ### Pasted articles (`?src=paste`, 2026-12-22)

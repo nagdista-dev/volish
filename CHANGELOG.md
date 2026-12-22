@@ -43,6 +43,10 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   (a quiet page) and **Find** in the article. See
   [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-22).
 
+- **Read is yours to mark**: articles no longer mark themselves read on
+  opening or scrolling — **Mark as read** at the end of an article is
+  your tap, and **Mark as unread** beside it undoes it.
+
 - Lookup page doors: **Add to words** (pins the meaning on screen), **Make
   with AI** and **Copy result** join Keep in pocket in the footer; other
   meanings can be picked with Use this meaning; a word known only in Arabic

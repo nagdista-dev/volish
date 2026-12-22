@@ -156,6 +156,13 @@ ok("chunks: one long sentence split to ≤180, words kept",
   eq("last: pct clamped", VS.store.articleLast().pct, 100);
   eq("last: bogus id safe", (VS.store.articleTouch("", 10), VS.store.articleLast().id), "paste-x");
 
+  /* Manual read marking only: mark sets, unmark clears, both idempotent-safe */
+  state.readArticles = {};
+  ok("read: manual mark sets it", VS.store.articleMarkRead("paste-x") && VS.store.articleIsRead("paste-x"));
+  ok("read: second mark is a no-op", VS.store.articleMarkRead("paste-x") === false);
+  ok("read: unmark clears it", VS.store.articleUnmarkRead("paste-x") && !VS.store.articleIsRead("paste-x"));
+  ok("read: unmark when unmarked is false", VS.store.articleUnmarkRead("paste-x") === false);
+
   /* db records round-trip */
   const st2 = { pastedArticles: [rawPaste(1), rawPaste(2)], lastArticle: { id: "paste-raw2", at: 5, pct: 40 } };
   const recs = VS.db.toRecords(st2);

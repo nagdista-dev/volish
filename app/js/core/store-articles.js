@@ -112,6 +112,16 @@
       VS.store._save();
       return true;
     },
+    /* Read is the learner's own call (founder, 2026-12-22): marking and
+       unmarking are both manual, never a side effect of opening,
+       scrolling or a re-render. */
+    articleUnmarkRead(id) {
+      const seen = VS.store._state().readArticles || {};
+      if (!id || !seen[id]) return false;
+      delete seen[id];
+      VS.store._save();
+      return true;
+    },
     /* A bookmark is not a lesson: one id, one day kept, nothing scheduled.
        It travels with the rest of the state in a backup, so saved articles
        survive a restore and a device transfer like every other choice. */

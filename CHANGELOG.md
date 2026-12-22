@@ -20,6 +20,13 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Added
 
+- Lookup page doors: **Add to words** (pins the meaning on screen), **Make
+  with AI** and **Copy result** join Keep in pocket in the footer; other
+  meanings can be picked with Use this meaning; a word known only in Arabic
+  (Sicily) now shows its meaning instead of "I don't know this word", and a
+  failed lookup offers a spelling fix plus the AI / write-it-yourself
+  doors. See [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-22).
+
 - **Shelves** (أرفف الكلمات in the Arabic interface): ready-made word
   shelves you browse and add from — one word or a whole shelf — into
   your Library, where each kept card is an ordinary word carrying the

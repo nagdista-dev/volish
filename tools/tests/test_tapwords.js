@@ -334,6 +334,71 @@ if (typeof VS.openWordPop === "function") {
     check("lookup Keep swaps footer to kept state + wallet link", footEl._html.includes("Kept in your pocket") && footEl._html.includes('#/pocket?folder=general'), footEl._html);
     check("lookup Keep focuses the Open link", openLink._focused === true);
 
+    // Footer doors (the Pocket slip's pair): Add to words + Make with AI.
+    r = await openLookup(qs({ word: "cat", raw: "cat", sentence: "A cat sat down.", source: "Test source", kind: "example", via: "tap" }));
+    check("lookup footer offers Add to words + Make with AI doors", r.htmlOut.includes('data-action="lookup-add"') && r.htmlOut.includes("Add to words") && r.htmlOut.includes('data-action="lookup-ai"') && r.htmlOut.includes("Make with AI"), r.htmlOut);
+
+    // lookup-add pins the shown sense (Arabic + definition) via VS.addWord.
+    const addCalls = [];
+    const realFindWord = VS.findWord;
+    VS.addWord = (f) => { addCalls.push(f); return { id: "added-cat-id", word: "cat" }; };
+    VS.findWord = () => null;
+    const addFoot = stubEl("div");
+    const addOpen = stubEl("a");
+    addFoot.querySelector = () => addOpen;
+    doc.querySelector = (sel) => sel === ".word-pop-foot" ? addFoot : origDocQuery(sel);
+    await lookupView.actions["lookup-add"]({});
+    doc.querySelector = origDocQuery;
+    check("lookup Add to words pins the shown sense", addCalls.length === 1 && addCalls[0].word === "cat" && addCalls[0].arabic === MOCK_ARABIC && addCalls[0].definition === "A small animal." && addCalls[0].context === "A cat sat down.", JSON.stringify(addCalls));
+    check("lookup Add swaps footer to known state + focuses Open", addFoot._html.includes("Already one of your words") && addFoot._html.includes("#/word?id=added-cat-id") && addOpen._focused === true, addFoot._html);
+    delete VS.addWord;
+    VS.findWord = realFindWord;
+
+    // lookup-ai hands the word + sentence + shown Arabic to Add → With AI.
+    resetHash();
+    await lookupView.actions["lookup-ai"]({});
+    check("lookup Make with AI hands off to With AI ask step", VS.walletDraft && VS.walletDraft.ai === true && VS.walletDraft.items[0].word === "cat" && VS.walletDraft.items[0].sentence === "A cat sat down." && VS.walletDraft.items[0].arabic === MOCK_ARABIC && hashSets.includes("#/add?tab=ai"), JSON.stringify(VS.walletDraft) + " hashes=" + hashSets.join(","));
+    VS.walletDraft = null;
+
+    // Picking another meaning repaints the fetched senses with it leading.
+    const pickSenses = VS.autofill.senses;
+    VS.autofill.senses = async () => [
+      { type: "noun", definition: "A small animal.", arabic: MOCK_ARABIC, pos: "noun", example: "The cat sat on the mat." },
+      { type: "verb", definition: "To throw up.", arabic: "يتقيأ", pos: "verb" },
+    ];
+    r = await openLookup(qs({ word: "cat", raw: "cat", via: "tap" }));
+    check("lookup other meaning offers Use this meaning", r.box._html.includes('data-action="lookup-sense"') && r.box._html.includes("Use this meaning"), r.box._html);
+    const pickDef = stubEl("p");
+    doc.querySelector = (sel) => sel === ".word-pop-def" ? pickDef : origDocQuery(sel);
+    await lookupView.actions["lookup-sense"]({ dataset: { index: "1" } });
+    doc.querySelector = origDocQuery;
+    check("lookup sense pick swaps gloss+definition pair", r.box._html.includes("يتقيأ") && r.box._html.indexOf("يتقيأ") < r.box._html.indexOf("To throw up.") && r.box._html.includes("A small animal."), r.box._html);
+    check("lookup sense pick focuses the new definition", pickDef._focused === true);
+    VS.autofill.senses = pickSenses;
+
+    // Copy result: the whole shown card as plain text, word/arabic/definition.
+    r = await openLookup(qs({ word: "cat", raw: "cat", via: "tap" }));
+    const resultLabel = stubEl("span");
+    resultLabel.textContent = "Copy result";
+    const resultBtn = { querySelector: () => resultLabel, classList: { add: noop, remove: noop }, dataset: {} };
+    const copiesBefore = copies.length;
+    await lookupView.actions["lookup-copy-result"](resultBtn);
+    const copiedText = copies[copies.length - 1] || "";
+    check("lookup Copy result copies word + Arabic + definition", copies.length > copiesBefore && copiedText.includes("cat") && copiedText.includes(MOCK_ARABIC) && copiedText.includes("A small animal."), JSON.stringify(copiedText));
+
+    // A long met sentence opens truncated and expands in place.
+    const longSentence = "A cat " + "sat and watched the door for a long while. ".repeat(8);
+    r = await openLookup(qs({ word: "cat", raw: "cat", sentence: longSentence, via: "tap" }));
+    check("lookup long context opens truncated with Show more", r.htmlOut.includes('data-action="lookup-context-toggle"') && r.htmlOut.includes("Show more"), r.htmlOut.slice(0, 400));
+    const ctxTextEl = stubEl("p");
+    const ctxHost = stubEl("div");
+    ctxHost.querySelector = () => ctxTextEl;
+    const toggleEl = stubEl("button");
+    toggleEl.closest = () => ctxHost;
+    toggleEl.setAttribute("aria-expanded", "false");
+    await lookupView.actions["lookup-context-toggle"](toggleEl);
+    check("lookup context toggle expands to the full sentence", ctxTextEl.textContent.includes("watched the door") && toggleEl._attrs["aria-expanded"] === "true" && toggleEl.textContent === "Show less", ctxTextEl.textContent.slice(0, 120));
+
     // Priority + honesty: a known word's gloss wins, labelled with ITS type.
     VS.words = [{ word: "cat", arabic: MOCK_KNOWN_ARABIC, type: "Adjective", id: "known-cat-id" }];
     r = await openLookup("word=cat");
@@ -372,6 +437,24 @@ if (typeof VS.openWordPop === "function") {
     check("lookup not-found C3 exact + help + Retry in message block", r.box._html.includes("know this word. Check the spelling and try again.") && r.box._html.includes('class="word-pop-help"') && r.box._html.includes("word-pop-sec-msg") && r.box._html.includes('btn btn-tonal word-pop-retry') && r.box._html.includes('data-action="lookup-retry"') && !r.box._html.includes(">Meaning<"), r.box._html);
     check("lookup not-found still offers Listen and Keep", r.htmlOut.includes('data-action="speak"') && r.htmlOut.includes("word-pop-keep"));
     VS.autofill.senses = emptySenses;
+    await new Promise((r2) => setTimeout(r2, 200));
+
+    // Gloss-only (a proper noun like Sicily): Arabic with no definition shows
+    // its Translation and a quiet line — never "I don't know this word".
+    VS.autofill.senses = async () => [{ definition: "", arabic: MOCK_ARABIC }];
+    r = await openLookup(qs({ word: "Sicily", raw: "Sicily", sentence: "The islands of Sicily held a pull.", via: "tap" }));
+    check("lookup gloss-only shows Translation + quiet no-definition line", r.box._html.includes(MOCK_ARABIC) && r.box._html.includes("No English definition yet.") && !r.box._html.includes("know this word"), r.box._html);
+    VS.autofill.senses = realSenses;
+
+    // Not found with a spelling fix: the chip links to the fix and keeps the
+    // met sentence; Make with AI / Add it yourself stand beside Try again.
+    VS.spelling = { suggest: async () => "cat" };
+    VS.autofill.senses = async () => [];
+    r = await openLookup(qs({ word: "cta", raw: "cta", sentence: "A cta sat.", via: "tap" }));
+    check("lookup not-found offers spelling fix + Make with AI + Add it yourself + Retry", r.box._html.includes("Did you mean") && r.box._html.includes("word=cat") && r.box._html.includes('data-action="lookup-ai"') && r.box._html.includes('data-action="lookup-add-form"') && r.box._html.includes('data-action="lookup-retry"'), r.box._html);
+    check("lookup spelling-fix link keeps the met sentence params", r.box._html.includes("sentence=A+cta+sat."), r.box._html);
+    delete VS.spelling;
+    VS.autofill.senses = realSenses;
     await new Promise((r2) => setTimeout(r2, 200));
 
     // C4: phrase no-answer variant + help, announcer silent on failure.

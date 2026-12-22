@@ -106,7 +106,15 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   (each with its own Arabic gloss when one was found — still this
   page, still D-019's home), one-word synonyms as links to their own
   lookups, and lazy Tatoeba **More examples** on tap (the word page's
-  pattern; only the English word is sent, only when tapped). This
+  pattern; only the English word is sent, only when tapped). A sense with an
+  Arabic gloss but no English definition (a proper noun such as Sicily, a
+  rare phrase) is a meaning, not a failure: it shows its Translation alone
+  with a quiet "No English definition yet." line (2026-12-22). Each other
+  meaning offers **Use this meaning**, repainting the pair with that sense
+  leading, so the learner picks the sense they met; synonym, base-form and
+  spelling-fix links keep the met sentence in their params. A fetched IPA
+  joins the head when a known word has none, the main example carries its
+  own Listen, and a long met sentence expands in place. This
   fuller card reverses the earlier founder simplification (main sense
   only) at the founder's 2026-12-19 request for a real translation
   page; learning still lives in wallet → library, and Keep still
@@ -125,10 +133,19 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   sits `var(--s-3)` from the content above and below, and alignment is
   language-zoned — Translation is an RTL zone (label and gloss
   start-aligned right), Meaning and the headword are LTR (start-aligned
-  left), so switching languages never shifts the insets. Keep in wallet stays the one
-  footer choice in the full tier — and it stores the English word (+
-  where you met it) only: gloss and definition are lookup display,
-  filled later at Add-to-library time.
+  left), so switching languages never shifts the insets. The footer carries
+  the Pocket slip's two doors (2026-12-22): **Add to words** (`.btn-tonal`)
+  adds the word now, pinning the shown or picked sense — its Arabic,
+  definition, type and example ride along and auto-fill completes the rest;
+  with auto-fill off the filled Add form opens instead, so nothing leaves
+  the device. **Make with AI** (`.btn`) hands the word, its met sentence and
+  the shown sense's Arabic to Add → With AI on its Ask step, as a synthetic
+  handoff item — no wallet slip is created. **Keep in pocket** stays quiet
+  beside them and still stores the English word (+ where you met it) only.
+  **Copy result** (quiet) copies the shown card — word, IPA, Arabic,
+  definition, example — as plain text at the learner's tap; the head Copy
+  icon still copies the word alone. The gloss is still displayed only
+  through the one `popArabicLine` helper (D-019 unchanged).
   When a lookup cannot complete — or no gloss exists — the lookup page
   shows a short Arabic help line under the simple English message (in
   the message block, box-announced; the success announcer stays silent there).
@@ -147,7 +164,11 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   bar never collapses the selection it anchors to, and an explicit dismiss
   holds that exact selection until it changes or collapses. Failure
   states (offline, not found, meanings switched off) keep simple
-  action-first messages inside Meaning, with Listen/Copy/Keep usable.
+  action-first messages inside Meaning with a way forward beside the
+  message — Make with AI, Add it yourself (the filled one-word form) and
+  Try again — plus a "Did you mean …?" chip when the spelling check has a
+  fix; Listen/Copy/Keep usable throughout, so no lookup is a dead end
+  (2026-12-22).
   The full page's zones stand side by side from 1200px: Translation in
   its `--word-ar-w` column at the reading start, Meaning beside it
   behind one vertical hairline, both labels on the same top edge (with

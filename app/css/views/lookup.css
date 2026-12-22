@@ -106,6 +106,12 @@
 .word-pop-sec-meaning .word-pop-def:not(.is-secondary) { font-size: var(--text-lg); font-weight: 500; }
 .word-pop-msg { margin: 0; color: var(--ink); font-size: var(--text-md); font-weight: 600; line-height: var(--lh-normal); }
 .word-pop-retry { margin-top: var(--s-2); justify-self: start; }
+/* The way forward when a lookup fails (not found, offline, meanings off):
+   the Pocket slip's two doors side by side, then retry — no dead end. */
+.word-pop-fail-doors { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-top: var(--s-3); }
+.word-pop-fail-doors .word-pop-retry { margin-top: 0; }
+.word-pop-base, .word-pop-fix { margin: 0; }
+.word-pop-fix { margin-top: var(--s-2); }
 /* The Arabic line (D-019, founder override): primary, on open, in the
    Arabic face a step larger at the app's Arabic scale — never tracked,
    because positive letter-spacing breaks Arabic joining. */
@@ -136,6 +142,10 @@
   color: var(--ink-2); overflow-wrap: anywhere;
 }
 .word-pop-example { margin-top: var(--s-2); }
+/* The main sense's example with its own Listen beside it. */
+.word-pop-example-row { display: flex; align-items: flex-start; gap: var(--s-2); margin: var(--s-2) 0 0; }
+.word-pop-example-row .word-pop-example { flex: 1 1 auto; margin-top: 0; }
+.word-pop-alt-use { margin: 0; }
 .word-pop-alt-block { display: grid; gap: var(--s-2); margin-top: var(--s-3); }
 .word-pop-alt { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
 .word-pop-alt-item { display: grid; gap: var(--s-05); min-width: 0; }
@@ -192,6 +202,13 @@
 
 .word-pop-foot { display: grid; border-top: 1px solid var(--line); padding-top: var(--s-3); }
 .word-pop-keep { width: 100%; min-height: var(--tap); justify-content: center; }
+/* The footer doors (Add to words · Make with AI · Keep): the Pocket slip's
+   pair side by side, Keep quiet beside them. */
+.word-pop-doors { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.word-pop-doors .btn { flex: 1 1 auto; min-height: var(--tap); }
+.word-pop-doors .word-pop-keep { width: auto; justify-content: flex-start; }
+.word-pop-add, .word-pop-ai, .word-pop-copy-result { white-space: nowrap; }
+.word-pop-context-toggle { justify-self: start; }
 .word-pop-state {
   display: flex; align-items: center; gap: var(--s-2); min-height: var(--tap); margin: 0;
   color: var(--ink-2); font-size: var(--text-sm); font-weight: 600;

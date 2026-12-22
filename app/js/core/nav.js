@@ -46,6 +46,7 @@
     { id: "learn", label: "Learn new words", icon: "cards-new", route: "#/new/cards", count: "learnReady", group: "Study" },
     { id: "split", label: "Split view", icon: "columns", route: "#/split?left=pocket&right=votube", group: "Study", youGroup: "Plan" },
     { id: "library", label: "Library", icon: "book", route: "#/library", count: "library", group: "Your words", dock: "library" },
+    { id: "shelves", label: "Shelves", icon: "shelf", route: "#/shelves", group: "Your words", youGroup: "Your words" },
     { id: "wallet", label: "Pocket", icon: "pocket", route: "#/pocket", count: "wallet", group: "Your words", dock: "wallet" },
     { id: "pairs", label: "Words you mix up", icon: "swap", route: "#/pairs", count: "pairs", group: "Your words", youGroup: "Your words" },
     { id: "notes", label: "Notes", icon: "pen", route: "#/notes", count: "notes", group: "Your words", youGroup: "Your words" },
@@ -111,7 +112,7 @@
      (the profile card stands down there), so this predicate is broader
      than the rail's profile-card current rule. */
   const YOU_STACK = ["more", "settings", "share", "shared", "backup", "data", "transfer", "progress",
-    "paths", "path", "today", "pairs", "notes", "note", "import", "todo", "split"];
+    "paths", "path", "today", "pairs", "notes", "note", "import", "todo", "split", "shelves", "shelf"];
 
   /* Is this place the screen on show? Read through VS.app (app.js owns
      the router state). Practice owns its activities; Recall owns due
@@ -134,6 +135,7 @@
       case "paths": return ["paths", "path", "today"].includes(c);
       case "progress": return c === "progress";
       case "library": return c === "library";
+      case "shelves": return ["shelves", "shelf"].includes(c);
       case "wallet": return c === "wallet";
       case "split": return c === "split";
       case "pairs": return c === "pairs";

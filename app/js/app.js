@@ -32,6 +32,8 @@
      #/courses               Courses: free YouTube playlists to watch in a course
      #/courses/<id>          one course: details, your progress and its lessons
      #/courses/<id>/watch/<video id>  one lesson: façade player, mark watched, next lesson
+    #/shelves               Shelves: ready-made word shelves to browse, search and keep
+    #/shelves/<id>          one shelf: its cards in full, add one or the whole shelf
      #/settings              settings: level, sound, look and your data, as a page (not a sheet)
      #/word?id=…             one word's page (#/word/cards?id=… stays the word-scoped activity)
      #/lookup                the word/selection lookup page
@@ -125,6 +127,11 @@
     if (parts[0] === "courses") {
       if (parts[1] && parts[2] === "watch" && parts[3]) return { view: "courseWatch", id: parts[1], video: parts[3], query };
       return parts[1] ? { view: "course", id: parts[1], query } : { view: "courses", query };
+    }
+    // Shelves: the ready-made word shelves (#/shelves) and one shelf
+    // (#/shelves/<id>) whose cards the learner keeps into the Library.
+    if (parts[0] === "shelves") {
+      return parts[1] ? { view: "shelf", id: parts[1], query } : { view: "shelves", query };
     }
     if (parts[0] === "share") return { view: "share", query };          // Share with: send words (docs/SHARE.md)
     if (parts[0] === "shared") return { view: "shared", query };        // …and open words a friend sent
@@ -647,7 +654,7 @@
     const you = VS.navItem("you");
     /* The dock has no Articles or VoTube stop: like Settings and Progress,
        those pages live inside You, so You is their parent tab. */
-    const youOn = ownCurrent && (VS.navOn(you) || VS.navOn("articles") || VS.navOn("votube") || VS.navOn("courses"));
+    const youOn = ownCurrent && (VS.navOn(you) || VS.navOn("articles") || VS.navOn("votube") || VS.navOn("courses") || VS.navOn("shelves"));
     items.push(html`<a class="dock-link" data-nav-id="${you.id}" href="${VS.navHref(you)}" ${youOn ? VS.raw('aria-current="page"') : ""} aria-label="${VS.navAriaLabel(you)}"><span class="dock-ico" aria-hidden="true">${icon(you.icon)}</span></a>`);
     return html`${items}`;
   }

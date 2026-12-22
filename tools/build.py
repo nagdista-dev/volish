@@ -58,6 +58,7 @@ STYLES = [
     "app/css/views/more.css",      # You (#/more): identity, numbers and grouped places
     "app/css/views/votube.css",   # Votube feed, channel and watch pages
     "app/css/views/courses.css",  # Courses browse, one course and the lesson watch page
+    "app/css/views/shelves.css",  # Shelves browse, one shelf and its word cards
     "app/css/views/reset.css",
     "app/css/views/lookup.css",     # the word lookup page (#/lookup)
     "app/css/word-card.css",     # the word page (#/word?id=…, a page of its own)
@@ -141,6 +142,7 @@ SCRIPTS = [
     "app/js/views/split.js",     # Split view: wallet + votube side by side (#/split)
     "app/js/views/votube.js",     # Votube feed, channel and watch pages
     "app/js/views/courses.js",    # Courses browse, one course and the lesson watch page
+    "app/js/views/shelves.js",    # Shelves browse + one shelf (#/shelves, #/shelves/<id>)
     "app/js/views/data.js",
     "app/js/views/more.js",        # You (#/more): profile, numbers and every other place
     "app/js/views/reset.js",

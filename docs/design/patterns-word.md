@@ -126,23 +126,30 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   box — English line, Arabic help under it at the same edge, tonal Try
   again — so no "Meaning" label ever heads a non-meaning (2026-12-19).
   The page rides the shell's `--content-max` measure like every other
-  screen (its old 760px dialog cap retired the same day; from 1200px
-  the Translation and Meaning zones stand side by side in the full
-  width). The page arrives with the shared `.view-enter` lift. One alignment
+  screen (its old 760px dialog cap retired the same day). At every width
+  the page is one reading column: the Translation band, then Meaning
+  below it — no side-by-side zones (founder ruling 2026-12-22, after a
+  gloss side column and a meaning/margin-rail split were both tried and
+  rejected for dead space and broken alignment). The page arrives with
+  the shared `.view-enter` lift. One alignment
   system: every section shares the page's `var(--s-3)` inset, each hairline
-  sits `var(--s-3)` from the content above and below, and alignment is
-  language-zoned — Translation is an RTL zone (label and gloss
-  start-aligned right), Meaning and the headword are LTR (start-aligned
-  left), so switching languages never shifts the insets. The footer carries
+  sits `var(--s-3)` from the content above and below, and every learning
+  zone shares one physical start edge — headword, Translation label and
+  gloss, and Meaning all start-aligned left in both interface languages
+  (the gloss paragraph itself stays `dir=rtl`, so the Arabic reads RTL
+  inside its line), so switching languages never shifts the insets. The footer carries
   the Pocket slip's two doors (2026-12-22): **Add to words** (`.btn-tonal`)
   adds the word now, pinning the shown or picked sense — its Arabic,
   definition, type and example ride along and auto-fill completes the rest;
   with auto-fill off the filled Add form opens instead, so nothing leaves
   the device. **Make with AI** (`.btn`) hands the word, its met sentence and
   the shown sense's Arabic to Add → With AI on its Ask step, as a synthetic
-  handoff item — no wallet slip is created. **Keep in pocket** stays quiet
-  beside them and still stores the English word (+ where you met it) only.
-  **Copy result** (quiet) copies the shown card — word, IPA, Arabic,
+  handoff item — no wallet slip is created. **Keep in pocket** (`.btn`) and
+  **Copy result** (`.btn`) sit framed beside them — a door is framed at
+  rest, never ghost text (2026-12-22) — grouped at the start at natural
+  width from 600px, sharing rows only in the phone sticky foot. Keep still
+  stores the English word (+ where you met it) only. **Copy result** copies
+  the shown card — word, IPA, Arabic,
   definition, example — as plain text at the learner's tap; the head Copy
   icon still copies the word alone. The gloss is still displayed only
   through the one `popArabicLine` helper (D-019 unchanged).
@@ -169,14 +176,21 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   Try again — plus a "Did you mean …?" chip when the spelling check has a
   fix; Listen/Copy/Keep usable throughout, so no lookup is a dead end
   (2026-12-22).
-  The full page's zones stand side by side from 1200px: Translation in
-  its `--word-ar-w` column at the reading start, Meaning beside it
-  behind one vertical hairline, both labels on the same top edge (with
-  no gloss, Meaning spans the row alone); below that width they stack
-  as before. The head is an LTR zone in both languages — headword
-  start-aligned left with Listen/Copy grouped beside it, never
-  stranded at the far edge — and Keep-in-wallet is content-width from
-  600px (full-width only in the phone sticky foot).
+  The full page is one reading column at every width: Translation as a
+  full-width band (label and gloss on the learning zones' start edge,
+  left in both languages — the gloss paragraph itself stays `dir=rtl`),
+  then Meaning below it behind a hairline — definition, example, other
+  meanings, synonyms, more examples in reading order, every row on the
+  same start edge. Side-by-side language columns (`--word-ar-w`, to
+  2026-12-22) and a main-sense/margin-rail split were both tried and
+  rejected by the founder the same day: the gloss column left dead space
+  under short glosses, and any split broke the alignment into competing
+  columns. The head is an LTR zone in both languages — headword
+  start-aligned left with Listen/Copy grouped beside it in framed
+  buttons, never stranded at the far edge — and the example's Listen
+  hugs its text. **Use this meaning**, **More examples** and the met
+  sentence's **Show more** are framed `.btn` doors, not link text
+  (2026-12-22).
 - Graded pre-answer faces (`data-no-lookup`: Learn fronts, Recall, Quiz,
   Spell, Speak, Use it, Match prompts) never open it — tap-words there are
   inert and selection is suppressed. Teaching and post-answer faces keep

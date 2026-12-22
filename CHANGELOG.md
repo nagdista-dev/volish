@@ -10,6 +10,13 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Changed
 
+- Lookup page reads as one notebook column: the Arabic meaning leads as a
+  full-width band on the same edge as the definition and example below it
+  (no more right/left zigzag between the zones), and every door — Add to
+  words, Make with AI, Keep in pocket, Copy result, Use this meaning and
+  More examples — is a framed button you can see at rest. See
+  [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-22).
+
 - Wallet renamed to **Pocket** (جيبك in the Arabic interface): words you
   save for later — from reading, watching or typing — now wait in your
   pocket, in folders, until you add them to your words. Old `#/wallet`

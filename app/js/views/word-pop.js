@@ -264,11 +264,11 @@
                 const pos = popHelpers.popPosLabel(s.type || s.pos);
                 const posSpan = pos ? html`<span class="word-pop-alt-pos" lang="${posArUI() ? "ar" : "en"}" dir="${posArUI() ? "rtl" : "ltr"}">${pos}</span>` : "";
                 const glossHtml = s.arabic ? popHelpers.popArabicLine(s) : "";
-                return html`<li class="word-pop-alt-item">${glossHtml}${posSpan ? html`<p class="word-pop-alt-posline">${posSpan}</p>` : ""}<p class="word-pop-alt-def" lang="en" dir="ltr">${s.definition}</p></li>`;
+                return html`<li class="word-pop-alt-item">${glossHtml}${posSpan ? html`<p class="word-pop-alt-posline">${posSpan}</p>` : ""}<p class="word-pop-alt-def" lang="en" dir="ltr">${s.definition}</p><p class="word-pop-alt-use"><button class="link-btn" type="button" data-action="lookup-sense" data-index="${lkPickable.indexOf(s)}" aria-label="${VS.msg("Use this meaning: {definition}", { definition: s.definition })}">${VS.t("Use this meaning")}</button></p></li>`;
               })}
             </ul>
           </div>` : "";
-      const exampleHtml = picked.example ? html`<p class="word-pop-example" lang="en" dir="ltr">“${picked.example}”</p>` : "";
+      const exampleHtml = picked.example ? html`<p class="word-pop-example-row"><span class="word-pop-example" lang="en" dir="ltr">“${picked.example}”</span>${VS.ui && VS.ui.speakButton ? VS.ui.speakButton(picked.example, "Hear this example") : ""}</p>` : "";
       const synonyms = (Array.isArray(picked.synonyms) ? picked.synonyms : []).filter((s) => s && !/\s/.test(s)).slice(0, 6);
       const synHtml = synonyms.length ? html`<p class="word-pop-syn"><span class="word-pop-syn-label">${VS.t("Also")}</span>${synonyms.map((s) => html`<a class="chip" lang="en" href="${VS.raw(lookupHref(s))}">${s}</a>`)}</p>` : "";
       setLive("off");
@@ -285,6 +285,14 @@
             <button class="link-btn" type="button" data-action="lookup-examples">${VS.t("More examples")}</button>
             <div class="more-ex-list word-pop-ex-list"></div>
           </div>`)}`);
+      /* A fetched IPA joins the head when a known word has none. */
+      try {
+        const page = box.closest ? box.closest(".word-pop-page") : null;
+        const titleEl = page && page.querySelector ? page.querySelector(".word-pop-title") : null;
+        if (titleEl && meta.ipa && VS.ui && VS.ui.ipa && !(titleEl.querySelector && titleEl.querySelector(".ipa"))) {
+          if (titleEl.insertAdjacentHTML) titleEl.insertAdjacentHTML("beforeend", String(VS.ui.ipa({ ipa: meta.ipa })));
+        }
+      } catch (e) { /* the head IPA is a nicety, never the answer */ }
       const glossText = popArabicSense && popArabicSense.arabic;
       const plainParts = [`“${word}”`];
       if (glossText) plainParts.push("Translation: " + glossText);
@@ -393,6 +401,7 @@
       <button class="btn btn-tonal word-pop-add" type="button" data-action="lookup-add">${icon("plus", "icon-sm")} ${VS.t("Add to words")}</button>
       <button class="btn word-pop-ai" type="button" data-action="lookup-ai">${icon("bolt", "icon-sm")} ${VS.t("Make with AI")}</button>
       <button class="btn btn-quiet word-pop-keep" type="button" data-action="lookup-keep">${icon("pocket", "icon-sm")} ${VS.t("Keep in pocket")}</button>
+      <button class="btn btn-quiet word-pop-copy-result" type="button" data-action="lookup-copy-result" aria-label="${VS.msg("Copy the result for “{phrase}”", { phrase: word })}">${icon("copy", "icon-sm")}<span data-copy-label>${VS.t("Copy result")}</span></button>
     </div>`;
   }
 
@@ -442,7 +451,8 @@
       const kept = VS.store && VS.store.wallet
         ? VS.store.wallet().find((e) => e.id === id) : null;
       const speak = VS.ui && VS.ui.speakButton ? VS.ui.speakButton(word, `Hear “${word}”`) : "";
-      const contextText = lk.sentence ? (lk.sentence.length > 300 ? lk.sentence.slice(0, 300).trimEnd() + "…" : lk.sentence) : "";
+      const contextTruncated = !!(lk.sentence && lk.sentence.length > 300);
+      const contextText = contextTruncated ? lk.sentence.slice(0, 300).trimEnd() + "…" : lk.sentence;
       return html`<div class="page view-enter">
         <div class="lookup-back-row">
           <button class="lookup-back" type="button" data-action="lookup-close">${icon("arrow-left", "icon-sm")} Back</button>
@@ -459,7 +469,7 @@
               <span class="word-pop-copy-status"></span>
             </div>
           </div>
-          ${contextText ? html`<div class="word-pop-context"><p class="word-pop-context-label">${VS.t("Where you met it")}</p><p class="word-pop-context-text" lang="en" dir="ltr">“${contextText}”</p></div>` : ""}
+          ${contextText ? html`<div class="word-pop-context"><p class="word-pop-context-label">${VS.t("Where you met it")}</p><p class="word-pop-context-text" lang="en" dir="ltr">“${contextText}”</p>${contextTruncated ? html`<button class="link-btn word-pop-context-toggle" type="button" data-action="lookup-context-toggle" aria-expanded="false">${VS.t("Show more")}</button>` : ""}</div>` : ""}
           <div class="word-pop-meaning"></div>
           <div class="word-pop-foot">${footMarkup(known, kept, word)}</div>
         </article>
@@ -531,6 +541,61 @@
          auto-fill completes whatever is still missing. With auto-fill off
          nothing leaves the device, so the filled form opens instead. The
          footer swaps in place to the known-word state, like Keep does. */
+      /* Pick another meaning: repaint the same fetched senses with this one
+         leading (gloss and definition stay paired, POS and all), and land
+         focus on the definition the learner just chose. */
+      "lookup-sense"(el) {
+        if (!lk || !lkPaint) return;
+        const s = lkPickable[Number(el && el.dataset && el.dataset.index)];
+        if (!s) return;
+        lkPaint(s);
+        const def = document.querySelector(".word-pop-def");
+        if (def) {
+          if (def.tabIndex !== -1) def.tabIndex = -1;
+          if (def.focus) def.focus({ preventScroll: true });
+        }
+      },
+
+      /* Copy the whole result as plain text (word, IPA, Arabic, definition,
+         example) — the head Copy stays the word alone. Built from the shown
+         sense, like the spoken announcement; the manual sheet is the
+         fallback when the clipboard refuses. */
+      async "lookup-copy-result"(el) {
+        if (!lk) return;
+        const sense = lkMainSense || {};
+        const glossText = (lk.known && lk.known.arabic) ? lk.known.arabic : (sense.arabic || "");
+        const lines = [lk.word];
+        const ipa = (lk.known && lk.known.ipa) || (lkMeta && lkMeta.ipa) || "";
+        if (ipa) lines.push(ipa);
+        if (glossText) lines.push(glossText);
+        if (sense.definition) lines.push(sense.definition);
+        if (sense.example) lines.push("“" + sense.example + "”");
+        const text = lines.join("\n");
+        let ok = false;
+        try { ok = await VS.copyText(text); } catch (e) { ok = false; }
+        if (ok) {
+          if (VS.aiCopied) VS.aiCopied(el);
+          announcePop(VS.msg("Copied “{phrase}”.", { phrase: lk.word }));
+        } else {
+          announcePop(VS.t("Copy failed."));
+          VS.copySheet(text, "Copy the result");
+        }
+      },
+
+      /* The met sentence, whole: a long one opens truncated and expands
+         in place, so nothing the learner met is silently cut off. */
+      "lookup-context-toggle"(el) {
+        if (!lk || !el) return;
+        const host = el.closest ? el.closest(".word-pop-context") : null;
+        const textEl = host && host.querySelector ? host.querySelector(".word-pop-context-text") : null;
+        if (!textEl) return;
+        const open = el.getAttribute && el.getAttribute("aria-expanded") === "true";
+        const full = lk.sentence || "";
+        textEl.textContent = "“" + (open ? full.slice(0, 300).trimEnd() + "…" : full) + "”";
+        if (el.setAttribute) el.setAttribute("aria-expanded", String(!open));
+        el.textContent = VS.t(open ? "Show more" : "Show less");
+      },
+
       "lookup-add"() {
         if (!lk) return;
         const sense = lkMainSense || {};

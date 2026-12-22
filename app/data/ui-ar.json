@@ -2603,6 +2603,8 @@
   "No English definition yet.": "لا يوجد تعريف بالإنجليزية بعد.",
   "Did you mean “{word}”?": "هل تقصد «{word}»؟",
   "Base form “{word}”": "الصيغة الأساسية «{word}»",
+  "Copy result": "انسخ النتيجة",
+  "Copy the result for “{phrase}”": "انسخ نتيجة «{phrase}»",
   "Select": "تحديد",
   "Show:": "عرض:",
   "Sort:": "الترتيب:",

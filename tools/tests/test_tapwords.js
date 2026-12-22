@@ -360,6 +360,45 @@ if (typeof VS.openWordPop === "function") {
     check("lookup Make with AI hands off to With AI ask step", VS.walletDraft && VS.walletDraft.ai === true && VS.walletDraft.items[0].word === "cat" && VS.walletDraft.items[0].sentence === "A cat sat down." && VS.walletDraft.items[0].arabic === MOCK_ARABIC && hashSets.includes("#/add?tab=ai"), JSON.stringify(VS.walletDraft) + " hashes=" + hashSets.join(","));
     VS.walletDraft = null;
 
+    // Picking another meaning repaints the fetched senses with it leading.
+    const pickSenses = VS.autofill.senses;
+    VS.autofill.senses = async () => [
+      { type: "noun", definition: "A small animal.", arabic: MOCK_ARABIC, pos: "noun", example: "The cat sat on the mat." },
+      { type: "verb", definition: "To throw up.", arabic: "يتقيأ", pos: "verb" },
+    ];
+    r = await openLookup(qs({ word: "cat", raw: "cat", via: "tap" }));
+    check("lookup other meaning offers Use this meaning", r.box._html.includes('data-action="lookup-sense"') && r.box._html.includes("Use this meaning"), r.box._html);
+    const pickDef = stubEl("p");
+    doc.querySelector = (sel) => sel === ".word-pop-def" ? pickDef : origDocQuery(sel);
+    await lookupView.actions["lookup-sense"]({ dataset: { index: "1" } });
+    doc.querySelector = origDocQuery;
+    check("lookup sense pick swaps gloss+definition pair", r.box._html.includes("يتقيأ") && r.box._html.indexOf("يتقيأ") < r.box._html.indexOf("To throw up.") && r.box._html.includes("A small animal."), r.box._html);
+    check("lookup sense pick focuses the new definition", pickDef._focused === true);
+    VS.autofill.senses = pickSenses;
+
+    // Copy result: the whole shown card as plain text, word/arabic/definition.
+    r = await openLookup(qs({ word: "cat", raw: "cat", via: "tap" }));
+    const resultLabel = stubEl("span");
+    resultLabel.textContent = "Copy result";
+    const resultBtn = { querySelector: () => resultLabel, classList: { add: noop, remove: noop }, dataset: {} };
+    const copiesBefore = copies.length;
+    await lookupView.actions["lookup-copy-result"](resultBtn);
+    const copiedText = copies[copies.length - 1] || "";
+    check("lookup Copy result copies word + Arabic + definition", copies.length > copiesBefore && copiedText.includes("cat") && copiedText.includes(MOCK_ARABIC) && copiedText.includes("A small animal."), JSON.stringify(copiedText));
+
+    // A long met sentence opens truncated and expands in place.
+    const longSentence = "A cat " + "sat and watched the door for a long while. ".repeat(8);
+    r = await openLookup(qs({ word: "cat", raw: "cat", sentence: longSentence, via: "tap" }));
+    check("lookup long context opens truncated with Show more", r.htmlOut.includes('data-action="lookup-context-toggle"') && r.htmlOut.includes("Show more"), r.htmlOut.slice(0, 400));
+    const ctxTextEl = stubEl("p");
+    const ctxHost = stubEl("div");
+    ctxHost.querySelector = () => ctxTextEl;
+    const toggleEl = stubEl("button");
+    toggleEl.closest = () => ctxHost;
+    toggleEl.setAttribute("aria-expanded", "false");
+    await lookupView.actions["lookup-context-toggle"](toggleEl);
+    check("lookup context toggle expands to the full sentence", ctxTextEl.textContent.includes("watched the door") && toggleEl._attrs["aria-expanded"] === "true" && toggleEl.textContent === "Show less", ctxTextEl.textContent.slice(0, 120));
+
     // Priority + honesty: a known word's gloss wins, labelled with ITS type.
     VS.words = [{ word: "cat", arabic: MOCK_KNOWN_ARABIC, type: "Adjective", id: "known-cat-id" }];
     r = await openLookup("word=cat");

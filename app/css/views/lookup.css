@@ -142,6 +142,10 @@
   color: var(--ink-2); overflow-wrap: anywhere;
 }
 .word-pop-example { margin-top: var(--s-2); }
+/* The main sense's example with its own Listen beside it. */
+.word-pop-example-row { display: flex; align-items: flex-start; gap: var(--s-2); margin: var(--s-2) 0 0; }
+.word-pop-example-row .word-pop-example { flex: 1 1 auto; margin-top: 0; }
+.word-pop-alt-use { margin: 0; }
 .word-pop-alt-block { display: grid; gap: var(--s-2); margin-top: var(--s-3); }
 .word-pop-alt { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
 .word-pop-alt-item { display: grid; gap: var(--s-05); min-width: 0; }

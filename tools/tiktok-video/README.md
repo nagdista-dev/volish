@@ -44,6 +44,24 @@ advice/information/furniture/equipment) — الناتج في
 المدمج من غير تراك Studio (D-038). التفاصيل التشغيلية في
 `marketing/tiktok/PLAYBOOK.md` و`DECISIONS.md` ‏(D-037/D-038).
 
+## فيديوهات القراءة (النوع التاني — `make_reading.py`)
+
+نفس الهوية الورقية والهيدر، بس بدل كروت الكلمات: مقال/قطعة قراءة
+متدرجة بالمستوى (A1–C2) بتتقرا بصوت إنجليزي، والنص **بيسكرول لفوق**
+من تحت أثناء القراءة، والماركر بيترسم كلمة كلمة على السطر الحالي
+وكله ممرجع بحد سرعة زي فيديوهات الكلمات. العنوان والمستوى ثابتين
+فوق منطقة السكرول، والختام العربي الصامت مشترك.
+
+```bash
+python3 tools/tiktok-video/make_reading.py --text passage.txt --title "My Morning" --level B1 --out video.mp4
+python3 tools/tiktok-video/make_reading.py --json reading.json --out video.mp4   # {title, level, body}
+python3 tools/tiktok-video/make_reading.py --demo --out demo.mp4                # قطعة B1 جاهزة
+```
+
+سرعة القراءة حسب المستوى (A1 ‎−15% … C2 ‎+10%، override بـ `--rate`).
+القرار: D-039. تناوب القراءة مع فيديوهات الكلمات في الجدول اليومي TBD
+من المؤسِّس/التحليلات.
+
 ## المتطلبات
 
 ```bash

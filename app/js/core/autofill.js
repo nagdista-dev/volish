@@ -327,6 +327,13 @@
     if (!senses.length && mainPos) {
       senses.push({ type: typeOf(mainPos, word), pos: mainPos, definition: "", example: examples[0] || "", synonyms: [],
                     arabic: arabicList([translation].concat((entriesFor[mainPos] || []).map((e) => e.word))) });
+    } else if (!senses.length && hasArabic(translation)) {
+      // No dictionary entry at all (a proper noun like "Sicily", or a rare
+      // phrase): Google still knows its Arabic. Keep that one gloss as a
+      // meaning with no definition, so the lookup page can show the
+      // Translation instead of "I don't know this word".
+      senses.push({ type: "", pos: "", definition: "", example: examples[0] || "", synonyms: [],
+                    arabic: arabicList([translation]) });
     }
     // Google's one-line translation joins the first meaning only when it is
     // one of that meaning's own Arabic words: "تلقي" for receive, never "اخلع"
@@ -658,6 +665,10 @@
     },
     /** Every meaning of a word, most common first (Edit → Other meanings). */
     async senses(word, context) { return (await lookup(word, context)).senses; },
+    /** The full lookup (the word page's lookup and nothing else): senses plus
+        the base form and the found fields (IPA above all), which `senses`
+        alone drops. The lookup page shows the IPA and a base-form chip. */
+    async lookup(word, context) { return lookup(word, context); },
     /** Arabic for one meaning that has none yet (picked in Other meanings): "" if it can't be found. */
     async arabicOf(sense) {
       const m = Object.assign({ synonyms: [] }, sense, { arabic: "" });

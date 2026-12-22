@@ -106,6 +106,12 @@
 .word-pop-sec-meaning .word-pop-def:not(.is-secondary) { font-size: var(--text-lg); font-weight: 500; }
 .word-pop-msg { margin: 0; color: var(--ink); font-size: var(--text-md); font-weight: 600; line-height: var(--lh-normal); }
 .word-pop-retry { margin-top: var(--s-2); justify-self: start; }
+/* The way forward when a lookup fails (not found, offline, meanings off):
+   the Pocket slip's two doors side by side, then retry — no dead end. */
+.word-pop-fail-doors { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-top: var(--s-3); }
+.word-pop-fail-doors .word-pop-retry { margin-top: 0; }
+.word-pop-base, .word-pop-fix { margin: 0; }
+.word-pop-fix { margin-top: var(--s-2); }
 /* The Arabic line (D-019, founder override): primary, on open, in the
    Arabic face a step larger at the app's Arabic scale — never tracked,
    because positive letter-spacing breaks Arabic joining. */

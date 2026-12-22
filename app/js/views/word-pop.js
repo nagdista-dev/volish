@@ -136,6 +136,11 @@
     return below;
   }
 
+  /* The shown sense and its paint function, kept for the footer doors
+     (Add to words pins the shown sense; Make with AI sends it) and for
+     picking another meaning without refetching. Reset per entry. */
+  let lkMainSense = null, lkPickable = [], lkPaint = null, lkMeta = { base: "", ipa: "" };
+
   /** The meaning body: waiting, found, not found, or auto-fill switched off.
       Flat labelled sections (founder polish): Translation (Arabic gloss
       primary, on open, via the one helper) above Meaning (English
@@ -161,87 +166,135 @@
     const setLive = (v) => { if (box.setAttribute) box.setAttribute("aria-live", v); };
     const meaningSec = (body) => html`<section class="word-pop-sec word-pop-sec-meaning" dir="ltr"><p class="word-pop-sec-label">Meaning</p>${body}</section>`;
     const msgSec = (body) => html`<section class="word-pop-sec word-pop-sec-msg">${body}</section>`;
+    /* The way forward when the dictionary gave nothing (not found, offline,
+       meanings off): make the card with AI, or write it yourself — both work
+       without the dictionaries, and the met sentence rides along. */
+    const failDoors = (withRetry) => html`<div class="word-pop-fail-doors">
+        <button class="btn word-pop-ai" type="button" data-action="lookup-ai">${icon("bolt", "icon-sm")} ${VS.t("Make with AI")}</button>
+        <button class="btn btn-tonal" type="button" data-action="lookup-add-form">${icon("pen", "icon-sm")} ${VS.t("Add it yourself")}</button>
+        ${withRetry ? html`<button class="btn btn-tonal word-pop-retry" type="button" data-action="lookup-retry">${VS.t("Try again")}</button>` : ""}
+      </div>`;
+    /* The Translation section for one sense (the sanctioned gloss line, POS-aware). */
+    const translationSecFor = (src) => {
+      if (!src || !src.arabic) return "";
+      const pos = popHelpers.popPosLabel(src.type || src.pos);
+      return html`<section class="word-pop-sec word-pop-sec-translation" dir="rtl"><p class="word-pop-sec-label" dir="ltr"><span lang="en" dir="ltr">Translation</span>${pos ? (posArUI() ? html` · <span lang="ar" dir="rtl">${pos}</span>` : html` · <span lang="en" dir="ltr">${pos}</span>`) : ""}</p>${popHelpers.popArabicLine(src)}</section>`;
+    };
     let popArabicSense = null;
     if (!VS.autofill || !VS.autofill.enabled()) {
       setLive("polite");
-      say(msgSec(html`<p class="word-pop-msg" lang="en" dir="ltr">Meanings are off. Turn on Auto-fill in Settings, then tap the word again.</p>${popHelpers.popHelpLine("autofillOff")}`));
+      say(msgSec(html`<p class="word-pop-msg" lang="en" dir="ltr">Meanings are off. Turn on Auto-fill in Settings, then tap the word again.</p>${popHelpers.popHelpLine("autofillOff")}${failDoors(false)}`));
       return;
     }
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       setLive("polite");
       say(msgSec(html`<p class="word-pop-msg" lang="en" dir="ltr">No internet now. The meaning will show when you are online.</p>${popHelpers.popHelpLine("offline")}
-        <button class="btn btn-tonal word-pop-retry" type="button" data-action="lookup-retry">Try again</button>`));
+        <button class="btn btn-tonal word-pop-retry" type="button" data-action="lookup-retry">Try again</button>${failDoors(false)}`));
       return;
     }
     setLive("off");
     say(msgSec(html`<span class="word-pop-skel" aria-hidden="true"><i></i><i></i></span><span class="sr-only">Looking up…</span>`));
-    let senses = [];
-    try { senses = await VS.autofill.senses(word, state.sentence || undefined); } catch (e) { senses = []; }
+    let senses = [], meta = { base: "", ipa: "" };
+    try {
+      if (VS.autofill.lookup) {
+        const res = await VS.autofill.lookup(word, state.sentence || undefined);
+        senses = (res && res.senses) || [];
+        meta = { base: (res && res.base) || "", ipa: (res && res.fields && res.fields.ipa) || "" };
+      } else {
+        senses = await VS.autofill.senses(word, state.sentence || undefined);
+      }
+    } catch (e) { senses = []; }
     if (!box.isConnected) return;
-    const mainIndex = senses.findIndex((s) => s && s.definition);
-    if (mainIndex < 0) {
+    lkMeta = meta;
+    const baseHtml = meta.base && meta.base.toLowerCase() !== word.toLowerCase()
+      ? html`<p class="word-pop-base"><a class="chip" lang="en" href="${VS.raw(lookupHref(meta.base))}">${VS.msg("Base form “{word}”", { word: meta.base })}</a></p>` : "";
+    /* Paintable meanings, deduplicated by definition; a sense with an Arabic
+       gloss but no definition (a proper noun, a rare phrase) is still a
+       meaning — it shows its Translation alone instead of "not found". */
+    const seenDefs = new Set();
+    lkPickable = senses.filter((s) => s && s.definition && !seenDefs.has(s.definition) && seenDefs.add(s.definition));
+    const glossOnly = lkPickable.length ? null : senses.find((s) => s && s.arabic) || (knownWord && knownWord.arabic ? knownWord : null);
+    if (!lkPickable.length && !glossOnly) {
       setLive("polite");
+      let fix = "";
+      try { if (VS.spelling && VS.spelling.suggest) fix = await VS.spelling.suggest(word); } catch (e) { fix = ""; }
+      if (!box.isConnected) return;
       const isPhraseLookup = String(word || "").trim().includes(" ");
-      say(msgSec(html`<p class="word-pop-msg" lang="en" dir="ltr">${isPhraseLookup ? "I don't know this phrase. Tap one word to see its meaning." : "I don't know this word. Check the spelling and try again."}</p>${popHelpers.popHelpLine(isPhraseLookup ? "noPhrase" : "noWord")}
-        <button class="btn btn-tonal word-pop-retry" type="button" data-action="lookup-retry">Try again</button>`));
+      const fixHtml = fix && fix.toLowerCase() !== word.toLowerCase()
+        ? html`<p class="word-pop-fix"><a class="chip" lang="en" href="${VS.raw(lookupHref(fix))}">${VS.msg("Did you mean “{word}”?", { word: fix })}</a></p>` : "";
+      say(msgSec(html`<p class="word-pop-msg" lang="en" dir="ltr">${isPhraseLookup ? "I don't know this phrase. Tap one word to see its meaning." : "I don't know this word. Check the spelling and try again."}</p>${popHelpers.popHelpLine(isPhraseLookup ? "noPhrase" : "noWord")}${fixHtml}${failDoors(true)}`));
       return;
     }
-    const main = senses[mainIndex];
-    /* Priority: a word already in the library carries its gloss; otherwise
-       the main sense's gloss — the SAME sense whose definition shows below,
-       so the gloss always matches its part of speech (founder R1). */
-    popArabicSense = (knownWord && knownWord.arabic) ? knownWord : main;
-    /* The fuller card (founder reversal 2026-12-19 — a real translation
-       page): the MAIN sense still leads (gloss primary, definition
-       secondary), then up to four other meanings (each with its own
-       gloss when one was found — still this page, still D-019's lookup
-       home), the main sense's example, its synonyms as links to their
-       own lookups, and lazy Tatoeba examples. Keeping still stores the
-       English word only (R2 unchanged); learning happens after. */
-    const arabicHtml = popArabicSense.arabic ? popHelpers.popArabicLine(popArabicSense) : "";
-    const glossRaw = popArabicSense && (popArabicSense.type || popArabicSense.pos);
-    const glossPos = popHelpers.popPosLabel(glossRaw);
-    const translationSec = arabicHtml
-      ? html`<section class="word-pop-sec word-pop-sec-translation" dir="rtl"><p class="word-pop-sec-label" dir="ltr"><span lang="en" dir="ltr">Translation</span>${glossPos ? (posArUI() ? html` · <span lang="ar" dir="rtl">${glossPos}</span>` : html` · <span lang="en" dir="ltr">${glossPos}</span>`) : ""}</p>${arabicHtml}</section>`
-      : "";
-    const noGlossHtml = arabicHtml ? "" : html`<p class="word-pop-no-gloss">No Arabic meaning yet.</p>${popHelpers.popHelpLine("noGloss")}`;
-    const seenDef = new Set([main.definition]);
-    const altSenses = senses.filter((s, i) => i !== mainIndex && s && s.definition && !seenDef.has(s.definition) && seenDef.add(s.definition)).slice(0, 4);
-    const altHtml = altSenses.length ? html`
-        <div class="word-pop-alt-block">
-          <p class="word-pop-alt-label">${VS.t("Other meanings")}</p>
-          <ul class="word-pop-alt">
-            ${altSenses.map((s) => {
-              const pos = popHelpers.popPosLabel(s.type || s.pos);
-              const posSpan = pos ? html`<span class="word-pop-alt-pos" lang="${posArUI() ? "ar" : "en"}" dir="${posArUI() ? "rtl" : "ltr"}">${pos}</span>` : "";
-              const glossHtml = s.arabic ? popHelpers.popArabicLine(s) : "";
-              return html`<li class="word-pop-alt-item">${glossHtml}${posSpan ? html`<p class="word-pop-alt-posline">${posSpan}</p>` : ""}<p class="word-pop-alt-def" lang="en" dir="ltr">${s.definition}</p></li>`;
-            })}
-          </ul>
-        </div>` : "";
-    const exampleHtml = main.example ? html`<p class="word-pop-example" lang="en" dir="ltr">“${main.example}”</p>` : "";
-    const synonyms = (Array.isArray(main.synonyms) ? main.synonyms : []).filter((s) => s && !/\s/.test(s)).slice(0, 6);
-    const synHtml = synonyms.length ? html`<p class="word-pop-syn"><span class="word-pop-syn-label">${VS.t("Also")}</span>${synonyms.map((s) => html`<a class="chip" lang="en" href="#/lookup?word=${encodeURIComponent(s)}&raw=${encodeURIComponent(s)}">${s}</a>`)}</p>` : "";
-    setLive("off");
-    say(html`
-      ${translationSec}
-      ${meaningSec(html`
-        <p class="word-pop-def${arabicHtml ? " is-secondary" : ""}">${main.definition}</p>
-        ${noGlossHtml}
-        ${exampleHtml}
-        ${altHtml}
-        ${synHtml}
-        <div class="word-pop-examples">
-          <button class="link-btn" type="button" data-action="lookup-examples">${VS.t("More examples")}</button>
-          <div class="more-ex-list word-pop-ex-list"></div>
-        </div>`)}`);
-    const glossText = popArabicSense && popArabicSense.arabic;
-    const plainParts = [`“${word}”`];
-    if (glossText) plainParts.push("Translation: " + glossText);
-    plainParts.push(main.definition);
-    announcePopHtml(
-      VS.escape(`“${word}”.`) + (glossText ? ` Translation: <span lang="ar" dir="rtl">${VS.escape(glossText)}</span>.` : "") + " " + VS.escape(main.definition),
-      plainParts.join(" "));
+    if (glossOnly) {
+      lkMainSense = glossOnly;
+      lkPaint = null;
+      popArabicSense = (knownWord && knownWord.arabic) ? knownWord : glossOnly;
+      setLive("off");
+      say(html`${baseHtml}${translationSecFor(popArabicSense)}${meaningSec(html`<p class="word-pop-no-gloss">${VS.t("No English definition yet.")}</p>`)}`);
+      const glossText = popArabicSense && popArabicSense.arabic;
+      if (glossText) {
+        announcePopHtml(
+          VS.escape(`“${word}”.`) + ` Translation: <span lang="ar" dir="rtl">${VS.escape(glossText)}</span>.`,
+          `“${word}”. Translation: ${glossText}`);
+      }
+      return;
+    }
+    const main = lkPickable[0];
+    /* Paint one sense as the leading pair. Priority: a word already in the
+       library carries its gloss; otherwise this sense's gloss — the SAME
+       sense whose definition shows below, so the gloss always matches its
+       part of speech (founder R1). The fuller card (2026-12-19): the main
+       sense leads (gloss primary, definition secondary), then up to four
+       other meanings (each with its own gloss when one was found — still
+       this page, still D-019's lookup home), the main sense's example, its
+       synonyms as links to their own lookups, and lazy Tatoeba examples.
+       Keeping still stores the English word only (R2 unchanged). */
+    const paintSenses = (picked) => {
+      lkMainSense = picked;
+      popArabicSense = (knownWord && knownWord.arabic) ? knownWord : picked;
+      const arabicHtml = popArabicSense.arabic ? popHelpers.popArabicLine(popArabicSense) : "";
+      const translationSec = translationSecFor(popArabicSense);
+      const noGlossHtml = arabicHtml ? "" : html`<p class="word-pop-no-gloss">No Arabic meaning yet.</p>${popHelpers.popHelpLine("noGloss")}`;
+      const altSenses = lkPickable.filter((s) => s !== picked).slice(0, 4);
+      const altHtml = altSenses.length ? html`
+          <div class="word-pop-alt-block">
+            <p class="word-pop-alt-label">${VS.t("Other meanings")}</p>
+            <ul class="word-pop-alt">
+              ${altSenses.map((s) => {
+                const pos = popHelpers.popPosLabel(s.type || s.pos);
+                const posSpan = pos ? html`<span class="word-pop-alt-pos" lang="${posArUI() ? "ar" : "en"}" dir="${posArUI() ? "rtl" : "ltr"}">${pos}</span>` : "";
+                const glossHtml = s.arabic ? popHelpers.popArabicLine(s) : "";
+                return html`<li class="word-pop-alt-item">${glossHtml}${posSpan ? html`<p class="word-pop-alt-posline">${posSpan}</p>` : ""}<p class="word-pop-alt-def" lang="en" dir="ltr">${s.definition}</p></li>`;
+              })}
+            </ul>
+          </div>` : "";
+      const exampleHtml = picked.example ? html`<p class="word-pop-example" lang="en" dir="ltr">“${picked.example}”</p>` : "";
+      const synonyms = (Array.isArray(picked.synonyms) ? picked.synonyms : []).filter((s) => s && !/\s/.test(s)).slice(0, 6);
+      const synHtml = synonyms.length ? html`<p class="word-pop-syn"><span class="word-pop-syn-label">${VS.t("Also")}</span>${synonyms.map((s) => html`<a class="chip" lang="en" href="${VS.raw(lookupHref(s))}">${s}</a>`)}</p>` : "";
+      setLive("off");
+      say(html`
+        ${baseHtml}
+        ${translationSec}
+        ${meaningSec(html`
+          <p class="word-pop-def${arabicHtml ? " is-secondary" : ""}">${picked.definition}</p>
+          ${noGlossHtml}
+          ${exampleHtml}
+          ${altHtml}
+          ${synHtml}
+          <div class="word-pop-examples">
+            <button class="link-btn" type="button" data-action="lookup-examples">${VS.t("More examples")}</button>
+            <div class="more-ex-list word-pop-ex-list"></div>
+          </div>`)}`);
+      const glossText = popArabicSense && popArabicSense.arabic;
+      const plainParts = [`“${word}”`];
+      if (glossText) plainParts.push("Translation: " + glossText);
+      plainParts.push(picked.definition);
+      announcePopHtml(
+        VS.escape(`“${word}”.`) + (glossText ? ` Translation: <span lang="ar" dir="rtl">${VS.escape(glossText)}</span>.` : "") + " " + VS.escape(picked.definition),
+        plainParts.join(" "));
+    };
+    lkPaint = paintSenses;
+    paintSenses(main);
   }
 
   /* Copy saved text — never the live selection, which a press may already
@@ -316,6 +369,20 @@
     return { word: lk.word, known: lk.known, sentence: lk.sentence };
   }
 
+  /* A lookup link that keeps the met sentence with it, so following a
+     synonym, a base form or a spelling fix never strands the learner
+     without the sentence that brought them here. */
+  function lookupHref(target) {
+    const p = new URLSearchParams();
+    p.set("word", target);
+    p.set("raw", target);
+    if (lk && lk.sentence) p.set("sentence", lk.sentence);
+    if (lk && lk.source) p.set("source", lk.source);
+    if (lk && lk.kind) p.set("kind", lk.kind);
+    if (lk && lk.via === "select") p.set("via", "select");
+    return "#/lookup?" + p.toString();
+  }
+
   function footMarkup(known, kept, word) {
     if (known) return html`<p class="word-pop-state">${icon("check", "icon-sm")} Already one of your words <a class="link-btn word-pop-open-known" href="#/word?id=${encodeURIComponent(known.id)}" aria-label="${VS.msg("Open “{phrase}” in your library", { phrase: word })}">Open</a></p>`;
     if (kept) return html`<p class="word-pop-state">${icon("pocket", "icon-sm")} In your pocket · <a href="#/pocket?folder=${encodeURIComponent(kept.folder)}">Open</a></p>`;
@@ -346,6 +413,10 @@
       lk.known = VS.findWord ? VS.findWord(lk.word) : null;
       lkEntered = false;
       popEntered = false;
+      lkMainSense = null;
+      lkPickable = [];
+      lkPaint = null;
+      lkMeta = { base: "", ipa: "" };
     },
 
     render(params) {
@@ -425,6 +496,27 @@
         if (!lk) return;
         const box = document.querySelector(".word-pop-meaning");
         if (box) fillMeaningInto(box, lkFillState());
+      },
+
+      /* Make with AI (the Pocket slip's door, views/wallet.js): the Add →
+         With AI handoff already exists — the word, its met sentence and the
+         shown sense's Arabic ride into the prompt, ready to ask. No wallet
+         slip is created here, so nothing is silently filed. */
+      "lookup-ai"() {
+        if (!lk) return;
+        const sense = lkMainSense || {};
+        VS.walletDraft = { ai: true, items: [{ word: lk.word, sentence: lk.sentence || "", source: lk.source || "", arabic: sense.arabic || "", id: "" }] };
+        location.hash = "#/add?tab=ai";
+      },
+
+      /* Add it yourself: the one-word form, filled with the word and the
+         sentence it was met in, so the learner writes the meaning by hand.
+         Works with auto-fill off and offline — nothing leaves the device. */
+      "lookup-add-form"() {
+        if (!lk) return;
+        const sense = lkMainSense || {};
+        VS.walletDraft = { word: lk.word, context: lk.sentence || "", source: lk.source || "", arabic: sense.arabic || "" };
+        location.hash = "#/add?tab=type";
       },
 
       /* More examples (the word page's Tatoeba pattern, views/shared.js):

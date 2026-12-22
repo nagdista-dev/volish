@@ -374,6 +374,24 @@ if (typeof VS.openWordPop === "function") {
     VS.autofill.senses = emptySenses;
     await new Promise((r2) => setTimeout(r2, 200));
 
+    // Gloss-only (a proper noun like Sicily): Arabic with no definition shows
+    // its Translation and a quiet line — never "I don't know this word".
+    VS.autofill.senses = async () => [{ definition: "", arabic: MOCK_ARABIC }];
+    r = await openLookup(qs({ word: "Sicily", raw: "Sicily", sentence: "The islands of Sicily held a pull.", via: "tap" }));
+    check("lookup gloss-only shows Translation + quiet no-definition line", r.box._html.includes(MOCK_ARABIC) && r.box._html.includes("No English definition yet.") && !r.box._html.includes("know this word"), r.box._html);
+    VS.autofill.senses = realSenses;
+
+    // Not found with a spelling fix: the chip links to the fix and keeps the
+    // met sentence; Make with AI / Add it yourself stand beside Try again.
+    VS.spelling = { suggest: async () => "cat" };
+    VS.autofill.senses = async () => [];
+    r = await openLookup(qs({ word: "cta", raw: "cta", sentence: "A cta sat.", via: "tap" }));
+    check("lookup not-found offers spelling fix + Make with AI + Add it yourself + Retry", r.box._html.includes("Did you mean") && r.box._html.includes("word=cat") && r.box._html.includes('data-action="lookup-ai"') && r.box._html.includes('data-action="lookup-add-form"') && r.box._html.includes('data-action="lookup-retry"'), r.box._html);
+    check("lookup spelling-fix link keeps the met sentence params", r.box._html.includes("sentence=A+cta+sat."), r.box._html);
+    delete VS.spelling;
+    VS.autofill.senses = realSenses;
+    await new Promise((r2) => setTimeout(r2, 200));
+
     // C4: phrase no-answer variant + help, announcer silent on failure.
     const announcerEl = created.find((e) => e.className === "sr-only");
     const announceBefore = announcerEl ? announcerEl.textContent : null;

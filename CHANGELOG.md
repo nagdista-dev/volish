@@ -23,18 +23,18 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 - **Shelves** (أرفف الكلمات in the Arabic interface): ready-made word
   shelves you browse and add from — one word or a whole shelf — into
   your Library, where each kept card is an ordinary word carrying the
-  shelf's name as a tag. Ships with eighteen shelves and 536 words: CEFR essentials A1–C2, IELTS
+  shelf's name as a tag. Ships with twenty-one shelves and 645 words: CEFR essentials A1–C2 (A1 and A2 deepened with question words, frequency adverbs, people and places), IELTS
   Academic core, TOEFL iBT core, Idioms & phrases, Phrasal verbs,
   False friends, Pairs Arabs mix up, Bored or boring? (-ed/-ing
-  adjectives), Food & kitchen, Technology & phones, Health & body,
-  Shopping & services and Out and about;
+  adjectives), Say it better, Time & dates, Food & kitchen, Technology & phones, Health & body,
+  Shopping & services, Business & meetings and Out and about;
   every card is complete
   like a Library card (definition, example, pronunciation, a clear
   Arabic gloss, a memory hook and a common Arab-learner mistake where
   one is real). Search works in English and Arabic, everything works
   offline, and nothing is sent anywhere. Browse shows a continue stage
   for a partly-kept shelf and kind filters (Levels / Exams /
-  Collections), and the empty Library links here too. See [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-22).
+  Collections), the empty Library links here too, and kept words can be removed again from their shelf card (with undo). See [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-22).
 
 - Articles rebuilt as a reader's contents page: no in-page sidebar at
   any width — a sticky level row (All / Easier A1–B1 / B2 / Advanced /

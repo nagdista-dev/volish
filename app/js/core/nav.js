@@ -112,7 +112,7 @@
      (the profile card stands down there), so this predicate is broader
      than the rail's profile-card current rule. */
   const YOU_STACK = ["more", "settings", "share", "shared", "backup", "data", "transfer", "progress",
-    "paths", "path", "today", "pairs", "notes", "note", "import", "todo", "split", "shelves", "shelf"];
+    "paths", "path", "today", "pairs", "notes", "note", "import", "todo", "split"];
 
   /* Is this place the screen on show? Read through VS.app (app.js owns
      the router state). Practice owns its activities; Recall owns due

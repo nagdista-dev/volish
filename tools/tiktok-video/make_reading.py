@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """VOLISH TikTok reading videos (second format, D-039): a level-graded passage
-read aloud (male US voice by default) over the paper identity, text scrolling
-smoothly upward as it's read with the marker stroke drawing word by word;
-no closing screen — the piece ends on the text.
+over the paper identity, SILENT — text scrolls upward at a constant rhythm
+from the bottom like end credits with the marker stroke drawing word by word
+at a steady virtual reading pace (WPM by level) to guide the eye; scrolling
+continues until the viewport is blank paper, then it fades out. No closing
+screen — the piece ends on the text.
 
 Shares the paper ground/header/footer/marker machinery with make_video.py
 (the word-video generator in this folder).
@@ -35,8 +37,8 @@ W, H, FPS = mv.W, mv.H, mv.FPS
 MARKC = (245, 217, 79)
 INK = (28, 36, 51)
 
-LEVEL_RATES = {"A1": "-15%", "A2": "-10%", "B1": "-5%",
-               "B2": "+0%", "C1": "+5%", "C2": "+10%"}
+LEVEL_WPM = {"A1": 110, "A2": 120, "B1": 140,
+             "B2": 160, "C1": 180, "C2": 200}
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
@@ -115,10 +117,12 @@ def main():
     ap.add_argument("--json", help="JSON {title, level, body}")
     ap.add_argument("--demo", action="store_true", help="built-in B1 demo passage")
     ap.add_argument("--title", default="")
-    ap.add_argument("--level", default="B1", choices=list(LEVEL_RATES))
-    ap.add_argument("--rate", help="TTS rate override (default by level)")
+    ap.add_argument("--level", default="B1", choices=list(LEVEL_WPM))
+    ap.add_argument("--wpm", type=int, default=0,
+                    help="silent reading pace override (words/min; default by level)")
+    ap.add_argument("--rate", help="(ignored: reading videos are silent)")
     ap.add_argument("--voice", default="en-US-GuyNeural",
-                    help="reading voice (male US by default; word videos keep Aria)")
+                    help="(ignored: reading videos are silent; word videos keep Aria)")
     ap.add_argument("--bg", help="background image under the paper wash")
     ap.add_argument("--date", default="", help="postmark date YYYY-MM-DD (default today)")
     ap.add_argument("--no-tts", action="store_true", help="silent scroll check (3s/10 lines)")
@@ -132,7 +136,6 @@ def main():
         ap.error("give --text, --json or --demo")
 
     title, level, body = load_reading(args)
-    rate = args.rate or LEVEL_RATES.get(level, "+0%")
     work = Path(args.workdir)
     work.mkdir(parents=True, exist_ok=True)
     out = Path(args.out) if args.out else SCRIPT_DIR / "out" / "reading-video.mp4"
@@ -208,45 +211,18 @@ def main():
     canvas.paste(_layer, (int(_pmx - 170), int(_pmy - 170)), _layer)
     base_frame = canvas.copy()
 
-    # --- audio: whole passage with word boundaries ---
+    # --- silent reading pace: virtual token timings at a steady WPM ---
+    # No audio at all (founder ruling): the marker advances token by token
+    # at a constant pace to guide the eye; scroll never stops.
     stem = work / "reading"
-    if args.no_tts:
-        run_silent = max(3.0, len(line_tops) * 0.45)
-        mv.run(["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=cl=mono:r=44100",
-                "-t", str(run_silent), stem.with_suffix(".wav")])
-        bounds = [(tok, i * 0.35, 0.3) for i, tok in enumerate(" ".join(body.split()).split())]
-        speech_dur = run_silent
-    else:
-        flat = " ".join(body.split())
-        h = hashlib.md5(f"{args.voice}|{rate}|{flat}".encode()).hexdigest()[:10]
-        mp3 = work / f"tts-reading-{h}.mp3"
-        log = work / f"tts-reading-{h}.json"
-        if mp3.exists() and mp3.stat().st_size > 0 and log.exists():
-            bounds = [(b[0], b[1], b[2]) for b in json.loads(log.read_text())]
-        else:
-            async def _stream():
-                out_bounds = []
-                comm = mv.edge_tts.Communicate(flat, args.voice, rate=rate, boundary="WordBoundary")
-                with open(mp3, "wb") as fh:
-                    async for chunk in comm.stream():
-                        if chunk["type"] == "audio":
-                            fh.write(chunk["data"])
-                        elif chunk["type"] == "WordBoundary":
-                            out_bounds.append((chunk["text"], chunk["offset"] / 1e7,
-                                               chunk["duration"] / 1e7))
-                return out_bounds
-            bounds = asyncio.run(_stream())
-            log.write_text(json.dumps(bounds))
-        mv.run(["ffmpeg", "-y", "-i", str(mp3), "-af", "aresample=44100",
-                stem.with_suffix(".wav")])
-        stats = mv.measure_loudness(stem.with_suffix(".wav"))
-        gain = min(-16.0 - stats["input_i"], -1.5 - stats["input_tp"])
-        if gain > 0.1 and stats["input_i"] > -60:
-            boosted = work / "reading.boost.wav"
-            mv.run(["ffmpeg", "-y", "-i", str(stem.with_suffix(".wav")),
-                    "-af", f"volume={gain:.2f}dB", str(boosted)])
-            boosted.replace(stem.with_suffix(".wav"))
-        speech_dur = mv.probe_duration(stem.with_suffix(".wav"))
+    wpm = args.wpm or LEVEL_WPM.get(level, 140)
+    flat_tokens = " ".join(body.split()).split()
+    read_dur = max(len(flat_tokens) / wpm * 60.0, 3.0)
+    slice_dur = read_dur / max(len(flat_tokens), 1)
+    bounds = [(tok, i * slice_dur, slice_dur) for i, tok in enumerate(flat_tokens)]
+    speech_dur = read_dur
+    mv.run(["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=cl=mono:r=44100",
+            "-t", str(read_dur), stem.with_suffix(".wav")])
 
     total = round(speech_dur + 1.55, 3)  # 0.35 head + 1.2 tail (blank-paper hold)
     padded = work / "reading.audio.wav"

@@ -293,7 +293,12 @@
          lookup shim navigates to the #/lookup page. If the shim refuses
          (graded-face guard) the bar simply stays dismissed. */
       dismissBar("explicit");
-      if (VS.openWordPop) VS.openWordPop({ mode: "select", phrase: ctx.phrase, rawText: ctx.rawText, el: ctx.anchorEl,
+      /* In Focus the reader answers in place (quick panel) and the
+         learner never leaves the page; everywhere else the lookup
+         page opens as before. */
+      const quickHandled = VS._readerQuickPop && VS._readerQuickPop({
+        phrase: ctx.phrase, sentence: ctx.sentence, source: ctx.source, kind: ctx.kind });
+      if (!quickHandled && VS.openWordPop) VS.openWordPop({ mode: "select", phrase: ctx.phrase, rawText: ctx.rawText, el: ctx.anchorEl,
         sentence: ctx.sentence, source: ctx.source, kind: ctx.kind });
     }
   }

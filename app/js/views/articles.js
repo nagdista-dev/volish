@@ -63,7 +63,8 @@
   let prefScroll = null;
   let listenState = null, listenGen = 0;
   let findState = null, findTimer = null;
-  let focusOn = false, marginScroll = null, keptBarObserver = null, fsBound = false;
+  let focusOn = false, refocusId = null, marginScroll = null, keptBarObserver = null, fsBound = false;
+  let focusEl = null, focusArmedAt = 0, quickPop = null, quickPopGen = 0;
   let readerRoot = null;
   let prevHash = location.hash;
 
@@ -832,6 +833,7 @@
     start(params) {
       /* Opening the list rechecks a stale copy online; the fresh load
          re-renders this view when it lands (ensureData's handler). */
+      refocusId = null;
       ensureData();
       const shelf = parseShelf(params.query || "");
       topic = shelf.topic;
@@ -1673,13 +1675,17 @@
     btn.setAttribute("aria-pressed", String(focusOn));
     btn.innerHTML = String(html`${icon(focusOn ? "minimize" : "maximize", "icon-sm")}<span class="reading-aa-label">${VS.t(focusOn ? "Exit focus" : "Focus")}</span>`);
   }
-  function setFocus(on) {
+  function setFocus(on, withFullscreen = true) {
     focusOn = on;
     const root = document.querySelector(".reading");
     if (root) root.classList.toggle("is-focus", on);
+    focusEl = on ? root : null;
     focusSyncBtn();
+    if (!on) closeQuickPop();
     if (on) {
-      if (root && document.fullscreenEnabled && root.requestFullscreen) {
+      if (withFullscreen && root && document.fullscreenElement !== root &&
+          document.fullscreenEnabled && root.requestFullscreen) {
+        focusArmedAt = Date.now();
         try {
           const p = root.requestFullscreen({ navigationUI: "hide" });
           if (p && p.catch) p.catch(() => {});
@@ -1692,9 +1698,26 @@
       } catch (e) { /* the browser already left fullscreen */ }
     }
   }
+  /* A fullscreen exit turns Focus off only when it is the learner's own
+     Esc in this very reader node. Exits caused by navigating to a word
+     lookup (refocusId pending), by the reader node being replaced on a
+     re-render, or arriving just after we (re)armed fullscreen on return
+     are not the learner leaving Focus, and must not cancel it. */
   function syncFocusFullscreen() {
-    if (!document.fullscreenElement && focusOn) setFocus(false);
+    if (document.fullscreenElement || !focusOn || refocusId) return;
+    if (Date.now() - focusArmedAt < 1500) return;
+    const root = document.querySelector(".reading");
+    if (focusEl && root && root !== focusEl) return;
+    setFocus(false);
   }
+  /* Selection Translate (views/selection-pop.js) asks here before it
+     navigates to the lookup page, so Focus can be waiting on return —
+     and in Focus it never navigates at all: the quick panel answers. */
+  VS._readerRefocus = () => { if (focusOn) refocusId = readerId; };
+  VS._readerQuickPop = (info) => {
+    if (!focusOn || !info || !info.phrase) return false;
+    return openQuickPop(info.phrase, info.sentence, info.source, info.kind, null);
+  };
 
   /* Find: ranges over the rendered text (CSS Custom Highlight where
      available, tap-word classes as the fallback). No DOM text changes,
@@ -1847,6 +1870,85 @@
     if (bar) bar.focus({ preventScroll: true });
   }
 
+  /* ── Focus quick lookup: the meaning without leaving the page ────
+     In Focus a tapped word never navigates: this panel shows the
+     Arabic meaning (the lookup home's primary line, D-019) and Add to
+     pocket, while the learner stays in Focus on the same line. All
+     the ways a word can be asked for land here when Focus is on:
+     tap a word (hear-first still runs), selection Translate, the
+     margin lookup field, and Enter on a Find match. Outside Focus
+     every one of those keeps the full lookup page as before. */
+  function paintQuickPop(state, data) {
+    if (!quickPop || quickPop.gen !== state.gen) return;
+    const body = document.getElementById("readingQuickPopBody");
+    const keep = document.getElementById("readingQuickPopKeep");
+    state.data = data;
+    if (body) {
+      /* The sanctioned lookup gloss line (views/word-pop.js), reused
+         verbatim — the Arabic meaning's one helper, here as in there. */
+      const glossHtml = VS.popArabicLine && data.arabic ? VS.popArabicLine({ arabic: data.arabic }) : "";
+      body.innerHTML = glossHtml
+        ? String(glossHtml)
+        : String(html`<p class="reading-quickpop-none">${VS.t("No Arabic meaning yet.")}</p>`);
+    }
+    if (keep) {
+      if (data.known) { keep.disabled = true; keep.textContent = VS.t("Already one of your words"); }
+      else { keep.disabled = false; keep.textContent = VS.t("Add to pocket"); }
+    }
+  }
+  async function loadQuickPop(state) {
+    const known = VS.findWord ? VS.findWord(state.phrase) : null;
+    if (known && known.arabic) { paintQuickPop(state, { arabic: known.arabic, known: true }); return; }
+    if (VS.autofill && VS.autofill.enabled && VS.autofill.enabled() && navigator.onLine) {
+      try {
+        let senses = [];
+        if (VS.autofill.lookup) {
+          const res = await VS.autofill.lookup(state.phrase, state.sentence || undefined);
+          senses = (res && res.senses) || [];
+        } else {
+          senses = await VS.autofill.senses(state.phrase, state.sentence || undefined);
+        }
+        if (!quickPop || quickPop.gen !== state.gen) return;
+        const withDef = (senses || []).find((s) => s && s.definition && s.arabic);
+        const glossOnly = (senses || []).find((s) => s && s.arabic);
+        paintQuickPop(state, {
+          arabic: (known && known.arabic) || (withDef && withDef.arabic) || (glossOnly && glossOnly.arabic) || "",
+          known: !!known,
+        });
+        return;
+      } catch (e) { /* fall through to the quiet no-gloss panel */ }
+    }
+    paintQuickPop(state, { arabic: (known && known.arabic) || "", known: !!known });
+  }
+  function openQuickPop(phrase, sentence, source, kind, invokerEl) {
+    const dlg = document.getElementById("readingQuickPop");
+    if (!dlg || !phrase) return false;
+    const gen = ++quickPopGen;
+    quickPop = {
+      phrase, sentence: sentence || "", source: source || "", kind: kind || "article",
+      gen, wantOpen: true, invokerEl: invokerEl || null, data: null,
+    };
+    const title = dlg.querySelector("#readingQuickPopTitle");
+    if (title) title.textContent = phrase;
+    const body = dlg.querySelector("#readingQuickPopBody");
+    if (body) body.innerHTML = String(html`<p class="reading-quickpop-loading">${VS.t("Looking up…")}</p>`);
+    const keep = dlg.querySelector("#readingQuickPopKeep");
+    if (keep) { keep.disabled = false; keep.textContent = VS.t("Add to pocket"); }
+    const status = dlg.querySelector("#readingQuickPopStatus");
+    if (status) status.textContent = "";
+    if (!dlg.open) dlg.showModal();
+    loadQuickPop(quickPop);
+    return true;
+  }
+  function closeQuickPop() {
+    if (quickPop) quickPop.wantOpen = false;
+    const dlg = document.getElementById("readingQuickPop");
+    const invoker = quickPop && quickPop.invokerEl;
+    quickPop = null;
+    if (dlg && dlg.open) dlg.close();
+    if (invoker && invoker.isConnected) invoker.focus({ preventScroll: true });
+  }
+
   VS.views.article = {
     title: () => "Article",
     contentTitle: (p) => (find(p.id) || {}).title,
@@ -1857,7 +1959,14 @@
        All, as a refresh of a bare link has always meant. */
     start(p) {
       ensureData();
-      focusOn = false;
+      /* Coming back from a word lookup keeps Focus (refocusId names
+         this article); every other arrival starts unfocused. */
+      if (!(refocusId && refocusId === String(p && p.id != null ? p.id : ""))) {
+        focusOn = false;
+        refocusId = null;
+      } else {
+        focusOn = true;
+      }
       stopListen();
       findState = null;
       readerId = p && p.id != null ? String(p.id) : "";
@@ -1978,6 +2087,20 @@
                 ${icon("arrow-right", "icon-sm")}
               </a>` : ""}
           </footer>
+          <dialog class="sheet reading-quickpop" id="readingQuickPop" closedby="any" aria-labelledby="readingQuickPopTitle">
+            <div class="sheet-head">
+              <h2 id="readingQuickPopTitle" class="reading-quickpop-word" lang="en" dir="ltr"></h2>
+              <button class="icon-btn" type="button" data-action="reading-quickpop-say" aria-label="${VS.t("Hear this word")}">${icon("volume", "icon-sm")}</button>
+              <button class="icon-btn" type="button" data-action="reading-quickpop-close" aria-label="${VS.t("Close")}">${icon("x")}</button>
+            </div>
+            <div class="sheet-body reading-quickpop-body">
+              <div id="readingQuickPopBody" class="reading-quickpop-result" aria-live="polite"></div>
+            </div>
+            <div class="sheet-foot reading-quickpop-foot">
+              <span class="reading-quickpop-status" id="readingQuickPopStatus" aria-live="polite"></span>
+              <button class="btn btn-primary" id="readingQuickPopKeep" type="button" data-action="reading-quickpop-keep">${VS.t("Add to pocket")}</button>
+            </div>
+          </dialog>
           <dialog class="sheet reading-margin-sheet" id="readingMarginSheet" closedby="any" aria-labelledby="readingMarginSheetTitle">
             <div class="sheet-head">
               <h2 id="readingMarginSheetTitle">In your margin</h2>
@@ -2076,6 +2199,11 @@
           catch (e) { done(); }
         }
       }
+      if (focusOn) {
+        const returning = !!refocusId;
+        setFocus(true, returning);
+        refocusId = null;
+      }
       tick();
 
       /* Your highlighter stays: words kept from this article wear the mark
@@ -2097,6 +2225,16 @@
           const w = btn.dataset.word || btn.textContent.trim();
           if (listenState) stopListen();
           if (w && VS.speech && VS.speech.say) VS.speech.say(w, btn);
+          /* In Focus a tapped word never leaves the page: the quick
+             panel answers here (Arabic meaning + Add to pocket), and
+             the lookup navigation is stopped before it can dispatch. */
+          if (focusOn && w) {
+            const line = btn.closest("[data-sentence]");
+            if (openQuickPop(w, line ? line.dataset.sentence : "", line ? line.dataset.source : "",
+              line ? line.dataset.kind : "article", btn)) {
+              e.stopPropagation();
+            }
+          }
         }, true);
       }
       /* Reaching the end is the visible finish: mark the article read
@@ -2162,6 +2300,27 @@
         marginDlg.addEventListener("close", restoreMarginAside);
         marginDlg.addEventListener("click", (e) => { if (e.target === marginDlg) closeMarginSheet(); });
       }
+      const quickDlg = root.querySelector("#readingQuickPop");
+      if (quickDlg && !quickDlg.dataset.bound) {
+        quickDlg.dataset.bound = "true";
+        quickDlg.addEventListener("click", (e) => { if (e.target === quickDlg) closeQuickPop(); });
+        /* A trusted close is the learner's (Esc, backdrop, X): the panel
+           is done. An untrusted one is this node being replaced by a
+           re-render — the state survives and mount below reopens it. */
+        quickDlg.addEventListener("close", (e) => {
+          if (!e.isTrusted) return;
+          const invoker = quickPop && quickPop.invokerEl;
+          quickPop = null;
+          if (invoker && invoker.isConnected) invoker.focus({ preventScroll: true });
+        });
+      }
+      if (quickPop && quickPop.wantOpen && quickDlg && !quickDlg.open) {
+        const t = quickDlg.querySelector("#readingQuickPopTitle");
+        if (t) t.textContent = quickPop.phrase;
+        quickDlg.showModal();
+        if (quickPop.data) paintQuickPop(quickPop, quickPop.data);
+        else loadQuickPop(quickPop);
+      }
       const findInp = root.querySelector("#readingFindInput");
       if (findInp && !findInp.dataset.bound) {
         findInp.dataset.bound = "true";
@@ -2226,7 +2385,7 @@
       if (findTimer) { window.clearTimeout(findTimer); findTimer = null; }
       if (keptBarObserver) { keptBarObserver.disconnect(); keptBarObserver = null; }
       if (readerRoot) { readerRoot.removeEventListener("scroll", onScroll); readerRoot = null; }
-      if (focusOn) {
+      if (focusOn && !refocusId) {
         focusOn = false;
         if (document.fullscreenElement && document.exitFullscreen) {
           try { const p = document.exitFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* already out */ }
@@ -2276,6 +2435,35 @@
       "reading-find-next"() { gotoFind(1); },
       "reading-find-prev"() { gotoFind(-1); },
       "reading-kept-open"() { openMarginSheet(); },
+      "reading-quickpop-close"() { closeQuickPop(); },
+      "reading-quickpop-say"(el) {
+        if (quickPop && VS.speech && VS.speech.say) VS.speech.say(quickPop.phrase, el);
+      },
+      "reading-quickpop-keep"(el) {
+        if (!quickPop || !VS.keepInWallet) return;
+        const res = VS.keepInWallet({
+          phrase: quickPop.phrase, rawText: quickPop.phrase,
+          sentence: quickPop.sentence, source: quickPop.source, kind: quickPop.kind,
+        });
+        const status = document.getElementById("readingQuickPopStatus");
+        if (res.status === "known") {
+          el.disabled = true;
+          el.textContent = VS.t("Already one of your words");
+          return;
+        }
+        if (res.status === "failed") {
+          if (status) status.textContent = VS.t("Couldn't keep it");
+          return;
+        }
+        const wanted = String(quickPop.phrase || "").toLowerCase();
+        document.querySelectorAll(".reading-body .tap-word").forEach((b) => {
+          if (String(b.dataset.word || b.textContent || "").trim().toLowerCase() === wanted) {
+            b.classList.add("is-kept");
+          }
+        });
+        el.disabled = true;
+        el.textContent = VS.t(res.status === "wallet" ? "Already in your pocket" : "Kept in your pocket");
+      },
       "reading-kept-close"() { closeMarginSheet(); },
       "reading-kept-jump"(el) {
         const wanted = String(el.dataset.word || "").toLowerCase();
@@ -2303,6 +2491,8 @@
         if (!phrase) return;
         const a = find(readerId);
         if (VS.speech && VS.speech.say) VS.speech.say(phrase, null);
+        if (focusOn && openQuickPop(phrase, "", a ? sourceOf(a) : "", "article", inp)) return;
+        if (focusOn) refocusId = readerId;
         if (VS.openWordPop) VS.openWordPop({ phrase, rawText: phrase, sentence: "", source: a ? sourceOf(a) : "", kind: "article", mode: "tap" });
       },
       "reading-mark"(el) {

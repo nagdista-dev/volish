@@ -138,8 +138,7 @@
    measure per slip does not grow; the emptiness at the sides does. */
 @media (min-width: 1200px) {
   .page.articles-page { max-width: var(--articles-wide); }
-  .articles-entries { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-7); }
-  .article-slip.is-lead { grid-column: 1 / -1; }
+  .articles-entries { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-7); align-items: start; }
 }
 /* The lead slip: the newest matching piece, larger, still boxless. */
 .article-slip.is-lead { padding-top: var(--s-4); }
@@ -718,6 +717,30 @@
 @media (hover: hover) { .reading-keptbar:hover { background: var(--surface-2); } }
 
 .reading-margin-sheet .reading-margin { border-top: 0; padding-top: 0; }
+
+/* Focus quick lookup: the Arabic meaning without leaving the page. */
+.reading-quickpop { max-width: 100%; }
+.reading-quickpop:modal, .reading-quickpop::backdrop { overscroll-behavior: contain; }
+.reading-quickpop::backdrop { overflow: hidden; }
+.reading-quickpop-word {
+  margin: 0; min-width: 0;
+  font-family: var(--font-body); font-size: var(--text-xl); font-weight: 700;
+  line-height: var(--lh-tight); overflow-wrap: break-word;
+}
+.reading-quickpop-body { gap: var(--s-3); }
+.reading-quickpop-result { min-width: 0; }
+.reading-quickpop-result .word-pop-arabic {
+  margin: 0; color: var(--ink);
+  font-family: var(--font-arabic);
+  font-size: calc(var(--text-lg) * var(--arabic-scale)); line-height: var(--lh-arabic);
+  letter-spacing: 0; overflow-wrap: break-word;
+}
+.reading-quickpop-loading, .reading-quickpop-none {
+  margin: 0; color: var(--ink-3); font-size: var(--text-sm); line-height: var(--lh-relaxed);
+}
+.reading-quickpop-foot { justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; }
+.reading-quickpop-foot .btn { flex: 0 1 auto; }
+.reading-quickpop-status { flex: 1; min-width: 0; color: var(--ink-2); font-size: var(--text-sm); }
 .reading-body .is-listening {
   background: var(--brand-soft); border-radius: var(--r-xs);
   transition: background-color var(--fast);

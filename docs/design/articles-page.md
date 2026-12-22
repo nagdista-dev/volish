@@ -12,7 +12,9 @@ Listen, Focus and Find (DECISIONS 2026-12-22).
 
 The list is a daftar index in one column below 1200px and in two
 hairline-ruled slip columns from 1200px wide (`--articles-wide`; the
-lead slip spans both) — no in-page rail, no Topics sheet, no card
+lead slip keeps its larger title in the first column — spanning both
+left the far half of its row empty, founder note 2026-12-22) — no
+in-page rail, no Topics sheet, no card
 boxes at any width. The head carries the **Add an article** door (the
 paste sheet, below) beside the title. Under the head sit a freshness
 line ("Updated today — N new articles" from the last successful fetch)
@@ -84,7 +86,24 @@ opened externally) and the per-source licence line.
   and the saved place measure it, not the window. **Focus**
   (mini-head) hides margin, hint and head actions for a quiet page;
   browser fullscreen on the reader root is an enhancement where the
-  element API exists and silently absent where it does not. **Find**
+  element API exists and silently absent where it does not. Focus is
+  never lost to a word lookup (founder, 2026-12-22): in Focus every
+  asking path — tap a word (hear-first still runs), selection
+  Translate, the margin lookup field, Enter on a Find match — opens
+  the quick panel inside the reader instead of navigating: the Arabic
+  meaning as the lookup home's primary line (known word's gloss first,
+  then the picked sense's, then any gloss-only sense; "No Arabic
+  meaning yet" offline or glossless), a hear-again button, and Add to
+  pocket (the panel then says Kept / Already in your pocket / Already
+  one of your words and marks the word in the text; the learner stays
+  on the same line). Esc, backdrop or X closes it back to the tapped
+  word; another tap replaces its content; a re-render that replaces
+  the reader node reopens it from its state, a learner's own close
+  does not. Outside Focus all of these keep the full lookup page. As a
+  safety net, any remaining navigation away and back to the same
+  article (word tap, Translate) reapplies Focus on return, and only a
+  genuine Esc in the still-mounted reader (or the Focus toggle) turns
+  it off — node replacements and guarded exits never do. **Find**
   (mini-head) is an in-flow sticky bar: matches paint via the CSS
   Custom Highlight API with tap-word classes as fallback, in
   brand-soft (yellow stays memory-only), Enter/Shift+Enter move,

@@ -405,9 +405,9 @@ def _paper_header(d, with_counter=None, signature_text=None, signature_kind="cav
     draw_centered(d, "VOLISH", bf, M + mark + 14 + bw / 2, y + mark / 2, INK)
     sig_txt = signature_text or "follow for a word a day"
     if signature_kind == "fraunces":
-        sig_size = 42
+        sig_size = 34
         sig_f = F("fraunces", sig_size)
-        while d.textlength(sig_txt, font=sig_f) > 520 and sig_size > 26:
+        while d.textlength(sig_txt, font=sig_f) > 520 and sig_size > 22:
             sig_size -= 2
             sig_f = F("fraunces", sig_size)
     else:

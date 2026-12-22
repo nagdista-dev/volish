@@ -21,6 +21,7 @@ import hashlib
 import io
 import json
 import math
+import random
 import shutil
 import subprocess
 import sys
@@ -105,32 +106,7 @@ def build_text_layer(body, font, max_w):
     return layer, line_tops, tok_counts, line_widths, space_w, lh, asc
 
 
-def build_band_mask(lines_count, line_tops, line_widths, font_size, asc, lh, max_w, text_h):
-    """Static full-progress marker stroke mask for every text line."""
-    mask = Image.new("L", (max_w, text_h), 0)
-    d = ImageDraw.Draw(mask)
-    band_h = font_size * 0.62
-    for i in range(lines_count):
-        w = line_widths[i]
-        if not w:
-            continue
-        x = -4
-        baseline = line_tops[i] + asc
-        y = baseline - font_size * 0.40
-        slope = -w * 0.0262
-        n = 36
-        top, bot = [], []
-        for k in range(n + 1):
-            t = k / n
-            fall = t / 0.14 if t < 0.14 else ((1 - t) / 0.10 if t > 0.9 else 1.0)
-            ease = fall * fall * (3 - 2 * fall)
-            half = band_h * 0.5 * (0.6 + 0.4 * ease)
-            mid = y + band_h * 0.5 + slope * (t - 0.5)
-            xx = x + w * t
-            top.append((xx, mid - half))
-            bot.append((xx, mid + half))
-        d.polygon(top + bot[::-1], fill=int(255 * 0.82))
-    return mask
+# (Per-line marker strokes are drawn live in the frame loop — see sweep_band.)
 
 
 def main():
@@ -171,8 +147,6 @@ def main():
     font = mv.F("atkinson", 62)
     layer, line_tops, tok_counts, line_widths, space_w, lh, asc = build_text_layer(body, font, VW)
     text_h = layer.height
-    band_mask = build_band_mask(len(line_tops), line_tops, line_widths,
-                                font.size, asc, lh, VW, text_h)
     # cumulative token index at each line start
     line_tok_start = []
     _acc = 0
@@ -199,18 +173,13 @@ def main():
     y0 = mv._paper_header(d, with_counter=level,
                           signature_text=title or None,
                           signature_kind="fraunces" if title else "caveat")
-    title_w = 0
-    if title:
-        _ts = 42
-        _tf = mv.F("fraunces", _ts)
-        while d.textlength(title, font=_tf) > 520 and _ts > 26:
-            _ts -= 2
-            _tf = mv.F("fraunces", _ts)
-        title_w = d.textlength(title, font=_tf)
     VY = y0 + 30
     VH = 1500 - VY
-    # Footer without QR/scan text: Keep reading + domain + postmark; the
-    # pulsing heart (drawn per frame) sits where the QR stamp used to be.
+    # Credits-style start: the first line enters from the bottom edge and
+    # rises as it's read (negative offset = text shifted below the viewport).
+    OFF_MIN = 170 - VH
+    # Footer without QR/scan text: Keep reading + domain + postmark
+    # (postmark in the stamp's place; no QR, no heart in reading videos).
     stamp_s = 262
     stamp_y = H - 104 - stamp_s
     stamp_x = (W - M) - stamp_s
@@ -234,9 +203,9 @@ def main():
     mv.draw_centered(_ld, str(_pd.year), mv.F("atkinson", 30), 170, 170 + 30, (158, 80, 70))
     mv.draw_centered(_ld, "VOLISH", mv.F("bold", 24), 170, 170 + 68, (158, 80, 70))
     _layer = _layer.rotate(-8, expand=False, resample=Image.BICUBIC)
-    _pmx, _pmy = stamp_x - 132 + 24, stamp_y + stamp_s // 2
+    # Postmark sits where the QR stamp was (no QR, no heart in reading videos)
+    _pmx, _pmy = stamp_x + stamp_s // 2, stamp_y + stamp_s // 2
     canvas.paste(_layer, (int(_pmx - 170), int(_pmy - 170)), _layer)
-    heart_cx, heart_cy = stamp_x + stamp_s // 2, stamp_y + stamp_s // 2
     base_frame = canvas.copy()
 
     # --- audio: whole passage with word boundaries ---
@@ -314,14 +283,49 @@ def main():
         _fd.line([(0, _fy), (VW, _fy)], fill=int(255 * _fy / 70))
         _fd.line([(0, VH - 1 - _fy), (VW, VH - 1 - _fy)], fill=int(255 * _fy / 70))
 
-    def draw_heart(fd, cx, cy, s, fill):
-        # Two lobe circles + tapering triangle: a solid heart silhouette
-        # (the parametric curve's polygon fill rasterizes unreliable).
-        r = 42 * s
-        fd.ellipse([cx - 40 * s - r, cy - 28 * s - r, cx - 40 * s + r, cy - 28 * s + r], fill=fill)
-        fd.ellipse([cx + 40 * s - r, cy - 28 * s - r, cx + 40 * s + r, cy - 28 * s + r], fill=fill)
-        fd.polygon([(cx - 76 * s, cy - 4 * s), (cx + 76 * s, cy - 4 * s),
-                    (cx, cy + 92 * s)], fill=fill)
+    def sweep_band(frame, x, y, w, h, seed, progress):
+        """One hand-drawn marker stroke along a line, revealed up to
+        `progress` — the same tapered multiply stroke as the hero word,
+        cropped to the band's box. Drawn over the text (multiply keeps
+        black ink black), so it reads as a marker moving with the voice."""
+        if progress <= 0 or w <= 0:
+            return
+        r = random.Random(seed)
+        rx0, ry0 = max(0, int(x) - 24), max(0, int(y) - 24)
+        rx1, ry1 = min(W, int(x + w) + 24), min(H, int(y + h) + 24)
+        mw, mh = rx1 - rx0, ry1 - ry0
+        mask = Image.new("L", (mw, mh), 0)
+        ld = ImageDraw.Draw(mask)
+        slope = -w * 0.0262
+        for (dx, dy, ln, scl, alpha) in ((0, -2.2, 0.95, 0.52, 0.16),
+                                         (0, 0, 1.0, 1.0, 0.82)):
+            x0 = x + dx + (r.random() - 0.5) * 1.2
+            span = w * ln
+            mid_y = y + h * 0.5 + dy
+            cap = h * 0.10 * scl
+            n = 36
+            top, bot = [], []
+            phase = r.random() * math.tau
+            for i in range(n + 1):
+                t = i / n
+                xx = x0 + span * t
+                fall = t / 0.14 if t < 0.14 else ((1 - t) / 0.10 if t > 0.9 else 1.0)
+                ease = fall * fall * (3 - 2 * fall)
+                press = 0.93 + 0.07 * math.sin(t * math.tau * 2 + phase)
+                half = h * 0.5 * scl * (0.6 + 0.4 * ease) * press
+                mid = mid_y + slope * (t - 0.5) + (r.random() - 0.5) * 0.6
+                top.append((xx + cap - rx0, mid - half + (r.random() - 0.5) * 1.15 - ry0))
+                bot.append((xx - cap - rx0, mid + half + (r.random() - 0.5) * 1.15 - ry0))
+            ld.polygon(top + bot[::-1], fill=int(255 * alpha))
+        if progress < 1.0:
+            sweep = Image.new("L", (mw, mh), 0)
+            ImageDraw.Draw(sweep).rectangle(
+                [0, 0, int(x + w * progress) - rx0, mh], fill=255)
+            sweep = sweep.filter(ImageFilter.GaussianBlur(8))
+            mask = ImageChops.darker(mask, sweep)
+        region = frame.crop((rx0, ry0, rx1, ry1))
+        multiplied = ImageChops.multiply(region, Image.new("RGB", (mw, mh), MARKC))
+        frame.paste(Image.composite(multiplied, region, mask), (rx0, ry0))
 
     seg = stem.with_suffix(".mp4")
     cmd = ["ffmpeg", "-y", "-f", "image2pipe", "-vcodec", "png",
@@ -336,8 +340,9 @@ def main():
            str(seg)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE,
                             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-    state = {"tp": 0.0, "t": None, "off": 0.0}
-    scroll_vmax = 1.9 * max_offset / max(speech_dur, 0.5) if max_offset > 0 else 60.0
+    state = {"tp": 0.0, "t": None, "off": float(OFF_MIN)}
+    scroll_vmax = (1.9 * (max_offset - OFF_MIN) / max(speech_dur, 0.5)
+                   if max_offset > OFF_MIN else 60.0)
     try:
         for i in range(int(math.ceil(total * FPS))):
             t = i / FPS
@@ -366,44 +371,32 @@ def main():
                 lp = min(max((state["tp"] - line_tok_start[li]) / cnt, 0.0), 1.0)
                 next_top = line_tops[li + 1] if li + 1 < len(line_tops) else line_tops[li] + lh
                 target_off = min(max(line_tops[li] + (next_top - line_tops[li]) * lp
-                                     - anchor_local, 0), max_offset)
+                                     - anchor_local, OFF_MIN), max_offset)
             else:
-                target_off = 0.0
+                target_off = float(OFF_MIN)
             if dt > 0:
                 step = max(-scroll_vmax * dt,
                            min(scroll_vmax * dt, (target_off - state["off"]) / 0.16 * dt))
-                state["off"] = min(max(state["off"] + step, 0.0), float(max_offset))
+                state["off"] = min(max(state["off"] + step, float(OFF_MIN)), float(max_offset))
             offset = int(round(state["off"]))
             frame = base_frame.copy()
             window = layer.crop((0, offset, VW, offset + VH))
             window.putalpha(ImageChops.darker(window.getchannel("A"), fade_mask))
             frame.paste(window, (VX, VY), window)
-            # reveal mask: everything above the current point (reading order)
+            # Marker strokes drawing along each visible line as it's read.
             if state["tp"] > 0:
-                reveal = Image.new("L", (VW, VH), 0)
-                rd = ImageDraw.Draw(reveal)
-                band_top_v = line_tops[li] - offset
-                band_bot_v = band_top_v + lh
-                rd.rectangle([0, 0, VW, band_bot_v], fill=255)
-                rd.rectangle([0, band_top_v, int(cur_x), band_bot_v], fill=255)
-                reveal = reveal.filter(ImageFilter.GaussianBlur(18))
-                mask_crop = band_mask.crop((0, offset, VW, offset + VH))
-                combined = ImageChops.darker(ImageChops.darker(mask_crop, reveal), fade_mask)
-                region = frame.crop((VX, VY, VX + VW, VY + VH))
-                multiplied = ImageChops.multiply(region, Image.new("RGB", (VW, VH), MARKC))
-                frame.paste(Image.composite(multiplied, region, combined), (VX, VY))
-            # Animated extras: title underline draws in, heart pulses gently.
-            fd = ImageDraw.Draw(frame)
-            if title_w:
-                tp_ = min(max((t - 0.25) / 1.1, 0.0), 1.0)
-                if tp_ > 0:
-                    ux0 = (W - M) - title_w
-                    fd.rounded_rectangle([ux0, 158, ux0 + title_w * tp_, 170],
-                                         radius=6, fill=MARKC)
-            _phase = (t % 1.15) / 1.15
-            _hs = 1.0 + 0.13 * (0.5 - 0.5 * math.cos(2 * math.tau * _phase))
-            draw_heart(fd, heart_cx + 6, heart_cy + 9, _hs, (215, 206, 186))
-            draw_heart(fd, heart_cx, heart_cy, _hs, (225, 29, 72))
+                for li2 in range(len(line_tops)):
+                    if tok_counts[li2] == 0:
+                        continue
+                    top_v = line_tops[li2] - offset
+                    if top_v > VH or top_v + lh < 0:
+                        continue
+                    lp2 = min(max((state["tp"] - line_tok_start[li2]) / tok_counts[li2], 0.0), 1.0)
+                    if lp2 <= 0:
+                        continue
+                    by = VY + top_v + asc - font.size * 0.40
+                    sweep_band(frame, VX - 4, by, line_widths[li2] + 8,
+                               font.size * 0.62, 101 + li2 * 13, lp2)
             buf = io.BytesIO()
             frame.save(buf, format="PNG")
             proc.stdin.write(buf.getvalue())

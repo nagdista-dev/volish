@@ -99,7 +99,13 @@ pitched at Arabic speakers (see The problem it solves and The promise).
   Pocket, and VoTube: your own chosen YouTube channels in a local watch
   place. **Courses**: chosen free YouTube course playlists, browsed as
   courses with their lessons in order, watched in place, with watched
-  marks and progress kept on the device.
+  marks and progress kept on the device. **Shadow a video**: paste any
+  YouTube link (or open one from VoTube/Courses) — its English captions
+  load through the reader and are cut into chunks with a time per word;
+  tap a word to hear the video from that word and loop the chunk, practise
+  in Listen, Repeat and Shadow-along modes, then Say it and see what was
+  heard, word by word. A video with no fetchable captions can still be
+  shadowed from your own .srt/.vtt file.
 - **Plan and track.** On large screens, Split view opens the Pocket
   and VoTube side by side (either order, a draggable divider, each
   pane fully live), beside your own To-do list for today — tasks you write
@@ -187,7 +193,8 @@ anywhere in this record.
 - **Local-first, stated honestly.** Words, progress and notes live in
   IndexedDB on the device. A few optional features call free services when
   the learner uses them: dictionary auto-fill, grammar check, "More
-  examples", the VoTube feed reader, the word of the day (one English word
+  examples", the VoTube feed reader, the Shadowing room's captions (only
+  the video link id is sent; the captions are saved on the device), the word of the day (one English word
   a day from Wiktionary, with pronunciation and examples from free
   dictionaries), and the browser's own speech recognition. Each is
   optional, needs no account or key, and sends only what the feature needs

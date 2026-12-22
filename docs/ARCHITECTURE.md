@@ -45,7 +45,7 @@ auto-fill sends a new English word to free dictionaries — Google Translate's f
 meanings, examples, Arabic, similar words and its spelling correction (only for a word that
 isn't one of the 30,000 most used), dictionaryapi.dev for the IPA,
 MyMemory as a fallback (Settings → Auto-fill) — and in
-Chrome/Edge the browser's own speech recognition powers Speak. Word of the
+Chrome/Edge the browser's own speech recognition powers Speak (and the Shadowing room's Say-it check, which scores the heard phrase locally). Shadowing captions send only the video id to the same reader worker — its narrow `/captions` route asks YouTube's InnerTube player endpoint (ANDROID client, IOS fallback) for the video's English caption track and answers with normalised timed segments (Settings → Shadowing captions; Ask first). Word of the
 day sends only the day's English word to Wiktionary's featured feed, with
 pronunciation and examples from FreeDictionaryAPI.com and Tatoeba
 (Settings → Word of the day; off means nothing is fetched, and the fetched

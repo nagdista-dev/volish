@@ -20,6 +20,18 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
 
 ### Added
 
+- **Shelves** (أرفف الكلمات in the Arabic interface): ready-made word
+  shelves you browse and add from — one word or a whole shelf — into
+  your Library, where each kept card is an ordinary word carrying the
+  shelf's name as a tag. Ships with A1 essentials (31 words), IELTS
+  Academic core (30) and Idioms & phrases (24); every card is complete
+  like a Library card (definition, example, pronunciation, a clear
+  Arabic gloss, a memory hook and a common Arab-learner mistake where
+  one is real). Search works in English and Arabic, everything works
+  offline, and nothing is sent anywhere. New shelves arrive one at a
+  time (level shelves A2–C2 and TOEFL core next in the catalogue
+  pattern). See [docs/DECISIONS.md](docs/DECISIONS.md) (2026-12-22).
+
 - Articles rebuilt as a reader's contents page: no in-page sidebar at
   any width — a sticky level row (All / Easier A1–B1 / B2 / Advanced /
   Saved) over scrolling topic chips, live search, a lead article and

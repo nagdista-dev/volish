@@ -19,7 +19,7 @@ rail's head from 1024px and in Home's masthead below it.
 **The rail (≥1024px)** is fixed at the inline start, `15rem` wide, on
 the page's own paper with a hairline edge. Top to bottom: wordmark,
 Home, Study (Practice,
-Recall, Learn new words), Your words (Library, Pocket), Explore
+Recall, Learn new words), Your words (Library, Shelves, Pocket), Explore
 (Articles, VoTube), then Settings pinned at the foot above the profile
 card. The current place is one solid logo-blue card with white text; Add
 takes that fill only on `#/add`. The profile card names the country and
@@ -56,7 +56,7 @@ dialect sheet Settings uses. There is no ≥600px redirect.
 Active-state ownership: exactly one Main landmark and one
 `aria-current="page"` per band, rendered only on the visible copy. The
 activities keep Practice current; `#/library?…` keeps Library and
-`#/pocket?…` keeps Pocket; Articles and VoTube carry their own items.
+`#/pocket?…` keeps Pocket; `#/shelves…` keeps Shelves; Articles and VoTube carry their own items.
 On the rail Articles and VoTube carry their own rows; the dock has no
 stop for them, so its You stop stands in there too. The dock's You stop
 owns `#/more` and every page with no dock stop of its own (Settings,

@@ -14,8 +14,10 @@ the brand is ڤوليش. VOLISH is the former VocabStudy (renamed 9 December 202
 actually meet, learns them in English (definition, example, sound) and the
 mistakes Arabic speakers make with them, and recalls them on spaced days.
 The Arabic meaning is filled and stored, shown in the Library word
-card's "In Arabic" field, on the word/selection lookup page and on the
-card image exported from a word. Around
+card's "In Arabic" field, on the word/selection lookup page, on the
+card image exported from a word, and on Shelves catalogue cards (a
+bundled word's clear Arabic gloss beside its English definition).
+Around
 that review loop sit a reading room (Articles with tap-to-lookup), VoTube
 (your own YouTube channels in one feed), a
 pocket, print and PDF layouts, card images, sharing, AI-assisted cards,

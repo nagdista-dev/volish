@@ -32,7 +32,10 @@ same word with the same meaning is a duplicate. A new word with no Arabic yet
 is kept once; a second meaning waits for its Arabic. Words are typed, pasted,
 uploaded or brought in with an AI chat and saved on the device. The only words
 that ship in the build are the 30 starter cards (five per level), copied into
-the library when the learner chooses. The word of the day is fetched live
+the library when the learner chooses, and the Shelves catalogue
+(`app/data/shelves.js`): complete ready-made cards on curated shelves the
+learner browses at `#/shelves` and adds by hand — never auto-seeded; once
+added they are ordinary library words (DECISIONS 2026-12-22). The word of the day is fetched live
 each day from a free external source, never bundled, and joins the library
 only when the learner adds it.
 

@@ -131,6 +131,10 @@ Read the complete machine-readable sources here:
   and the Shelves catalogue card, where a ready-made word carries its
   clear Arabic gloss beside its English definition before you keep it
   — learning everywhere else is in English.
+- **Ready-made Shelves**: browse complete word shelves (A1 essentials,
+  IELTS Academic core, idioms & phrases), search in English or Arabic,
+  and keep one word or a whole shelf into your library — from then on
+  it learns like any of your own words.
 
 ## Features
 

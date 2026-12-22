@@ -64,7 +64,7 @@
   let listenState = null, listenGen = 0;
   let findState = null, findTimer = null;
   let focusOn = false, refocusId = null, marginScroll = null, keptBarObserver = null, fsBound = false;
-  let focusEl = null, focusArmedAt = 0, quickPop = null, quickPopGen = 0;
+  let focusEl = null, focusArmedAt = 0, fsCurrentEl = null, quickPop = null, quickPopGen = 0;
   let readerRoot = null;
   let prevHash = location.hash;
 
@@ -179,21 +179,25 @@
     const here = VS.app && VS.app.current && VS.app.current();
     const onReading = here === "articles" || here === "article";
     if (!onReading && here !== "library") return;
-    const busy = (VS.app && VS.app.current && VS.app.current() === "word")
-      || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
-    if (!busy) { VS.app.render(); return; }
+    /* Fullscreen counts as busy: a re-render replaces the reader node,
+       which would throw the learner out of Focus mid-read. The deferred
+       render runs when fullscreen exits instead. */
+    const isBusy = () => (VS.app && VS.app.current && VS.app.current() === "word")
+      || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))
+      || !!document.fullscreenElement;
+    if (!isBusy()) { VS.app.render(); return; }
     if (!deferredRender) {
       deferredRender = () => {
         const nowHere = VS.app && VS.app.current && VS.app.current();
-        const nowBusy = (VS.app && VS.app.current && VS.app.current() === "word")
-          || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
-        if (!nowBusy && (nowHere === "articles" || nowHere === "article" || nowHere === "library")) {
+        if (!isBusy() && (nowHere === "articles" || nowHere === "article" || nowHere === "library")) {
           document.removeEventListener("focusout", deferredRender);
+          document.removeEventListener("fullscreenchange", deferredRender);
           deferredRender = null;
           VS.app.render();
         }
       };
       document.addEventListener("focusout", deferredRender);
+      document.addEventListener("fullscreenchange", deferredRender);
     }
   }
   function ensureData(opts) {
@@ -1473,69 +1477,19 @@
     span.btn.classList.add("is-karaoke");
     listenState.karaokeEl = span.btn;
   }
-  /* Spoken-length weights for the estimate path. A flat per-word pace
-     races ahead wherever speech is slower than average — dates and
-     numbers above all ("1000 BC", "22 Dec" are several spoken words
-     hiding in short tokens), and spelled-out capitals (BC, USA). */
-  function numWordCount(n) {
-    if (n === 0) return 1;
-    const under1000 = (x) => {
-      let c = 0;
-      if (x >= 100) { c += 1; x %= 100; }
-      if (x >= 20) { c += 1; if (x % 10) c += 1; }
-      else if (x > 0) c += 1;
-      return c;
-    };
-    let c = 0;
-    let rest = n;
-    [1000000000, 1000000, 1000].forEach((scale) => {
-      if (rest >= scale) { c += under1000(Math.floor(rest / scale)) + 1; rest %= scale; }
-    });
-    return c + under1000(rest);
-  }
-  function tokenWeight(raw) {
-    const clean = String(raw || "").replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "");
-    if (!clean) return 0.3;
-    if (/^\d[\d,]*(\.\d+)?$/.test(clean)) {
-      const parts = clean.replace(/,/g, "").split(".");
-      const n = parseInt(parts[0], 10) || 0;
-      let w;
-      if (!parts[1] && parts[0].length === 4 && n >= 1000 && n <= 2999) {
-        const pair = (p) => {
-          const v = parseInt(p, 10);
-          if (v === 0) return 1;
-          if (v < 20) return 1;
-          return v % 10 === 0 ? 1 : 2;
-        };
-        w = pair(parts[0].slice(0, 2)) + pair(parts[0].slice(2));
-      } else {
-        w = numWordCount(n);
-      }
-      if (parts[1]) w += 1 + parts[1].length;
-      return Math.max(1, w * 1.15);
-    }
-    if (/^[A-Z]{2,}$/.test(clean)) return clean.length;
-    const groups = (clean.toLowerCase().match(/[aeiouy]+/g) || []).length;
-    return Math.max(0.7, Math.min(2.4, groups / 1.2 || 1));
-  }
-  function startKaraokeEstimate(gen, chunkText, chunkOffset) {
-    if (!listenState || listenState.boundaryTaken) return;
+  /* Karaoke tokens: one utterance per token, marked as it is spoken
+     and advanced only when its speech ends. No timer and no boundary
+     event can drift ahead of the voice this way — a date token stays
+     marked for exactly as long as the voice says it, however long
+     that takes. The cost is prosody: word-by-word cadence instead of
+     sentence flow, accepted so the marker and the voice are the same
+     event. */
+  function tokensOf(text) {
     const tokens = [];
     const re = /\S+/g;
     let m;
-    while ((m = re.exec(chunkText))) tokens.push({ at: m.index, w: tokenWeight(m[0]) });
-    if (!tokens.length) return;
-    listenState.chunkWeight = tokens.reduce((sum, t) => sum + t.w, 0);
-    if (!listenState.chunkStartedAt) listenState.chunkStartedAt = performance.now();
-    const pace = listenState.paceMs || 460;
-    let i = 0;
-    const step = () => {
-      if (!listenState || gen !== listenGen || listenState.boundaryTaken) return;
-      highlightKaraokeAt(chunkOffset + tokens[i].at);
-      i++;
-      if (i < tokens.length) listenState.karaokeTimer = setTimeout(step, tokens[i].w * pace);
-    };
-    step();
+    while ((m = re.exec(text))) tokens.push({ at: m.index, text: m[0] });
+    return tokens;
   }
   function stopListen() {
     clearKaraokeTimer();
@@ -1574,47 +1528,26 @@
     const at = blockText.indexOf(chunks[ci], ls.chunkCursor || 0);
     const chunkOffset = at >= 0 ? at : (ls.chunkCursor || 0);
     ls.chunkCursor = chunkOffset + chunks[ci].length;
-    ls.boundaryTaken = false;
-    ls.chunkWeight = 0;
-    ls.chunkStartedAt = 0;
-    let started = false;
-    VS.speech.say(chunks[ci], null, null, true, (ok) => {
+    const tokens = tokensOf(chunks[ci]);
+    let ti = 0;
+    const step = () => {
       if (!listenState || gen !== listenGen) return;
-      clearKaraokeTimer();
-      /* A failed voice stops the reading with one honest line instead
-         of racing silently through every block to the end. */
-      if (ok === false) {
-        stopListen();
-        VS.toast(VS.t("The voice didn't start. Check your volume, then tap again."));
-        return;
-      }
-      /* Calibrate the estimate pace from how long this chunk really
-         took, weighted by spoken length — dates stop drifting ahead. */
-      if (ls.chunkWeight > 0 && ls.chunkStartedAt) {
-        const measured = (performance.now() - ls.chunkStartedAt) / ls.chunkWeight;
-        if (measured > 80 && measured < 2000) {
-          ls.paceMs = Math.max(220, Math.min(900, ((ls.paceMs || measured) + measured) / 2));
+      if (ti >= tokens.length) { speakListenChunk(gen, ci + 1, chunks); return; }
+      const tok = tokens[ti++];
+      highlightKaraokeAt(chunkOffset + tok.at);
+      VS.speech.say(tok.text, null, null, true, (ok) => {
+        if (!listenState || gen !== listenGen) return;
+        /* A failed voice stops the reading with one honest line instead
+           of racing silently through every block to the end. */
+        if (ok === false) {
+          stopListen();
+          VS.toast(VS.t("The voice didn't start. Check your volume, then tap again."));
+          return;
         }
-      }
-      speakListenChunk(gen, ci + 1, chunks);
-    }, (charIndex) => {
-      if (!listenState || gen !== listenGen) return;
-      ls.boundaryTaken = true;
-      clearKaraokeTimer();
-      highlightKaraokeAt(chunkOffset + charIndex);
-    }, () => {
-      if (!listenState || gen !== listenGen || started) return;
-      started = true;
-      if (!ls.chunkStartedAt) ls.chunkStartedAt = performance.now();
-      if (!ls.boundaryTaken && !ls.chunkWeight) startKaraokeEstimate(gen, chunks[ci], chunkOffset);
-    });
-    /* Backstop for engines that report neither start nor boundaries:
-       begin the (weighted) estimate late rather than never. */
-    ls.karaokeTimer = setTimeout(() => {
-      if (!listenState || gen !== listenGen || started || ls.boundaryTaken) return;
-      ls.karaokeTimer = null;
-      startKaraokeEstimate(gen, chunks[ci], chunkOffset);
-    }, 1500);
+        step();
+      });
+    };
+    step();
   }
   function startListen(a) {
     if (!VS.speech || !VS.speech.supported) {
@@ -1636,10 +1569,7 @@
           start = i;
         }
       }
-      listenState = {
-        a, idx: start, follow: true, expectUntil: 0,
-        paceMs: Math.round(1000 / (2.4 * (VS.store.settings().rate || 0.9))),
-      };
+      listenState = { a, idx: start, follow: true, expectUntil: 0 };
       const gen = ++listenGen;
       listenSyncBtn();
       speakListenBlock(gen);
@@ -1683,9 +1613,9 @@
     focusSyncBtn();
     if (!on) closeQuickPop();
     if (on) {
+      focusArmedAt = Date.now();
       if (withFullscreen && root && document.fullscreenElement !== root &&
           document.fullscreenEnabled && root.requestFullscreen) {
-        focusArmedAt = Date.now();
         try {
           const p = root.requestFullscreen({ navigationUI: "hide" });
           if (p && p.catch) p.catch(() => {});
@@ -1704,10 +1634,15 @@
      re-render, or arriving just after we (re)armed fullscreen on return
      are not the learner leaving Focus, and must not cancel it. */
   function syncFocusFullscreen() {
-    if (document.fullscreenElement || !focusOn || refocusId) return;
+    if (document.fullscreenElement) { fsCurrentEl = document.fullscreenElement; return; }
+    const wasEl = fsCurrentEl;
+    fsCurrentEl = null;
+    if (!focusOn || refocusId) return;
     if (Date.now() - focusArmedAt < 1500) return;
-    const root = document.querySelector(".reading");
-    if (focusEl && root && root !== focusEl) return;
+    /* The node that held fullscreen is gone or replaced (navigation, a
+       re-render): that exit is the page's doing, not the learner's Esc. */
+    if (wasEl && document.querySelector(".reading") !== wasEl) return;
+    if (focusEl && document.querySelector(".reading") !== focusEl) return;
     setFocus(false);
   }
   /* Selection Translate (views/selection-pop.js) asks here before it
@@ -2124,9 +2059,9 @@
           if (readerId !== String(p.id)) return;
           if (full) Object.assign(a, full);
           else a._bodyGone = true;
-          VS.app.render();
+          rerenderWhenIdle();
         }).catch(() => {
-          if (readerId === String(p.id)) VS.app.render();
+          if (readerId === String(p.id)) rerenderWhenIdle();
         });
       }
       readerId = String(p.id);

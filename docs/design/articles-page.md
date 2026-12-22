@@ -71,18 +71,22 @@ opened externally) and the per-source licence line.
   block by block through the browser voice in sentence chunks (≤180
   chars, starting at the first block on screen), the current block
   marked in `--brand-soft` and the very word being spoken carrying a
-  karaoke marker (boundary events where the engine sends them; where
-  it does not, a weighted estimate starting at the voice's actual
-  start — numbers, dates and spelled-out capitals weigh by their
-  spoken length and the pace recalibrates from each finished chunk,
-  so the marker no longer races ahead at a date): our yellow highlighter
+  karaoke marker spoken token by token — one utterance per token,
+  marked as it starts and advanced only when its speech ends, so no
+  timer or boundary event can drift ahead of the voice at a date, a
+  pause or a slow voice (the accepted cost is word-by-word cadence
+  over sentence flow): our yellow highlighter
   (`--mark`) with a brand outline, so the spoken word reads apart
   from a kept word's still yellow (founder correction, 2026-12-22). Voices are awaited (`voiceschanged`) before the
   first chunk, and a failed voice stops playback with one honest line
   instead of racing silently to the end; auto-scroll follows until
   the learner scrolls by hand, and leaving, a word tap, or opening
   reading settings stops playback through the one `VS.speech.stop()`
-  home. In element fullscreen the reader is the scroller, so progress
+  home — whose pause-then-cancel-then-resume order is what actually
+  halts a streaming network voice in Chrome (cancel alone left it
+  speaking outside the article). Fresh-data and lazy-body re-renders
+  defer while fullscreen holds, so they never replace the reader node
+  out from under Focus. In element fullscreen the reader is the scroller, so progress
   and the saved place measure it, not the window. **Focus**
   (mini-head) hides margin, hint and head actions for a quiet page;
   browser fullscreen on the reader root is an enhancement where the

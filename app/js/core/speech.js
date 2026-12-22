@@ -295,16 +295,26 @@
 
     stop() {
       if (pendingRecording) pendingRecording.cancel();
-      if (activeSpeech) {
-        activeSpeech.done();
-        synth.cancel();
-      }
+      const hadSpeech = !!activeSpeech;
+      if (activeSpeech) activeSpeech.done();
+      let hadPlayer = false;
       if (player) {
+        hadPlayer = true;
         const { audio, done } = player;
         done();
         audio.pause();
         audio.removeAttribute("src");
         audio.load();
+      }
+      if (synth && (hadSpeech || hadPlayer)) {
+        /* Chrome's cancel() alone does not stop a network voice that is
+           already streaming — the learner leaves the article and the
+           sentence keeps speaking outside it. Pause first (halts the
+           stream), cancel the queue, then resume so the next tap can
+           speak at once. */
+        try { synth.pause(); } catch (e) { /* engine already idle */ }
+        try { synth.cancel(); } catch (e) { /* engine already idle */ }
+        try { synth.resume(); } catch (e) { /* engine already idle */ }
       }
     },
 

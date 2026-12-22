@@ -264,7 +264,7 @@
                 const pos = popHelpers.popPosLabel(s.type || s.pos);
                 const posSpan = pos ? html`<span class="word-pop-alt-pos" lang="${posArUI() ? "ar" : "en"}" dir="${posArUI() ? "rtl" : "ltr"}">${pos}</span>` : "";
                 const glossHtml = s.arabic ? popHelpers.popArabicLine(s) : "";
-                return html`<li class="word-pop-alt-item">${glossHtml}${posSpan ? html`<p class="word-pop-alt-posline">${posSpan}</p>` : ""}<p class="word-pop-alt-def" lang="en" dir="ltr">${s.definition}</p><p class="word-pop-alt-use"><button class="link-btn" type="button" data-action="lookup-sense" data-index="${lkPickable.indexOf(s)}" aria-label="${VS.msg("Use this meaning: {definition}", { definition: s.definition })}">${VS.t("Use this meaning")}</button></p></li>`;
+                return html`<li class="word-pop-alt-item">${glossHtml}${posSpan ? html`<p class="word-pop-alt-posline">${posSpan}</p>` : ""}<p class="word-pop-alt-def" lang="en" dir="ltr">${s.definition}</p><p class="word-pop-alt-use"><button class="btn word-pop-sense-pick" type="button" data-action="lookup-sense" data-index="${lkPickable.indexOf(s)}" aria-label="${VS.msg("Use this meaning: {definition}", { definition: s.definition })}">${VS.t("Use this meaning")}</button></p></li>`;
               })}
             </ul>
           </div>` : "";
@@ -282,7 +282,7 @@
           ${altHtml}
           ${synHtml}
           <div class="word-pop-examples">
-            <button class="link-btn" type="button" data-action="lookup-examples">${VS.t("More examples")}</button>
+            <button class="btn word-pop-more-examples" type="button" data-action="lookup-examples">${VS.t("More examples")}</button>
             <div class="more-ex-list word-pop-ex-list"></div>
           </div>`)}`);
       /* A fetched IPA joins the head when a known word has none. */
@@ -469,7 +469,7 @@
               <span class="word-pop-copy-status"></span>
             </div>
           </div>
-          ${contextText ? html`<div class="word-pop-context"><p class="word-pop-context-label">${VS.t("Where you met it")}</p><p class="word-pop-context-text" lang="en" dir="ltr">“${contextText}”</p>${contextTruncated ? html`<button class="link-btn word-pop-context-toggle" type="button" data-action="lookup-context-toggle" aria-expanded="false">${VS.t("Show more")}</button>` : ""}</div>` : ""}
+          ${contextText ? html`<div class="word-pop-context"><p class="word-pop-context-label">${VS.t("Where you met it")}</p><p class="word-pop-context-text" lang="en" dir="ltr">“${contextText}”</p>${contextTruncated ? html`<button class="btn word-pop-context-toggle" type="button" data-action="lookup-context-toggle" aria-expanded="false">${VS.t("Show more")}</button>` : ""}</div>` : ""}
           <div class="word-pop-meaning"></div>
           <div class="word-pop-foot">${footMarkup(known, kept, word)}</div>
         </article>

@@ -48,6 +48,11 @@
   font-size: var(--text-word); font-weight: 700; line-height: var(--lh-word); letter-spacing: var(--track-word);
 }
 .word-pop-head-actions .icon-btn, .word-pop-head-actions .speak-btn { min-width: var(--tap); min-height: var(--tap); }
+/* Sound/copy are controls: framed at rest on this page (the wallet/home
+   speak-btn precedent), the speak fill only speaks up while it plays. */
+.word-pop-page .speak-btn { border: 1px solid var(--line); }
+.word-pop-page .word-pop-copy { background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); }
+@media (hover: hover) { .word-pop-page .word-pop-copy:hover { border-color: var(--line-strong); color: var(--ink); } }
 .word-pop-head .speak-btn { flex: none; }
 /* The full page's head is an LTR zone (patterns-word.md): the headword
    start-aligns left in both interface languages — in Arabic UI it sat
@@ -144,8 +149,14 @@
 .word-pop-example { margin-top: var(--s-2); }
 /* The main sense's example with its own Listen beside it. */
 .word-pop-example-row { display: flex; align-items: flex-start; gap: var(--s-2); margin: var(--s-2) 0 0; }
-.word-pop-example-row .word-pop-example { flex: 1 1 auto; margin-top: 0; }
+/* The Listen button hugs the example text instead of stranding at the
+   column's far edge (flex: 1 pushed it there on short examples). */
+.word-pop-example-row .word-pop-example { flex: 0 1 auto; margin-top: 0; }
 .word-pop-alt-use { margin: 0; }
+/* Framed small doors inside the reading column (were .link-btn text):
+   they sit at the section start and never stretch. */
+.word-pop-sense-pick { justify-self: start; }
+.word-pop-more-examples { justify-self: start; }
 .word-pop-alt-block { display: grid; gap: var(--s-2); margin-top: var(--s-3); }
 .word-pop-alt { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
 .word-pop-alt-item { display: grid; gap: var(--s-05); min-width: 0; }

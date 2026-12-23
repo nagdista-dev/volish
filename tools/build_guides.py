@@ -49,7 +49,7 @@ PAGES = [
         "reading": "6 دقائق",
         "pair": "en/index.html",
         "kind": "hub",
-        "modified": "2026-12-21",
+        "modified": "2026-12-23",
         "crumb": "الدليل العربي",
         "nav": "hub",
     },
@@ -155,7 +155,7 @@ PAGES = [
         "reading": "6 min read",
         "pair": "ar/index.html",
         "kind": "hub",
-        "modified": "2026-12-21",
+        "modified": "2026-12-23",
         "crumb": "English guide",
         "nav": "hub",
     },
@@ -229,7 +229,7 @@ PAGES = [
         "reading": "10 min read",
         "pair": "ar/features/index.html",
         "kind": "guide",
-        "modified": "2026-12-21",
+        "modified": "2026-12-23",
         "crumb": "All features",
         "nav": "features",
     },
@@ -245,7 +245,7 @@ PAGES = [
         "reading": "8 min read",
         "pair": "ar/vocabulary-app-without-internet/index.html",
         "kind": "guide",
-        "modified": "2026-12-21",
+        "modified": "2026-12-23",
         "crumb": "Offline app",
         "nav": "guide",
     },
@@ -481,7 +481,7 @@ def schema_graph(page: dict) -> dict:
             "applicationSubCategory": "English vocabulary learning",
             "operatingSystem": "Any (web browser)",
             "url": SITE + "/",
-            "description": "Free, open-source app for Arabic speakers learning English: vocabulary with spaced recall (1, 3, 7, 14, 30 and 60 days), a reading room (Articles with tap-to-lookup), VoTube for following your own YouTube channels, Courses from chosen free YouTube course playlists, guided Paths and paper-style Notes. The Arabic meaning appears in the Library word card, the word lookup page and the card image exported from a word; English definitions, examples and pronunciation included. No account or ads, works offline after the first visit, installable PWA, MIT licence; not a complete A1-C2 course.",
+            "description": "Free, open-source app for Arabic speakers learning English: vocabulary with spaced recall (1, 3, 7, 14, 30 and 60 days), a reading room (Articles with tap-to-lookup), VoTube for following your own YouTube channels, Courses from chosen free YouTube course playlists, guided Paths and paper-style Notes. The Arabic meaning appears in the Library word card, the word lookup page and the card image exported from a word, and on Shelves catalogue cards (a bundled word's clear Arabic gloss beside its English definition); English definitions, examples and pronunciation included. No account or ads, works offline after the first visit, installable PWA, MIT licence; not a complete A1-C2 course.",
             "featureList": [
                 "Word pocket with folders for saving words to study later",
                 "Reading room: Articles with tap-to-lookup words that feed your pocket",
@@ -760,8 +760,8 @@ def render(page: dict) -> str:
 
 def build_sitemap(out_dir: Path) -> None:
     entries: list[tuple[str, str, list[tuple[str, str]] | None]] = [
-        (SITE + "/", "2026-12-19", [("en", SITE + "/"), ("x-default", SITE + "/")]),
-        (SITE + "/about.html", "2026-12-19", [("ar", SITE + "/about.html"), ("x-default", SITE + "/about.html")]),
+        (SITE + "/", "2026-12-23", [("en", SITE + "/"), ("x-default", SITE + "/")]),
+        (SITE + "/about.html", "2026-12-23", [("ar", SITE + "/about.html"), ("x-default", SITE + "/about.html")]),
     ]
     for page in PAGES:
         url = canonical(page)

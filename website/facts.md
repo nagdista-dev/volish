@@ -1,6 +1,6 @@
 # VOLISH — fact sheet
 
-**Last updated:** 2026-12-21
+**Last updated:** 2026-12-23
 **Canonical URL:** https://volish.nagdista.com/
 **Source code:** https://github.com/nagdista-dev/volish
 **Author:** Mahmoud Elnagdy (@nagdista) — https://nagdista.com/
@@ -11,14 +11,14 @@
 VOLISH is a free, open-source English learning workspace for Arabic
 speakers. The name blends Vo- (vocabulary) with -lish (English); in Arabic
 the brand is ڤوليش. VOLISH is the former VocabStudy (renamed 9 December 2026; the site moved to volish.nagdista.com on 10 December 2026). Not to be confused with similarly named unrelated products (Lovish, Velish, Voloco, Volish Echo/vape); VOLISH has no App Store or Google Play app by design — it is an installable web app. The learner adds a word they actually met, and the app provides an
-English definition, a real example and pronunciation, and fills and stores the Arabic meaning shown in the Library word card's "In Arabic" field, on the word lookup page, and on the exported card image. The
+English definition, a real example and pronunciation, and fills and stores the Arabic meaning shown in the Library word card's "In Arabic" field, on the word lookup page, and on the exported card image, and on Shelves catalogue cards (a bundled word's clear Arabic gloss beside its English definition). The
 learner writes a sentence from their own life, then recalls the word on spaced
 days.
 
 It is not only a flashcard app. Around the review loop sit a reading room
 (Articles with tap-to-lookup), VoTube (your own YouTube channels in one
 feed), Courses (chosen free YouTube course playlists watched in place),
-guided Paths roadmaps with a daily plan, paper-style Notes, a wallet for words saved for later, seven print and PDF layouts,
+guided Paths roadmaps with a daily plan, paper-style Notes, a pocket for words saved for later, seven print and PDF layouts,
 square and story card images,
 word-list sharing, AI-assisted card creation, progress charts, hashtag-style
 tags, backup and device transfer, themes, and a WhatsApp community.
@@ -36,8 +36,8 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 | Sync | Manual only, through a QR code or an exported file. |
 | Offline | Core after the first visit; optional online helpers (including fetching the word of the day) need a connection when used. |
 | Review intervals | 1, 3, 7, 14, 30 and 60 days. |
-| Wallet | Saves words for later with the sentence where they were met, in folders; up to 300 words; not scheduled until added. |
-| Articles | A reading room inside the app: read English articles, tap a word to look it up and save it to your wallet; shelf and scroll place are kept. |
+| Pocket | Saves words for later with the sentence where they were met, in folders; up to 300 words; not scheduled until added. |
+| Articles | A reading room inside the app: read English articles, tap a word to look it up and save it to your pocket; shelf and scroll place are kept. |
 | VoTube | Follow YouTube channels you add yourself: latest videos from all of them in one feed; the player starts only when you press play, and channels and watched videos stay on your device. |
 | Courses | Chosen free YouTube course playlists gathered as courses with lessons in order; watched in place, with progress kept on the device. |
 | Paths | Guided learning roadmaps with a daily plan. |
@@ -51,9 +51,9 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 | Backup | One JSON file; restore by merge or replace; CSV export; QR device transfer. |
 | Themes | Light, Night or Auto; nine accents; three text sizes. |
 | Community | A WhatsApp group for updates and app talk: https://chat.whatsapp.com/EHuPYovOMIvCGPRdAZ28kT |
-| Arabic support | 112 hand-written usage traps for mistakes Arabic speakers make (explained in English in the app); the Arabic meaning is filled and stored and shown in the Library word card's "In Arabic" field, on the word/selection lookup page, and on the card image exported from a word. |
+| Arabic support | 112 hand-written usage traps for mistakes Arabic speakers make (explained in English in the app); the Arabic meaning is filled and stored and shown in the Library word card's "In Arabic" field, on the word/selection lookup page, and on the card image exported from a word, and on Shelves catalogue cards (a bundled word's clear Arabic gloss beside its English definition). |
 | Word frequency | Every word is graded from Top 1,000 to Rare using a 30,000-word frequency list (wordfreq, CC BY-SA 4.0). |
-| Interface language | Arabic (MSA) pre-selected at first run for a new learner, English available there and in Settings (existing learners stay English until they switch); learning content stays in English; the Arabic meaning appears in the Library word card's "In Arabic" field, on the word/selection lookup page, and on the card image exported from a word. |
+| Interface language | Arabic (MSA) pre-selected at first run for a new learner, English available there and in Settings (existing learners stay English until they switch); learning content stays in English; the Arabic meaning appears in the Library word card's "In Arabic" field, on the word/selection lookup page, and on the card image exported from a word, and on Shelves catalogue cards (a bundled word's clear Arabic gloss beside its English definition). |
 | Ready-made word lists | No 1,000-word list or graded course. On first open the app offers five starter words for the chosen level so the method can be tried; they can be removed, and after that the learner adds every word. The word of the day is fetched live each day and added only by choice. |
 | Licence | MIT. The source is public. |
 
@@ -67,7 +67,7 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 - **Active recall.** The app asks the learner to produce the word from their
   own sentence, a sentence with a gap, or the English definition. It does not
   ask "do you know it?".
-- **A wallet, not just a review queue.** A word met at the wrong moment can be
+- **A pocket, not just a review queue.** A word met at the wrong moment can be
   saved with its sentence and filed for later. Nothing is scheduled until the
   learner chooses.
 - **It leaves the screen.** Seven print and PDF layouts turn any list into a

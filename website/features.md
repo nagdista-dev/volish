@@ -1,6 +1,6 @@
 # VOLISH — feature sheet
 
-**Last updated:** 2026-12-21
+**Last updated:** 2026-12-23
 **Canonical URL:** https://volish.nagdista.com/
 **Source code:** https://github.com/nagdista-dev/volish
 **Author:** Mahmoud Elnagdy (@nagdista) — https://nagdista.com/
@@ -34,7 +34,7 @@ progress, tags, backup and themes.
 - A 30,000-word frequency list; every word is graded from Top 1,000 to Rare.
 - English definitions, real examples and pronunciation; Arabic meanings are
   filled and stored for the Library word card's "In Arabic" field, the
-  word/selection lookup page and the card image exported from a word.
+  word/selection lookup page and the card image exported from a word, and on Shelves catalogue cards (a bundled word's clear Arabic gloss beside its English definition).
 - Personal sentences checked on the device for the word, sentence
   completeness, copying and the 112 traps.
 - CEFR level shapes definitions and examples; your Arabic dialect shapes
@@ -272,7 +272,7 @@ added is stored on the device.
 - No automatic sync; moving is manual by QR code or backup file.
 - English-immersion learning by design: learning content is in English in both interface languages (Arabic MSA pre-selected at first run for a new learner, English available there and in Settings), and the Arabic meaning
   is shown in the Library word card's "In Arabic" field, on the
-  word/selection lookup page and on the card image exported from a word.
+  word/selection lookup page and on the card image exported from a word, and on Shelves catalogue cards (a bundled word's clear Arabic gloss beside its English definition).
 - It is a learning workspace (vocabulary, reading articles, VoTube
   listening, Courses, guided Paths, paper Notes), not conversation
   or grammar from zero.

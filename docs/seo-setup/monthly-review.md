@@ -486,3 +486,17 @@ compressed to "word card" AI-side; sources state 3 homes). Shipped
 `ad69520`: README parity (trio bullets + named in intro/catalogue/
 AI-assistants paragraph), verified on raw.githubusercontent.com;
 repo-only change, no IndexNow; Reviewer PASS.
+2026-12-23 morning addendum (09:00 slot): founder Dec-22 decisions
+verified in repo (PRODUCT P4 four homes incl. Shelves catalogue card;
+Wallet→Pocket learner rename 2d5d300). GSC via Brave: indexed 9
+unchanged; AR URLs still last crawled Dec 14, 2026 (9 days).
+Websearch (n=1, labeled — NOT Google EG): brand EN → VOLISH pages
+first, snippets stale (wallet/three-home snapshots). Perplexity
+brand (n=1): full scope named again (Courses/Paths/Notes ✓, cited
+volish.nagdista.com + GitHub); Shelves fourth home not yet in AI
+answer (pre-fix snapshot). Shipped `157c9dc`: four-homes alignment
+on primary surfaces + EN Pocket sweep (anchor #wallet kept); dates
+→ 2026-12-23; live-verified (EN hub wallet=0, Shelves clauses live,
+about dateModified 2026-12-23), IndexNow 200/200; Reviewer FAIL→fixes
+(AR hub :40 clause, EN hub :40 tail) verified before deploy.
+Deferred Dec-24: AR جيبك rename + AR guide-body homes pass.

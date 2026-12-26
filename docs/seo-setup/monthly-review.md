@@ -500,3 +500,18 @@ on primary surfaces + EN Pocket sweep (anchor #wallet kept); dates
 about dateModified 2026-12-23), IndexNow 200/200; Reviewer FAIL→fixes
 (AR hub :40 clause, EN hub :40 tail) verified before deploy.
 Deferred Dec-24: AR جيبك rename + AR guide-body homes pass.
+2026-12-26 catch-up addendum: automation paused Dec-23→26 by folder
+rename (Projects→projects); repaired same-day (old id deleted, new
+aut_2b2015a6e001jt1R15uwr2Y28K active 09:00+21:00 Africa/Cairo in new
+path; TikTok automations show same directory error — separate,
+founder-rebind). Dec-24/25 slots missed (no rows). GSC via Brave:
+indexed 9; FIRST AR recrawl since Dec 14 — /ar/ + /ar/best-vocabulary-
+apps/ last crawled Dec 22, other 4 AR URLs still Dec 14 (still
+not-indexed drilldown); performance to Dec 24: clicks 2, impressions
+71, avg position 10.3. Perplexity brand (n=1): full scope correct+
+cited (Courses/Paths/Notes named); Shelves not yet (pre-Dec-23
+snapshot). AlternativeTo: 404 again this check (intermittent 200/
+404 Dec 19-26; last confirmed = waiting banner Dec 22). Shipped
+`4c6d23e`: AR جيبك pass + AR homes Shelves clauses (0 محفظة left),
+dates → 2026-12-26; live-verified, IndexNow 200/200; Reviewer
+FAIL→agreement/residual fixes applied + rebuilt before deploy.

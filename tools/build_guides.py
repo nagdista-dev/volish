@@ -171,7 +171,7 @@ PAGES = [
         "reading": "9 min read",
         "pair": "ar/best-vocabulary-apps/index.html",
         "kind": "comparison",
-        "modified": "2026-12-21",
+        "modified": "2026-12-27",
         "crumb": "Best apps",
         "nav": "compare",
         "itemlist": [
@@ -213,7 +213,7 @@ PAGES = [
         "pair": "ar/volish-vs-anki/index.html",
         "kind": "comparison",
         "published": "2026-11-28",
-        "modified": "2026-12-21",
+        "modified": "2026-12-27",
         "crumb": "VOLISH vs Anki",
         "nav": "compare",
     },
@@ -760,7 +760,7 @@ def render(page: dict) -> str:
 
 def build_sitemap(out_dir: Path) -> None:
     entries: list[tuple[str, str, list[tuple[str, str]] | None]] = [
-        (SITE + "/", "2026-12-23", [("en", SITE + "/"), ("x-default", SITE + "/")]),
+        (SITE + "/", "2026-12-27", [("en", SITE + "/"), ("x-default", SITE + "/")]),
         (SITE + "/about.html", "2026-12-26", [("ar", SITE + "/about.html"), ("x-default", SITE + "/about.html")]),
     ]
     for page in PAGES:

@@ -515,3 +515,19 @@ snapshot). AlternativeTo: 404 again this check (intermittent 200/
 `4c6d23e`: AR جيبك pass + AR homes Shelves clauses (0 محفظة left),
 dates → 2026-12-26; live-verified, IndexNow 200/200; Reviewer
 FAIL→agreement/residual fixes applied + rebuilt before deploy.
+2026-12-27 morning addendum (09:00 slot, first scheduled run in the
+new path): GSC URL Inspection (/ar/, Brave) — last crawl Dec 22, 2026
+23:44, fetch Successful, allowed, self-canonical; still "Crawled -
+currently not indexed". Substantive edits since that crawl (Dec-23
+four-homes, Dec-26 AR جيبك pass) → Request indexing clicked once; no
+confirmation dialog observed (unverified queueing, as Dec-19).
+Indexed 9 unchanged. Perplexity brand (n=1): correct + cited
+(volish.nagdista.com, GitHub); scope full descriptively (Courses/
+Paths unnamed this run — variance); Shelves absent. AlternativeTo
+(Brave): 200 "waiting to be reviewed — only you can see this app"
+(free queue confirmed this check). Websearch (n=1, labeled): brand
+VOLISH pages first, snippets stale (wallet wording); a third-party
+GitHub fork mirrors the pre-Dec-22 README (informational). Shipped
+`f0fa87e`: EN guide-body four-homes completion (best ×2, vs-Anki ×5)
++ homepage links to best/offline guides; dates → 2026-12-27;
+live-verified, IndexNow 200/200, Reviewer PASS.

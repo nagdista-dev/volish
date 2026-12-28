@@ -531,3 +531,15 @@ GitHub fork mirrors the pre-Dec-22 README (informational). Shipped
 `f0fa87e`: EN guide-body four-homes completion (best ×2, vs-Anki ×5)
 + homepage links to best/offline guides; dates → 2026-12-27;
 live-verified, IndexNow 200/200, Reviewer PASS.
+2026-12-28 morning addendum (09:00 slot): GSC via Brave — Google
+"Verify it's you" re-authentication wall (one attempt; indexed state
+last verified Dec-27 stands at 9, /ar/ crawled Dec-22 not indexed).
+AI generic recommendation probe (Perplexity web via Brave, n=1):
+Anki top pick; VOLISH cited as comparison source and listed among
+Arabic-speaker alternatives, not the top recommendation. Brand
+position unchanged (Dec-27 full-scope correct+cited). AlternativeTo
+not rechecked (intermittent 200/404 pattern; Dec-27 = waiting
+banner). Sweeps: محفظة 0, visible wallet 0 (anchors/CSS excluded),
+"exactly three places/ثلاثة أماكن" 0, bare Nagdista 0. Shipped
+`65f4979`: pricing.md word wallet→pocket + date 2026-12-28, verified
+live, IndexNow 200/200 (lead diff review).

@@ -1,6 +1,6 @@
 # VOLISH — pricing
 
-**Last updated:** 2026-12-20
+**Last updated:** 2026-12-28
 **Canonical URL:** https://volish.nagdista.com/
 
 ## The short answer
@@ -13,7 +13,7 @@ plan, no subscription, no trial, no advertising and no account.
 - The full app: adding words, auto-fill, definitions, examples, pronunciation,
   active recall, spaced review, quizzes, spelling, matching, speaking practice,
   statistics and weekly reports.
-- The word wallet with folders, and the “Make with AI” / “Add now” paths.
+- The word pocket with folders, and the “Make with AI” / “Add now” paths.
 - The Articles reading room (tap-to-lookup), VoTube (your own YouTube
   channels), Courses (chosen free YouTube playlists), guided Paths
   roadmaps and paper-style Notes — all included, nothing locked.

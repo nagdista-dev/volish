@@ -35,28 +35,21 @@
 .home-head-copy { display: grid; gap: var(--s-05); min-width: 0; }
 .home-hello {
   margin: 0; color: var(--ink);
-  font-size: var(--text-2xl); font-weight: 700; line-height: var(--lh-word); letter-spacing: 0;
+  font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-tight); letter-spacing: 0;
 }
 .home-date {
   margin: 0; color: var(--ink-3);
   font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-compact);
 }
-/* The streak is a small yellow ticket, slightly off-square: a thing you
-   would pin above a desk, not another status pill. */
+/* The streak is a quiet chip: the highlighter band is rationed to small
+   marks (today's week bar), so the count reads in ink on the ground. */
 .home-streak {
   display: inline-flex; align-items: center; gap: var(--s-2);
-  padding: 5px var(--s-2) 5px var(--s-15);
-  border: 1px solid color-mix(in srgb, var(--on-mark) 18%, transparent);
-  border-radius: var(--r-sm);
-  background: var(--mark); color: var(--on-mark);
-  box-shadow: 2px 2px 0 var(--line);
-  transform: rotate(-1.5deg);
+  padding: var(--s-1) var(--s-2);
+  border: 1px solid var(--line); border-radius: var(--r-pill);
+  background: var(--surface-2); color: var(--ink-2);
 }
-.home-streak-ico {
-  display: grid; place-items: center; flex: none;
-  width: 26px; height: 26px; border-radius: var(--r-pill);
-  background: color-mix(in srgb, var(--on-mark) 12%, transparent);
-}
+.home-streak-ico { display: grid; place-items: center; flex: none; color: var(--ink-2); }
 .home-streak-ico .icon { width: 16px; height: 16px; }
 .home-streak-copy { display: flex; align-items: center; gap: var(--s-15); }
 .home-streak-copy b {
@@ -64,6 +57,7 @@
   font-variant-numeric: tabular-nums;
 }
 .home-streak-copy span {
+  color: var(--ink-3);
   font-size: var(--text-xs); font-weight: 600; line-height: var(--lh-display);
 }
 
@@ -87,7 +81,7 @@
 .home-stage h1 {
   margin: 0; max-width: 19ch;
   color: var(--ink); font-family: var(--font-body);
-  font-size: var(--text-3xl);
+  font-size: var(--text-2xl);
   font-weight: 700; line-height: var(--lh-display); letter-spacing: 0;
   text-wrap: balance; overflow-wrap: normal;
 }
@@ -111,7 +105,7 @@
 }
 .home-stage-line {
   margin: 0; max-width: 46ch;
-  color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-145);
+  color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-145);
   text-wrap: pretty;
 }
 
@@ -120,8 +114,8 @@
 .home-cta {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center; gap: var(--s-2) var(--s-3);
-  width: 100%; max-width: 32rem; min-height: 76px;
-  margin-top: var(--s-1); padding: var(--s-3);
+  width: 100%; max-width: 32rem; min-height: 84px;
+  margin-top: var(--s-1); padding: var(--s-3) var(--s-4);
   border: 1px solid var(--brand-fill); border-radius: var(--r-lg);
   background: var(--brand-fill); color: var(--on-brand);
   text-align: start; text-decoration: none;
@@ -134,16 +128,9 @@
 }
 .home-cta:active { transform: translateY(1px); box-shadow: var(--shadow-1); }
 .home-cta:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.home-cta-ico {
-  display: grid; place-items: center; flex: none;
-  width: 42px; height: 42px;
-  border-radius: var(--r-md);
-  background: var(--mark); color: var(--on-mark);
-}
-.home-cta-ico .icon { width: 22px; height: 22px; }
 .home-cta-copy { display: grid; gap: 3px; min-width: 0; }
 .home-cta-label {
-  font-size: var(--text-md); font-weight: 700; line-height: var(--lh-tight);
+  font-size: var(--text-lg); font-weight: 700; line-height: var(--lh-tight);
   letter-spacing: 0; text-wrap: balance;
 }
 .home-cta-sub {
@@ -152,7 +139,7 @@
 }
 .home-cta-go {
   display: grid; place-items: center; flex: none;
-  width: 30px; height: 30px; border-radius: var(--r-pill);
+  width: var(--icon-xl); height: var(--icon-xl); border-radius: var(--r-pill);
   border: 1px solid color-mix(in srgb, var(--on-brand) 34%, transparent);
   color: var(--on-brand);
   transition: transform var(--fast) var(--ease), background var(--fast);
@@ -179,6 +166,7 @@
    stage holds today; "Now" and "Done" are words, not colour alone. */
 .home-today {
   display: grid; align-content: start; gap: var(--s-3); min-width: 0;
+  margin-top: var(--s-5);
   padding: var(--s-4) 0 0;
   background: none;
   border-top: 1px solid var(--line);
@@ -221,7 +209,7 @@
 .home-step-copy { display: grid; gap: 1px; min-width: 0; }
 .home-step-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-05) var(--s-2); }
 .home-step-name {
-  color: var(--ink-2); font-size: var(--text-sm);
+  color: var(--ink-2); font-size: var(--text-md);
   font-weight: 600; line-height: var(--lh-tight);
 }
 .home-step-detail {
@@ -286,7 +274,8 @@
    when one is active, the week, the newest words, the backup nudge.
    From 1200px the week, roadmap and backup move to a side column the
    width of the stage's margin. */
-.home-flow { display: grid; gap: clamp(28px, 4vw, 40px); min-width: 0; }
+.home-more { display: grid; gap: clamp(28px, 4vw, 40px); min-width: 0; }
+.home-main, .home-side { display: contents; }
 
 /* ── Doors that lead somewhere today ─────────────────────────── */
 .home-tools { display: grid; gap: var(--s-3); min-width: 0; }
@@ -342,16 +331,12 @@
 }
 .home-tool:active { background: var(--surface-3); }
 .home-tool-copy { display: grid; gap: var(--s-05); min-width: 0; }
-.home-tool-name { color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-tight); }
-.home-tool-note { color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-145); }
+.home-tool-name { color: var(--ink); font-size: var(--text-md); font-weight: 600; line-height: var(--lh-tight); }
+.home-tool-note { color: var(--ink-3); font-size: var(--text-sm); font-weight: 500; line-height: var(--lh-145); }
 .home-tool-go { color: var(--ink-3); transition: transform var(--fast) var(--ease), color var(--fast); }
 @media (hover: hover) {
   .home-tool:hover .home-tool-go { transform: translateX(2px); color: var(--brand); }
 }
-@container (min-width: 680px) {
-  .home-tools-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
-}
-
 /* ── The week and mastery: one section header over one card ──── */
 .home-week { display: grid; gap: var(--s-3); min-width: 0; }
 .home-week-card {
@@ -442,8 +427,8 @@
   min-height: var(--tap); padding: 0; border: 0; background: none;
   color: inherit; font: inherit; text-align: start; cursor: pointer;
 }
-.home-recent-word { font-weight: 700; font-size: var(--text-md); overflow-wrap: anywhere; }
-.home-recent-sense { color: var(--ink-2); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.home-recent-word { flex: none; max-width: 60%; font-weight: 700; font-size: var(--text-lg); overflow-wrap: break-word; }
+.home-recent-sense { flex: 1 1 auto; min-width: 0; color: var(--ink-2); font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .home-recent-meta {
   display: inline-flex; align-items: center; gap: var(--gap-icon); flex: none;
   color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; white-space: nowrap;
@@ -463,7 +448,7 @@
   box-shadow: none;
 }
 .home-strip-ico {
-  display: none; place-items: center; flex: none;
+  display: grid; place-items: center; flex: none;
   width: 40px; height: 40px; border-radius: var(--r-md);
   background: var(--surface-2); color: var(--ink-2);
 }
@@ -514,7 +499,9 @@
   font-size: var(--text-xs); font-weight: 700; letter-spacing: var(--track-caps);
   text-transform: uppercase; color: var(--ink-3);
 }
-.home-wotd-door-word { font-family: var(--font-word); font-weight: 600; font-size: var(--text-md); overflow-wrap: anywhere; }
+.home-wotd-door-word { flex: none; max-width: 45%; font-family: var(--font-word); font-weight: 600; font-size: var(--text-md); overflow-wrap: break-word; }
+.home-wotd-door-def { flex: 1 1 auto; min-width: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-145); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-wotd-door-def.is-empty { color: var(--ink-3); }
 .home-wotd-door > .icon { margin-inline-start: auto; flex: none; color: var(--ink-3); }
 [dir="rtl"] .home-wotd-door > .icon { transform: scaleX(-1); }
 @media (hover: hover) {
@@ -522,18 +509,11 @@
   .home-wotd-door:hover > .icon { color: var(--brand); }
 }
 
-/* ── The stage widens: the plan becomes the card's margin ─────── */
-/* The margin takes --home-rail-w at every two-column width, so from
-   1200px it lines up with the side column below the stage. */
-@container (min-width: 680px) {
-  .home-stage-line { font-size: var(--text-md); }
-}
+/* Fixed typography (2026-12-29): no font-size steps inside media or
+   container queries at any width — a role keeps its token size on phone,
+   tablet and desk alike; only the page width is fluid, to its cap. */
 
 @media (min-width: 600px) {
-  .home-cta { min-height: 84px; padding: 14px var(--s-4) 14px 14px; gap: var(--s-3) var(--s-4); }
-  .home-cta-ico { width: 46px; height: 46px; }
-  .home-cta-label { font-size: var(--text-lg); }
-  .home-cta-go { width: var(--icon-xl); height: var(--icon-xl); }
 
   .home-week-card { padding: 0; }
   .home-week-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
@@ -543,24 +523,13 @@
   }
 
   .home-strip { padding: var(--s-3) 0; }
-  .home-strip-ico { display: grid; }
   .home-backup { grid-template-columns: auto minmax(0, 1fr) auto auto; }
   .home-backup .home-strip-copy { grid-column: 2; grid-row: 1; }
   .home-backup .home-backup-btn { grid-column: 3; grid-row: 1; justify-self: end; }
   .home-backup .home-backup-x { grid-column: 4; grid-row: 1; align-self: center; }
 }
 
-@media (min-width: 1024px) {
-  .home-today { padding: var(--s-6) var(--s-5); }
-  .home-cta { min-height: 90px; }
-  .home-cta-label { font-size: var(--text-xl); }
-  .home-cta-ico { width: 50px; height: 50px; }
 
-  .home-week-card { padding: 0; }
-  .home-week-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
-  .home-week-plot { height: 84px; }
-
-}
 
 /* From 1200px the stage's margin and the side column below it share one
    width (--home-rail-w), so the page reads as two clean columns. */
@@ -569,12 +538,10 @@
   /* The week report stacks in the side column: number, bars, mastery. */
   .home-week-card { padding: 0; }
   .home-week-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
-  .home-week-plot { height: 72px; }
   .home-mastery { grid-column: auto; padding-top: var(--s-4); border-top: 1px solid var(--line); }
   .home-strip { grid-template-columns: minmax(0, 1fr) auto; }
   .home-todo-strip { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .home-todo-strip .home-strip-btn { grid-column: 2; justify-self: end; margin-top: 0; }
-  .home-strip-ico { display: none; }
   .home-backup { grid-template-columns: minmax(0, 1fr) auto; }
   .home-backup .home-strip-copy { grid-column: 1; grid-row: 1; }
   .home-backup .home-backup-x { grid-column: 2; grid-row: 1; align-self: start; }
@@ -590,27 +557,16 @@
 /* ── Phones ──────────────────────────────────────────────────── */
 @media (max-width: 599px) {
   .home-page { gap: var(--s-6); }
-  .home-week-card { padding: var(--s-4); }
-  .home-week-plot { height: 62px; padding: 0 var(--s-05); }
   .home-week-days { gap: var(--s-1); }
   .home-strip { gap: var(--s-2); padding: var(--s-3) 0; }
   .home-strip-btn,
   .home-backup-btn { padding-inline: var(--s-2); }
 }
 
-/* A narrow page column (a 600px window with text at 1.25x): the week's
-   number stacks over its bars. */
-@container (max-width: 420px) {
-  .home-week-grid { grid-template-columns: minmax(0, 1fr); }
-}
-
 /* ── The system must be able to redraw us ───────────────────── */
 @media (forced-colors: active) {
   .home-streak,
   .home-cta,
-  .home-cta-ico,
-  .home-tool-ico,
-  .home-wotd .speak-btn,
   .home-step-state {
     forced-color-adjust: none;
     background: ButtonFace; color: ButtonText; border: 1px solid ButtonText;
@@ -625,11 +581,7 @@
   .home-stage h1 .mark { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .home-week-plot i,
   .home-mastery-track i { forced-color-adjust: none; background: Highlight; }
-  .home-word-card::before { background: Highlight; }
-  .home-word-card-meta i { background: CanvasText; }
   .home-cta:focus-visible { outline-color: Highlight; }
-  .home-wotd-card { border-color: ButtonText; }
-  .home-wotd .speak-btn { forced-color-adjust: none; background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; }
 }
 
 /* ── Empty library (used by views/library.js) ────────────────── */
@@ -669,8 +621,10 @@
    One narrow column on the open page: stage, today plan, doors, recent
    and week are ruled sections in the rules above (edited in place);
    only the pieces with no earlier home live here. */
-.home-page { max-width: 680px; }
-.home-today { margin-top: var(--s-5); }
+.home-page { max-width: var(--content-max); }
+/* One column at every width (2026-12-29 correction): sections never sit
+   side by side — adjacent columns read weird (founder). The 1024/1200
+   two-zone rules and the non-canonical 1600px tier are withdrawn. */
 .home-step-now { color: var(--ink-2); font-weight: 600; }
 .home-tool-copy { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-1) var(--s-3); }
 .home-week-plot { background: var(--surface-2); border-radius: var(--r-sm); }

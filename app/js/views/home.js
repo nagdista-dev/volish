@@ -588,7 +588,7 @@
       <section class="home-wotd" aria-label="${VS.t("Word of the day")}">
         <a class="home-wotd-door" href="#/word-of-the-day">
           <span class="home-wotd-door-label">${VS.t("Word of the day")}</span>
-          ${card ? html`<span class="home-wotd-door-word" lang="en" dir="ltr">${VS.cap(card.word)}</span>` : ""}
+          ${card ? html`<span class="home-wotd-door-word" lang="en" dir="ltr">${VS.cap(card.word)}</span><span class="home-wotd-door-def" lang="en" dir="ltr" title="${card.definition}">${card.definition}</span>` : html`<span class="home-wotd-door-def is-empty">${VS.t("Open today's word")}</span>`}
           ${icon("arrow-right", "icon-sm")}
         </a>
       </section>`;
@@ -673,10 +673,16 @@
           ${wotdHtml}
 
           ${(hasWords || todoHtml || roadmapHtml || backupHtml) ? html`
-          <div class="home-flow">
-            ${hasWords ? html`${tools(p, act)}${recent()}` : ""}
-            ${hasWords ? weekReport() : ""}
-            ${todoHtml}${roadmapHtml}${backupHtml}
+          <div class="home-more">
+            ${hasWords ? html`
+              <div class="home-main">
+                ${tools(p, act)}
+                ${recent()}
+              </div>` : ""}
+            <aside class="home-side">
+              ${hasWords ? weekReport() : ""}
+              ${todoHtml}${roadmapHtml}${backupHtml}
+            </aside>
           </div>` : ""}
         </div>`;
     },

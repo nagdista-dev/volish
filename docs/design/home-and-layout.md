@@ -7,8 +7,12 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 Rebuilt 2026-12-13 (screen rebuild item 1): Home answers one question,
 what do I do now, and shows the whole day at a glance.
 
-Home is one narrow day column (max 680px, centred) on the open page —
-no card containers (redesigned 2026-12-29, founder-picked direction).
+Home's composition is TBD — re-rolled on the impeccable decision page
+on 2026-12-29 after the founder withdrew every fixed width prescription
+(the 680px column, the width tiers, one-column-full-width) as wrong.
+Standing constraints until the pick lands: full `--content-max`, no
+card containers, no narrow strand, no side-by-side sections with
+misaligned tops, fixed typography at every width.
 Above the stage sits the masthead: greeting, date (sentence case at
 every width) and the streak ticket. The stage itself is the page top,
 not a box: the kicker, the next action as a complete sentence in plain
@@ -99,8 +103,8 @@ Add words is the door, and the one-line word field (`.add-line`,
   search field is the one word search at every width. The
   country, streak and profile are content on Home and You, not chrome.
   (See "The margin" for the landmark and current rules.)
-- **Home** (#/) is one narrow day column (max 680px) on the open page
-  (redesigned 2026-12-29): masthead (greeting, date, streak ticket), the
+- **Home** (#/) takes the full `--content-max` on the open page
+  (composition TBD, re-rolled 2026-12-29): masthead (greeting, date, streak chip), the
   stage sentence in plain ink with its method line and the one blue CTA
   row, Today's plan as ruled steps with the daily goal as one line + ink
   bar, the Word of the day door row, Keep-going door rows, Recently added

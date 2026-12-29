@@ -120,9 +120,17 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
 - Page widths are capped by kind at every screen size (2026-12-29): fluid
   below the cap, capped at it — reading/content pages `--content-max`,
   long-form `--reading-max`, the Articles index `--articles-wide`, the word
-  page `--word-page-max`; entry pages tier their measure (and step type one
-  token) up at ≥1024px/≥1200px within their caps (Word of the day:
-  680→920px→`--content-max` at ≥1200px). Study sheets hold the 660px reading measure inside a
+  page `--word-page-max`; entry pages may tier their measure within their
+  caps (Word of the day: 680→920px→`--content-max` at ≥1200px). Typography is
+  fixed at every width (2026-12-29 founder correction): no font-size steps
+  inside media or container queries on any screen — a role keeps its token
+  size on phone, tablet and desk; only the page width moves, and only to
+  its cap. The earlier Home width prescriptions (the 680px strand, the
+  880px/1600px tiers, and the one-column-full-width rule) are withdrawn as
+  wrong: Home's composition is re-rolled on the impeccable decision page
+  (TBD until the founder picks), under the standing constraints — use the
+  full `--content-max`, never strand narrow, never place sections side by
+  side with misaligned tops, pages not boxes. Study sheets hold the 660px reading measure inside a
   full-bleed page. No page strands a narrow column on a wide screen without
   a recorded reason.
 - One system everywhere (2026-12-29): design tokens, typography roles and

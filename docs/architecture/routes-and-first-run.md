@@ -101,6 +101,10 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `#/word?id=<wordId>` | one word as a two-register study page (`VS.ui.wordCard` in `views/shared.js`: hero masthead, sticky running head with chapter scrollspy, dictionary register and cream memory register — side by side from 1200px, one full-bleed column below; Previous/Next over the list captured at open; bare `#/word` only — `#/word/<mode>` stays the per-word activity) | that word |
 | `#/lookup?word=…` | a tapped/selected word's lookup: Arabic gloss primary, English definition secondary | — |
 | `#/word-of-the-day` | Word of the day on its own page: one fetched word as a minimal dictionary entry (word, sound, definition, example), add to words / keep in pocket; Home keeps a slim door row to it | the UTC day cache (`core/wotd.js`) |
+| `#/notes` / `#/notes/<id>` | Paper notes: the shelf of note documents and one note sheet (title, formatted body, sources) | `noteDocs` store |
+| `#/pairs` | Words you mix up: saved pairs list and one-pair compare | pairs store |
+| `#/shadow` / `#/shadow/<video id>` | Shadowing room: the shelf and one room (captions, practice modes) | `shadowVideos` store |
+| `#/reset` | Start over: reset progress or start over entirely (confirm-gated) | — |
 | `#/settings` | settings as a page (Language & level, Learning, Sound, Look, Online helpers, Your data & the app, Help & about, Start again — the `SECTIONS` list in `shell-settings.js`, which drives both jump navs) | — |
 ## First run (`#/start`)
 

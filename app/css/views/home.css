@@ -13,10 +13,10 @@
 
 .home-page {
   display: grid;
-  gap: clamp(28px, 4vw, 44px);
+  gap: var(--s-6);
   container-type: inline-size;
 }
-.home-intro { display: grid; gap: clamp(var(--s-4), 2.6vw, var(--s-5)); }
+.home-intro { display: grid; gap: var(--s-5); }
 
 /* ── Masthead ─────────────────────────────────────────────────── */
 /* Below 1024 there is no rail: Home carries the wordmark, then the
@@ -274,7 +274,7 @@
    when one is active, the week, the newest words, the backup nudge.
    From 1200px the week, roadmap and backup move to a side column the
    width of the stage's margin. */
-.home-more { display: grid; gap: clamp(28px, 4vw, 40px); min-width: 0; }
+.home-more { display: grid; gap: var(--s-6); min-width: 0; }
 .home-main, .home-side { display: contents; }
 
 /* ── Doors that lead somewhere today ─────────────────────────── */
@@ -622,9 +622,38 @@
    and week are ruled sections in the rules above (edited in place);
    only the pieces with no earlier home live here. */
 .home-page { max-width: var(--content-max); }
-/* One column at every width (2026-12-29 correction): sections never sit
-   side by side — adjacent columns read weird (founder). The 1024/1200
-   two-zone rules and the non-canonical 1600px tier are withdrawn. */
+/* ── The grid system (2026-12-29 founder correction) ─────────────
+   One 12-column grid is the layout law at 1024px and up: every section
+   is a direct grid item spanning whole columns, all share one gutter
+   (--s-5) and one row gap (--s-6), and tops align because sections in
+   a row sit in the same grid row — no floating columns, no ad-hoc
+   widths. Below 1024px the same sections stack in DOM order in one
+   column (the mobile grid is one column; the order never changes).
+   The wrappers (intro/stage/more/main/side) dissolve so the grid —
+   not the markup nesting — owns placement. */
+@media (min-width: 1024px) {
+  .home-page {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--s-6) var(--s-5);
+    align-items: start;
+  }
+  .home-intro, .home-stage, .home-more { display: contents; }
+  .home-head { grid-column: 1 / -1; }
+  .home-stage-main { grid-column: span 7; }
+  .home-today {
+    grid-column: span 5; align-self: stretch;
+    margin-top: 0; border-top: 0;
+    border-inline-start: 1px solid var(--line);
+    padding-top: 0; padding-inline-start: var(--s-5);
+  }
+  .home-wotd { grid-column: 1 / -1; }
+  .home-tools, .home-recent-sec, .home-week { grid-column: span 4; margin-top: 0; }
+  .home-todo-strip, .home-roadmap, .home-backup { grid-column: 1 / -1; }
+  /* In a 4-column share the sense keeps the word's line and the meta
+     drops under it, so neither the word nor the sense is squeezed. */
+  .home-recent-row { flex-wrap: wrap; }
+  .home-recent-meta { flex-basis: 100%; }
+}
 .home-step-now { color: var(--ink-2); font-weight: 600; }
 .home-tool-copy { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-1) var(--s-3); }
 .home-week-plot { background: var(--surface-2); border-radius: var(--r-sm); }

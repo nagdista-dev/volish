@@ -127,10 +127,12 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
   size on phone, tablet and desk; only the page width moves, and only to
   its cap. The earlier Home width prescriptions (the 680px strand, the
   880px/1600px tiers, and the one-column-full-width rule) are withdrawn as
-  wrong: Home's composition is re-rolled on the impeccable decision page
-  (TBD until the founder picks), under the standing constraints — use the
-  full `--content-max`, never strand narrow, never place sections side by
-  side with misaligned tops, pages not boxes. Study sheets hold the 660px reading measure inside a
+  wrong: Home runs on one 12-column grid at ≥1024px (founder steer,
+  2026-12-29) — every section spans whole columns (stage 7, plan 5,
+  doors/recent/week 4 each, strips full width), one gutter (`--s-5`), one
+  row gap (`--s-6`), tops aligned because each row shares one grid row.
+  Below 1024px the same sections stack in one column in DOM order — the
+  mobile order never changes. Study sheets hold the 660px reading measure inside a
   full-bleed page. No page strands a narrow column on a wide screen without
   a recorded reason.
 - One system everywhere (2026-12-29): design tokens, typography roles and

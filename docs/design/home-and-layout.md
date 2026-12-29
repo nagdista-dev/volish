@@ -7,14 +7,17 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 Rebuilt 2026-12-13 (screen rebuild item 1): Home answers one question,
 what do I do now, and shows the whole day at a glance.
 
-Home's composition is TBD — re-rolled on the impeccable decision page
-on 2026-12-29 after the founder withdrew every fixed width prescription
-(the 680px column, the width tiers, one-column-full-width) as wrong.
-Standing constraints until the pick lands: full `--content-max`, no
-card containers, no narrow strand, no side-by-side sections with
-misaligned tops, fixed typography at every width.
+Home runs on one 12-column grid at ≥1024px (founder steer, 2026-12-29,
+after every fixed width prescription — the 680px column, the tiers,
+one-column-full-width — was withdrawn as wrong): the masthead spans 12,
+the stage 7 beside Today's plan 5, the Word of the day door 12, then
+Keep going / Recently added / Your week 4 each in one row, and the path
+and backup strips full width. One gutter (`--s-5`), one row gap
+(`--s-6`); tops align because each row is one grid row. Below 1024px the
+same items stack in one column in DOM order — mobile first, and the
+order never changes at any width. No card containers, fixed typography.
 Above the stage sits the masthead: greeting, date (sentence case at
-every width) and the streak ticket. The stage itself is the page top,
+every width) and the quiet streak chip. The stage itself is the page top,
 not a box: the kicker, the next action as a complete sentence in plain
 ink (no highlighter band — the band wrapped mid-phrase and read as a
 selection accident; breaks are authored between phrase segments, never
@@ -103,15 +106,15 @@ Add words is the door, and the one-line word field (`.add-line`,
   search field is the one word search at every width. The
   country, streak and profile are content on Home and You, not chrome.
   (See "The margin" for the landmark and current rules.)
-- **Home** (#/) takes the full `--content-max` on the open page
-  (composition TBD, re-rolled 2026-12-29): masthead (greeting, date, streak chip), the
+- **Home** (#/) takes the full `--content-max` on a 12-column grid
+  (≥1024px; one stacked column below): masthead (greeting, date, streak chip), the
   stage sentence in plain ink with its method line and the one blue CTA
   row, Today's plan as ruled steps with the daily goal as one line + ink
   bar, the Word of the day door row, Keep-going door rows, Recently added
   as ruled word rows (word, sense, status, date), Your week as a ruled
   section (answers and days over seven bars, segmented mastery track and
   counts), then the active path and the backup nudge — in that order at
-  every width, no side columns and no page-level boxes. The stage's
+  every width, on the grid's columns, no page-level boxes. The stage's
   action clones into a sticky key at ≤1023px once it leaves the screen.
 - **The Library** (#/library) is the word list, laid out for finding
   (rebuilt 2026-12-13, screen-rebuilds item 2): the page head (title,

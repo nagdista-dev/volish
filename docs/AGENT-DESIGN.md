@@ -107,6 +107,30 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
   …). Screens combine components by default; a defective component
   shape is rebuilt in its home file, never forked in a view.
 
+## The shape must be good, not just compliant
+
+Token compliance is not good design: `tools/check.py` gates values;
+screenshots judge shape. A screen that passes every token check and
+still looks like a template any AI ships for a flashcard app fails this
+section. Before building any screen or redesign, write its one-line
+composition thesis (what the eye hits first, what it refuses) — no
+thesis, no build.
+
+- Banned shapes: nested cards (a card inside a card); same-size
+  icon+heading+text card grids as page structure; everything centered
+  by default; teaching boxed inside a card when the margin/ruler
+  pattern fits; generic flashcard chrome (the word alone in a floating
+  card with stats competing around it); a grey box nested in the sheet
+  for what should be a ruled margin line.
+- Operate screens: the cue and the primary action are understandable
+  in seconds. Supporting information (history, rulers, similar words)
+  never competes with the task.
+- Redesigns are screenshot-compared: capture the current screen and
+  every state first, build, recapture the same states/sizes/themes,
+  and compare side by side. "Looks like a template" after the rebuild
+  is a fail, even with zero token violations. An ugly layout is a
+  defect to fix in the same change, never preserved for consistency.
+
 ## States
 
 - Loading: the boot splash is the contract ([SPLASH.md](SPLASH.md)); screens

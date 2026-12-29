@@ -85,9 +85,10 @@ primitives) — the site follows the learner's theme/accent via the same
 - **`.chip`** (components.css): filter/toggle chips; pressed = pinned logo
   blue with white ink (`--logo-blue`/`--logo-white`), never the accent.
 - **`.card` vs `.study-surface`**: `.card` is the generic surface (paper
-  white, `--line`, `--shadow-1`). `.study-surface` is the one study face —
-  every screen a learner reads a word on wears it (cream `--paper-card`,
-  `--line-strong` edge) and never `.card`.
+  white, `--line`, `--shadow-1`). `.study-surface` is the default study
+  sheet — study faces start from it (warm `--paper-card`, hairline edge,
+  page-flat by default) and never `.card`; composition inside the sheet is
+  free (AGENT-DESIGN → The shape must be good).
 
 ## How to…
 

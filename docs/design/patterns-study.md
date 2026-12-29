@@ -39,21 +39,25 @@ exception says so in its own comment where it happens.
   `.pd-layout` + `.pd-side`) or documents its exception in this section;
   nobody reintroduces a second top bar, a centred card track with a floating
   rail, or fixed frame heights.
-- Every study face (the Learn sheets, Meet and the opened Check answer)
-  shares the cream `--paper-card` and one edge, composed like a notebook
-  page. The surface is one shared class,
-  `.study-surface` (`paper-card`, `--line-strong`, `--r-lg`, `--shadow-1`,
-  padding `--card-pad`, width `--card-max`): Learn's Meet sheet and the
-  opened answer under its fold, Quiz's question, Match's board, and the
-  Recall / Spell / Speak / Use-it cards all wear it. A study face never wears the white `.card` — that was the split
-  that made Recall feel like a different app. Match alone opts out of the
-  660px cap through `--activity-wide` (860px) on its wrapper. No notes, traps or tips sit on the
-  card face itself — teaching lives in the feedback after the answer. Foot
+- Study faces are pages, not boxes (2026-12-29): every face a learner reads
+  a word on (the Learn sheets, Meet and the opened Check answer, Quiz,
+  Match's board, and the Recall / Spell / Speak / Use-it sheets) is a sheet
+  on the desk ground, composed like a notebook page. The shared starting
+  point is `.study-surface` (warm `--paper-card`, hairline `--line-strong`
+  edge, `--r-lg`, padding `--card-pad`, measure `--card-max`) — page-flat by
+  default: hairline and corners only, no shadow of its own. A study face
+  never wears the white `.card` — that was the split that made Recall feel
+  like a different app. Match alone opts out of the 660px cap through
+  `--activity-wide` (860px) on its wrapper. No notes, traps or tips sit on
+  the face itself — teaching lives in the feedback after the answer. Foot
   copy is never under 13px, and the fixed phone answer bar never covers the
-  card's foot. From 1200px inside the desk slab the study face is flat — no
+  sheet's foot. From 1200px inside the desk slab the study face is flat — no
   border, radius or shadow of its own; the slab declares elevation once
-  (`--line` + `--shadow-1`). This includes the desk rail: no trap is shown
-  pre-answer at any width; Spell's traps stay in post-answer card feedback.
+  (`--line` + `--shadow-1`). The slab is one available pattern, not a
+  mandate every face must box into (Recall's split stage+deck is the
+  documented variant — see Recall below). This includes the desk rail: no
+  trap is shown pre-answer at any width; Spell's traps stay in post-answer
+  feedback.
 - **Use it** is a page in the same 660 column (top-flow in every state,
   never centred mid-screen; shadowless — hairline and `--r-lg` corners
   only), so header, card and bar share one edge: a meta run (level ·

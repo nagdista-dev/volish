@@ -8,9 +8,9 @@ was rebuilt (screen rebuild item 11, 2026-12-13).
 - The job: a learner always knows where their words are, how to keep a
   copy, how to bring it back and how to move it. The page answers those
   questions in that order, on the standard `.page` frame and the shared
-  page head (title alone; the On this device card carries the local-first
+  page head (title alone; the On this device sheet carries the local-first
   facts). No head actions: the one primary is Save backup file.
-- **On this device** is the one card at the top: where the data is
+- **On this device** is the sheet at the top: where the data is
   (this browser only; another browser starts empty; clearing site data
   erases it), four facts as label-over-value (Words, Studied, Notes,
   Last backup), and Save backup file with the file name it writes under
@@ -28,9 +28,9 @@ was rebuilt (screen rebuild item 11, 2026-12-13).
   another file. Nothing on the device changes before Merge or Replace;
   the merge and replace themselves are unchanged.
 - **Move to another device** names both ways (send the backup file and
-  restore it there, or the moving QR code) and embeds the shared QR card
-  (views/transfer.js). The QR choices are rows inside that one card, not
-  cards in a card. The QR error's "Use a backup file" lands on On this
+  restore it there, or the moving QR code) and embeds the shared QR sheet
+  (views/transfer.js). The QR choices are rows inside that one sheet, not
+  sheets in a sheet. The QR error's "Use a backup file" lands on On this
   device (`#/backup?section=keep`).
 - **Your words as a spreadsheet** says a spreadsheet carries words, not
   the rest of the progress, then two ruled rows on the page (no box):

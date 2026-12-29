@@ -36,7 +36,7 @@ rebuilt (screen rebuild 3, 2026-12-13).
   queue — never the bare allowance. With an empty library the status
   line is dropped; the head is the title alone and the empty card says
   what the page is for.
-- **Today** is one card: a small "Today" label, **the plan** as three
+- **Today** is one sheet at the top: a small "Today" label, **the plan** as three
   numbered stages in equal columns (Recall → Learn → Practise; the
   node on top with a hairline on to the next stage, the stage name and
   one fact under it: "9 due" / "Nothing due", "4 new" / "6 learned" /
@@ -65,7 +65,7 @@ rebuilt (screen rebuild 3, 2026-12-13).
   below two words and Speak hides where Speak is off or the browser
   cannot listen. Statuses stay ink, never green: green is right/wrong
   only.
-- **Focus on** is one card of hairline-separated rows with plain-ink
+- **Focus on** is one sheet of hairline-separated rows with plain-ink
   counts — never yellow: Quick 5 (`#/quick`), Learn new words
   (`"{n} left today"`, shown only while something is left to learn and
   the primary is not already that door), Tricky words, Words you mix

@@ -50,7 +50,7 @@ system can be found from the repo root).
   [design-system/TYPOGRAPHY.md](design-system/TYPOGRAPHY.md) Phase 2 and
   the canonical tiers in `docs/design/tokens-and-type.md`. Headings take
   their level's role (h1 page-title, h2 section, h3 card); label-size text
-  goes on a non-heading element. Nothing below 12px; phone inputs/selects
+  goes on a non-heading element. 13px floor (12px numerals in badges only); phone inputs/selects
   at 16px+; `tabular-nums` only on counters/stats/timers/aligning columns
   (enumerated in `tools/check.py`); raw `font-feature-settings` banned —
   the slashed zero is Atkinson's only zero glyph, by design. Verify with

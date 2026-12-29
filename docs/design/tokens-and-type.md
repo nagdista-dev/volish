@@ -100,7 +100,7 @@ no hex outside `tokens.css` — gate table in
 Roles (one size per role at every width; full table + decisions in
 [design-system/TYPOGRAPHY.md](../../design-system/TYPOGRAPHY.md) and
 DECISIONS D-013…D-019; the gate enforces heading role sizes,
-line-height-through-tokens, and the 12px floor):
+line-height-through-tokens, and the 13px floor — 12px badge numerals excepted):
 
 | Role | Size | Weight / line-height / letter-spacing |
 | --- | --- | --- |
@@ -119,7 +119,7 @@ line-height-through-tokens, and the 12px floor):
 | label (non-heading eyebrows) | 13px | 600 / 1.30 / caps-tracking if uppercase |
 | badge numerals only | 12px (`--text-badge`) | 600–700 / 1 / 0 |
 
-Scale: tuned for phones — 12 / 13 / 15 / 17 / 20 / 24 / 30 / 32–56px (12px only for numerals in badges; nothing learner-facing below 12px, and phone form controls floor at 16px). The first run has two named tokens beyond the scale, `--text-display` (its welcome line) and `--text-title` (its step questions), so its opening voice is not an invented clamp; no other screen uses them. `--text-2xs` was retired by the typography pass (it duplicated `--text-xs` exactly).
+Scale: tuned for phones — 12 / 13 / 15 / 17 / 20 / 24 / 30 / 32–56px (13px floor for learner-facing text; 12px only for numerals in badges, and phone form controls floor at 16px). The first run has two named tokens beyond the scale, `--text-display` (its welcome line) and `--text-title` (its step questions), so its opening voice is not an invented clamp; no other screen uses them. `--text-2xs` was retired by the typography pass (it duplicated `--text-xs` exactly).
 Settings → Text size multiplies everything (`--text-scale`: Normal, Large 1.12,
 Larger 1.25).
 

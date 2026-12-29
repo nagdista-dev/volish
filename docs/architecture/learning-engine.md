@@ -60,7 +60,7 @@ listed in the word's `unsure`, and Recall never uses an `unsure` sentence as
 a cue — a mistake shown back as a reminder gets learned.
 
 **Learn new words** (views/cards.js) teaches before it tests: *Meet* shows
-each word open on one card with a single "Next" (nothing graded), then
+each word open on one sheet with a single "Next" (nothing graded), then
 *Check* runs the flip cards that feed the schedule. The counter counts words;
 a word shown again says "Once more".
 

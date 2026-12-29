@@ -26,10 +26,10 @@ line remains the only loading truth (`docs/SPLASH.md`).
 - Easing: `cubic-bezier(.45, .05, .25, 1)` for the write, `cubic-bezier(.5,
   .05, .25, 1)` for the draws. Nothing bounces except the tile's 1.5%
   settle and the review nodes' arrival.
-- **Warm open:** the lockup alone, the name written in 240ms, no tagline,
-  motif or visible status; 300–560ms total.
+- **Warm open:** the lockup alone, no tagline, motif or visible status
+  (timings in [SPLASH.md](../SPLASH.md)).
 - **Reduced motion:** the finished lockup and the real status line, one
-  160ms fade. No draw, no write, no loops.
+  fade. No draw, no write, no loops.
 - **Hover:** the rail mark is still. The film is a launch moment, not
   an ambient effect; nothing loops (the splash's status dots are the
   documented status exception and stop on release).

@@ -45,7 +45,6 @@
 main[data-view] > .view-enter { animation-name: screen-in; animation-duration: var(--base); }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes grow-x { from { transform: scaleX(0); } }
-@keyframes badge-in { from { opacity: 0; transform: scale(.84); } }
 /* Reading text pops from the .4 floor, never from invisible (goal, milestone). */
 @keyframes badge-soft { from { opacity: .4; transform: scale(.92); } }
 
@@ -53,7 +52,7 @@ main[data-view] > .view-enter { animation-name: screen-in; animation-duration: v
    the screen lifts in once and everything you read is already still (V3.14
    — the review caught screenshots "mid-fade"). Only marks that carry
    meaning draw: the highlighter and the goal. */
-.view-enter .home-streak { animation: badge-in var(--base) var(--ease) both; }
+.view-enter .home-streak { animation: badge-soft var(--base) var(--ease) both; }
 .view-enter .home-goal-bar i { transform-origin: left center; animation: grow-x var(--draw) var(--ease) backwards; }
 .view-enter .wk-track i { transform-origin: left; animation: grow-x var(--draw) var(--ease) backwards; }
 /* The draw-in starts at the reading start: right in RTL. */
@@ -124,19 +123,16 @@ main[data-view] > .view-enter { animation-name: screen-in; animation-duration: v
 
 /* 3. Sheets, menus and opened rows: they come from where the thumb is. */
 @keyframes sheet-in { from { opacity: 0; transform: translateY(18px) scale(.995); } }
-@keyframes sheet-up { from { opacity: 0; transform: translateY(28px); } }
-@keyframes menu-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
-@keyframes open-in { from { opacity: 0; transform: translateY(-4px); } }
 .sheet[open] { animation: sheet-in var(--base) var(--ease); }
 .sheet[open]::backdrop { animation: fade-in var(--fast) var(--ease); }
-@media (max-width: 599px) { .sheet[open] { animation-name: sheet-up; } }
+@media (max-width: 599px) { .sheet[open] { animation-name: sheet-in; } }
 
 .lib-more[open] .lib-more-menu {
   transform-origin: top center;
-  animation: menu-in var(--fast) var(--ease) both;
+  animation: fade-in var(--fast) var(--ease) both;
 }
 .lib-more.is-up[open] .lib-more-menu { transform-origin: bottom center; }
-.write-more[open] .write-more-grid { animation: open-in var(--base) var(--ease) both; }
+.write-more[open] .write-more-grid { animation: view-in var(--base) var(--ease) both; }
 
 /* A deleted row leaves before the list closes the gap: one short fade,
    so the eye follows the word out instead of seeing it vanish. */
@@ -145,15 +141,12 @@ main[data-view] > .view-enter { animation-name: screen-in; animation-duration: v
 
 /* The AI review: the answer arrives as a short cascade of closed rows, and
    opening one reveals its fields without moving the page. */
-@keyframes ai-row-in { from { opacity: 0; transform: translateY(6px); } }
-.ai-row { animation: ai-row-in var(--base) var(--ease) both; animation-delay: calc(min(var(--i, 0), 8) * 24ms); }
-@keyframes ai-fields-in { from { opacity: 0; transform: translateY(-4px); } }
-.ai-row-details[open] .ai-row-body { animation: ai-fields-in var(--fast) var(--ease) both; }
+.ai-row { animation: view-in var(--base) var(--ease) both; animation-delay: calc(min(var(--i, 0), 8) * 24ms); }
+.ai-row-details[open] .ai-row-body { animation: fade-in var(--fast) var(--ease) both; }
 /* The Add bar rises once and then stays: it is a promise, not decoration.
    Inline on a wide screen; a centred fixed bar below 1024px. */
-@keyframes ai-bar-in { from { opacity: 0; transform: translateY(8px); } }
 @keyframes ai-bar-in-fixed { from { opacity: 0; transform: translate(-50%, 8px); } }
-.ai-add-bar { animation: ai-bar-in var(--base) var(--ease) both; }
+.ai-add-bar { animation: view-in var(--base) var(--ease) both; }
 @media (max-width: 1023px) {
   .ai-add-bar { animation-name: ai-bar-in-fixed; }
 }
@@ -177,9 +170,9 @@ main[data-view] > .view-enter { animation-name: screen-in; animation-duration: v
 @keyframes pop { 40% { transform: scale(1.035); } }
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 .option.is-right, .verdict.is-right { animation: pop var(--slow) var(--ease); }
-.option.is-right .icon, .option.is-wrong .icon { animation: badge-in var(--base) var(--ease) both; }
+.option.is-right .icon, .option.is-wrong .icon { animation: badge-soft var(--base) var(--ease) both; }
 .tile.just-matched { animation: pop var(--slow) var(--ease); }
-.tile.just-matched .icon { animation: badge-in var(--base) var(--ease) both; }
+.tile.just-matched .icon { animation: badge-soft var(--base) var(--ease) both; }
 .field.is-right { animation: pop var(--slow) var(--ease); }
 .field.is-wrong { animation: shake var(--slow); }
 

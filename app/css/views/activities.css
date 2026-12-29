@@ -126,9 +126,6 @@
 @media (hover: hover) {
   .option:hover:not(:disabled) { border-color: var(--brand); }
 }
-@media (hover: hover) {
-  .option:hover:not(:disabled) { transform: translateY(-1px); }
-}
 /* Word first, sense quiet beneath it — the Match tile grammar. The mark
    slot is always reserved, so ✓/✗ never shift the text when they appear. */
 .option .opt-label { display: grid; gap: 1px; min-width: 0; }
@@ -271,9 +268,6 @@
 }
 @media (hover: hover) {
   .tile:hover:not(:disabled):not(.is-wrong) { border-color: var(--brand); background: var(--surface-hover); }
-}
-@media (hover: hover) {
-  .tile:hover:not(:disabled):not(.is-wrong) { transform: translateY(-1px); }
 }
 /* Selected — the .choice recipe: brand border and soft fill, ink text.
    The dot in the mark slot is the non-colour cue (selected ≠ correct). */

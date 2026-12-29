@@ -36,7 +36,7 @@ the only blurs are static backdrop tints (the studio veil).
 | Right / wrong | pop / shake; the option's icon pops |
 | Streak of right answers | combo badge pulses |
 | Results | arrive with their screen; the title's highlighter draws and a milestone block pops. A perfect retrieval round of 8-19 gets sound and a block only (tier 1, no rain); rain (tier 2) is only for an exceptional perfect round of 20+, a first completed Learn session, a first mastered word, or mastered 25/50; tier 3 waves for mastered 100+. Match perfects never qualify; a mastery rain can still fire after a Match round because it rewards the mastery, not the Match. |
-| Sheets, menus, opened rows | sheet lifts from the bottom edge, a menu scales from its trigger, a row body fades down |
+| Sheets, menus, opened rows | sheet lifts from the bottom edge (`sheet-in`), a menu fades from its trigger, a row body fades down |
 | Practise / More actions opens | the whole page dims behind one scrim, margin included; the menu is the only paper in the light and a tap anywhere outside it closes it |
 | An AI answer arrives | its closed rows cascade 24ms apart; opening one fades its fields down |
 | A word is deleted | the row fades out for 170ms before the list closes the gap |
@@ -47,6 +47,21 @@ the only blurs are static backdrop tints (the studio veil).
 | Presses | options and tiles sink 1.5% while held, nav icons 6%; the hero arrow leans on hover |
 | Speak | the mic pulses only while it is listening — the app's one loop once the splash is gone |
 | The install nudge | enters once above the dock; follows a horizontal swipe, then slides out or settles back. Later fades it out. Reduced motion skips the exit animation. |
+
+Entrance inventory (consolidated 2026-12-29): three entrances only —
+`screen-in` (whole screen), `view-in` (block arrival, AI rows, opened row
+bodies), `sheet-in` (sheets/bars from the bottom edge) — plus `fade-in`
+(opacity-only small surfaces/backdrops). Kept as authored moments, not
+entrances: `mark-draw` (the highlighter draws under a new word),
+`fold-open`, `recall-from-good/again`, Learn `fly-*`/`card-in` (the sheet
+leaves toward your answer), `pop`/`shake`/`bump` (verdict and combo state),
+`badge-soft` (small state pops), `row-out` (a deleted row leaves), `rise`/
+`grow-x` (charts and meters), `ai-bar-in-fixed` (technical: keeps the
+centred fixed bar's −50% shift), boot and celebration keyframes. Deleted
+as duplicates: `sheet-up`, `menu-in`, `open-in`, `ai-row-in`,
+`ai-fields-in`, `ai-bar-in`, `badge-in` — their classes now use the three
+entrances above. Hover lifts on options/tiles were removed the same day
+(border and fill carry hover; press keeps its sink).
 
 The screen entrance (`.view-enter`) runs `view-in` with no fill mode. `both`
 would leave the final transform on `.page`, create a stacking context and trap

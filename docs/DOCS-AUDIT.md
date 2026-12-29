@@ -11,6 +11,12 @@ documentation**. The Arabic marketing layer (`about.html` and the `/ar/`
 guides) is kept: the SEO strategy exists to be found by people searching in
 Arabic. See decision 1.
 
+> **Status update 2026-12-29 (md-conflicts cleanup):** this file is the
+> audit snapshot — §1 is history and is not rewritten. §2 items now carry
+> a `Status:` line each, §3 V-items carry a verification status, and §4
+> was updated to the current file split. An item stays open until a
+> DECISIONS row closes it.
+
 ---
 
 ## 1. Fixed in the delivered files
@@ -50,47 +56,95 @@ Recommendation first; nothing below is applied to the docs until you agree.
 1. **"Everything English" and the Arabic marketing layer.** *Recommend keep
    it.* The keyword map, the 14 URLs and the whole AI-visibility plan target
    Arabic queries. Dropping them removes the discovery channel.
+   *Status (2026-12-29): closed — kept. The current rule lives in
+   [CONTENT.md](CONTENT.md) → Languages by surface; the 2026-12-16
+   in-app Arabic chrome (opt-in) changed the app side, not this layer.*
 2. **Quick 5 loads 10 words** (ARCHITECTURE routes table). *Recommend change
    the code to 5.* A name is a promise; if 10 is better, rename to Quick 10
    everywhere (PRODUCT, DESIGN, the Menu). *(Follow-up, 2026-12-12: the
    Menu named here was deleted in the sidebar + More navigation change;
    the Quick 5 name now lives in PRODUCT, DESIGN and the Practice page.)*
+   *Status (2026-12-29): closed — the shipped name stands. "Quick 5"
+   counts minutes, not words: it is the 5-minute review of the 10 words
+   that matter most (`VS.store.quickWords(10)` in `core/practice.js`).
+   Glossary entry in [design/system.md](design/system.md); first-use
+   wording synced in the routes table and `website/features.md`.*
 3. **Arabic dialect greetings vs D-019.** *Recommend Latin-script greetings*
    (Ezzayyak, Shlonak, Keefak, Labas) with native-speaker review and
    gender-neutral forms. Alternative: amend D-019 with a fourth Arabic home.
+   *Status (2026-12-29): still open (TBD) — recorded as proposed, not
+   shipped, in [CONTENT.md](CONTENT.md) → Welcome greeting; D-019 now
+   has four homes, so the amendment would be a further home.*
 4. **Country flags.** *Recommend self-hosted SVG flags and an accessible
    searchable listbox.* Emoji flags do not render on Windows, and a native
    `<select>` cannot show images, so this amends DESIGN's native-select rule.
+   *Status (2026-12-29): closed as shipped — the country/dialect pickers
+   keep the accessible native `<select>` with a self-hosted SVG flag chip
+   beside it (`VS.flagChip` in `views/start.js`); no emoji flags.*
 5. **Onboarding celebration.** *Recommend one documented once-ever exception*
    to the celebration policy (small, reduced-motion safe).
+   *Status (2026-12-29): closed as shipped — saving first run plays the
+   one added-words celebration (`VS.celebrateAdded`, `views/start.js`); the
+   celebration policy itself lives in design/motion-and-celebrations.md.*
 6. **Naming.** *Recommend "learner card" for the onboarding card* and
    "Share VOLISH" for the share button. "Wallet" and "Share" already mean
    something else.
+   *Status (2026-12-29): closed — "Share VOLISH" is the shipped label
+   (`views/share.js`); the Wallet half was overtaken by the 2026-12-22
+   Wallet → Pocket rename (DECISIONS). The onboarding card itself is
+   the first-run preview in `views/start.js` (V1 below), not a named
+   "learner card" surface.*
 7. **Competitor claim "none of them has this".** *Recommend drop it.* Anki is
    free, open source and offline; the SEO guardrails forbid unverifiable
    comparisons.
+   *Status (2026-12-29): closed — the claim appears nowhere in
+   `website/` or live docs (grep hits only this audit line); CONTENT.md
+   Claims keeps the guardrail.*
 8. **Word of the day / Notes / Categories.** Word of the day: **decided
    2026-12-15** (see [DECISIONS.md](DECISIONS.md)) — an external daily word
    fetched live from Wiktionary's free, no-key feed, not the own-library
    spotlight sketched in ROADMAP R2. Notes index and tag management keep
    their R2 mappings; they overlap with shipped features.
+   *Status (2026-12-29): closed — Word of the Day shipped as decided
+   2026-12-15; Notes shipped as its own page (design/notes-page.md
+   contract); tag filtering is Library behaviour, not a separate
+   tag-management surface.*
 9. **`about.html` dialect.** It is Egyptian while every other marketing page
    is clear MSA for all 22 Arab countries. *Recommend MSA-warm*, or accept
    Egyptian as a deliberate exception and say so.
+   *Status (2026-12-29): still open — about.html is still Egyptian;
+   recorded in [CONTENT.md](CONTENT.md) → Languages by surface.*
 10. **Glossary gaps.** Add: Tricky (words missed 3+ times) vs "Words you mix up"
     vs Pairs (which is which?); Country (what the learner sees) vs dialect
     (what the code stores); Explore; Daylight/Lamplight (card-studio export)
     vs Light/Night (app theme); Quick 5.
+   *Status (2026-12-29): partly closed — Quick 5 added to the glossary
+   in design/system.md (2026-12-29) and the Rail groups row now matches
+   `VS.NAV`; Tricky vs Words you mix up vs Pairs, Country vs dialect,
+   and Daylight/Lamplight vs Light/Night definitions remain open.*
 11. **Tagline.** Three variants exist (PRODUCT promise, SEO English line, SEO
     Arabic line). *Recommend one canonical pair in PRODUCT* reused by splash,
     manifest, Open Graph and the app.
+   *Status (2026-12-29): still open (TBD) — the three variants are
+   recorded in [CONTENT.md](CONTENT.md) → Examples and learning copy.*
 12. **Documented design debt.** Yellow means memory only, yet the week card
     uses gold for today; celebration strips use green; the confetti layer sits
     above the dialog layer. Schedule them as one deliberate fix.
+   *Status (2026-12-29): closed as sanctioned exceptions — the rain
+   layer is the named `--z-rain` token above the dialog layer by design
+   (design/design-system.md floors table, DECISIONS 2026-12-15 gate);
+   today's gold count is documented in design/margin-and-practice.md
+   under the memory meaning. No fix is scheduled.*
 13. **"Made by Nagdista" in "the setup footer"** while the start screen hides
     the site footer. Name the exact element.
+   *Status (2026-12-29): closed — CONTENT.md → Claims names all four
+   homes exactly, setup footer included.*
 14. **Settings sections.** ARCHITECTURE says "level & Arabic, sound, study,
     look, reset"; DESIGN says Basics, Look, App & data. Pick one list.
+   *Status (2026-12-29): closed — the one list is the `SECTIONS` array in
+   `app/js/shell-settings.js` (Language & level, Learning, Sound, Look,
+   Online helpers, Your data & the app, Help & about, Start again);
+   the routes table now lists it verbatim.*
 
 ---
 
@@ -98,14 +152,14 @@ Recommendation first; nothing below is applied to the docs until you agree.
 
 | # | Check | Why |
 | --- | --- | --- |
-| V1 | `views/start.js`: does it show a live word preview (DESIGN) or a learner card (ARCHITECTURE)? Any Arabic text left? | F6 assumed DESIGN |
-| V2 | `views/home.js`: order of capture strip and shortcuts (closed 2026-12-13: Home rebuilt, no capture strip) | F7 |
-| V3 | `tools/check.py`: name the four storage touches | F10 |
-| V4 | Routes and views not in the docs: `#/explore`, `#/pairs`, the bookmarks-bar button, `core/share.js`, `views/pairs.js` missing from the load-order table, `views/*.js` list still names `stats` and `week` though both land on `#/progress` | completeness |
-| V5 | Is "More examples" (Tatoeba) switchable? PRODUCT says every network call is optional | F3 |
-| V6 | Are the five starter cards removable like any word? | F1 |
-| V7 | `indexGroups()` group names | F5 — **superseded 2026-12-12:** `indexGroups()` was deleted with the Menu; group names now live in `VS.NAV` (`core/nav.js`) |
-| V8 | `sitemap.xml` composition: 12 generated pages + app + about = 14 | F13 |
+| V1 | `views/start.js`: does it show a live word preview (DESIGN) or a learner card (ARCHITECTURE)? Any Arabic text left? | F6 assumed DESIGN. **Verified 2026-12-29:** live first-word preview (`previewWord`, its body an English LTR island) — DESIGN was right; ARCHITECTURE's learner-card/Arabic-country wording is gone. |
+| V2 | `views/home.js`: order of capture strip and shortcuts (closed 2026-12-13: Home rebuilt, no capture strip) | F7. **Closed 2026-12-13** (see F7 supersession). |
+| V3 | `tools/check.py`: name the four storage touches | F10. **Verified 2026-12-29:** the touches are the `volish-theme` / `volish-accent` / `volish-lang` first-paint mirrors (`core/db.js`, read in `page.html`), the one-off legacy-blob migration key (read + removed in `core/db.js`), and the sanctioned `volish-start-draft`; learner data itself is IndexedDB only. |
+| V4 | Routes and views not in the docs: `#/explore`, `#/pairs`, the bookmarks-bar button, `core/share.js`, `views/pairs.js` missing from the load-order table, `views/*.js` list still names `stats` and `week` though both land on `#/progress` | completeness. **Verified 2026-12-29:** the routes table in `docs/architecture/routes-and-first-run.md` now carries the current surface list (incl. `#/pairs`, `#/today/*`, `#/split`, `#/quote`, `#/shadow`); `stats.js`/`week.js` land on `#/progress`; nav destinations live in `VS.NAV` (`core/nav.js`). |
+| V5 | Is "More examples" (Tatoeba) switchable? PRODUCT says every network call is optional | F3. **Verified 2026-12-29:** no switch — it is fetched only when the learner taps "More examples" (`views/shared.js`), so the tap itself is the consent; nothing is sent unasked. |
+| V6 | Are the five starter cards removable like any word? | F1. **Verified 2026-12-29:** yes — `seedStarters` copies them in as ordinary library words (`saveUserWords`), deletable like any own word. |
+| V7 | `indexGroups()` group names | F5 — **superseded 2026-12-12:** `indexGroups()` was deleted with the Menu; group names now live in `VS.NAV` (`core/nav.js`). **Closed.** |
+| V8 | `sitemap.xml` composition: 12 generated pages + app + about = 14 | F13. **Verified 2026-12-29:** built `_site/sitemap.xml` carries 14 `<url>` entries. |
 
 ---
 
@@ -118,8 +172,10 @@ from everywhere else.
 | Topic | Owner | Others should |
 | --- | --- | --- |
 | What the product is, scope, principles, the English-immersion rule (D-019) | PRODUCT | link, never restate |
-| Look, tokens, motion, copy rules, glossary | DESIGN | link |
-| Code structure, data, routes, tools | ARCHITECTURE | link |
+| Look, tokens, motion, components, glossary | DESIGN map + `docs/design/*` (tokens-and-type, system, design-system, teacher-marks, per-page contracts) | link; `AGENT-DESIGN.md` is the compressed agent summary of this contract |
+| Copy rules, claims, labels and tone | CONTENT | link |
+| Code structure, data, routes, tools | ARCHITECTURE map + `docs/architecture/*` | link |
+| What the shipped app does (feature catalogue) | `website/features.md` (+ `website/facts.md` for checkable claims) | link; `docs/roadmap/*` holds only unshipped work |
 | Boot sequence and constants | SPLASH | DESIGN and ARCHITECTURE keep one sentence plus a link |
 | Sharing words | SHARE | link |
 | Search, discovery, launch | SEO-STRATEGY (what) and SEO-SETUP (how) | link |
@@ -129,6 +185,9 @@ Also recommended: a `DECISIONS.md` (D-016 and D-019 are cited but no log was
 provided), a `CHANGELOG.md` instead of version stamps inside specs (v10, v20,
 V4.1 are used inconsistently), and a short `README.md` index. `DESIGN.md`
 links to a `features.md` that was not part of this set.
+*Status (2026-12-29): all delivered — `DECISIONS.md` and `CHANGELOG.md`
+exist, `README.md` is the index, and the feature catalogue is
+`website/features.md`.*
 
 ---
 

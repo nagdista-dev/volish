@@ -70,7 +70,7 @@
   .recall-trap-stage { display: none; }
   .recall-deck-inner { position: static; height: 100%; max-height: none; overflow-y: auto; display: flex; flex-direction: column; }
   .activity.pd-desk .recall-deck-bar {
-    flex-direction: column; width: 100%; max-width: none; margin: 0; margin-top: var(--s-5);
+    flex-direction: column; width: 100%; max-width: none; margin: 0; margin-top: auto;
     padding: var(--s-4) 0 0; background: none; border: 0; border-top: 1px solid var(--line);
     border-radius: 0; box-shadow: none;
   }
@@ -78,10 +78,13 @@
      above the fold on trap words, and the revealed block centres in the
      stage instead of stranding empty cream under the example. */
   .recall-deck-inner { gap: var(--s-4); }
+  .recall-split { grid-template-columns: minmax(0, 1fr) clamp(320px, 38%, 424px); }
   .recall-split .pd-main { display: flex; flex-direction: column; }
-  .recall-split .pd-main .recall { flex: 1; display: flex; flex-direction: column; }
-  .recall-split .recall-answer { flex: 1; align-content: center; }
-  .recall-split .recall-form { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .recall-split .pd-main .recall { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .recall-split .recall-answer { border-top: 0; padding-top: 0; }
+  .answer-cells { flex-wrap: nowrap; }
+  .answer-cell-word { flex: 1; }
+  .answer-cell { flex: 1 1 0; width: auto; min-width: 0; }
   .activity.pd-desk .recall-deck-bar > .btn { flex: none; width: 100%; justify-content: center; }
 }
 
@@ -192,6 +195,11 @@
 /* Spell resizes the shared .field-xl (forms.css): poster size, centred. */
 .field-xl-spell input { height: 60px; font-size: var(--text-xl); line-height: var(--lh-word); text-align: center; letter-spacing: var(--track-caps); font-family: var(--font-word); }
 .spell .feedback { width: 100%; text-align: start; }
+/* Spell feedback is a ruled margin note, not a tinted box nested in the
+   sheet (2026-12-29 conformance): the title carries right/wrong colour,
+   the panel stays neutral under one hairline. */
+.spell .feedback { border: 0; border-top: 1px solid var(--line-strong); border-radius: 0; background: none; padding: var(--s-4) 0 0; }
+.spell .feedback.is-wrong { border: 0; border-top: 1px solid var(--line-strong); background: none; }
 .spell-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
 .spell-line .hint { min-width: 72px; }
 .spell-typed { font-family: var(--font-word); font-size: var(--text-md); overflow-wrap: anywhere; }

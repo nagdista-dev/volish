@@ -106,14 +106,15 @@
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-1);
 }
-/* The one study surface: every face a learner reads a word on — Learn,
-   Recall, Quiz, Spell, Match, Speak, Use it — is the same cream paper
-   with the same edge and shadow. A study face never wears .card. */
+/* The default study sheet: every face a learner reads a word on — Learn,
+   Recall, Quiz, Spell, Match, Speak, Use it — starts from this warm paper
+   with a hairline edge, page-flat (no shadow of its own; elevation is
+   declared once by the desk slab or sheet around it, 2026-12-29). A study
+   face never wears .card. */
 .study-surface {
   background: var(--paper-card);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow-1);
 }
 
 /* ── Small parts ───────────────────────────────────────────────── */

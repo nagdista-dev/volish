@@ -133,7 +133,9 @@
    columns; five at three columns leaves the last tile spanning two. */
 .practice-grid:has(> :nth-child(5)) > :last-child { grid-column: 1 / -1; }
 @media (min-width: 600px) {
-  .practice-grid:has(> :nth-child(4)):not(:has(> :nth-child(5))) > :last-child { grid-column: 1 / -1; }
+  /* Exactly four modes: an even 2×2 (2026-12-29) — the lone-tile span left
+     the last tile a wide empty row. Five modes keep the span-2 last tile. */
+  .practice-grid:has(> :nth-child(4)):not(:has(> :nth-child(5))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .practice-grid:has(> :nth-child(5)) > :last-child { grid-column: span 2; }
 }
 /* Tiles: a neutral --surface-3 square with a --brand stroke icon —

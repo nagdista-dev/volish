@@ -422,6 +422,11 @@ kbd {
 /* Persistent storage notices (app.js): they wear the update-bar shape but
    carry a sentence or two, so the text takes the room and links stay readable. */
 .update-bar.storage-bar span { flex: 1; min-width: 0; line-height: var(--lh-compact); }
+/* Persistent storage notices float at the bottom on wide screens too: the
+   top-centre toast covered every page h1 it appeared over (2026-12-29). */
+@media (min-width: 600px) {
+  .update-bar.storage-bar { top: auto; bottom: calc(var(--s-5) + env(safe-area-inset-bottom)); width: min(640px, calc(100vw - var(--sheet-gutter))); }
+}
 .update-bar.storage-bar a { color: inherit; text-underline-offset: 2px; overflow-wrap: anywhere; }
 /* Break reminder (core/study-time.js) — calm, never blocks the screen. */
 .break-card {

@@ -1,5 +1,7 @@
 # Round 3 — Final Closeout & Lock-in (coordination)
 
+> **Archived 2026-12-29.** Executed against the code of its day; current decisions live in docs/DECISIONS.md. Do not execute steps against current code without re-audit.
+
 Branch: `design-system-round-3` from `main` @ `b17fda2` (Round 2 merged FF + pushed; verified `git ls-remote` = `b17fda2`).
 Owner: Lead Orchestrator (shared files single-owner: `app/css/tokens.css`, `tools/check.py`, build/CI config, docs).
 Skills loaded: impeccable (doctor/detect), accessibility (WCAG 2.2/axe/keyboard), browser (MCP), design-system, frontend-design, performance.

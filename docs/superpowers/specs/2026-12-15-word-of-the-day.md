@@ -1,5 +1,7 @@
 # Word of the Day — spec (2026-12-15)
 
+> **Archived 2026-12-29.** Executed against the code of its day; current decisions live in docs/DECISIONS.md. Do not execute steps against current code without re-audit.
+
 Frozen decisions from the founder discussion in the 2026-12-15 sessions
 (ses_d8683b4c4ffeMDLNm0OqWZdBd0 and ses_d862c0dbfffeo7fH4rj1jGhHte). The
 founder delegated final calls, so this spec records the settled choices;

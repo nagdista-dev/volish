@@ -1,5 +1,7 @@
 # Arabic Interface (MSA, opt-in) Implementation Plan
 
+> **Archived 2026-12-29.** Executed against the code of its day; current decisions live in docs/DECISIONS.md. Do not execute steps against current code without re-audit.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add an opt-in Modern Standard Arabic (MSA) interface for VOLISH: first onboarding step chooses Arabic or English, Settings can change it later, existing users stay English until they switch. All learning content (words, definitions, examples, article bodies, answers) stays English.

@@ -1,5 +1,7 @@
 # Round 2 — Completion & Hardening (coordination)
 
+> **Archived 2026-12-29.** Executed against the code of its day; current decisions live in docs/DECISIONS.md. Do not execute steps against current code without re-audit.
+
 Branch: `design-system-round-2` from `main` @ `59a6e11` (Round 1 merged + pushed, verified ls-remote).
 Owner: Lead Orchestrator (shared files: tokens.css, tools/check.py, build config, docs — single owner).
 

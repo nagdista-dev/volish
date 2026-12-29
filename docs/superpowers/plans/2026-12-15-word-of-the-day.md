@@ -1,5 +1,7 @@
 # Word of the Day Implementation Plan
 
+> **Archived 2026-12-29.** Executed against the code of its day; current decisions live in docs/DECISIONS.md. Do not execute steps against current code without re-audit.
+
 > **For agentic workers:** Implement this plan task-by-task (inline or with subagents, per the user's choice). Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Show one new English word a day on Home (Wiktionary Word of the Day, enriched with IPA/example), addable to the learner's library through the normal add path, cached locally per UTC day, behind a default-on Settings switch.

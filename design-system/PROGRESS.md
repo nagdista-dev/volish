@@ -1,5 +1,7 @@
 # Design System Unification — Progress (COMPLETE 2026-12-15)
 
+> **Archived 2026-12-29.** Executed against the code of its day; current decisions live in docs/DECISIONS.md. Do not execute steps against current code without re-audit.
+
 Branch: `design-system-unification` · Commits: 61d2952 → 502f63e → 51c2461 → fab3d09 → 03f9dac → 0a465ef → a8411ee → 103128e (+ final state commit)
 
 | Phase | Status | Evidence |

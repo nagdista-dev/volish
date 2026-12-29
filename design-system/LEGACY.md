@@ -17,16 +17,16 @@
 | L-013 | guide.css -webkit-overflow-scrolling | **resolved (DELETED)** |
 | L-014 | website reset subset vs base.css | **accepted**: deliberate Arabic adaptations documented in site.css header + DECISIONS; loading base.css would need overrides for most rules |
 | L-015 | 404/offline duplication | **resolved**: build splices 404's style into offline; gate now checks all 4 token blocks/file + print presence + first-paint metas in 4 files |
-| L-016 | print hide-list ×3 (print/notes/overlays) | **open follow-up** (low): shared block move touches eager/lazy print timing; documented in Audit C P14 |
-| L-017 | 9 #id selectors | **open opportunistic** (migrate when touched; #view justified) |
+| L-016 | print hide-list ×3 (print/notes/overlays) | **open follow-up** (low): shared block move touches eager/lazy print timing; documented in Audit C P14; **status 2026-12-29: still open** — re-audit before scheduling |
+| L-017 | 9 #id selectors | **open opportunistic** (migrate when touched; #view justified); **status 2026-12-29: superseded by R2-09 below (resolved — migrate + gate, recount 0)** |
 | L-018 | .word-reset dead class | **resolved (DELETED)** + floor entries |
 | L-019 | dead classes/keyframes strong list | **resolved (DELETED)**: .lang-switch .word-tags .muted .feedback.is-note .ai-in ancestor .votube-tile-xs, boot-rise + count-pop keyframes. .word-pop animation selectors verified LIVE (article.word-pop ancestor) |
 | L-020 | dead sub-44 declarations | **resolved** for .seg/.check (now var(--tap)); .meaning-*/speak-btn floor-rescued declarations remain (harmless, noted) |
 | L-021 | studio faces eager in fonts.css | accepted (unicode-range: no download until canvas use) |
-| L-022 | duplicate components | **partially resolved**: states completed, .form-error unified, selected-treatment aligned, settings-card composes .card. Remaining follow-ups (documented, need product care): level-picker ×2 merge (P6), practice-desk/word-page component-home moves (P5), lookup-page home (P7), toast-action mini-system kept + states completed (P3), card-recipe copies on website (P8) |
+| L-022 | duplicate components | **partially resolved**: states completed, .form-error unified, selected-treatment aligned, settings-card composes .card. Remaining follow-ups (documented, need product care): level-picker ×2 merge (P6), practice-desk/word-page component-home moves (P5), lookup-page home (P7), toast-action mini-system kept + states completed (P3), card-recipe copies on website (P8); **status 2026-12-29: level-picker merge resolved by R2-01 below; remaining P5/P7/P3/P8 follow-ups stand per the registers — verify before scheduling** |
 | L-023 | studio infinite loops | accepted (working-state loops, reduced-motion covered) |
 | L-024 | .word-manage-btn ghost doc | **resolved (doc fixed)** |
-| L-025 | stats.js/start.js inline styles | open opportunistic (low) |
+| L-025 | stats.js/start.js inline styles | open opportunistic (low); **status 2026-12-29: still open** (inline styles still present in both files — migrate when touched) |
 | L-026 | JS .style. manipulations ×47 | verified dynamic geometry only — accepted |
 
 ## Fix-loop addendum (Phase 8 findings, commit b6f8dc8)

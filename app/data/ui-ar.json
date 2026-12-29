@@ -1347,6 +1347,8 @@
   "Shared by {from}": "مشاركة من {from}",
   "Shared: {title}": "مشاركة: {title}",
   "{left} to go. Answers and new words both count.": "تبقى {left}. تحسب الإجابات والكلمات الجديدة معًا.",
+  "{left} to go.": "يتبقى {left}.",
+  "Answers and new words both count.": "تُحسب الإجابات والكلمات الجديدة معًا.",
   "Daily goal: {done} of {target} answers and new words met today": "الهدف اليومي: {done} من {target} إجابات وكلمات جديدة اليوم",
   "Mastery: {current} of {total} words mastered": "الإتقان: {current} من {total} كلمات متقنة",
   "{count} studied this week": "تمت دراسة {count} هذا الأسبوع",

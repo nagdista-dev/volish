@@ -76,7 +76,7 @@
       const next = VS.store.nextReview();
       return {
         kicker: "All caught up",
-        markup: html`<span class="home-phrase"><mark class="mark">Done</mark></span> <span class="home-phrase">for today.</span>`,
+        markup: html`<span class="home-phrase">Done</span> <span class="home-phrase">for today.</span>`,
         line: next
           ? VS.msg("Next recall: {count} {when}.", { count: VS.uiCount(next.count, "word"), when: VS.ui.whenText(next.date) })
           : "Nothing is waiting. Add a word, or get ahead below.",
@@ -94,7 +94,7 @@
         : VS.msg("{count} are due.", { count: noun });
       return {
         kicker: "Up next",
-        markup: html`<span class="home-phrase"><mark class="mark">${due}</mark></span>`,
+        markup: html`<span class="home-phrase">${due}</span>`,
         line: "Pull them from memory, one at a time. Then check.",
       };
     }
@@ -105,13 +105,13 @@
         : VS.msg("{count} are waiting.", { count: noun });
       return {
         kicker: "Up next",
-        markup: html`<span class="home-phrase"><mark class="mark">${waiting}</mark></span>`,
+        markup: html`<span class="home-phrase">${waiting}</span>`,
         line: "Meet each one once: meaning, example, sound.",
       };
     }
     return {
       kicker: "Up next",
-      markup: html`<span class="home-phrase"><mark class="mark">Today's words</mark></span> <span class="home-phrase">are ready</span> <span class="home-phrase">to practise.</span>`,
+      markup: html`<span class="home-phrase">Today's words</span> <span class="home-phrase">are ready</span> <span class="home-phrase">to practise.</span>`,
       line: "Quiz, spell or match — a new way in makes them stick.",
     };
   }
@@ -149,7 +149,6 @@
 
   function actionTile(act) {
     const inner = html`
-      <span class="home-cta-ico" aria-hidden="true">${icon(act.icon)}</span>
       <span class="home-cta-copy">
         <span class="home-cta-label">${VS.t(act.label)}</span>
         <span class="home-cta-sub">${VS.t(act.sub)}</span>
@@ -214,8 +213,7 @@
               <span class="home-step-node" aria-hidden="true">${r.state === "done" ? icon("check", "icon-sm") : i + 1}</span>
               <span class="home-step-copy">
                 <span class="home-step-head">
-                  <span class="home-step-name">${VS.t(r.name)}</span>
-                  ${r.state ? html`<span class="home-step-state">${VS.t(r.state === "now" ? "Now" : "Done")}</span>` : ""}
+                  <span class="home-step-name">${VS.t(r.name)}${r.state === "now" ? html` <span class="home-step-now">— ${VS.t("Now")}</span>` : ""}</span>
                 </span>
                 <span class="home-step-detail">${VS.t(r.detail)}</span>
               </span>
@@ -243,14 +241,14 @@
       <div class="home-goal ${cls}">
         <p class="home-goal-head">
           <span class="home-goal-label">Daily goal</span>
-          <span class="home-goal-value"><span dir="ltr"><b>${shown}</b> / ${target}</span></span>
+          <span class="home-goal-value">${reached
+            ? VS.t("Goal met. Well done.")
+            : VS.raw("<span dir=\"ltr\"><b>" + shown + "</b> / " + target + "</span> · " + VS.msg("{left} to go.", { left: Math.max(0, target - done) }))}</span>
         </p>
         <span class="home-goal-bar" role="progressbar"
               aria-label="${VS.msg("Daily goal: {done} of {target} answers and new words met today", { done: shown, target })}"
               aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${shown}"><i style="--w:${pct / 100}"></i></span>
-        <p class="home-goal-unit">${reached
-          ? VS.t("Goal met. Well done.")
-          : VS.msg("{left} to go. Answers and new words both count.", { left: Math.max(0, target - done) })}</p>
+        ${reached ? "" : html`<p class="home-goal-unit">${VS.t("Answers and new words both count.")}</p>`}
       </div>`;
     homeGoalJustDone = false;
     return { markup };
@@ -395,7 +393,6 @@
         <div class="home-tools-grid">
           ${shown.map((d, i) => html`
             <a class="home-tool" href="${d.href}" data-shortcut="${d.key}" style="--i:${i}">
-              <span class="home-tool-ico" aria-hidden="true">${icon(d.ico)}</span>
               <span class="home-tool-copy">
                 <span class="home-tool-name">${VS.t(d.name)}</span>
                 <span class="home-tool-note">${VS.t(d.note)}</span>
@@ -483,19 +480,15 @@
             const label = s === "mastered" ? "Mastered" : s === "learning" ? "Learning" : "New";
             const sense = VS.ui.shortDef(w.definition || "") || VS.ui.senseOf(w);
             return html`
-              <article class="home-word-card" data-status="${s}" style="--i:${wi}">
-                <button class="home-word-open" type="button" data-action="word-open" data-id="${w.id}">
-                  <span class="home-word-card-word" lang="en">${VS.cap(w.word)}</span>
-                  ${sense ? html`<span class="home-word-card-sense" lang="en" dir="ltr" title="${sense}">${sense}</span>` : ""}
-                  ${w.example ? html`<span class="home-word-card-ex" dir="auto">${w.example}</span>` : ""}
+              <div class="home-recent-row" data-status="${s}">
+                <button class="home-recent-open" type="button" data-action="word-open" data-id="${w.id}">
+                  <span class="home-recent-word" lang="en">${VS.cap(w.word)}</span>
+                  ${sense ? html`<span class="home-recent-sense" lang="en" dir="ltr" title="${sense}">${sense}</span>` : ""}
                 </button>
-                <div class="home-word-card-foot">
-                  <span class="home-word-card-meta" data-s="${s}">
-                    <i aria-hidden="true"></i>${VS.t(label)}${w.added ? html` · ${VS.ui.dateText(w.added)}` : ""}
-                  </span>
-                  ${VS.ui.speakButton(w.word, `Hear “${w.word}”`)}
-                </div>
-              </article>`;
+                <span class="home-recent-meta" data-s="${s}">
+                  <i aria-hidden="true"></i>${VS.t(label)}${w.added ? html` · ${VS.ui.dateText(w.added)}` : ""}
+                </span>
+              </div>`;
           })}
         </div>
       </section>`;
@@ -680,18 +673,11 @@
 
           ${wotdHtml}
 
-          ${hasWords || todoHtml || roadmapHtml || backupHtml ? html`
-          <div class="home-more">
-            ${hasWords ? html`
-              <div class="home-main">
-                ${tools(p, act)}
-                ${recent()}
-              </div>` : ""}
-            ${(hasWords || todoHtml || roadmapHtml || backupHtml) ? html`
-              <div class="home-side">
-                ${hasWords ? weekReport() : ""}
-                ${todoHtml}${roadmapHtml}${backupHtml}
-              </div>` : ""}
+          ${(hasWords || todoHtml || roadmapHtml || backupHtml) ? html`
+          <div class="home-flow">
+            ${hasWords ? html`${tools(p, act)}${recent()}` : ""}
+            ${hasWords ? weekReport() : ""}
+            ${todoHtml}${roadmapHtml}${backupHtml}
           </div>` : ""}
         </div>`;
     },

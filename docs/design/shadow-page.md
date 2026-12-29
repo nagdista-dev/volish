@@ -12,7 +12,7 @@ Part of [DESIGN.md](../DESIGN.md) - start there. Code:
   (rail and You page, `repeat` icon), never a dock stop; the You dock
   stop parents it below 1024px, exactly as VoTube.
 - Operate surface: the video on the paper, the current chunk as the
-  lesson sheet under it. No new look — the stage shapes mirror the
+  lesson sheet under it. By this page's choice the stage shapes mirror the
   VoTube facade/16:9 box/way-out panel, transport reuses `.btn`,
   `.chip` and `.seg`, and every value is a token.
 - The page head is the title (the video's own title in `<bdi

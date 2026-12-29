@@ -816,7 +816,7 @@
   function applyTheme() {
     const night = nightNow(VS.store.settings().theme || "light");
     document.documentElement.dataset.theme = night ? "night" : "light";
-    const chrome = night ? "#15171c" : "#f3f5f9";
+    const chrome = night ? "#171512" : "#f5f4ef";
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = chrome; });
   }
   if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener("change", applyTheme);

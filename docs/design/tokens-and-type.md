@@ -6,9 +6,9 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--paper` | `#f3f5f9` | page background |
+| `--paper` | `#f5f4ef` (warmed 2026-12-29: grounds share the paper-card temperature; blue ink carries the cool) | page background |
 | `--surface` | `#ffffff` | cards |
-| Night surfaces and ink | `--paper` `#15171c` → `--surface` `#1c1f25` → `--surface-2` `#24272e` → `--surface-3` `#2d3038`; lines `#2e323a` / `#4c525d`; ink `#e6e3dc` / `#b8b4ac` / `#a8a59c` | the lamplit night desk (tokens.css → Night; DESIGN.md → Direction) |
+| Night surfaces and ink | `--paper` `#171512` → `--surface` `#1e1c18` → `--surface-2` `#26241f` → `--surface-3` `#2e2b25`; lines `#37332b` / `#4f4a3e`; ink `#e6e3dc` / `#b8b4ac` / `#a8a59c` | the lamplit night desk, warmed to the paper-card family 2026-12-29 (tokens.css → Night; DESIGN.md → Direction) |
 | `--ink` / `--ink-2` / `--ink-3` | `#141b2d` / `#465066` / `#56617a` | text, secondary, hints |
 | `--brand` | `#2b48d6` | actions as text/links/rings (night: a quiet slate-blue tint, `#aab6dd`) |
 | `--brand-fill` / `-hover` | `var(--brand)` / `var(--brand-hover)` | the saturated button/fill form of the action blue (night: `#3a54cf` / `#4a63d6`, white label); every accent defines its own pair at night |
@@ -18,11 +18,11 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 | accent sets | teal `#0a6f6a`, sky `#0e6688`, violet `#6a3fc4`, plum `#8a2f6b`, rose `#b8325f`, cocoa `#7a4a2b`, amber `#8a5600`, graphite `#3d4452` | optional action colours; each brings its own hover and soft tint |
 | `--mark` | `#ffe066` | the highlighter: **memory only** — the word being learned, the count that is due, and New/Learning word-row bands (night: lamp gold `#dcb562`, for small solid marks only) |
 | `--mark-band` / `--on-mark-band` | `var(--mark)` / `var(--on-mark)` | the highlighter behind words being read (`.mark`, New/Learning rows, the typed word, the summary number); night: a lamplit glow, `rgb(242 189 76 / .36)` with cream ink `#fff3d6` (≥ 5.5:1 on every surface) |
-| `--note` / `-soft` / `-line` / `-ink` | `#3b5b8c` / `#eef2f8` / `#c8d3e6` / `#22344f` | the app asking or warning: spelling checks, flags, status lines, milestones |
+| `--note` / `-soft` / `-line` / `-ink` | `#3b5b8c` / `#f0efe9` / `#d6cfbd` / `#22344f` (soft/line warmed with the grounds 2026-12-29) | the app asking or warning: spelling checks, flags, status lines, milestones |
 | `--good` / `--bad` | `#0f744f` / `#b3302f` | right / wrong (≥ 5:1 on their soft fills) |
 | `--lvl-a/b/c` | teal / blue / violet | CEFR level badges |
 | `--paper-card` | mark-soft 16% over surface, softened from 38% on 2026-12-29 — at 38% large faces read as a yellow wash (night: `#24211c`, a warm charcoal — the pool of lamplight, never a gold wash) | warm paper of study cards, Articles and the word page's memory register — defined once in tokens.css |
-| `--surface-3` | `#eaeef5` (night `#2d3038`) | raised panels: the night toast and update bar |
+| `--surface-3` | `#ece9e0` (night `#2e2b25`) | raised panels: the night toast and update bar |
 | `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding; inside the desk clamp the stage track takes priority at this width and grows past it once the rail sits at its 240px floor; the desk itself caps at `--content-max` from a 1360px viewport |
 | `--activity-wide` / `--narrow-max` / `--start-panel-max` | `860px` / `700px` / `560px` | Match + Pairs / reset + first-run tablet page / the first-run panel's measure beside the stage |
 | `--print-max` / `--form-narrow` / `--state-max` | `1320px` / `440px` / `560px` | print controls + sheet / the Spell form / system states (the lookup page rides `--content-max` like every screen; the old 760px dialog measure was retired 2026-12-19) |

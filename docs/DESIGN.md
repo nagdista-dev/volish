@@ -15,13 +15,15 @@ Full: .impeccable/design-full.md (read a section when you need its detail)
 
 ## Colors (normative summary; values in tokens.css)
 
-Light: `--paper #f3f5f9`, `--surface #ffffff`, `--surface-2/3 #eaeef5`,
-`--ink #141b2d`, `--ink-2 #465066`, `--ink-3 #56617a`, `--line #d9dfe9`.
+Light: `--paper #f5f4ef`, `--surface #ffffff`, `--surface-2/3 #ece9e0`,
+`--ink #141b2d`, `--ink-2 #465066`, `--ink-3 #56617a`, `--line #ddd8cc`.
+One temperature per theme (2026-12-29): grounds are warm paper; the blue
+ink and action blue carry the cool.
 Action blue `--brand/--brand-fill #2b48d6` (solid field, line, or text —
 never a tint); pinned logo `--logo-blue #2b48d6`, `--logo-yellow #ffe066`.
 Highlighter `--mark #ffe066` means memory only; `--good #0f744f` /
 `--bad #b3302f` mean right/wrong only. Night is the lamplit desk
-(`--paper #15171c` → `--surface-3 #2d3038`, ink `#e6e3dc`); nine accents
+(`--paper #171512` → `--surface-3 #2e2b25`, ink `#e6e3dc`); nine accents
 (teal…graphite) recolor actions only, all AA-gated. Full rules:
 [design/tokens-and-type.md](design/tokens-and-type.md).
 

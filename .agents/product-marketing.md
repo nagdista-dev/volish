@@ -1,11 +1,11 @@
 # Product Marketing Context
 
-**Document version:** v2
-**Last updated:** 2026-12-22
+**Document version:** v3
+**Last updated:** 2026-12-29
 
 ## Product Overview
 **One-liner:** Your words, remembered for good — taught the way a good Arab teacher would.
-**What it does:** VOLISH is a free, local-first English learning workspace for Arabic speakers: the learner adds words they meet, the app fills in the Arabic meaning (shown only in the four sanctioned in-app places — the Library word card, the lookup page when opened, the exported card image, and a Shelves catalogue card), an English definition, example and pronunciation, teaches the word (Meet → Check), then brings it back on spaced days 1, 3, 7, 14, 30, 60 until mastered. Learning content is English in both interface languages; the chrome follows the learner's choice. It also has a reading room (Articles with tap-to-lookup into the Pocket) and VoTube (the learner's own YouTube channels in one feed).
+**What it does:** VOLISH is a free, local-first English learning workspace for Arabic speakers: the learner adds words they meet, the app fills in the Arabic meaning (shown only in the four sanctioned in-app places — the Library word card, the lookup page when opened, the exported card image, and a Shelves catalogue card), an English definition, example and pronunciation, teaches the word (Meet → Check), then brings it back on spaced days 1, 3, 7, 14, 30, 60 until mastered. Learning content is English in both interface languages; the chrome follows the learner's choice. It also has a reading room (Articles with tap-to-lookup into the Pocket), VoTube (the learner's own YouTube channels in one feed), Courses (chosen free YouTube playlists), guided Paths, paper Notes, Shelves of bundled words, a Shadowing room, a To-do page, and a Quote image studio.
 **Product category:** English vocabulary learning app for Arabic speakers (EducationalApplication). Positioned resolved 2026-12-13: a full learning *workspace*, not a flashcard app.
 **Product type:** Installable PWA, local-first IndexedDB, offline after first visit. No account, no ads, no analytics.
 **Business model:** Free forever, MIT open source. No subscriptions, no paid features.
@@ -107,7 +107,7 @@ Costs us: no user counts, ratings, testimonials or "#1" claims in any copy. Enfo
 **Never use (and why):** فوليش (wrong brand spelling), VocabStudy in new copy (former name), Wallet in new copy (renamed Pocket 2026-12-22), "5 words daily" as app default (false), "link in bio" until verified live (false today).
 
 ## Proof Points
-**Metrics:** None publishable about users (no counts/ratings/testimonials by rule). Search: 0 clicks / 16 impressions at 2026-12-14 (GSC), 6/14 URLs indexed.
+**Metrics:** None publishable about users (no counts/ratings/testimonials by rule). Search (GSC via SEO-SETUP log, 2026-12-28 run): 9/14 URLs indexed, 78 impressions; click detail lives in that log, never as user proof.
 **Customers:** none claimed.
 **Testimonials:** none (fabrication banned).
 **Value themes:**
@@ -120,7 +120,7 @@ Costs us: no user counts, ratings, testimonials or "#1" claims in any copy. Enfo
 ## Goals
 **Business goal:** Arabic-speaking learners find VOLISH, open it, and keep their own words.
 **Conversion action:** Open VOLISH (volish.nagdista.com) and add your first own word. Observable proxies only: TikTok profile visits, domain typed/link tapped, aggregate landing visits — in-app activation is intentionally unmeasured (local-first).
-**Current metrics:** TikTok @vocabstudy.nagdista (frozen; display VOLISH): 9 followers, 24 likes, 6 photo posts Dec 1–13 2026. Bio link field unavailable (personal account <1,000 followers); domain shown as plain text in bio since 2026-12-14. December 2026 goal: a 16-post test batch (Dec 15–30) judged on saves/profile views/search traffic per `marketing/tiktok-december-2026.md` — not a follower promise.
+**Current metrics:** TikTok @vocabstudy.nagdista (frozen handle; display VOLISH): 34 followers at the 2026-12-28 local STATE snapshot, posting daily (2/day max since 2026-12-20 per founder directive). Bio link field unavailable (personal account <1,000 followers); domain shown as plain text in bio. Current aim: reach the 100-follower unlock (active-times/demographics data), judged on saves/profile views/search traffic at the Dec 29/31 medians per local marketing memory — not a follower promise.
 
 ## Paid Ads (optional)
 None. No paid acquisition, anywhere.
@@ -136,6 +136,9 @@ None. No paid acquisition, anywhere.
 | 2026-12-14 | Every TikTok post carries the agreed nature track Fire Crackling [Sound Effect] (Finnolia Sound Effects) at low/platform-default volume, added by exact title+author; automation does not listen-verify (founder waived after spot-listening the preview) | Founder evening ruling 2026-12-14; silent first publish founder-deleted and reposted with sound (post 7719222167195372807) | TikTok sound | active |
 | 2026-12-15 | TikTok posts publish SILENT (no music, no sound track attached); silent supersedes the Dec 14 agreed Fire Crackling track rule (Dec 14-15 posts already published with it stay as-is) | Founder ruling Dec 15 | TikTok sound | active |
 | 2026-12-15 | TikTok posts: no intro/cover slide ever (word cards + outro only); Studio title is a catchy hook separate from description; first comment is an engagement question, not the answer key | Founder rulings 2026-12-15; morning post 7719466030975782150 published accordingly (5 images, catchy title, question comment) | TikTok format | active |
+| 2026-12-28 | TikTok sound: photo posts carry ONE attached English motivational Studio track (rotating); videos carry baked audio only (no Studio track on videos) — supersedes the Dec 15 silent rule for photo posts | Local marketing MEMORY standing directives (D-035/D-038) + STATE snapshot 2026-12-28 (Dec 22–23 rows: track attached and verified on photo posts) | TikTok sound | active |
 
 ## Changelog
+- v3 (2026-12-29) — Four-homes + English-content wording (Task 1), feature list synced to shipped app (Courses/Paths/Notes/Shelves/Shadowing/To-do/Quote), GSC/TikTok metrics refreshed from SEO-SETUP log + local STATE snapshot 2026-12-28, sound learning superseded.
+- v2 (2026-12-22) — The refresh recorded in the version header (Last updated 2026-12-22).
 - v1 (2026-12-14) — Initial context from repo docs + live TikTok verification (handle/bio/link facts, December plan decisions).

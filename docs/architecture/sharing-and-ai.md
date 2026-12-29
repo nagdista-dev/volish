@@ -10,8 +10,8 @@ values (`k` names the fields: a d e p l i c), deflate-raw + base64url, marked
 puts it after `#/shared?d=`, so no server ever receives it. `decode` throws
 `broken` (a cut link), `old-browser` or `version`. `#/share` builds the
 payload a moment after each change and paints the send panel in place;
-`#/shared` adds through `VS.saveWords` (views/import.js: Auto-fill, wallet
-clean-up) or keeps them in the wallet (`walletAdd(…, "shared", arabic)`).
+`#/shared` adds through `VS.saveWords` (views/import.js: Auto-fill, pocket
+clean-up) or keeps them in the pocket (`walletAdd(…, "shared", arabic)`).
 Limits: 200 words a link, a QR while the link is ≤ 1,800 characters.
 ## Moving between devices (views/transfer.js)
 
@@ -60,7 +60,7 @@ panel after step 1 ends with a quiet Back link. Copy or open calls
 `showStep(3, { focus: "paste" })`; a paste that parses at least one row calls
 `showStep(4, { focus: "review" })`; typing never moves. Step 4 focuses the
 tags field and scrolls the review bar to the start, so the rows are not under
-the fixed Add bar. A wallet **Make with AI** handoff arrives with its words (or Arabic) already
+the fixed Add bar. A pocket **Make with AI** handoff arrives with its words (or Arabic) already
 filled, so `takeWalletDraft` lands it straight on step 2 — no Next first; the level picker above
 the flow stays reachable when the profile is not set yet, with the ask buttons waiting behind
 their hint. Step 1 values live in `st.ai` (`words`, `topic`, `ar`,
@@ -105,7 +105,7 @@ row appears only when a hook exists.
 Both the hook and each mistake reason carry `data-sentence`, `data-source` and
 `data-kind` and pass `VS.ui.mixed(text, { tap: true })`, so every English word
 opens the same lookup page for on-demand English meaning and **Keep in
-wallet**. Old stored hooks and reasons (the learner's own earlier text) are
+pocket**. Old stored hooks and reasons (the learner's own earlier text) are
 left exactly as stored — the learner regenerates
 them with the AI — and still render through the mixed-direction helper.
 

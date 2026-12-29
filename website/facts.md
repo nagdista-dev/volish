@@ -18,7 +18,7 @@ days.
 It is not only a flashcard app. Around the review loop sit a reading room
 (Articles with tap-to-lookup), VoTube (your own YouTube channels in one
 feed), Courses (chosen free YouTube course playlists watched in place),
-guided Paths roadmaps with a daily plan, paper-style Notes, a pocket for words saved for later, seven print and PDF layouts,
+guided Paths with a daily plan, paper-style Notes, a pocket for words saved for later, seven print and PDF layouts,
 square and story card images,
 word-list sharing, AI-assisted card creation, progress charts, hashtag-style
 tags, backup and device transfer, themes, and a WhatsApp community.
@@ -40,7 +40,7 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 | Articles | A reading room inside the app: read English articles, tap a word to look it up and save it to your pocket; shelf and scroll place are kept. |
 | VoTube | Follow YouTube channels you add yourself: latest videos from all of them in one feed; the player starts only when you press play, and channels and watched videos stay on your device. |
 | Courses | Chosen free YouTube course playlists gathered as courses with lessons in order; watched in place, with progress kept on the device. |
-| Paths | Guided learning roadmaps with a daily plan. |
+| Paths | Guided learning Paths with a daily plan. |
 | Notes | Paper-style notes the learner writes, kept on the device. |
 | Print and PDF | Seven A4 layouts: word sheet, compact list, self-test, fill the gap, matching, write a sentence, cut-out cards. |
 | Card images | Square 1080 × 1080 or Story 1080 × 1920, Light or Night, with a QR code to add the word. |

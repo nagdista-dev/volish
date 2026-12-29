@@ -39,7 +39,7 @@ styles: the Settings block in `app/css/overlays.css`.
   Hints are `--ink-2`, at most 60ch.
 - Binary prefs are switches (`.switch`), including Auto-fill meanings and
   Word of the day (both on by default); multi-way prefs and tri-state
-  ones (Grammar check, Votube feed: ask / on / off) stay segmented.
+  ones (Grammar check, VoTube feed: ask / on / off) stay segmented.
 - Sound opens with the hear preview (a speak button, so the current voice,
   speed and recorded choice are heard before changed): full width on a
   phone, its own width from 600px. Look opens with the study-surface

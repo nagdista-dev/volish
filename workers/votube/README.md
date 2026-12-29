@@ -1,4 +1,4 @@
-# VOLISH-Votube Worker — دليل النشر (Deploy Guide)
+# VOLISH-VoTube Worker — دليل النشر (Deploy Guide)
 
 هذا الـ Worker هو بوابة قراءة قنوات YouTube الخاصة بالتطبيق. التطبيق
 لا يستطيع جلب RSS يوتيوب مباشرة من المتصفح (يوتيوب لا يرسل CORS

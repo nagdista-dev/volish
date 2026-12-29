@@ -3,7 +3,7 @@
 VOLISH is one installable PWA (web app) for phones, tablets and computers:
 plain HTML, CSS and JavaScript with no framework, bundler or npm, built and
 checked by Python scripts in `tools/`. The learner's data lives on their
-device in IndexedDB; the only server code is the optional Votube reader
+device in IndexedDB; the only server code is the optional VoTube reader
 worker, and every other network call is an optional free service used by a
 single feature (see [PRODUCT.md](PRODUCT.md) -> Constraints). Folder layout
 and code rules live in [CONVENTIONS.md](CONVENTIONS.md). This file is the
@@ -39,7 +39,7 @@ added they are ordinary library words (DECISIONS 2026-12-22). The word of the da
 each day from a free external source, never bundled, and joins the library
 only when the learner adds it.
 
-**Local first.** The app has no account, no CDN and no server of its own: fonts and the PDF maker ship with it, and the only server code is the optional Votube reader worker (`workers/votube/`). Every network call is optional, goes to a free service with no account, and sends only what the feature needs (a word, a sentence, a channel id): Use it sends the learner's sentence to LanguageTool only after asking once
+**Local first.** The app has no account, no CDN and no server of its own: fonts and the PDF maker ship with it, and the only server code is the optional VoTube reader worker (`workers/votube/`). Every network call is optional, goes to a free service with no account, and sends only what the feature needs (a word, a sentence, a channel id): Use it sends the learner's sentence to LanguageTool only after asking once
 (Settings → Grammar check), "More examples" sends the word to Tatoeba, and
 auto-fill sends a new English word to free dictionaries — Google Translate's free endpoint for
 meanings, examples, Arabic, similar words and its spelling correction (only for a word that
@@ -59,7 +59,7 @@ card is cached on the device for that UTC day).
 | [architecture/routes-and-first-run.md](architecture/routes-and-first-run.md) | Load order, Routes, First run |
 | [architecture/navigation-and-paths.md](architecture/navigation-and-paths.md) | Navigation, Paths |
 | [architecture/learning-engine.md](architecture/learning-engine.md) | Home's plan, A view, Spaced repetition, What the learner writes |
-| [architecture/wallet.md](architecture/wallet.md) | The wallet |
+| [architecture/wallet.md](architecture/wallet.md) | The pocket (formerly Wallet) |
 | [architecture/sharing-and-ai.md](architecture/sharing-and-ai.md) | Sharing words, Moving between devices, The learner's words, Adding words with AI, Installable app (PWA) |
 
 Boot timing details live in [SPLASH.md](SPLASH.md), sharing acceptance

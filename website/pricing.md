@@ -16,7 +16,7 @@ plan, no subscription, no trial, no advertising and no account.
 - The word pocket with folders, and the “Make with AI” / “Add now” paths.
 - The Articles reading room (tap-to-lookup), VoTube (your own YouTube
   channels), Courses (chosen free YouTube playlists), guided Paths
-  roadmaps and paper-style Notes — all included, nothing locked.
+  and paper-style Notes — all included, nothing locked.
 - All seven print and PDF layouts, and square or story card images.
 - Word-list sharing by link, QR code, message or CSV, up to 200 words.
 - AI-assisted card creation: the app writes a prompt for ChatGPT, Claude or

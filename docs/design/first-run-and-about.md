@@ -4,7 +4,7 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 
 ## First run (`#/start`)
 
-The gate is `firstRun()` in `app.js`: no profile, no words and no wallet.
+The gate is `firstRun()` in `app.js`: no profile, no words and no pocket.
 Opening `#/` or `#/library` then replaces the entry with `#/start` (an empty
 Home is never a place to go back to), and all chrome hides (`body[data-mode="start"]`).
 

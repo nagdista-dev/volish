@@ -1,4 +1,4 @@
-# Design - Votube
+# Design - VoTube
 
 Part of [DESIGN.md](../DESIGN.md) - start there. Screen rebuild item 8
 ([roadmap/screen-rebuilds.md](../roadmap/screen-rebuilds.md)), rebuilt
@@ -6,7 +6,7 @@ Part of [DESIGN.md](../DESIGN.md) - start there. Screen rebuild item 8
 
 ## Place and rules
 
-- The Library stays the one word list. Votube is an Explore satellite like
+- The Library stays the one word list. VoTube is an Explore satellite like
   Articles: in the Explore group (rail and You page), never a dock stop,
   no chrome count, never the hero stage or yellow.
 - It should feel like a real video site made calm: thumbnails carry the
@@ -20,7 +20,7 @@ Part of [DESIGN.md](../DESIGN.md) - start there. Screen rebuild item 8
 
 ## Starter content
 
-- The first Votube visit seeds three lists — Podcasts, Arab, English —
+- The first VoTube visit seeds three lists — Podcasts, Arab, English —
   and two channels: ZAmericanEnglish (in Arab) and Learn English With TV
   Series (in English). They are ordinary local records: the learner can
   rename or remove a list, move a channel to another list, or remove the
@@ -36,7 +36,7 @@ Part of [DESIGN.md](../DESIGN.md) - start there. Screen rebuild item 8
 
 ## The feed (`#/votube`)
 
-- The shared page head: Votube and its actions — Check for new videos
+- The shared page head: VoTube and its actions — Check for new videos
   (icon button) and Add channel (tonal). There is no explainer line: the
   feed says what it is. With no channels the head carries no actions;
   the empty state holds the one primary Add a channel.
@@ -83,7 +83,7 @@ Part of [DESIGN.md](../DESIGN.md) - start there. Screen rebuild item 8
 ## Every channel (`#/votube/channels`)
 
 - The same allow note as the feed, and the status line when that note is
-  not showing, so the page is never a dead end when Votube is off,
+  not showing, so the page is never a dead end when VoTube is off,
   undecided or offline. The head holds the title and Add channel; the
   tools row holds the search field and a Lists (or New list) chip.
 - One row per channel: tile, name and @handle, its lists, state ("Latest
@@ -94,17 +94,17 @@ Part of [DESIGN.md](../DESIGN.md) - start there. Screen rebuild item 8
   a feed only carries the latest videos, so that number could not say
   how many were really new.
 - Adding a channel by link, @handle or UC id saves it at once on this
-  device — with Votube off or undecided too — and checks it in the
+  device — with VoTube off or undecided too — and checks it in the
   background; a pending handle moves to its UC id once resolved, and an
   open channel page follows the move instead of saying "not found". A
   video link is resolved through YouTube's oEmbed metadata, which needs
-  Votube on: undecided asks in the sheet first, off refuses without a
+  VoTube on: undecided asks in the sheet first, off refuses without a
   request. Tiles show the channel picture when fetched, the initial
   otherwise.
 
 ## One channel (`#/votube/channel/<id>`)
 
-- Back to Votube, then the channel head: a large tile, the name as the
+- Back to VoTube, then the channel head: a large tile, the name as the
   h1, a facts line (@handle · videos), and its actions: Lists, Check for
   new videos (icon), On YouTube (icon; the channel's own page, only for
   a UC id or a valid handle) and Remove channel (icon) at the far end.
@@ -115,7 +115,7 @@ Part of [DESIGN.md](../DESIGN.md) - start there. Screen rebuild item 8
 - An automatic check runs on arrival when the saved answer is older than
   an hour; a check that found nothing new still counts, so the page does
   not re-fetch on every visit. A failed check says why (not found, busy,
-  offline) and offers Retry only while Votube is on.
+  offline) and offers Retry only while VoTube is on.
 
 ## Checks and cache
 
@@ -149,7 +149,7 @@ Part of [DESIGN.md](../DESIGN.md) - start there. Screen rebuild item 8
 - Back to the channel, then the player first: the facade (thumbnail and
   a play tile), nothing plays until it is pressed; then the embed
   (youtube-nocookie) with autoplay only on that press. Below 600 the
-  player runs edge to edge. When a video cannot play here, or Votube is
+  player runs edge to edge. When a video cannot play here, or VoTube is
   off, the same 16:9 stage holds the way out (Watch on YouTube).
 - The title (h1), then one row: the channel (tile, name, @handle and how
   many videos, a door to the channel) and this video's actions (Mark
@@ -157,7 +157,7 @@ Part of [DESIGN.md](../DESIGN.md) - start there. Screen rebuild item 8
 - The description box (`--surface-2` panel): when it was posted, then
   the text; only safe http(s) links become links. Timestamps are buttons
   that restart the embed at that moment only when the player can seek;
-  when Votube is off or the video cannot play here they stay plain text
+  when VoTube is off or the video cannot play here they stay plain text
   rather than pretending to be controls. A long text opens folded to
   five lines with Show more, and unfolds when keyboard focus enters it.
 - Up next: this channel's next unwatched videos (or its other recent

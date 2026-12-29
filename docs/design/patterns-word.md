@@ -117,7 +117,7 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   own Listen, and a long met sentence expands in place. This
   fuller card reverses the earlier founder simplification (main sense
   only) at the founder's 2026-12-19 request for a real translation
-  page; learning still lives in wallet → library, and Keep still
+  page; learning still lives in pocket → library, and Keep still
   stores the English word (+ where you met it) only. The definition
   steps back by colour and weight at
   `--text-md` when a gloss exists, and rises to `--text-lg` as the

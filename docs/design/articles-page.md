@@ -115,7 +115,7 @@ opened externally) and the per-source licence line.
   as the `lastArticle` pointer (Continue); the place itself still
   restores through the browse records.
 - The finish is one primary action: kept words as highlight chips, then
-  Open your wallet (n) when any were kept, otherwise Back to the shelf;
+  Open your pocket (n) when any were kept, otherwise Back to the shelf;
   Save stays quiet. Read is the learner's own tap (founder,
   2026-12-22): neither opening, scrolling to the end, nor a timed tick
   marks anything — the old 82% rule and the end-block observer are

@@ -557,3 +557,13 @@ Websearch qualified Arabic (n=1, labeled NOT Google EG): /ar/ hub,
 features, best, vs-anki top with refreshed snippets (جيب, Shelves,
 26 Dec dates). No site edits shipped (sweeps clean); AlternativeTo
 not rechecked (Dec-27 waiting banner stands).
+2026-12-29 evening addendum (21:00 slot): GSC via Brave — indexed 10
+unchanged; not-indexed 5 (AR hub+best crawled Dec 22; features/
+memorize/offline still Dec 14). AR offline inspected (still Dec-14
+crawl, substantively edited Dec-21/26 since) → Request indexing
+clicked once; UI showed "Temporary processing error" (unverified).
+Perplexity brand (n=1): full scope correct+cited; Shelves absent.
+Websearch brand (n=1, labeled): VOLISH pages first, snippets
+refreshing (pocket/Shelves clauses appearing; some stale). No site
+edits shipped (sweeps clean), no IndexNow. AlternativeTo not
+rechecked (Dec-27 waiting banner stands).

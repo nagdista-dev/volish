@@ -68,7 +68,8 @@
 @media (min-width: 1200px) {
   .recall-split .pd-main .recall { padding: var(--s-6) var(--s-7); }
   .recall-trap-stage { display: none; }
-  .recall-deck-inner { position: static; height: 100%; max-height: none; overflow-y: auto; display: flex; flex-direction: column; }
+  .recall-deck { display: flex; flex-direction: column; }
+  .recall-deck-inner { flex: 1; min-height: 0; position: static; max-height: none; overflow-y: auto; display: flex; flex-direction: column; }
   .activity.pd-desk .recall-deck-bar {
     flex-direction: column; width: 100%; max-width: none; margin: 0; margin-top: auto;
     padding: var(--s-4) 0 0; background: none; border: 0; border-top: 1px solid var(--line);

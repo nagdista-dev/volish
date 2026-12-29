@@ -35,14 +35,16 @@
    primary button on the screen. Same ink, quieter fill. */
 .btn-tonal { background: var(--surface); border: 1px solid var(--brand); color: var(--brand); }
 @media (hover: hover) { .btn-tonal:hover { background: var(--surface-2); } }
-.btn-good { background: var(--good-soft); border-color: transparent; color: var(--good); }
-.btn-bad  { background: var(--bad-soft);  border-color: transparent; color: var(--bad); }
+/* Grade pair (2026-12-29 Round 2): outlined tonal, not tinted slabs — two
+   soft-filled blocks stacked in a deck read as saturated areas and break
+   the accent rationing; the border + label carry the grade, the suggested
+   ring carries emphasis. Hover fills with the soft tint (text stays AA:
+   good 4.70:1 light / 6.28:1 night, bad 4.74:1 / 6.43:1 on the soft). */
+.btn-good { background: var(--surface); border-color: color-mix(in srgb, var(--good) 60%, transparent); color: var(--good); }
+.btn-bad  { background: var(--surface); border-color: color-mix(in srgb, var(--bad) 60%, transparent); color: var(--bad); }
 @media (hover: hover) {
-  /* 95% soft: at 82% the hover text fell to 3.9:1 (impeccable detector,
-     Round 3 D1). Computed at 95%: good 4.70:1 light / 6.28:1 night,
-     bad 4.74:1 / 6.43:1 — hover stays visible, text stays AA. */
-  .btn-good:hover { background: color-mix(in srgb, var(--good-soft) 95%, var(--good)); }
-  .btn-bad:hover { background: color-mix(in srgb, var(--bad-soft) 95%, var(--bad)); }
+  .btn-good:hover { background: var(--good-soft); border-color: var(--good); }
+  .btn-bad:hover { background: var(--bad-soft); border-color: var(--bad); }
 }
 .btn-lg { min-height: var(--btn-lg-h); padding: 0 var(--s-5); font-size: var(--text-md); border-radius: var(--r-md); }
 .btn-block { width: 100%; }

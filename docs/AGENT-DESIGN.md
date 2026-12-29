@@ -127,6 +127,16 @@ section. Before building any screen or redesign, write its one-line
 composition thesis (what the eye hits first, what it refuses) — no
 thesis, no build.
 
+- **Redesign means redesign** (founder ruling 2026-12-29): when the
+  founder says redesign, deliver a new composition and style inside the
+  fixed identity — never a polish pass on the old shape. Refinement is
+  the opposite move: small fixes that preserve the current design. Do
+  not split the difference.
+- **Pages, not boxes** (founder ruling 2026-12-29): every screen is a
+  page on the desk ground. Cards exist only for discrete, repeatable
+  items (tiles, options, catalog rows); a page-level container is a
+  sheet/page-flat surface — never a floating boxed card, never a card
+  inside a card.
 - Banned shapes: nested cards (a card inside a card); same-size
   icon+heading+text card grids as page structure; everything centered
   by default; teaching boxed inside a card when the margin/ruler

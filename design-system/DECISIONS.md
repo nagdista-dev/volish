@@ -60,3 +60,6 @@ Runtime audit: <12px exists only in the about mini-mock (documented decorative m
 ## D-019 (Typography) display tiers named, not merged
 `--text-3xl` = display role (website h1s, activity summary, votube channel). `--text-display` = display-hero (first-run welcome only) and `--text-title` = title (first-run step titles only) stay as named single-surface roles. Rejected merging the clamps: shrinking the app's opening welcome to the marketing clamp, or inflating every marketing hero to 56px, are both worse than naming the exception. Home stage h1 and reading-title remap to `--text-3xl` (their bespoke clamps deleted; ≤599px 2xl step on summary deleted — the clamp is the fluidity).
 
+## D-020 (2026-12-29) Identity fixed, design free — supersedes D-001's rationale
+D-001's identity preservation stands (palette/fonts/marks are the brand), but its cited reason — AGENTS.md "never invent a new look" — was replaced on 2026-12-29 by founder ruling (docs/DECISIONS.md, 2026-12-29 row): token values, typefaces/roles, breakpoints, teacher's marks and brand geometry stay fixed, while composition, layout, hierarchy and component structure are free to redesign whenever the current shape is bad. D-001's rejected alternative (new palette/fonts) remains rejected on identity grounds, not on a no-new-look ban.
+

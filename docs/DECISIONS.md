@@ -265,6 +265,12 @@ transfer happens.
 
 | 2026-12-22 | Read marking is manual only (founder ruling, amends the auto-mark rules in articles-page.md's finish section): opening an article, scrolling to its end, or any timed tick never marks it read — the old 82%-after-6-seconds rule and the closing-block observer are deleted (the observer marked short articles read on open, their finish already visible). **Mark as read** at the finish is the learner's tap; **Mark as unread** beside it undoes it. The scroll percent still feeds Continue and the progress line only. | Keep auto-mark with better guards (rejected by the founder: "انا اللي المفروض احدد انا قراته ولا لأ" — the learner decides whether they read it); auto-mark only on manual scroll-to-end (rejected: still the app deciding, and a skim to the bottom is not reading) | Founder: an article was showing Read on opening. Whether it was read is the learner's call, made at the finish, and reversible there. |
 
+## Decisions from the 2026-12-29 design-rules discussion
+
+| Date | Decision | Alternatives considered | Why |
+| --- | --- | --- | --- |
+| 2026-12-29 | Design rules: identity fixed, design free. Token values, typefaces/roles, breakpoints, teacher's marks and brand geometry stay fixed (`tokens.css` is the only value source; new tokens land token-first with Night pair + DESIGN subfile row). Composition, layout, hierarchy, component structure and new components are free to redesign whenever the current shape is bad; an ugly layout is a defect, not a constraint. Replaces the 2026-12-13 "No new look / never invent / never restyle" core rule in `AGENT-DESIGN.md` + `AGENTS.md`. | Keep the absolute no-new-look rule (preserves consistency by freezing bad layouts; agents kept compliant AI-looking screens) · Remove identity rules entirely (loses the brand) | Founder: colours and identity stay, the shape is what's bad — keeping a bad design because it exists is forbidden. Token compliance is not good design; screenshots judge shape (anti-template quality bar in `AGENT-DESIGN.md`). |
+
 ## Open decisions (not decided here)
 
 - The 14 owner decisions and 8 code-verification items in

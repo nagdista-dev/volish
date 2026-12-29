@@ -1,5 +1,11 @@
 # Design
 
+> **Snapshot note (2026-12-29):** this file is the pre-compaction full
+> text kept when `DESIGN.md` became a map (2026-12-15). The live contract
+> is [../DESIGN.md](../DESIGN.md) plus its `design/` subfiles; where this
+> snapshot and them disagree, they win. Link prefixes were repaired to
+> `../design/…` for this file's real location on 2026-12-29.
+
 ## Identity foundation: the Arab school desk
 
 VOLISH looks and feels like Arab schooling: paper and books, blue ink, pencil
@@ -16,10 +22,11 @@ examples, images and every generated asset. Arab identity is one of the
 most important parts of the design and the
 look, and it will keep growing in the coming rounds. It is carried by
 materials, marks and language support - not by translating the app UI: the
-app stays an English-immersion environment (see Mixed direction in
-[design/patterns-screens.md](design/patterns-screens.md)), with Arabic
-meaning in its three sanctioned homes — the Library card, the lookup page
-and the card image exported from a word — while the external marketing
+learning content stays English in both interface languages (see Mixed direction in
+[design/patterns-screens.md](../design/patterns-screens.md)), with the Arabic
+meaning in its four sanctioned homes — the Library card, the lookup page
+when opened, the card image exported from a word and a Shelves catalogue
+card — while the external marketing
 pages are Arabic by design so anyone can quickly understand and find
 VOLISH.
 
@@ -115,29 +122,29 @@ called passed.
 
 | File | Sections |
 | --- | --- |
-| [design/design-system.md](design/design-system.md) | The map: token sections, component homes, variants, how-to, the gate |
-| [design/tokens-and-type.md](design/tokens-and-type.md) | Tokens, Type, Sound traps and the keyboard note |
-| [design/system.md](design/system.md) | The system, Words we use (glossary) |
-| [design/teacher-marks.md](design/teacher-marks.md) | The teacher's marks |
-| [design/home-and-layout.md](design/home-and-layout.md) | The signature (Home), Layout |
-| [design/first-run-and-about.md](design/first-run-and-about.md) | First run, The About page |
-| [design/patterns-study.md](design/patterns-study.md) | Patterns intro, Study card and activities, Phones first, System states |
-| [design/patterns-word.md](design/patterns-word.md) | The word page, The word lookup page |
-| [design/patterns-add-wallet-paths.md](design/patterns-add-wallet-paths.md) | Add words, The wallet, Paths |
-| [design/margin-and-practice.md](design/margin-and-practice.md) | The margin |
-| [design/practice-page.md](design/practice-page.md) | The Practice page |
-| [design/patterns-screens.md](design/patterns-screens.md) | Match and Quiz, Share, The card studio, Confirmations, Mixed direction |
-| [design/settings-page.md](design/settings-page.md) | The Settings page |
-| [design/backup-page.md](design/backup-page.md) | The Backup & move page |
-| [design/pairs-page.md](design/pairs-page.md) | Words you mix up (Pairs): how it is found, the list, one pair, the compare form |
-| [design/votube.md](design/votube.md) | Votube: the feed, channel strip, video cards, one channel, the watch page |
-| [design/articles-page.md](design/articles-page.md) | Articles, the reader, reading sources and the Easier shelf |
-| [design/notes-page.md](design/notes-page.md) | Paper notes: the shelf, the sheet and its toolbar, AI help, print/PDF/download |
-| [design/motion-and-celebrations.md](design/motion-and-celebrations.md) | Motion, Celebrations |
+| [design/design-system.md](../design/design-system.md) | The map: token sections, component homes, variants, how-to, the gate |
+| [design/tokens-and-type.md](../design/tokens-and-type.md) | Tokens, Type, Sound traps and the keyboard note |
+| [design/system.md](../design/system.md) | The system, Words we use (glossary) |
+| [design/teacher-marks.md](../design/teacher-marks.md) | The teacher's marks |
+| [design/home-and-layout.md](../design/home-and-layout.md) | The signature (Home), Layout |
+| [design/first-run-and-about.md](../design/first-run-and-about.md) | First run, The About page |
+| [design/patterns-study.md](../design/patterns-study.md) | Patterns intro, Study card and activities, Phones first, System states |
+| [design/patterns-word.md](../design/patterns-word.md) | The word page, The word lookup page |
+| [design/patterns-add-wallet-paths.md](../design/patterns-add-wallet-paths.md) | Add words, The wallet, Paths |
+| [design/margin-and-practice.md](../design/margin-and-practice.md) | The margin |
+| [design/practice-page.md](../design/practice-page.md) | The Practice page |
+| [design/patterns-screens.md](../design/patterns-screens.md) | Match and Quiz, Share, The card studio, Confirmations, Mixed direction |
+| [design/settings-page.md](../design/settings-page.md) | The Settings page |
+| [design/backup-page.md](../design/backup-page.md) | The Backup & move page |
+| [design/pairs-page.md](../design/pairs-page.md) | Words you mix up (Pairs): how it is found, the list, one pair, the compare form |
+| [design/votube.md](../design/votube.md) | VoTube: the feed, channel strip, video cards, one channel, the watch page |
+| [design/articles-page.md](../design/articles-page.md) | Articles, the reader, reading sources and the Easier shelf |
+| [design/notes-page.md](../design/notes-page.md) | Paper notes: the shelf, the sheet and its toolbar, AI help, print/PDF/download |
+| [design/motion-and-celebrations.md](../design/motion-and-celebrations.md) | Motion, Celebrations |
 
-Brand artwork rules live in [BRAND.md](BRAND.md) and boot timing in
-[SPLASH.md](SPLASH.md).
+Brand artwork rules live in [BRAND.md](../BRAND.md) and boot timing in
+[SPLASH.md](../SPLASH.md).
 
 ## Files
 
-App load chain (`tools/build.py` STYLES): `fonts.css` → `tokens.css` → `base.css` → `shell.css` → `components.css` → `overlays.css` → `forms.css` → `word-bits.css` → `ai-bits.css` → `profile-sheet.css` → `views/*.css` → `word-card.css` → `motion.css` → `celebrate.css` → `system.css`, with the lazy four (`app/css/views/print.css`, `app/css/views/word-image.css`, `app/css/views/share.css`, `app/css/views/pairs.css`) loaded on demand. Screens combine components; they never restyle them. The website pages load `fonts.css` + `tokens.css` + `components.css`, then `website/css/{site,about,guide,footer}.css` (see [design/design-system.md](design/design-system.md)).
+App load chain (`tools/build.py` STYLES): `fonts.css` → `tokens.css` → `base.css` → `shell.css` → `components.css` → `overlays.css` → `forms.css` → `word-bits.css` → `ai-bits.css` → `profile-sheet.css` → `views/*.css` → `word-card.css` → `motion.css` → `celebrate.css` → `system.css`, with the lazy four (`app/css/views/print.css`, `app/css/views/word-image.css`, `app/css/views/share.css`, `app/css/views/pairs.css`) loaded on demand. Screens combine components; they never restyle them. The website pages load `fonts.css` + `tokens.css` + `components.css`, then `website/css/{site,about,guide,footer}.css` (see [design/design-system.md](../design/design-system.md)).

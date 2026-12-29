@@ -117,6 +117,19 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
 - Widths are named tokens (`--content-max`, `--card-max`, `--activity-max`,
   …). Screens combine components by default; a defective component
   shape is rebuilt in its home file, never forked in a view.
+- Page widths are capped by kind at every screen size (2026-12-29): fluid
+  below the cap, capped at it — reading/content pages `--content-max`,
+  long-form `--reading-max`, the Articles index `--articles-wide`, the word
+  page `--word-page-max`; entry pages tier their measure (and step type one
+  token) up at ≥1024px/≥1200px within their caps (Word of the day:
+  680→920→960px). Study sheets hold the 660px reading measure inside a
+  full-bleed page. No page strands a narrow column on a wide screen without
+  a recorded reason.
+- One system everywhere (2026-12-29): design tokens, typography roles and
+  UI/UX patterns are unified across all pages. A new screen or pattern
+  lands inside the system (token-first, role-first) or records its
+  exception in the owning DESIGN.md subfile; per-page one-off systems are
+  forbidden.
 
 ## The shape must be good, not just compliant
 

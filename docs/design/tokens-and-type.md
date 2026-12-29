@@ -100,7 +100,11 @@ no hex outside `tokens.css` — gate table in
 Roles (one size per role at every width; full table + decisions in
 [design-system/TYPOGRAPHY.md](../../design-system/TYPOGRAPHY.md) and
 DECISIONS D-013…D-019; the gate enforces heading role sizes,
-line-height-through-tokens, and the 13px floor — 12px badge numerals excepted):
+line-height-through-tokens, and the 13px floor — 12px badge numerals excepted).
+One named responsive exception, inside the system: the Word of the day entry
+definition steps `--text-xl` → `--text-2xl` at ≥1200px with its wider page
+measure (680→920→960px tiers) — a responsive role recorded here, not a
+per-page invention:
 
 | Role | Size | Weight / line-height / letter-spacing |
 | --- | --- | --- |

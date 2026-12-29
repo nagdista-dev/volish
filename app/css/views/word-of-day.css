@@ -62,7 +62,7 @@
   .wotd-page { max-width: 920px; }
 }
 @media (min-width: 1200px) {
-  .wotd-page { max-width: 960px; }
+  .wotd-page { max-width: var(--content-max); }
   .wotd-def { font-size: var(--text-2xl); }
   .wotd-ex { font-size: var(--text-xl); }
   .wotd-act .btn { padding-inline: var(--s-6); }

@@ -122,7 +122,7 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
   long-form `--reading-max`, the Articles index `--articles-wide`, the word
   page `--word-page-max`; entry pages tier their measure (and step type one
   token) up at ≥1024px/≥1200px within their caps (Word of the day:
-  680→920→960px). Study sheets hold the 660px reading measure inside a
+  680→920px→`--content-max` at ≥1200px). Study sheets hold the 660px reading measure inside a
   full-bleed page. No page strands a narrow column on a wide screen without
   a recorded reason.
 - One system everywhere (2026-12-29): design tokens, typography roles and

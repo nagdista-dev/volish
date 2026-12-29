@@ -7,11 +7,22 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
 
 ## Core rule
 
-> No new look. Before building any page, inspect existing pages and reuse
-> existing components and tokens. Never create a separate stylesheet or
-> invent new colors, fonts, spacing, or component styles. If no component
-> fits, extend an existing one using the same tokens and tell the user why.
-> Mobile-first, single-column by default.
+> The identity is fixed; the design is free to change.
+> Fixed (never invent per screen): token values in `tokens.css`,
+> typefaces and their roles, the breakpoints, the teacher's marks, the
+> brand geometry — see [DESIGN.md](DESIGN.md).
+> Free (redesign whenever the current shape is bad): composition,
+> layout, hierarchy, spacing rhythm from tokens, component structure,
+> new components, screen patterns. An ugly screen is a defect, not a
+> constraint — keeping a bad layout because it exists is forbidden.
+> Inspect existing pages, components and tokens first: reuse is the
+> default, not a cage. If a component's shape causes the problem
+> (nested boxes, a generic card look, weak hierarchy), rebuild or
+> replace it in its home file using tokens and say why in the commit.
+> Never fork a screen-local restyle of a shared component; never add a
+> one-screen stylesheet.
+> Mobile-first, single-column by default (deviate when the task needs
+> it, documented in the DESIGN.md subfile).
 
 ## Before building
 

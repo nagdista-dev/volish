@@ -30,9 +30,10 @@ and JavaScript — no framework, no bundler, no npm.
   purpose.
 - Edit sources under `app/` and `website/`, never generated files (`_site/`;
   generated guides come from `website/content/` fragments).
-- Design tokens only (`app/css/tokens.css`); reuse existing components —
-  see [docs/AGENT-DESIGN.md](docs/AGENT-DESIGN.md). Never invent a new look.
-  Design on Arab identity for all Arabs (identity test in AGENT-DESIGN.md).
+- Design tokens only (`app/css/tokens.css`) — values, typefaces and
+  identity are fixed; composition and layout are free to redesign when
+  bad. See [docs/AGENT-DESIGN.md](docs/AGENT-DESIGN.md). Design on Arab
+  identity for all Arabs (identity test in AGENT-DESIGN.md).
 - Local first: no accounts, no CDN, no server of its own. Any network call
   is optional, sends only what the feature needs, and has a Settings switch.
   Free forever: no ads, tracking, subscriptions or paid features.

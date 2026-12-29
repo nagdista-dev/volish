@@ -29,9 +29,9 @@ first. Loading is async — `VS.store.ready` gates the first render in
 [SPLASH.md](../SPLASH.md)), and the handful of load-time timers
 (`study-time`, `week`, the autofill online listener) wait for
 `VS.store.loaded()`. The splash controller lives inline in `page.html`
-so it runs before `app.js`: it tracks real boot stages, keeps a 1.8s
-floor and a 3.5s ceiling, and hands over to the app's own loading state
-if the store is late — it never waits on a timer for its own sake.
+so it runs before `app.js`: it tracks real boot stages and hands over to
+the app's own loading state if the store is late — it never waits on a
+timer for its own sake ([SPLASH.md](../SPLASH.md) owns the timings).
 
 If IndexedDB is unavailable (a `file://` page in a browser that denies IndexedDB to that origin, a hard private mode), the app runs the session in memory
 and says so in a persistent dismissible bar — it never falls back to web

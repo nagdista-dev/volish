@@ -127,26 +127,12 @@ exception says so in its own comment where it happens.
 ### System states: loading, offline, not found
 
 - Boot is a true splash, not a blank page and not a screen you must get
-  through (`app/page.html` + `.boot` in shell.css; full contract in
-  [SPLASH.md](../SPLASH.md), constants in [splash/timing.md](../splash/timing.md)). It is a fixed, opaque overlay
-  above the app: no CTA, no skip, and the app underneath is inert until
-  release. It never fakes progress — the 1·3·7·14·30·60 timeline is a
-  one-shot brand motif built from the real review days, while the status
-  line reports the actual boot stage (opening → words → plan → ready).
-  A first open plays the full film (the name is written with a gold pen
-  tip, status line in by ~1.80s, last timeline node by ~2.17s), holds a
-  1.8s minimum, then reveals: the highlighter sweeps under "easy", a blue
-  disc grows from the logo, and the first screen is already rendered and
-  laid out underneath. A warm open (the theme mirror says this browser
-  has opened VOLISH before) is the lockup with the name written once in
-  240ms, 300ms minimum and gone by 560ms. `prefers-reduced-motion` keeps
-  the finished lockup and the real status line and uses one 160ms fade,
-  no film.
-  The controller's hard deadline is inside the 3.5s cap: if the store is
-  not ready it reveals the app's own `#appLoading` state instead of
-  trapping anyone; a boot that throws fades the splash and lands on the
-  shared error screen. Every path clears the overlay and leaves focus on
-  `#view`. A boot failure, a lazy screen that fails to load, and an
+  through (`app/page.html` + `.boot` in shell.css): a fixed opaque overlay,
+  no CTA and no skip, app inert underneath, never faking progress — the
+  status line reports the real boot stage. [SPLASH.md](../SPLASH.md) owns
+  the full sequence and every timing constant (constants in
+  [splash/timing.md](../splash/timing.md)); every path clears the overlay
+  and leaves focus on `#view`. A boot failure, a lazy screen that fails to load, and an
   unknown `#/…` address all share the same `.empty.system-state`
   anatomy: say what happened, reassure that words are safe, offer a way
   home — never a dead end.

@@ -63,7 +63,10 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
 - Colours, fonts, sizes, spacing, radii and shadows come only from
   `app/css/tokens.css`, named by purpose (`--paper`, `--brand-fill`,
   `--r-lg`, `--s-3`). No hex, px radius, raw z-index or literal width
-  outside tokens.
+  outside tokens. Creating a new token in `tokens.css` (with its Night
+  pair, its DESIGN.md subfile row and gate coverage) is the sanctioned
+  way to add a spacing or colour role — banned is only the screen-local
+  literal, or a purpose-less value invented for one screen.
 - Breakpoints: only the four canonical widths (the <600, 600–1023, ≥1024 and
   ≥1200 bands in [design/system.md](design/system.md)). New widths are bugs; documented
   exceptions live in DESIGN.md, nowhere else.
@@ -74,7 +77,10 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
   focus only — never on mouse click). See the touch-floor and focus rules
   in [design/system.md](design/system.md) → The system.
 - Improvements land token first, round by round, in the owning DESIGN.md
-  subfile — never as screen-local values. Night lives in the token layer
+  subfile — never as screen-local values. A new token is an improvement
+  landed properly, not a licence to restyle identity values: existing
+  token values change only by an explicit identity decision recorded in
+  DECISIONS.md. Night lives in the token layer
   (tokens.css → Night); use its tokens, never a screen-local night colour,
   and test both themes.
 

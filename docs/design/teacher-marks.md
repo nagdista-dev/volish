@@ -10,7 +10,7 @@ learner learns to read them:
 
 | Mark | Means | Where |
 | --- | --- | --- |
-| AVOID struck through, then SAY in ink — red/green labels, no tick/cross icons | "Arab learners say this → say this" (a usage trap) | word page (AVOID/SAY rows); card back, recall, quiz, Use it (struck line + fix) |
+| AVOID struck through, then SAY in ink — red/green labels on the word page; the struck line plus a ticked fix everywhere else (card back, Recall, Quiz, Use it) | "Arab learners say this → say this" (a usage trap) | word page (AVOID/SAY rows); the other faces per the red-pen rule below |
 | Soft yellow block with a bulb | *your* memory: where you met the word, a note from the teacher | word details, card back, your week |
 | ○●○○ | word stress — the big dot is the stressed syllable | next to every IPA with two or more syllables |
 | "Top 3,000" | how common the word is — a quiet label, no meter | word list, word details, card front |
@@ -25,7 +25,12 @@ learner's words stay in their own ink (`--ink-2`) and the teacher strikes
 them through in `--bad` at 2px (`.pen-wrong`). The fix beside it is ink with
 a green tick — except on the word page, where the pair reads AVOID → SAY
 (red/green labels, no tick or cross icons). Recall, Spell, Use it, the traps
-and a kept sentence all use it.
+and a kept sentence all use it. On a graded revealed face the trap is a
+ruled margin line, never a box nested inside the sheet (Quiz feedback,
+Recall's revealed answer); its why-line stays tappable after the answer
+but is clean at rest, with no underline field. The stress dots sit beside
+the IPA they belong to, in the same row — never orphaned on a line of
+their own.
 
 **A mistake is a margin note, not a red page:** the feedback card stays
 neutral with one red edge and a red title; only the chosen wrong option is

@@ -84,9 +84,21 @@ exception says so in its own comment where it happens.
   below 600px it runs edge to edge under the sticky head. Sheet order:
   meta run, question label, the cue as headline, the meaning clue under
   a hairline (gap cues), the answer line; the round's first card adds
-  "Typing is optional". Each answer button names what it does under its
-  label ("back tomorrow", "back in 7 days", from `VS.store.dueAfter`,
-  read without grading). The desk rail keeps the clue ladder and ruler.
+  "Typing is optional". A meaning cue is the definition — the short
+  sense label is only its fallback when no definition exists, never the
+  question itself, and no "Sense:" line repeats it under a meaning cue
+  (it survives only on a gap cue with no definition). The revealed
+  answer is Quiz feedback inside the sheet: verdict word, then the word,
+  its Listen button and IPA/stress in one row (a word typed right is
+  plain ink; only missed letters wear the highlighter), the example,
+  the Similar chips on the start edge, and the usage trap as a ruled
+  margin line — never a box nested in the sheet, its why-line clean at
+  rest though still tappable. A typed-right card reads "Correct" with
+  one primary Continue and a quiet "I forgot" downgrade. Each answer
+  button names what it does under its label ("back tomorrow", "back in
+  7 days", from `VS.store.dueAfter`, read without grading). The desk
+  rail keeps the clue ladder and ruler; its due-day fact is pre-answer
+  only, so the revealed rail never contradicts the grade button.
   Nothing to recall (and the empty 5-minute review) is a page too: the
   results anatomy with the contract's wording, then "How words come
   back" with the ruler's six days — never a dashed `.empty` box. As a

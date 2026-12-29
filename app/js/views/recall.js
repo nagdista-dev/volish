@@ -109,7 +109,7 @@
       let cue = null;
       if (plainObj(c) && typeof c.text === "string" && typeof c.own === "string") {
         const style = c.style === "arabic" ? "meaning" : c.style;
-        const text = c.style === "arabic" ? (w.sense || "") : c.text;
+        const text = c.style === "arabic" ? (w.definition || w.sense || "") : c.text;
         if ((style === "gap" || style === "meaning") && cueViable(w, { style, text })) cue = { style, text, own: c.own };
       }
       if (!cue) {
@@ -177,11 +177,14 @@
       return { style: "gap", text, own: w.mine.includes(text) ? "Your sentence" : "Where you met it" };
     }
     if (VS.findInExample(w) && (Math.random() < 0.5 || !w.definition)) return { style: "gap", text: w.example, own: "" };
-    // Recall is English only: the definition (or the word's short sense) is
-    // the question. A word with neither still has its sentences — a gap
-    // there, never an empty meaning prompt. (Words with none of these are
-    // excluded from the queue at deal time; see hasRecallCue.)
-    if (w.definition || w.sense) return { style: "meaning", text: w.sense || "", own: "" };
+    // Recall is English only: the definition is the question — the short
+    // sense label alone ("bed sleeping surface") is too thin to retrieve
+    // from, and Learn's Check asks with definition || sense the same way.
+    // The sense is only the fallback when there is no definition. A word
+    // with neither still has its sentences — a gap there, never an empty
+    // meaning prompt. (Words with none of these are excluded from the
+    // queue at deal time; see hasRecallCue.)
+    if (w.definition || w.sense) return { style: "meaning", text: w.definition || w.sense || "", own: "" };
     if (own.length) {
       const text = own[Math.floor(Math.random() * own.length)];
       return { style: "gap", text, own: w.mine.includes(text) ? "Your sentence" : "Where you met it" };
@@ -238,7 +241,7 @@
 
   function verdictMarkup(w) {
     if (!s.verdict) return "";
-    if (s.verdict === "right") return html`<p class="verdict is-right">${icon("check", "icon-sm")} ${VS.t("You typed it right.")}${s.arabicKeys ? html` <span class="hint">(Your keyboard was in Arabic — switch it to English next time.)</span>` : ""}</p>`;
+    if (s.verdict === "right") return html`<p class="verdict is-right">${icon("check", "icon-sm")} ${VS.t("Correct")}${s.arabicKeys ? html` <span class="hint">(Your keyboard was in Arabic — switch it to English next time.)</span>` : ""}</p>`;
     if (s.verdict === "form") return html`<p class="verdict is-right">${icon("check", "icon-sm")} ${VS.raw(VS.msg("Right — “{typed}” is a form of “{word}”.", {
       typed: '<span dir="ltr">' + VS.escape(s.typed) + "</span>", word: '<span dir="ltr">' + VS.escape(w.word) + "</span>" }))}</p>`;
     const del = '<del class="pen-wrong">' + VS.escape(s.typed) + "</del>";
@@ -264,8 +267,8 @@
                  <p class="recall-gap">${gapText(w)}</p>
                  ${w.definition ? html`<p class="recall-clue"><span>Meaning</span>${w.definition}</p>` : ""}`
           : html`<p class="q-label">Which English word means…</p>
-                 <p class="recall-def recall-def-q" dir="ltr" lang="en">${cue.text || w.definition || w.sense}</p>`}
-        ${w.sense ? html`<p class="hint">Sense: ${w.sense}</p>` : ""}
+                 <p class="recall-def recall-def-q" dir="ltr" lang="en">${w.definition || cue.text || w.sense}</p>`}
+        ${gap && !w.definition && w.sense ? html`<p class="hint">Sense: ${w.sense}</p>` : ""}
         ${hintMarkup(w)}
 
         ${s.revealed
@@ -273,13 +276,16 @@
             <div class="recall-answer view-enter">
               ${verdictMarkup(w)}
               <div class="row">
-                <p class="recall-word" lang="en"><span class="mark">${s.verdict === "almost" || s.verdict === "wrong"
+                <p class="recall-word" lang="en">${s.verdict === "almost" || s.verdict === "wrong"
                   // The word once, with the slip marked inside it — not a diff and then the word again.
-                  ? html`<span class="spell-diff" aria-label="${VS.msg("Correct spelling: {word}", { word: w.word })}">${VS.ui.letters(s.typed, VS.spellingOf(w))}</span>`
-                  : VS.cap(w.word)}</span></p>
+                  // Only the missed letters wear the highlighter; a word typed
+                  // right is plain ink in its row (Quiz's feedback recipe),
+                  // with the sound beside it instead of orphaned under it.
+                  ? html`<span class="mark"><span class="spell-diff" aria-label="${VS.msg("Correct spelling: {word}", { word: w.word })}">${VS.ui.letters(s.typed, VS.spellingOf(w))}</span></span>`
+                  : VS.cap(w.word)}</p>
                 ${VS.ui.speakButton(w.word)}
+                ${VS.ui.ipa(w)}
               </div>
-              ${VS.ui.ipa(w)}
               ${!gap && w.example ? html`<p class="recall-example" dir="ltr" lang="en">${VS.ui.quote(w)}</p>` : ""}
               ${VS.ui.similar(w)}
               ${VS.ui.usage(w, 1)}
@@ -314,8 +320,8 @@
     };
     const label = (text, key) => html`<span class="grade-main">${VS.t(text)} <kbd>${key}</kbd></span>`;
     if (s.verdict === "right" || s.verdict === "form") return html`
-      <button class="btn btn-lg btn-quiet btn-grade" type="button" data-action="grade" data-grade="again">${label("Actually, I forgot", "1")}${when("again")}</button>
-      <button class="btn btn-lg btn-primary btn-grade is-suggested" type="button" data-action="grade" data-grade="good" id="suggestedGrade"><span class="grade-main">${icon("check", "icon-sm")} Continue <kbd>Enter</kbd></span>${when("good")}</button>`;
+      <button class="btn btn-lg btn-quiet btn-grade" type="button" data-action="grade" data-grade="again">${label("I forgot", "1")}${when("again")}</button>
+      <button class="btn btn-lg btn-primary btn-grade is-suggested" type="button" data-action="grade" data-grade="good" id="suggestedGrade"><span class="grade-main">Continue <kbd>Enter</kbd></span>${when("good")}</button>`;
     const pick = suggested();
     const btn = (grade, tone, text, key) => html`
       <button class="${["btn btn-lg btn-grade", tone, pick === grade ? "is-suggested" : ""].join(" ")}" type="button" data-action="grade" data-grade="${grade}"
@@ -513,7 +519,9 @@
       const cue = s.cues[s.index];
       const rungNow = s.revealed ? 2 : (s.hints ? 1 : 0);
       const rungs = [cue.style === "gap" ? "The sentence" : "The meaning", "The first letters", "The answer"];
-      const facts = [e.due ? `Comes back ${VS.ui.whenText(e.due)}` : "",
+      // The due day is pre-answer context only: once revealed it reads as
+      // today's date next to a grade button promising a later one.
+      const facts = [!s.revealed && e.due ? `Comes back ${VS.ui.whenText(e.due)}` : "",
                      (e.right || e.wrong) ? `${e.right} right · ${e.wrong} wrong` : ""].filter(Boolean).join(" · ");
       return html`
         <div class="activity pd-desk recall-activity">
@@ -547,7 +555,7 @@
         const el = VS.$("#recallLive");
         if (el) {
           const word = s.queue[s.index].word;
-          const msg = (s.verdict === "right" || s.verdict === "form") ? `You typed it right. ${word}.`
+          const msg = (s.verdict === "right" || s.verdict === "form") ? `Correct. ${word}.`
             : (s.verdict === "almost" || s.verdict === "wrong") ? `Not quite. The word is ${word}.`
             : `The word is ${word}.`;
           el.textContent = "";

@@ -48,6 +48,10 @@ fix the SEO line when those files are reviewed.
 - One primary action per screen, named as a complete next step where the
   surface carries a sentence (Home's stage: "You have **3 words** to
   recall."). Supporting actions stay quiet.
+- Activity verdicts are one word — "Correct", "Not quite", "Almost" —
+  with the teaching in the line under it, never a sentence about the
+  typing ("You typed it right."). Saying a typed-right answer was luck
+  is the plain "I forgot", not "Actually, I forgot".
 - Confirmations name the exact scope in the title; destructive actions turn
   red only at the final button. Never the browser's `confirm()`/`alert()`.
 - System states (loading, offline, not found) share one anatomy: say what

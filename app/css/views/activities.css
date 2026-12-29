@@ -27,6 +27,18 @@
 .verdict { font-weight: 600; font-size: var(--text-md); line-height: var(--lh-compact); }
 .verdict.is-right { color: var(--good); }
 .verdict.is-wrong { color: var(--bad); }
+/* The revealed answer follows the Quiz feedback recipe inside the card:
+   the Similar chips sit on the card's start edge (they are centred only
+   inside the hint, where centring is the point), and the usage trap is a
+   ruled margin line, never a grey box nested in the cream sheet. The
+   trap's why stays tappable (post-answer lookup), but its words are
+   clean at rest — an underlined field of buttons drowned the one line
+   the learner came back to read; the line returns on hover/focus. */
+.recall-answer .rel { justify-content: flex-start; }
+.recall-answer .usage-trap { background: none; border-top: 1px solid var(--line); border-radius: 0; padding: var(--s-3) 0 0; }
+.recall-answer .usage-why .tap-word { text-decoration: none; }
+.recall-answer .usage-why .tap-word:hover,
+.recall-answer .usage-why .tap-word:focus-visible { text-decoration: underline; text-decoration-color: var(--brand); text-underline-offset: 3px; }
 
 /* ── Quiz ──────────────────────────────────────────────────────── */
 /* The question sits on the study card's cream paper — a worksheet on

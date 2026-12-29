@@ -67,7 +67,7 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `#/todo` | To-do: the learner's own list for today (free tasks plus suggestions added by hand), linked tasks that tick off when their activity is finished, repeats, and a once-a-day overdue note | `todoTasks` records (own IndexedDB store, DB v3) |
 | `#/split?left=<path>&right=<path>` | Split view: Pocket and VoTube (and their sub-routes) side by side, either order; pane links stay in their pane, the divider ratio persists in kv; below 1200px falls back to the first pane alone | both panes' own records; `splitRatio` in kv |
 | `#/recall` | recall | words due today |
-| `#/quick` | Quick 5 (the recall screen) | the 10 that matter most: due first (oldest, weakest), then weak learning words |
+| `#/quick` | Quick 5 (the 5-minute review: the recall screen with the quick scope; "5" counts minutes, not words) | the 10 that matter most: due first (oldest, weakest), then weak learning words (`VS.store.quickWords(10)`) |
 | `#/new/cards` | learn new words | the rest of today's *New words per day*, oldest added first |
 | `#/today/quiz\|spell\|match\|write\|speak` | practise today's words | words first studied today |
 | `#/word/<mode>?id=borrow` | an activity over one word (Use it from a word's details) | that word |

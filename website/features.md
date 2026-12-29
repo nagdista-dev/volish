@@ -48,7 +48,7 @@ progress, tags, backup and themes.
 ## Activities
 
 - Today's plan: recall, learn new words, then practise.
-- Recall, Quick 5 (the 10 most important words), Meet, study cards.
+- Recall, Quick 5 — the 5-minute review of the 10 most important words — Meet, study cards.
 - Quiz with four question types: definition to word, word to definition,
   fill the gap, and listening (pick the definition).
 - Spelling (hear the word, prompted by its English definition), matching

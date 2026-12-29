@@ -128,12 +128,13 @@ right-answer streak (combo) is green.
 | --- | --- | --- |
 | Learn | the study sheets: Meet, then Check | Cards, Flashcards |
 | Recall | remember the English — your sentence, gap and English-definition cues | Review, Test |
+| Quick 5 | the 5-minute review: the 10 words that matter most, due first (`#/quick`) | 5 words (the 5 counts minutes, not words) |
 | Quiz / Spell / Match / Speak / Use it | the other activities | — |
 | Due | a word whose day on the ruler has come | Overdue, Late |
 | New / Learning / Mastered | a word's status | Box 3, Level 2 |
 | Your words | the library | Deck, Collection |
 | Pocket | words kept from examples, waiting to be learned | Saved, Inbox, Queue, Wallet (former name) |
-| Rail groups | Home, then Study (Practice, Recall, Learn new words, To-do), Your words (Library, Pocket) and Explore (Articles, VoTube), with Settings pinned at the foot | Menu groups, Keep |
+| Rail groups | Home, then Study (To-do, Practice, Recall, Learn new words, Split view), Your words (Library, Shelves, Pocket, Words you mix up, Notes, Quote image) and Explore (Articles, VoTube, Shadowing room, Courses), with Settings pinned at the foot (the live list is `VS.NAV` in `core/nav.js`) | Menu groups, Keep |
 | You | the dock's fifth stop and its page (`#/more`) — identity, today's numbers and the Plan, Explore, App and VOLISH groups | Profile, Menu |
 | Backup & move | the one page (`#/backup`) holding Backup & export and Move to another device | Data, Transfer (as place names) |
 | Articles | the reading place (`#/articles`) and the articles in it | Reading room, Read (as a place name) |

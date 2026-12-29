@@ -46,7 +46,7 @@ Tags are stored on the word, shown in its open row, and edited in the same
 form as its other fields. A word can carry as many tags as the learner wants.
 ## Adding words with AI (`views/import.js`, `views/import-ai.js`, `core/ai-prompt.js`, `views/shared.js`)
 
-The "With AI" chapter is a four-step checklist on one card. A quiet progress
+The "With AI" chapter is a four-step checklist on one sheet. A quiet progress
 bar of four segments (`is-done`, `is-current`) and a "Step n of 4" caption sit
 at the top; `st.ai.step` (1–4) is the only state and only that step's
 `.ai-panel` is unhidden. The source segmented control above the card picks

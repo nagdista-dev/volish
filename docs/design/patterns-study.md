@@ -26,6 +26,10 @@ exception says so in its own comment where it happens.
   task-critical lost. At ≥1200px Meet's context and goes-with move from the
   card to the rail (in-card copies hidden at desk, never both, never
   neither); Match's pair count and misses move from board header to rail.
+  Recall is the documented variant (2026-12-29): its slab splits stage
+  (left) and deck (right), and the grade buttons close the deck instead of
+  sitting in the shared bar below the slab — the alignment contract below
+  otherwise stands for the desk faces.
   Gap sentence steps to `--text-2xl` from 600px; revealed word stays
   `--text-word`. **Alignment is the contract, not a preference:** at ≥1200px
   the head, slab and answer bar share one left and one right edge (their
@@ -34,8 +38,9 @@ exception says so in its own comment where it happens.
   padding) and Quiz feedback text shares that same edge, and the rail is a
   cell of the slab — no gap, no card of its own —
   hairline-divided sections with a sticky inner column. Below 1200px the
-  same edges hold at card scale (head/card/bar share the 660px edge; Match
-  860px). Any new practice view joins the desk (`.activity.pd-desk` +
+  same edges hold at sheet scale (head/sheet/bar share the 660px measure;
+  Match 860px — Recall's sheet instead runs edge to edge as a page, §
+  Recall below). Any new practice view joins the desk (`.activity.pd-desk` +
   `.pd-layout` + `.pd-side`) or documents its exception in this section;
   nobody reintroduces a second top bar, a centred card track with a floating
   rail, or fixed frame heights.

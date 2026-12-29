@@ -168,7 +168,7 @@ Add words is the door, and the one-line word field (`.add-line`,
 - Activities ≤1023px hide the dock and show their own header: exit, title,
   scope, count, 4px progress. At ≤1023px the 4px progress becomes a segmented
   strip (one segment per item, binned to ≤20; current segment taller in
-  `--brand-fill`) inside the same `role=progressbar` — aria values + live count
+  `--ink-2`) inside the same `role=progressbar` — aria values + live count
   unchanged; from 1024px the continuous bar returns; numbered steppers not used.
   Print stays a browse screen and keeps the dock.
 - Phones (≤ 599px): answer buttons sit in a fixed opaque bar under the thumb;

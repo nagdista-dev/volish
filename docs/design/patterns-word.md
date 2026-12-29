@@ -55,7 +55,7 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
   avoid, Remember, Words around it, Sounds, each with a 20px title, one
   hairline between chapters, and a comfortable reading measure. Every trap
   source merges into one Mistakes to avoid chapter in the AVOID/SAY
-  pattern (struck AVOID, SAY in ink); the example keeps the dictionary
+  pattern (AVOID in quiet ink, SAY in ink); the example keeps the dictionary
   italic voice. The cream register's sections are Where you met it, Your
   sentences, Recall, and Note and tags. Its note is a ruled field on the
   cream (no white card); tags are slips in the margin (the `#` is the

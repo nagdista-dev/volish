@@ -135,10 +135,14 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
 
 ## Language and data
 
-- English everywhere in the app; app-supplied Arabic only in its three homes
-  — the Library card, the lookup page and the Arabic meaning on the
-  card image exported from a word (D-019 — see [PRODUCT.md](PRODUCT.md)).
-  The build enforces this.
+- Learning content is English everywhere in the app, in both interface
+  languages; the chrome follows the learner's choice (Arabic MSA
+  pre-selected at first run for a new learner, English available there
+  and in Settings; existing learners stay in English until they switch).
+  The app-supplied Arabic meaning appears only in its four homes — the
+  Library card, the lookup page, the Arabic meaning on the card image
+  exported from a word, and a Shelves catalogue card (D-019 — see
+  [PRODUCT.md](PRODUCT.md)). The build enforces this.
 - Local first: no new server, account, CDN or analytics. Any network call
   is optional, sends only what the feature needs, and gets a Settings switch
   that says what it sends.

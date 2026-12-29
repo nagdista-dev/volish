@@ -120,13 +120,16 @@ their reading sources were rebuilt (screen rebuild 7, 2026-12-13).
 - See [settings-page.md](settings-page.md) (rebuilt 2026-12-13).
 ### Mixed direction
 
-- The interface is English/LTR built on logical properties; learning is
-  English immersion, and the app-supplied Arabic displayed is the
-  Library word card's "In Arabic" field, the Arabic primary line
+- The chrome follows the learner's interface language (English LTR, or
+  Arabic MSA RTL — pre-selected at first run, both changeable in
+  Settings) built on logical properties, while learning content stays
+  English immersion in both. The app-supplied Arabic meaning displayed
+  is the Library word card's "In Arabic" field, the Arabic primary line
   inside the lookup page when the learner opens it (D-019, including its
-  short Arabic help line when a lookup fails), and the learner's Arabic
+  short Arabic help line when a lookup fails), the learner's Arabic
   meaning on the exported card image (canvas: RTL, Aref Ruqaa,
-  letter-spacing 0) — exactly those three homes. In the app's HTML,
+  letter-spacing 0), and a Shelves catalogue card's bundled gloss beside
+  its English definition — exactly those four homes. In the app's HTML,
   Arabic is set RTL at `--arabic-scale`
   (×1.12): line-height 1.7 in the app, 1.75 for guides body and 1.40–1.50
   for headings, letter-spacing 0 always — positive tracking breaks

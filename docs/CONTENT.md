@@ -17,10 +17,6 @@ links to those owners instead of restating them.
 | Marketing pages (`about.html`, `/ar/` and `/en/` guides) | Arabic by design (clear, warm MSA for all Arab countries; English terms in Latin script); `about.html` is currently Egyptian — whether to unify it is still open ([DOCS-AUDIT.md](DOCS-AUDIT.md) decision 9) |
 | TikTok photo-post slides + captions (marketing) | Egyptian Arabic gloss on designed marketing slides is allowed as a marketing layer (never claimed as in-app display); every slide carries the footer disclaimer `الشرح بالعربي للبوست ده بس. جوه ڤوليش التعريف والمثال بالإنجليزي.`; captions are Egyptian Arabic + `volish.nagdista.com` as plain text until a clickable bio link is verified live (2026-12-14: personal account, no link field). D-019 app rule unchanged |
 
-Note: one line in [seo-strategy/job-audience-positioning.md](seo-strategy/job-audience-positioning.md) §3 still describes Arabic
-appearing in traps and explanations. [PRODUCT.md](PRODUCT.md) (2026-12-16 decision) wins;
-fix the SEO line when those files are reviewed.
-
 ## Tone
 
 - The app speaks like a teacher who has marked thousands of Arab learners'
@@ -150,7 +146,7 @@ display names in either interface language.
 dialect, in Latin script only (Egypt: "Ezzayyak?", Gulf/Iraq: "Shlonak?",
 Levant: "Keefak?", Morocco: "Labas?") so it does not breach D-019.
 Gender-neutral forms and native-speaker review are required. Decision
-needed: ship Latin-script greetings, or amend D-019 with a third Arabic
+needed: ship Latin-script greetings, or amend D-019 with a further Arabic
 home (not recommended there). Until decided, the shipped first-run copy in
 [DESIGN.md](DESIGN.md) stands unchanged.
 

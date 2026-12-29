@@ -51,7 +51,7 @@ Arabic URLs use Latin slugs so they are stable, readable and easy to share.
 
 ## 5. Content rules
 
-1. **Arabic pages in clear MSA, warm not academic.** `about.html` stays Egyptian and the app is English-only; marketing pages target all 22 Arab countries and match how
+1. **Arabic pages in clear MSA, warm not academic.** `about.html` stays Egyptian and the app's learning content is English in both interface languages; marketing pages target all 22 Arab countries and match how
    people search. English terms stay in Latin script inside `<span lang="en">`.
 2. **Every claim is checkable.** Review intervals (1, 3, 7, 14, 30, 60), 112
    usage traps, 30,000-word frequency list, MIT licence, no account. No user

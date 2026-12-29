@@ -62,9 +62,11 @@ dialect, then "Hello". Four candidates, all in **Latin script**:
 | Levant | Keefak? |
 | Morocco | Labas? |
 
-- **Why Latin script:** D-019 allows Arabic in exactly three places in the app.
-  A greeting in Arabic script would be a fourth. Romanised dialect greetings
-  keep the warmth and keep the rule.
+- **Why Latin script:** D-019 allows the Arabic word meaning in exactly
+  four places in the app, and app-supplied Arabic script outside them
+  only as interface chrome in the learner's chosen language. A dialect
+  greeting would be a new app-supplied Arabic home. Romanised dialect
+  greetings keep the warmth without amending D-019.
 - **Which dialect before the learner has chosen a country?** Use the same
   region guess the setup already uses (browser region, then Egypt) and swap the
   greeting after the country step.

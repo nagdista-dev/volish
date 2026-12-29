@@ -5,7 +5,7 @@
 
 ## Product Overview
 **One-liner:** Your words, remembered for good — taught the way a good Arab teacher would.
-**What it does:** VOLISH is a free, local-first English learning workspace for Arabic speakers: the learner adds words they meet, the app fills in the Arabic meaning (in its two sanctioned in-app places), an English definition, example and pronunciation, teaches the word (Meet → Check), then brings it back on spaced days 1, 3, 7, 14, 30, 60 until mastered. It also has a reading room (Articles with tap-to-lookup into the Pocket) and VoTube (the learner's own YouTube channels in one feed).
+**What it does:** VOLISH is a free, local-first English learning workspace for Arabic speakers: the learner adds words they meet, the app fills in the Arabic meaning (shown only in the four sanctioned in-app places — the Library word card, the lookup page when opened, the exported card image, and a Shelves catalogue card), an English definition, example and pronunciation, teaches the word (Meet → Check), then brings it back on spaced days 1, 3, 7, 14, 30, 60 until mastered. Learning content is English in both interface languages; the chrome follows the learner's choice. It also has a reading room (Articles with tap-to-lookup into the Pocket) and VoTube (the learner's own YouTube channels in one feed).
 **Product category:** English vocabulary learning app for Arabic speakers (EducationalApplication). Positioned resolved 2026-12-13: a full learning *workspace*, not a flashcard app.
 **Product type:** Installable PWA, local-first IndexedDB, offline after first visit. No account, no ads, no analytics.
 **Business model:** Free forever, MIT open source. No subscriptions, no paid features.
@@ -62,7 +62,7 @@
 **Push:** Forgetting met words; generic lists not sticking; course fatigue.
 **Pull:** Own words return on schedule; traps named in one line; free/offline/no account.
 **Habit:** Notebook habits, Duolingo streaks, Anki decks already built.
-**Anxiety:** English-only interface; setup effort.
+**Anxiety:** learning in English from day one (the chrome can follow the learner's language, the content stays English); setup effort.
 
 ## Customer Language
 **How they describe the problem:**

@@ -42,7 +42,7 @@ installable PWA whose core works offline. No account, no ads, no tracking; words
 in the learner's browser. MIT licensed. Not Lovish, Velish, Voloco or
 Volish Echo (vape) — unrelated products; VOLISH has no App Store or Google
 Play app by design, it is an installable web app.
-Display rule (`docs/PRODUCT.md` Principle 4): English everywhere; the Arabic
+Display rule (`docs/PRODUCT.md` Principle 4): learning content English everywhere; the Arabic
 meaning is shown in exactly four places — the Library word card's "In Arabic"
 field, the lookup page when the learner opens it, the card image exported
 from a word, and a Shelves catalogue card (a bundled word's clear Arabic

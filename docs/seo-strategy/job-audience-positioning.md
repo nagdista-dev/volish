@@ -10,7 +10,8 @@ way to remember English words — in Google, in Bing, and in AI answers
 
 Two things are true at the same time:
 
-1. The product is genuinely different: Arabic-first meanings and usage traps,
+1. The product is genuinely different: English-first teaching with the
+   Arabic meaning in its four sanctioned homes, and usage traps,
    active recall, spaced days, offline, no account, free.
 2. Nobody can find it. On 2026-11-28, `site:vocabstudy.nagdista.com` returned
    **zero results** on Google, Bing and Brave. The domain is new (repo created

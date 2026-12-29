@@ -41,6 +41,35 @@ and JavaScript — no framework, no bundler, no npm.
 - Mark anything not agreed or not in the repository as `TBD` in docs.
   Do not invent it.
 
+## Skills — load automatically, do not wait to be told
+
+The founder should never have to name a skill. At the start of every
+task, match the task to the available skills and load the match with
+the skill tool before acting. Standing matches:
+
+- **Any UI design work** (design, redesign, critique, polish, audit,
+  layout, typography, motion, accessibility pass) → `impeccable`
+  (plus `accessibility` / `performance` / `frontend-design` when the
+  task is specifically that). Impeccable non-negotiables: run its
+  `context` once per session (never rerun it), read `craft-floor.md`
+  immediately before any UI edit, looks before code (the user picks
+  the visual direction on the decision page for new/replacement
+  worlds — never offer directions in chat first), verify rendered
+  pages at real shipped sizes with screenshots.
+- **Visual verification at exact viewports, driving a real browser,
+  screenshots for design work** → `playwright`: check `npx` first,
+  use the wrapper `~/.agents/skills/playwright/scripts/playwright_cli.sh`,
+  snapshot before referencing elements, `resize` to the target width
+  before screenshots, and seed real app state via `eval` when a screen
+  needs it. Use the in-app `browser` skill when the pane width suffices
+  or when showing files to the founder.
+- **A multi-step spec or requirements before code** → `writing-plans`
+  (bite-sized tasks, each with its own test and commit).
+- **Anything else:** scan the available skill descriptions first; if
+  one clearly matches, load it before acting. A skill already loaded
+  this session is not reloaded. When a skill and this file disagree
+  on VOLISH rules, this file and DESIGN.md win.
+
 ## Build and check
 
 ```bash

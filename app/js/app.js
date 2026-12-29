@@ -594,7 +594,7 @@
 
   function navGroupMarkup(title, items, ownCurrent) {
     const gid = "nav-g-" + title.toLowerCase().replace(/\s+/g, "-");
-    return html`<div class="nav-group" role="group" aria-labelledby="${gid}"><p class="nav-group-title" id="${gid}">${VS.t(title)}</p>${items.map((i) => navLinkMarkup(i, ownCurrent))}</div>`;
+    return html`<div class="nav-group nav-group--${title.toLowerCase().replace(/\s+/g, "-")}" role="group" aria-labelledby="${gid}"><p class="nav-group-title" id="${gid}">${VS.t(title)}</p>${items.map((i) => navLinkMarkup(i, ownCurrent))}</div>`;
   }
 
   /* The You place in the rail: its profile card stands down where a rail

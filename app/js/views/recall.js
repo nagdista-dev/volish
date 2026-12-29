@@ -241,8 +241,8 @@
 
   function verdictMarkup(w) {
     if (!s.verdict) return "";
-    if (s.verdict === "right") return html`<p class="verdict is-right">${icon("check", "icon-sm")} ${VS.t("Correct")}${s.arabicKeys ? html` <span class="hint">(Your keyboard was in Arabic — switch it to English next time.)</span>` : ""}</p>`;
-    if (s.verdict === "form") return html`<p class="verdict is-right">${icon("check", "icon-sm")} ${VS.raw(VS.msg("Right — “{typed}” is a form of “{word}”.", {
+    if (s.verdict === "right") return html`<p class="verdict is-right">${VS.t("Correct")}${s.arabicKeys ? html` <span class="hint">(Your keyboard was in Arabic — switch it to English next time.)</span>` : ""}</p>`;
+    if (s.verdict === "form") return html`<p class="verdict is-right">${VS.raw(VS.msg("Right — “{typed}” is a form of “{word}”.", {
       typed: '<span dir="ltr">' + VS.escape(s.typed) + "</span>", word: '<span dir="ltr">' + VS.escape(w.word) + "</span>" }))}</p>`;
     const del = '<del class="pen-wrong">' + VS.escape(s.typed) + "</del>";
     return html`
@@ -288,7 +288,7 @@
               </div>
               ${!gap && w.example ? html`<p class="recall-example" dir="ltr" lang="en">${VS.ui.quote(w)}</p>` : ""}
               ${VS.ui.similar(w)}
-              ${VS.ui.usage(w, 1)}
+              ${VS.ui.usage(w, 1, "recall-trap recall-trap-stage")}
             </div>`
           : html`
             <form class="recall-form" data-form="reveal" autocomplete="off">
@@ -301,6 +301,43 @@
       </article>`;
     s.enterDir = "";   // consumed once, after building the markup
     return markup;
+  }
+
+  /* The deck's answer cells (desktop split, 2026-12-29): the typed word
+     accounted letter by letter — live from the draft (hint letters show
+     until typed), and after reveal the missed letters wear the
+     highlighter (the Spell recipe). Decorative beside the real input:
+     aria-hidden, the input keeps its label. */
+  function answerCells(w) {
+    const correct = VS.spellingOf(w);
+    const letterAt = (word, i) => [...String(word || "")].filter((c) => c !== " ")[i] || "";
+    const total = [...correct].filter((c) => c !== " ").length;
+    const shown = s.hints === 1 ? 1 : s.hints >= MAX_HINTS ? Math.max(2, Math.ceil(total / 3)) : 0;
+    const src = s.revealed ? (s.typed || correct) : (s.draft || "");
+    let pos = 0;
+    const cell = (ch) => {
+      const i = pos++;
+      const typedCh = letterAt(src, i);
+      let cls = "answer-cell", body = ch;
+      if (s.revealed) {
+        if (s.typed && typedCh.toLowerCase() !== ch.toLowerCase()) cls += " is-missed";
+      } else if (typedCh) body = typedCh;
+      else if (i < shown) cls += " is-hint";
+      else body = " ";
+      return html`<span class="${cls}" data-pos="${i}" data-char="${ch}">${body}</span>`;
+    };
+    return html`<div class="answer-cells" aria-hidden="true">${correct.split(" ").filter(Boolean).map((word) =>
+      html`<span class="answer-cell-word">${[...word].map(cell)}</span>`)}</div>`;
+  }
+
+  /* Live-sync the deck cells while typing (no re-render: focus stays put). */
+  function syncAnswerCells(value) {
+    const letters = [...String(value || "")].filter((c) => c !== " ");
+    document.querySelectorAll(".answer-cell[data-pos]").forEach((el) => {
+      const i = +el.dataset.pos;
+      el.textContent = letters[i] || (el.classList.contains("is-hint") ? el.dataset.char : " ");
+      el.classList.toggle("is-typed", !!letters[i]);
+    });
   }
 
   /** The honest grade for what was typed: the button that Enter presses. */
@@ -320,7 +357,7 @@
     };
     const label = (text, key) => html`<span class="grade-main">${VS.t(text)} <kbd>${key}</kbd></span>`;
     if (s.verdict === "right" || s.verdict === "form") return html`
-      <button class="btn btn-lg btn-quiet btn-grade" type="button" data-action="grade" data-grade="again">${label("I forgot", "1")}${when("again")}</button>
+      <button class="btn btn-lg btn-tonal btn-grade" type="button" data-action="grade" data-grade="again">${label("I forgot", "1")}${when("again")}</button>
       <button class="btn btn-lg btn-primary btn-grade is-suggested" type="button" data-action="grade" data-grade="good" id="suggestedGrade"><span class="grade-main">Continue <kbd>Enter</kbd></span>${when("good")}</button>`;
     const pick = suggested();
     const btn = (grade, tone, text, key) => html`
@@ -528,15 +565,20 @@
           ${VS.ui.activityHead({ back: s.scope.back, title: s.scope.kind === "quick" ? "5-minute review" : "Recall", sub: s.scope.kind === "quick" ? VS.msg("Your {words}, in five minutes", { words: VS.isAr() ? VS.uiCount(s.base, "word") : VS.uiCount(s.base, "most important word") }) : s.scope.title, index: s.index, total: s.base, again: Math.max(0, s.queue.length - Math.max(s.index, s.base)), combo: s.combo, undo: !!s.undo })}
           <div class="activity-stage stage-center">
             <p class="sr-only" aria-live="polite" aria-atomic="true" id="recallLive"></p>
-            <div class="pd-layout"><div class="pd-main">${prompt(w)}</div><aside class="pd-side"><div class="pd-side-inner"><div class="pd-side-sec" aria-hidden="true"><p class="pd-side-title">Clue</p><div class="pd-ladder">${rungs.map((label, i) => html`<div class="pd-ladder-row${i < rungNow ? ' is-done' : i === rungNow ? ' is-now' : ''}"><i></i><span>${i + 1} · ${label}</span></div>`)}</div></div><div class="pd-side-sec"><p class="pd-side-title">Where this word stands</p>${VS.ui.ruler(e.box || 0)}${facts ? html`<p class="pd-side-facts">${facts}</p>` : ""}</div></div></aside></div>
-          </div>
-          <div class="action-bar">
-            ${s.revealed
-              ? gradeBar()
-              : html`
-                <button class="btn btn-lg btn-quiet" type="button" data-action="hint" ${s.hints >= MAX_HINTS ? VS.raw("disabled") : ""}>
-                  ${icon("bulb", "icon-sm")} ${VS.t(s.hints ? "Another letter" : "Hint")} <kbd>H</kbd></button>
-                <button class="btn btn-lg btn-primary" type="button" data-action="reveal">Show the word <kbd>Enter</kbd></button>`}
+            <div class="pd-layout recall-split"><div class="pd-main">${prompt(w)}</div><aside class="pd-side recall-deck"><div class="pd-side-inner recall-deck-inner">
+              <div class="pd-side-sec"><p class="pd-side-title">${VS.t("Your answer")}</p>${answerCells(w)}</div>
+              <div class="pd-side-sec" aria-hidden="true"><p class="pd-side-title">Clue</p><div class="pd-ladder">${rungs.map((label, i) => html`<div class="pd-ladder-row${i < rungNow ? ' is-done' : i === rungNow ? ' is-now' : ''}"><i></i><span>${i + 1} · ${label}</span></div>`)}</div></div>
+              <div class="pd-side-sec"><p class="pd-side-title">Where this word stands</p>${VS.ui.ruler(e.box || 0)}${facts ? html`<p class="pd-side-facts">${facts}</p>` : ""}</div>
+              ${s.revealed && VS.usageTraps(w).length ? html`<div class="pd-side-sec">${VS.ui.usage(w, 1, "recall-trap recall-trap-deck")}</div>` : ""}
+              <div class="action-bar recall-deck-bar">
+                ${s.revealed
+                  ? gradeBar()
+                  : html`
+                    <button class="btn btn-lg btn-tonal" type="button" data-action="hint" ${s.hints >= MAX_HINTS ? VS.raw("disabled") : ""}>
+                      ${icon("bulb", "icon-sm")} ${VS.t(s.hints ? "Another letter" : "Hint")} <kbd>H</kbd></button>
+                    <button class="btn btn-lg btn-primary" type="button" data-action="reveal">Show the word <kbd>Enter</kbd></button>`}
+              </div>
+            </div></aside></div>
           </div>
         </div>`;
     },
@@ -545,7 +587,7 @@
       const input = VS.$("#recallInput");
       VS.ui.watchKeyboard(input);
       if (input) {
-        input.addEventListener("input", () => { s.draft = input.value; saveRecall(false, true); });
+        input.addEventListener("input", () => { s.draft = input.value; syncAnswerCells(input.value); saveRecall(false, true); });
         if (matchMedia("(hover: hover)").matches) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
       }
       const form = VS.$("[data-form='reveal']");

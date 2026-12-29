@@ -491,8 +491,8 @@
                 ${p.trap ? html`<p dir="auto" ${VS.isWhollyArabic(p.trap) ? VS.raw('lang="ar"') : ""}>${p.trap}</p>` : ""}
                 ${(p.wrong || p.right) ? html`
                   <div class="pairs-wrong-right">
-                    ${p.wrong ? html`<p class="pairs-wrong" dir="auto">${icon("x", "icon-sm")}<span class="pen-wrong"><span class="sr-only">Wrong: </span>${p.wrong}</span></p>` : ""}
-                    ${p.right ? html`<p class="pairs-right" dir="auto">${icon("check", "icon-sm")}<span><span class="sr-only">Right: </span>${p.right}</span></p>` : ""}
+                    ${p.wrong ? html`<p class="pairs-wrong" dir="auto"><span><span class="sr-only">Wrong: </span>${p.wrong}</span></p>` : ""}
+                    ${p.right ? html`<p class="pairs-right" dir="auto"><span><span class="sr-only">Right: </span>${p.right}</span></p>` : ""}
                   </div>` : ""}
               </section>` : ""}
 

@@ -80,7 +80,7 @@ html[data-modality="pointer"] .votube-card:has(> .votube-card-link:focus-visible
   .ruler-mini li.is-past, .ruler-mini li.is-now { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   .ruler-mini li.is-past { opacity: .6; }
   .word-row-dot, .word-status-dot { forced-color-adjust: none; background: CanvasText !important; }
-  .pen-wrong, .usage-wrong > span, .spell-typed { text-decoration-color: CanvasText; }
+  .pen-wrong, .spell-typed { text-decoration-color: CanvasText; }
   .tap-word { text-decoration-color: CanvasText; }
   .tap-word:hover, .tap-word:focus-visible { text-decoration-color: Highlight; }
   /* The toast card keeps a visible edge and a readable primary action when

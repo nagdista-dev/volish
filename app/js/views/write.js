@@ -177,7 +177,7 @@
       const unchecked = !r.unsure && (r.grammarSkipped || !VS.grammar.enabled());
       return html`
         <div class="write-verdict is-pass" role="status">
-          <p class="write-verdict-title">${icon(unchecked ? "bulb" : "check", "icon-sm")}<span>${VS.t(unchecked ? "Saved — the word is used well; grammar not checked" : r.unsure ? "Kept with the word" : "Kept with the word — no mistakes found")}</span></p>
+          <p class="write-verdict-title">${unchecked ? icon("bulb", "icon-sm") : ""}<span>${VS.t(unchecked ? "Saved — the word is used well; grammar not checked" : r.unsure ? "Kept with the word" : "Kept with the word — no mistakes found")}</span></p>
           <p class="write-saved" dir="${VS.ui.textDir(r.clean)}">${VS.ui.mixed(r.clean)}</p>
           ${r.tips.length ? html`<p class="hint">${VS.msg("{tips} (Fixed in the saved copy.)", { tips: r.tips.join(" ") })}</p>` : ""}
           <p class="hint">${VS.t(r.unsure
@@ -219,7 +219,7 @@
         ${sayText ? html`
         <div>
           <p class="write-caption">Say it like this</p>
-          <p class="usage-right write-say" dir="${VS.ui.textDir(sayText)}">${icon("check", "icon-sm")}<span>${VS.ui.mixed(sayText)}</span></p>
+          <p class="usage-right write-say" dir="${VS.ui.textDir(sayText)}"><span>${VS.ui.mixed(sayText)}</span></p>
           ${sayP.trap && fixPasses(sayP.fixed) ? html`<button class="btn btn-tonal write-use-fix" type="button" data-action="use-fix" data-fix="${sayP.fixed}">Use this sentence</button>` : ""}
         </div>` : ""}
         <div class="write-note">

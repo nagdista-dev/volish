@@ -214,7 +214,7 @@
             </button>
             <p class="speak-status" role="status">${
               s.state === "listening" ? VS.t("Listening… say the word.")
-              : said ? html`${icon("check", "icon-sm")} ${VS.msg("Clear — I heard “{heard}”.", { heard: s.heard })}`
+              : said ? VS.msg("Clear — I heard “{heard}”.", { heard: s.heard })
               : missed ? (s.heard ? VS.msg("I heard “{heard}”. {tail}", { heard: s.heard, tail: VS.t(s.tries < TRIES ? "Listen once more and try again." : "Listen to it again later.") }) : VS.t(MESSAGES[s.error] || "Couldn't hear that. Try again."))
               : VS.t("Tap the mic and say it.")}</p>
           </section>

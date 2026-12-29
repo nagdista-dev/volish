@@ -103,9 +103,10 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
   above the fold; the one-pair head is the exception, where the two words
   are the subject and keep the word face (`design/pairs-page.md`). An
   explainer line is a bug, not copy (2026-12-15).
-- Activities are one task per screen: activity header, one card, one answer
-  bar, ending through the shared summary/empty factory. One primary action
-  per screen; the next step is always clear.
+- Activities are one task per screen: activity header, one page/sheet, one
+  answer bar, ending through the shared summary/empty factory. One primary
+  action per screen; the next step is always clear. Recall/Quick are pages,
+  not boxes (see patterns-study → Recall is a page, not a box).
 - New practice views join the practice desk contract (`.activity.pd-desk`)
   or document their exception — never a second top bar or a floating rail
   ([design/patterns-study.md](design/patterns-study.md) → Study card and activities).
@@ -131,6 +132,10 @@ thesis, no build.
 - Operate screens: the cue and the primary action are understandable
   in seconds. Supporting information (history, rulers, similar words)
   never competes with the task.
+- Every button reads as a button at rest (founder ruling 2026-12-29):
+  secondary actions are tonal/outlined buttons, never ghost text that
+  could be mistaken for a label — on touch there is no hover to reveal
+  them. Recall/Quick are pages, not boxes, at every width.
 - Redesigns are screenshot-compared: capture the current screen and
   every state first, build, recapture the same states/sizes/themes,
   and compare side by side. "Looks like a template" after the rebuild

@@ -245,7 +245,7 @@
     return html`
       <div class="feedback feedback-quiz ${ok ? "is-right" : "is-wrong"} ${s.settled ? "is-settled" : ""}">
         <div class="feedback-quiz-head">
-          <p class="feedback-title">${icon(ok ? "check" : "x", "icon-sm")}<span>${VS.t(ok ? "Correct" : "Not quite")}</span></p>
+          <p class="feedback-title"><span>${VS.t(ok ? "Correct" : "Not quite")}</span></p>
           <div class="row"><b class="feedback-word" lang="en">${VS.cap(w.word)}</b>${VS.ui.speakButton(w.word)}${VS.ui.ipa(w)}</div>
         </div>
         ${w.definition ? html`<p class="feedback-def" dir="ltr" lang="en">${w.definition}</p>` : ""}
@@ -262,7 +262,7 @@
     if (!o) return "";
     return html`
       <div class="feedback-picked">
-        <p class="feedback-picked-label">${icon("x", "icon-sm")}<span>You chose</span></p>
+        <p class="feedback-picked-label"><span>You chose</span></p>
         <p class="feedback-picked-word"><bdi class="feedback-picked-name" lang="en" dir="ltr">${VS.cap(o.word)}</bdi></p>
         ${o.definition ? html`<p class="feedback-picked-def" dir="ltr" lang="en">${VS.ui.shortDef(o.definition)}</p>` : ""}
       </div>`;

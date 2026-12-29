@@ -1985,10 +1985,10 @@
       return html`
         <div class="usage-trap">
           ${showKind === false ? "" : html`<p class="usage-kind">${VS.t(t.label)}</p>`}
-          ${t.wrong ? html`<p class="usage-wrong" dir="ltr" lang="en">${icon("x", "icon-sm")}<span>${t.wrong}</span></p>` : ""}
-          ${t.right ? html`<p class="usage-right" dir="ltr" lang="en">${icon("check", "icon-sm")}<span>${t.right}</span></p>` : ""}
+          ${t.wrong ? html`<p class="usage-wrong" dir="ltr" lang="en"><span>${t.wrong}</span></p>` : ""}
+          ${t.right ? html`<p class="usage-right" dir="ltr" lang="en"><span>${t.right}</span></p>` : ""}
           ${t.why ? html`<p class="usage-why" dir="${VS.ui.textDir(t.why)}" lang="en"
-            data-sentence="${t.why}" data-source="${w.word}" data-kind="mistake">${VS.ui.mixed(t.why, { tap: true })}</p>` : ""}
+            data-sentence="${t.why}" data-source="${w.word}" data-kind="mistake">${VS.ui.mixed(t.why)}</p>` : ""}
         </div>`;
     },
 
@@ -2235,13 +2235,13 @@
       if (band) metaParts.push(html`<span>${VS.t(band.label)}</span>`);
       if (tricky) metaParts.push(html`<span>${VS.t("Tricky")}</span>`);
       const dot = () => html`<span aria-hidden="true"> · </span>`;
-      // Every trap source on one part of the page: AVOID struck through,
-      // SAY in ink, the why aligned with the sentences. No icons, no tiles.
+      // Every trap source on one part of the page: AVOID in quiet ink,
+      // SAY in ink, the why aligned with the sentences. No strike, no icons, no tiles.
       const mistakesBody = html`<div class="word-mistakes">${traps.map((t) => html`
         <div class="word-mistake">
-          ${t.wrong ? html`<b class="word-mistake-lab is-avoid">${VS.t("AVOID")}</b><span class="pen-wrong" dir="ltr" lang="en">${t.wrong}</span>` : ""}
+          ${t.wrong ? html`<b class="word-mistake-lab is-avoid">${VS.t("AVOID")}</b><span dir="ltr" lang="en">${t.wrong}</span>` : ""}
           ${t.right ? html`<b class="word-mistake-lab is-say">${VS.t("SAY")}</b><span class="word-mistake-right" dir="ltr" lang="en">${t.right}</span>` : ""}
-          ${t.why ? html`<p class="word-mistake-why" dir="${VS.ui.textDir(t.why)}" lang="en" data-sentence="${t.why}" data-source="${w.word}" data-kind="mistake">${VS.ui.mixed(t.why, { tap: true })}</p>` : ""}
+          ${t.why ? html`<p class="word-mistake-why" dir="${VS.ui.textDir(t.why)}" lang="en" data-sentence="${t.why}" data-source="${w.word}" data-kind="mistake">${VS.ui.mixed(t.why)}</p>` : ""}
         </div>`)}</div>`;
       // The hook's own headword wears the mark, as in the example and the
       // learner's sentences; the rest stays tappable word by word.

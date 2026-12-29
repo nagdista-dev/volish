@@ -21,7 +21,7 @@
   --surface:    #ffffff;   /* cards, panels */
   --surface-2:  #eaeef5;   /* quiet fills: inputs, tracks, chips */
   --surface-3:  #eaeef5;   /* raised panels (night toast); day = surface-2 */
-  --paper-card: color-mix(in srgb, var(--mark-soft) 38%, var(--surface)); /* cream paper: study cards, word dialog, Articles */
+  --paper-card: color-mix(in srgb, var(--mark-soft) 16%, var(--surface)); /* warm paper: study cards, word dialog, Articles — softened 38%→16% 2026-12-29 (founder-delegated call): at 38% large faces read as a yellow wash */
   --scrim:      rgb(10 14 25 / .45); /* dialog and sheet backdrop */
   --scrim-menu: rgb(10 14 25 / .28); /* menu dimmer under the rail/dock; fixed in both themes (library.css) */
   --line:       #d9dfe9;   /* borders and dividers */

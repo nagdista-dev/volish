@@ -21,7 +21,7 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 | `--note` / `-soft` / `-line` / `-ink` | `#3b5b8c` / `#eef2f8` / `#c8d3e6` / `#22344f` | the app asking or warning: spelling checks, flags, status lines, milestones |
 | `--good` / `--bad` | `#0f744f` / `#b3302f` | right / wrong (≥ 5:1 on their soft fills) |
 | `--lvl-a/b/c` | teal / blue / violet | CEFR level badges |
-| `--paper-card` | mark-soft 38% over surface (night: `#24211c`, a warm charcoal — the pool of lamplight, never a gold wash) | cream paper of study cards, Articles and the word page's memory register — defined once in tokens.css |
+| `--paper-card` | mark-soft 16% over surface, softened from 38% on 2026-12-29 — at 38% large faces read as a yellow wash (night: `#24211c`, a warm charcoal — the pool of lamplight, never a gold wash) | warm paper of study cards, Articles and the word page's memory register — defined once in tokens.css |
 | `--surface-3` | `#eaeef5` (night `#2d3038`) | raised panels: the night toast and update bar |
 | `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding; inside the desk clamp the stage track takes priority at this width and grows past it once the rail sits at its 240px floor; the desk itself caps at `--content-max` from a 1360px viewport |
 | `--activity-wide` / `--narrow-max` / `--start-panel-max` | `860px` / `700px` / `560px` | Match + Pairs / reset + first-run tablet page / the first-run panel's measure beside the stage |

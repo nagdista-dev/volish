@@ -10,7 +10,7 @@ exception says so in its own comment where it happens.
 ### Study card and activities
 
 - One task per screen: activity header (exit, title, scope, count, 4px
-  progress), one card, one answer bar. Bars hide at ≤1023px while work is
+  progress), one sheet/page, one answer bar. Bars hide at ≤1023px while work is
   live and return on empty/results states, so no screen is a dead end.
 - Learn's Check is a one-way fold, never a 3-D flip: the prompt sits above a
   crease, the answer is under it, and the crease is gone once the page is
@@ -73,7 +73,7 @@ exception says so in its own comment where it happens.
   bar under the sheet, so the red reads at the top, where the eye lands). A
   pass stays ink, with no red. "You wrote" keeps the learner's ink with
   the wrong fragment struck through (`.pen-wrong`); "Say it like this"
-  carries the green tick and, when a trap's fix itself passes, "Use this
+  carries the fix in bold ink and, when a trap's fix itself passes, "Use this
   sentence"; one `--note-soft` teacher's note ("From your teacher") holds
   every explanation and, when the sentence is keepable, Keep it anyway
   inside it. The fail bar is Try again + Next — Next there advances as a
@@ -81,7 +81,8 @@ exception says so in its own comment where it happens.
 - **Recall is a page, not a box** (screen rebuild 4, 2026-12-13): the
   Use it column, top-flow in every state (showing the answer never
   re-centres the stage), sheet page-flat (hairline, `--r-lg`, no shadow);
-  below 600px it runs edge to edge under the sticky head. Sheet order:
+  below 1200px it runs edge to edge as the page itself under the sticky
+  head, its content held to the card measure by padding. Sheet order:
   meta run, question label, the cue as headline, the meaning clue under
   a hairline (gap cues), the answer line; the round's first card adds
   "Typing is optional". A meaning cue is the definition — the short
@@ -92,13 +93,21 @@ exception says so in its own comment where it happens.
   its Listen button and IPA/stress in one row (a word typed right is
   plain ink; only missed letters wear the highlighter), the example,
   the Similar chips on the start edge, and the usage trap as a ruled
-  margin line — never a box nested in the sheet, its why-line clean at
-  rest though still tappable. A typed-right card reads "Correct" with
+  margin line — never a box nested in the sheet, its why-line plain read
+  text with no tap-words, no strike-through and no tick/cross icons
+  (founder ruling 2026-12-29; the red pen strikes only the learner's own
+  typed words). A typed-right card reads "Correct" with
   one primary Continue and a quiet "I forgot" downgrade. Each answer
   button names what it does under its label ("back tomorrow", "back in
   7 days", from `VS.store.dueAfter`, read without grading). The desk
   rail keeps the clue ladder and ruler; its due-day fact is pre-answer
-  only, so the revealed rail never contradicts the grade button.
+  only, so the revealed rail never contradicts the grade button. From
+  1200px the page splits (2026-12-29 direction): stage cell left (cue,
+  word, example, similar), deck cell right (your-answer letter cells, clue
+  ladder, ruler, teacher note) with the grade buttons closing the deck —
+  the documented exception to the shared-edge bar below the slab, which
+  stands below 1200px. The trap sits in the deck on the desk and in the
+  sheet below it, never both (the Learn move pattern).
   Nothing to recall (and the empty 5-minute review) is a page too: the
   results anatomy with the contract's wording, then "How words come
   back" with the ruler's six days — never a dashed `.empty` box. As a

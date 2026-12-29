@@ -43,5 +43,7 @@ Buttons/chips/cards/badges/progress in `components.css`; sheets, toasts,
 confirm and settings in `overlays.css`; fields in `forms.css`; shell/nav
 in `shell.css`; word bits in `word-bits.css`; AI pieces in `ai-bits.css`;
 profile sheet in `profile-sheet.css`; floors in `system.css`; screens
-combine these and never restyle them. Homes, variants and the gate:
+combine these by default; a component whose shape is the defect is
+rebuilt in its home file (tokens only), never forked screen-locally.
+Homes, variants and the gate:
 [design/design-system.md](design/design-system.md).

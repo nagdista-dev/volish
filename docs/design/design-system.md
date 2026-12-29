@@ -109,7 +109,7 @@ primitives) — the site follows the learner's theme/accent via the same
   then use `var(--…)`. Document it in [tokens-and-type.md](tokens-and-type.md)
   in the same change. A token nothing uses is deleted, not kept.
 - **Add a component.** It goes to its home file above (a component another
-  screen uses is never defined in a view stylesheet). Tokens only, all
+  screen uses is never defined in a view stylesheet; a component whose shape is the defect is rebuilt in its home file, never forked in a view). Tokens only, all
   states (hover/focus-visible/disabled), ≥44px (`--tap`), keyboard focus
   through the shared `--focus-ring`, then `python3 tools/build.py` +
   `python3 tools/screenshots.py` and a row in the owning doc.

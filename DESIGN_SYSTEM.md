@@ -9,7 +9,7 @@ system can be found from the repo root).
 | What the system is (identity, direction, rules) | [docs/DESIGN.md](docs/DESIGN.md) |
 | Where every token/component lives; the gate | [docs/design/design-system.md](docs/design/design-system.md) |
 | Token values and type tiers | [docs/design/tokens-and-type.md](docs/design/tokens-and-type.md) |
-| Agent rules (reuse, never invent a look) | [docs/AGENT-DESIGN.md](docs/AGENT-DESIGN.md) |
+| Agent rules (identity fixed, design free) | [docs/AGENT-DESIGN.md](docs/AGENT-DESIGN.md) |
 | See it: representative specimens consuming the real tokens live | [design-system/style-guide.html](design-system/style-guide.html) |
 | How the unification was audited and executed | [design-system/AUDIT.md](design-system/AUDIT.md) · [design-system/LEGACY.md](design-system/LEGACY.md) · [design-system/DECISIONS.md](design-system/DECISIONS.md) |
 

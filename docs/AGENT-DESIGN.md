@@ -33,9 +33,12 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
 2. Reuse the existing component, token and pattern. Components live in the
    component files — a component another screen uses is defined there,
    never in a view stylesheet. View CSS styles only that view's own layout.
-3. If no component fits, extend an existing one using the same tokens and
-   tell the user why. If a screen needs an exception to a pattern in
-   [DESIGN.md](DESIGN.md), document it in a comment where it happens.
+3. If no component fits — or the fitting component's shape is the
+   defect (nested boxes, a generic look, weak hierarchy) — extend,
+   rebuild or replace it in its home file using the same tokens, and
+   tell the user why in the commit. If a screen needs an exception to a
+   pattern in [DESIGN.md](DESIGN.md), document it in a comment where it
+   happens.
 4. For a redesign, audit first: screenshot the current screen and its
    states (`python3 tools/screenshots.py`), inventory the components,
    tokens and patterns it already uses, and note any drift from DESIGN.md.
@@ -101,7 +104,8 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
   or document their exception — never a second top bar or a floating rail
   ([design/patterns-study.md](design/patterns-study.md) → Study card and activities).
 - Widths are named tokens (`--content-max`, `--card-max`, `--activity-max`,
-  …). Screens combine components; they never restyle them.
+  …). Screens combine components by default; a defective component
+  shape is rebuilt in its home file, never forked in a view.
 
 ## States
 
@@ -161,8 +165,10 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
 
 ## Definition of done for a new or changed screen
 
-- [ ] Reuses existing components/tokens, or the extension and its reason
-      were told to the user before building.
+- [ ] Identity unchanged (`tokens.css` values, typefaces and marks
+      diff-clean), or any token change landed token-first with its
+      DESIGN subfile row; composition changes are screenshot-compared
+      (see "The shape must be good").
 - [ ] `python3 tools/build.py` passes (includes `tools/check.py`).
 - [ ] Checked at 375, 768, 1024 and 1280px in Light and Night; no
       sideways scroll on any of them.

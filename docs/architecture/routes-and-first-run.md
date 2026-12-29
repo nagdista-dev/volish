@@ -100,7 +100,7 @@ Part of [ARCHITECTURE.md](../ARCHITECTURE.md) - start there.
 | `#/quote` | Quote image studio: signature, sentence, optional source and Arabic translation, shape, paper, highlight, 2× PNG download/share | the writer's typed text (local draft only) |
 | `#/word?id=<wordId>` | one word as a two-register study page (`VS.ui.wordCard` in `views/shared.js`: hero masthead, sticky running head with chapter scrollspy, dictionary register and cream memory register — side by side from 1200px, one full-bleed column below; Previous/Next over the list captured at open; bare `#/word` only — `#/word/<mode>` stays the per-word activity) | that word |
 | `#/lookup?word=…` | a tapped/selected word's lookup: Arabic gloss primary, English definition secondary | — |
-| `#/settings` | settings as a page (level & Arabic, sound, study, look, reset) | — |
+| `#/settings` | settings as a page (Language & level, Learning, Sound, Look, Online helpers, Your data & the app, Help & about, Start again — the `SECTIONS` list in `shell-settings.js`, which drives both jump navs) | — |
 ## First run (`#/start`)
 
 A visitor with no profile, no words and no pocket has not started yet:

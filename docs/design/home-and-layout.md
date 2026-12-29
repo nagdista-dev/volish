@@ -7,38 +7,32 @@ Part of [DESIGN.md](../DESIGN.md) - start there.
 Rebuilt 2026-12-13 (screen rebuild item 1): Home answers one question,
 what do I do now, and shows the whole day at a glance.
 
-Home opens with one white index card, the stage (`--surface`,
-`--r-hero`), not a logo-blue panel. Above it sits the masthead: greeting,
-date (sentence case at every width) and the yellow streak ticket. On the
-stage's white side: the kicker, the next action as a complete sentence
-with the highlighter under its count ("**5 new words** are waiting." —
-breaks authored between phrase segments, never an orphan word), a quiet
-method line, and one blue CTA tile carrying the step's count and
-estimate. That tile is the page's one primary action. The stage's
-main column is capped at the card's width (`minmax(0, 1fr)`) so no
-child can widen it, and a phrase holding a whole counted sentence
-may wrap inside itself when the sentence is wider than its column
-(a phone stage, the main column beside the plan margin at tablet
-widths — in Arabic above all); the headline's balance keeps those
-lines even instead of orphaned.
+Home is one narrow day column (max 680px, centred) on the open page —
+no card containers (redesigned 2026-12-29, founder-picked direction).
+Above the stage sits the masthead: greeting, date (sentence case at
+every width) and the streak ticket. The stage itself is the page top,
+not a box: the kicker, the next action as a complete sentence in plain
+ink (no highlighter band — the band wrapped mid-phrase and read as a
+selection accident; breaks are authored between phrase segments, never
+an orphan word), a quiet method line, and one blue CTA row carrying
+the step's count and estimate. That CTA is the page's one primary
+action. The headline's balance keeps wrapped lines even instead of
+orphaned.
 
-The stage's cream `--paper-card` side is **Today's plan**: a short ruled
-list of the day's stages (Recall, Learn when there are new words,
-Practise), each with its numbered mark, its name and what it holds today
-("12 words due", "5 new words", "1 of 5 rounds done", "Opens after you
-learn today"). The current stage has a filled logo-blue mark and a "Now"
-tag; finished stages are checked with a "Done" tag. State is always in
-words, never colour alone, and the rows are read, not pressed, so the CTA
-stays the one way in. With no words yet the plan shows the first three
-steps (Add a word, Learn it, Recall it). The daily goal sits at the
-plan's foot: label, `14 / 50`, an 8px bar (`--chart-brand`, highlighter
-once met) and the unit said where it is seen ("Answers and new words both
-count"), repeated in the bar's aria-label. There is no goal dial.
-
-On a phone the plan is the card's full-width cream footer band under the
-CTA. From a 680px page (container query) it becomes the card's margin at
-the end side, `--home-rail-w` wide, so from 1200px it lines up with the
-side column below.
+Under the stage, ruled by a hairline, sits **Today's plan** in the same
+column: a short list of the day's stages (Recall, Learn when there are
+new words, Practise), each with one node style (check when done, filled
+number when current, outline number when next), its name and what it
+holds today ("12 words due", "5 new words", "1 of 5 rounds done",
+"Opens after you learn today"). The current stage is named in words
+("Learn — now"); finished stages are checked. State is always in
+words, never colour alone, and the rows are read, not pressed, so the
+CTA stays the one way in. With no words yet the plan shows the first
+three steps (Add a word, Learn it, Recall it). The daily goal is one
+line at the plan's foot (label, `6 / 50 · 44 to go`, an 8px ink bar —
+highlighter only once met) with the counting rule under it ("Answers
+and new words both count"), repeated in the bar's aria-label. There is
+no goal dial.
 
 Under the stage sits the **Word of the day** door (moved 2026-12-29): one
 ruled row — the label and, when the day cache has it, today's word — linking
@@ -52,21 +46,20 @@ Once fetched it is cached on the device for that UTC day. The Settings
 switch (Online helpers → Word of the day, on by default) removes the door
 and the page's word entirely.
 
-Under the stage: **Keep going**, doors that lead somewhere today: Add
-words always first (the dock has no Add stop, so Home carries it on
+Under that: **Keep going**, ruled door rows that lead somewhere today:
+Add words always first (the dock has no Add stop, so Home carries it on
 phones), then New words, Quick 5 and Mix-ups only when they hold
-something, and never the door the CTA already opens. Each door is a row
-(icon, name, note, arrow): one per row on a phone, side by side from a
-680px page. Then **Recently added** (the three newest words as index
-cards: word, sense, example, status and date, hear), **Your week** (one
-card: answers and days studied, seven bars with today in highlighter
-gold, then the segmented mastery track and counts; the full report stays
-on #/progress), the active path strip and the backup nudge. Below
-1200px they stack in that reading order: doors, path, week, recent
-words, backup. From 1200px the page has two columns: doors and recent
-words on the left, the week, path and backup in a side column of
-`--home-rail-w`. The stage is never recoloured by the chosen accent; the
-highlighter and logo blue are the fixed identity.
+something, and never the door the CTA already opens. Each door is one
+row (name, note, arrow) at every width. Then **Recently added** (the
+three newest words as ruled rows: word, sense, status and date; the
+example and hear live on the word page), **Your week** (a ruled section:
+answers and days studied, seven bars with today in highlighter gold,
+then the segmented mastery track — ink and line-strong segments, never
+a solid yellow bar — and counts; the full report stays on #/progress),
+the active path strip and the backup nudge, all in the same single
+column at every width. The stage is never recoloured by the chosen
+accent; the highlighter (small marks only) and logo blue are the
+fixed identity.
 
 The pocket capture strip described in earlier versions is not on Home:
 Add words is the door, and the one-line word field (`.add-line`,
@@ -106,21 +99,15 @@ Add words is the door, and the one-line word field (`.add-line`,
   search field is the one word search at every width. The
   country, streak and profile are content on Home and You, not chrome.
   (See "The margin" for the landmark and current rules.)
-- **Home** (#/) is the dashboard: a white recall stage with date and streak,
-  the one sentence with the yellow mark, the blue action and its estimate,
-  the compact stage map, and the daily goal on its cream margin — a ring
-  with label and caption from 600px, a label + track + `14 / 50` footer band
-  on a phone (or a ≤420px container). The cream margin keeps the picture
-  slip from 600px. On paper under the stage: the pocket capture strip, three
-  shortcut tiles (icon, action, count; the hover arrow and long labels only
-  where the tile is wide enough), one progress card (this week's answers and
-  days over seven bars, then the segmented mastery track and counts),
-  "Recently added" (the three newest: word, sense, status, hear; the example
-  stays on phones and tablets), the active path and the backup nudge. The
-  progress, recently added, path and backup cards share a right rail from
-  1200px (sticky on tall desktops); below 1200px they stack full-width under
-  the stage, progress first. From 600–1199px the progress card splits the
-  week and mastery into two columns inside the full-width card. The stage's
+- **Home** (#/) is one narrow day column (max 680px) on the open page
+  (redesigned 2026-12-29): masthead (greeting, date, streak ticket), the
+  stage sentence in plain ink with its method line and the one blue CTA
+  row, Today's plan as ruled steps with the daily goal as one line + ink
+  bar, the Word of the day door row, Keep-going door rows, Recently added
+  as ruled word rows (word, sense, status, date), Your week as a ruled
+  section (answers and days over seven bars, segmented mastery track and
+  counts), then the active path and the backup nudge — in that order at
+  every width, no side columns and no page-level boxes. The stage's
   action clones into a sticky key at ≤1023px once it leaves the screen.
 - **The Library** (#/library) is the word list, laid out for finding
   (rebuilt 2026-12-13, screen-rebuilds item 2): the page head (title,

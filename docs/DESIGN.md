@@ -20,7 +20,9 @@ Light: `--paper #f5f4ef`, `--surface #ffffff`, `--surface-2/3 #ece9e0`,
 One temperature per theme (2026-12-29): grounds are warm paper; the blue
 ink and action blue carry the cool.
 Action blue `--brand/--brand-fill #2b48d6` (solid field, line, or text —
-never a tint); pinned logo `--logo-blue #2b48d6`, `--logo-yellow #ffe066`.
+never a tint), rationed by area: at most two saturated blocks per viewport
+(current nav + the one primary action; meters use `--ink-2`); pinned logo
+`--logo-blue #2b48d6`, `--logo-yellow #ffe066`.
 Highlighter `--mark #ffe066` means memory only; `--good #0f744f` /
 `--bad #b3302f` mean right/wrong only. Night is the lamplit desk
 (`--paper #171512` → `--surface-3 #2e2b25`, ink `#e6e3dc`); nine accents

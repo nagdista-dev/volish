@@ -71,7 +71,11 @@ design guide disagree, this file and [DESIGN.md](DESIGN.md) win.
   ≥1200 bands in [design/system.md](design/system.md)). New widths are bugs; documented
   exceptions live in DESIGN.md, nowhere else.
 - One action accent at a time; yellow means memory only; green/red mean
-  right/wrong only. Never use colour alone to carry state.
+  right/wrong only. Never use colour alone to carry state. Saturated
+  brand-fill is rationed by area: at most two saturated blocks per viewport
+  (the current nav item and the one primary action). Meters and progress
+  use `--ink-2`; solid `--mark` is for small marks only (a ruler cell, a due
+  count), never a ground (founder ruling 2026-12-29).
 - Touch targets ≥44px everywhere (documented sub-44 exceptions aside);
   type floor 13px; one 2px soft focus ring (`--focus-ring`, keyboard
   focus only — never on mouse click). See the touch-floor and focus rules

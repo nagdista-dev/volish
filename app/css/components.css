@@ -136,7 +136,7 @@
 }
 .progress > i {
   display: block; height: 100%; width: 100%;
-  border-radius: inherit; background: var(--brand-fill);
+  border-radius: inherit; background: var(--ink-2); /* rationed accent (2026-12-29): meters stay ink, saturated blue is for nav + the one primary action */
   transform: scaleX(var(--value, 0)); transform-origin: left;   /* --value is a unitless 0-1 fraction (shared.js) */
   transition: transform var(--slow) var(--ease);
 }

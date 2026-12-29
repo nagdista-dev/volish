@@ -543,3 +543,17 @@ banner). Sweeps: محفظة 0, visible wallet 0 (anchors/CSS excluded),
 "exactly three places/ثلاثة أماكن" 0, bare Nagdista 0. Shipped
 `65f4979`: pricing.md word wallet→pocket + date 2026-12-28, verified
 live, IndexNow 200/200 (lead diff review).
+2026-12-29 morning addendum (09:00 slot): GSC via Brave (re-auth wall
+cleared) — INDEXED 9→10: /ar/volish-vs-anki/ is now ON Google
+(URL Inspection: "URL is on Google", Breadcrumb 1 valid); first
+Arabic page indexed. Not-indexed now 5: /ar/ + /ar/best-vocabulary-
+apps/ (last crawled Dec 22), /ar/features/, /ar/how-to-memorize-english-
+words/, /ar/vocabulary-app-without-internet/ (last crawled Dec 14,
+verified by inspection; substantively edited Dec-21/23/26 — request
+candidates tomorrow if still stale). Performance to Dec 27: clicks 2,
+impressions 78, avg position 13.1. Perplexity brand (n=1): full
+scope correct+cited (Courses/Paths named); Shelves home absent.
+Websearch qualified Arabic (n=1, labeled NOT Google EG): /ar/ hub,
+features, best, vs-anki top with refreshed snippets (جيب, Shelves,
+26 Dec dates). No site edits shipped (sweeps clean); AlternativeTo
+not rechecked (Dec-27 waiting banner stands).

@@ -156,6 +156,7 @@
     // the bare form — this check must stay before the SCOPES/MODES rule.
     if (parts[0] === "word" && !parts[1]) return { view: "word", query };
     if (parts[0] === "lookup") return { view: "lookup", query };
+    if (parts[0] === "word-of-the-day") return { view: "word-of-the-day", query };
     if (SCOPES.includes(parts[0]) && MODES.includes(parts[1])) return { view: parts[1], scope: parts[0], query };
     // An unknown address is a page of its own, not a silent trip home: the
     // learner who followed a broken link should see that, with a way back.
@@ -270,7 +271,7 @@
   function go() {
     const token = ++navToken;
     let params = parse(location.hash);
-    if (["home", "library", "practice", "settings", "word", "lookup", "more", "paths", "path", "today", "notes", "note", "todo", "split"].includes(params.view) && firstRun()) {
+    if (["home", "library", "practice", "settings", "word", "word-of-the-day", "lookup", "more", "paths", "path", "today", "notes", "note", "todo", "split"].includes(params.view) && firstRun()) {
       // replace, not push: the empty Home is not a place to go back to.
       VS.replaceAddress("#/start");
       params = parse("#/start");

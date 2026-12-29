@@ -40,20 +40,17 @@ CTA. From a 680px page (container query) it becomes the card's margin at
 the end side, `--home-rail-w` wide, so from 1200px it lines up with the
 side column below.
 
-Under the stage sits the **Word of the day** card (2026-12-15): a quiet
-secondary index card — word, part of speech and pronunciation when known,
-the labelled English definition and example (when a free dictionary has
-one), and a folded source line crediting Wiktionary (CC BY-SA 4.0) and any dictionary
-its IPA or example came from. From 1024px the island and its actions/source stand in two columns
-behind one hairline (the Lookup zones' pattern), using the space a
-single column left empty; below that they stack on one start-aligned
-column in both languages. It shows even with an empty library, never
-competes with the stage CTA (the page's one primary action), and carries
-quiet actions: add the word to the library like any word from Add, keep
-it in the pocket for later, or Study now once it is already there. Offline on the day's first open it
-says the word needs a connection and offers Retry; once fetched it is
-cached on the device for that UTC day. The Settings switch (Online
-helpers → Word of the day, on by default) removes the card entirely.
+Under the stage sits the **Word of the day** door (moved 2026-12-29): one
+ruled row — the label and, when the day cache has it, today's word — linking
+to its own page (`#/word-of-the-day`, views/word-of-the-day.js), where the
+word lives as a minimal dictionary entry (word, pronunciation, labelled
+definition and example, source line crediting Wiktionary (CC BY-SA 4.0) and
+any dictionary its IPA or example came from) with its add/keep actions. The
+door never fetches and never competes with the stage CTA (the page's one
+primary action); offline and error states live on the word's own page.
+Once fetched it is cached on the device for that UTC day. The Settings
+switch (Online helpers → Word of the day, on by default) removes the door
+and the page's word entirely.
 
 Under the stage: **Keep going**, doors that lead somewhere today: Add
 words always first (the dock has no Add stop, so Home carries it on
@@ -155,7 +152,7 @@ Add words is the door, and the one-line word field (`.add-line`,
   then the stage, one white index card with the next step's sentence and
   one blue CTA, and today's plan with the daily goal on its cream side
   (footer band on a phone, end margin of `--home-rail-w` from a 680px
-  page). Under it: the Word of the day card, then Keep going doors,
+  page). Under it: the Word of the day door, then Keep going doors,
   Recently added, Your week, the
   path and the backup nudge; one column below 1200px, and from 1200px
   a main column (doors, recent words) beside a `--home-rail-w` side

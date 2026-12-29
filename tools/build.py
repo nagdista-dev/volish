@@ -52,6 +52,7 @@ STYLES = [
     "app/css/views/import.css",
     "app/css/views/data.css",
     "app/css/views/wallet.css",
+    "app/css/views/word-of-day.css", # Word of the day: its own dictionary page (#/word-of-the-day)
     "app/css/views/notes.css",   # Paper notes: the shelf and the sheet (#/notes, #/notes/<id>)
     "app/css/views/todo.css",    # To-do: the learner's list for today (#/todo)
     "app/css/views/split.css",   # Split view: two panes side by side (#/split, large screens)
@@ -103,7 +104,7 @@ SCRIPTS = [
     "app/data/starters.js",        # five complete words for each CEFR level (views/start.js)
     "app/data/pair-suggestions.js", # eight ready-made classic comparisons (views/pairs.js)
     "app/js/core/autofill.js",
-    "app/js/core/wotd.js",        # word of the day: feed fetch, parsing and the day cache (views/home.js)
+    "app/js/core/wotd.js",        # word of the day: feed fetch, parsing and the day cache (views/word-of-the-day.js)
     "app/js/core/spelling.js",      # "Did you mean receive?" before a typo becomes a lesson
     "app/js/core/grammar.js",       # grammar check for Use it (LanguageTool, online, optional)
     "app/js/core/votube.js",        # Votube: the votubeOnline gate and public feed fetching
@@ -123,6 +124,7 @@ SCRIPTS = [
     "app/js/views/word-pop.js",       # the lookup page for a tapped/selected word (D-019)
     "app/js/views/selection-pop.js",  # selection → word pop trigger + tiers (D-019)
     "app/js/views/home.js",
+    "app/js/views/word-of-the-day.js", # Word of the day (#/word-of-the-day; moved off Home 2026-12-29)
     "app/js/views/practice.js",     # the Practice page (#/practice)
     "app/js/views/paths.js",        # Paths browse + one roadmap (#/paths, #/paths/<id>)
     "app/js/views/today.js",        # Today: one day of the active roadmap (#/today)

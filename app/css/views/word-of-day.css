@@ -55,3 +55,15 @@
 @media (max-width: 599px) {
   .wotd-act .btn { flex: 1 1 100%; justify-content: center; }
 }
+/* Large-screen tiers (2026-12-29): the minimal column widens with the
+   viewport instead of stranding one narrow measure on a wide desk —
+   measure first, then type steps up one token where the scale allows. */
+@media (min-width: 1024px) {
+  .wotd-page { max-width: 920px; }
+}
+@media (min-width: 1200px) {
+  .wotd-page { max-width: 960px; }
+  .wotd-def { font-size: var(--text-2xl); }
+  .wotd-ex { font-size: var(--text-xl); }
+  .wotd-act .btn { padding-inline: var(--s-6); }
+}

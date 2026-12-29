@@ -545,7 +545,6 @@
 @media (hover: hover) {
   .home-cta:hover { transform: translateY(-2px); }
   .home-cta:active { transform: translateY(0); }
-  .home-word-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
 }
 
 /* ── Phones ──────────────────────────────────────────────────── */

@@ -88,7 +88,7 @@ html[lang="ar"] body { font-family: var(--font-arabic); letter-spacing: 0; }
    text — .spell-diff and the spell inputs are English content and keep
    their tracking). Arabic letters join; tracked-out Arabic disconnects. */
 :root[lang="ar"] :is(.summary-kicker, .toast-stamp,
-  .nav-group-title, .match-cols-head, .home-kicker, .home-today-title,
+  .nav-group-title, .match-cols-head, .home-today-title,
   .home-step-state, .home-strip-kicker, .home-wotd-door-label, .wotd-label, .learn-kicker,
   .learn-prompt-label, .learn-label, .lib-table-head, .you-stat-label,
   .you-group-title, .pairs-label, .reset-label b, .start-kicker,

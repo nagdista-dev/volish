@@ -660,7 +660,6 @@
 
             <div class="home-stage">
               <div class="home-stage-main">
-                <p class="home-kicker"><span class="home-kicker-dot" aria-hidden="true"></span>${VS.t(c.kicker)}</p>
                 <h1 id="home-title" tabindex="-1">${c.markup}</h1>
                 <p class="home-stage-line">${VS.t(c.line)}</p>
                 ${actionTile(act)}

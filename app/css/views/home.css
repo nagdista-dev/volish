@@ -84,17 +84,6 @@
   gap: var(--s-3); min-width: 0;
   padding: 0;
 }
-.home-kicker {
-  display: inline-flex; align-items: center; gap: var(--s-2);
-  margin: 0; color: var(--ink-3);
-  font-size: var(--text-xs); font-weight: 600;
-  letter-spacing: var(--track-caps); line-height: var(--lh-compact); text-transform: uppercase;
-}
-.home-kicker-dot {
-  width: 8px; height: 8px; border-radius: var(--r-pill);
-  background: var(--brand-fill);
-  box-shadow: 0 0 0 4px var(--brand-soft);
-}
 .home-stage h1 {
   margin: 0; max-width: 19ch;
   color: var(--ink); font-family: var(--font-body);
@@ -439,7 +428,7 @@
 .home-mastery-counts i { display: block; flex: none; width: var(--dot); height: var(--dot); border-radius: var(--r-pill); }
 .home-mastery-counts i.is-mastered { background: var(--ink); }
 .home-mastery-counts i.is-learning { background: var(--line-strong); }
-.home-mastery-counts i.is-new { background: var(--line-strong); }
+.home-mastery-counts i.is-new { background: var(--surface-2); border: 1px solid var(--line-strong); }
 
 /* ── Recently added: ruled rows (2026-12-29 day column) ─────── */
 .home-recent-sec { display: grid; gap: var(--s-3); min-width: 0; }

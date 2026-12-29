@@ -49,6 +49,14 @@
    is the Learn move pattern: stage copy below the desk, deck copy on it,
    never both. */
 .recall-deck.pd-side { display: block; }
+/* The sheet fills the stage at every width and its content centres as one
+   block (2026-12-29): no dead void under the cue on tall phones. */
+.recall-split .pd-main { display: flex; flex-direction: column; }
+.activity.recall-activity .activity-stage { grid-template-rows: minmax(0, 1fr); }
+@media (max-width: 1199px) { .recall-split { grid-template-rows: minmax(0, 1fr) auto; } }
+.recall-split .pd-main .recall { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.recall-split .recall-answer { flex: 1; align-content: center; }
+.recall-split .recall-form { flex: 1; display: flex; flex-direction: column; justify-content: center; }
 .answer-cells { display: flex; flex-wrap: wrap; gap: var(--s-05); }
 .answer-cell-word { display: inline-flex; gap: var(--s-05); margin-inline-end: var(--s-2); }
 .answer-cell {
@@ -80,8 +88,6 @@
      stage instead of stranding empty cream under the example. */
   .recall-deck-inner { gap: var(--s-4); }
   .recall-split { grid-template-columns: minmax(0, 1fr) clamp(320px, 38%, 424px); }
-  .recall-split .pd-main { display: flex; flex-direction: column; }
-  .recall-split .pd-main .recall { flex: 1; display: flex; flex-direction: column; justify-content: center; }
   .recall-split .recall-answer { border-top: 0; padding-top: 0; }
   .answer-cells { flex-wrap: nowrap; }
   .answer-cell-word { flex: 1; }

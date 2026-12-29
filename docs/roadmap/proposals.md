@@ -4,8 +4,8 @@ Part of [ROADMAP.md](../ROADMAP.md) - start there.
 
 # Roadmap
 
-Replaces `my-toughts-and-future-updates.md` (Arabic notes). Everything here is
-**proposed**, not shipped. Each item says which existing rule it touches and
+Replaces `my-toughts-and-future-updates.md` (Arabic notes). Items here are
+**proposed** until their status line says shipped. Each item says which existing rule it touches and
 how that conflict is resolved, so nothing contradicts [PRODUCT.md](../PRODUCT.md),
 [DESIGN.md](../DESIGN.md) or [ARCHITECTURE.md](../ARCHITECTURE.md). When an item
 ships, move its rules into those files and delete it here.
@@ -20,6 +20,11 @@ Open decisions are marked **Decision needed**. The full list is in
 **Goal.** Replace the single setup screen with a short, interactive,
 world-class sequence that carries VOLISH's identity and works on every screen
 size, from a 320px phone to a wide desktop.
+
+**Status 2026-12-29:** the four-step sequence (interface language, country,
+level, ready), the flag chips and the completion celebration shipped —
+contract in [design/first-run-and-about.md](../design/first-run-and-about.md).
+The welcome greeting below remains proposed (Decision needed, DOCS-AUDIT #3).
 
 ### The sequence
 
@@ -133,7 +138,7 @@ The three ideas overlap with shipped features. Build only the gap.
 | Idea | What already exists | Recommendation |
 | --- | --- | --- |
 | Word of the day | Recall and Learn already choose today's words; PRODUCT puts built-in word lists out of scope | **Decided and built 2026-12-15** (see [DECISIONS.md](../DECISIONS.md)): an external daily word fetched live from Wiktionary's free, no-key Word of the Day feed — same word for everyone each UTC day — shown as a quiet English-only Home card under the stage. Nothing is bundled; the learner adds it through the normal add path or leaves it. This supersedes the earlier own-library-spotlight sketch. |
-| Notes | A note box on every word (`notes` store); the "note's bulb" | Not a new tab (five-stop navigation rule). If wanted, a Notes index in the Library's More actions: every note, grouped by word. |
+| Notes | A note box on every word (`notes` store); the "note's bulb" | Not a new tab (five-stop navigation rule). If wanted, a Notes index in the Library's More actions: every note, grouped by word. **Superseded — shipped 2026-12-15 instead:** paper Notes as their own page (`#/notes`, DECISIONS 2026-12-15; contract in design/notes-page.md). |
 | Store category of words | Tags on every word (up to 12, `VS.allTags`) and Wallet folders | Do not add a third taxonomy. Add tag management (rename, merge, delete) in the Library's More actions. |
 
 ---

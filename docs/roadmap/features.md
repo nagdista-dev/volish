@@ -8,11 +8,12 @@ Only after the screens are solid and the tracks above are under way:
 the R1-R2 proposals in [roadmap/proposals.md](proposals.md) (each
 still needs its Decision-needed items resolved in
 [DECISIONS.md](../DECISIONS.md) first) and any new features the founder
-proposes. Nothing here is shipped or promised.
+proposes. Nothing unshipped here is promised.
 
-**Status 2026-12-13: not started.** None of the queued pages below exists
-in its queued form yet (Pairs and Paths exist in shipped form as bases);
-each still needs its Decision-needed items resolved first.
+**Status 2026-12-29: partly shipped.** Notes pages, the Mixed Words redo
+(Pairs) and the Paths base below shipped in the forms noted per item;
+the Resources page, the lookup popup, the SVG artwork and the dock
+reorder remain queued/undecided.
 
 Queued by the founder on 2026-12-13, after the gates:
 
@@ -22,10 +23,14 @@ Queued by the founder on 2026-12-13, after the gates:
   page. This supersedes the R2 idea of a mere notes index inside the
   Library; per-word notes stay as they are. Still to decide: formatting
   scope, navigation placement, and storage shape (on-device, local-first).
+  **Status 2026-12-29: shipped 2026-12-15** (DECISIONS) — paper Notes at
+  `#/notes` with title, sanitized formatting subset, shelf search/organize;
+  contract in [design/notes-page.md](../design/notes-page.md).
 - **Mixed Words page, redone professionally.** Pulled forward into
   Gate 1: discoverability fix plus professional redesign, item 10 in
-  [screen-rebuilds.md](screen-rebuilds.md). **Status 2026-12-13:** built
-  (in review), [design/pairs-page.md](../design/pairs-page.md).
+  [screen-rebuilds.md](screen-rebuilds.md). **Status 2026-12-29: shipped**
+  — [design/pairs-page.md](../design/pairs-page.md) is the live contract
+  (built 2026-12-13, in review then; superseded wording removed).
 - **Paths completion.** Finish everything still missing from Paths,
   course and resource links included, and present browsing and following
   a path professionally for every level, so a learner can pick a path
@@ -35,6 +40,9 @@ Queued by the founder on 2026-12-13, after the gates:
   fit note, honest follow-it steps) and every resource linked to a
   checked free source; Today opens the real links. Still missing: a
   phase checkpoint task and an on-device screenshot pass.
+  **Status 2026-12-29:** the shipped base above stands (contract:
+  [design/patterns-add-wallet-paths.md](../design/patterns-add-wallet-paths.md));
+  only the two still-missing items remain queued.
 - **Resources page.** A curated source library for Arab learners:
   websites, YouTube channels, podcasts and more, categorized by type,
   need and level, with many verified sources to choose from. Still to
@@ -44,10 +52,13 @@ Queued by the founder on 2026-12-13, after the gates:
   professional translation popup in place — a bottom sheet on phones, an
   anchored popover on desktop — instead of navigating to a separate
   lookup page: hear the word first, Arabic meaning primary, English
-  definition secondary, keep it in the wallet, and the reading place
+  definition secondary, keep it in the pocket, and the reading place
   untouched. This changes the lookup from a page to a popup, so it needs
   a D-019 amendment (the popup becomes the second sanctioned home) and
   the matching `tools/check.py` gate update before it ships.
+  **Status 2026-12-29: not shipped as a popup** — the shipped form is the
+  lookup page ([design/patterns-word.md](../design/patterns-word.md));
+  any popup would now need a further D-019 home (four exist).
 - **App-identity SVG artwork.** Authored SVG illustrations in VOLISH's own
   Arab identity — paper, books, the school desk and everyday Arab life in
   full — for empty states, section moments and article visuals, lifting

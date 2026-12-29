@@ -4,6 +4,14 @@ Part of [ROADMAP.md](../ROADMAP.md) - start there. Queued by the founder
 on 2026-12-13 with his numbering preserved in brackets. This sequence is
 the remaining Gate 1 work: screen by screen, in this priority order.
 
+> **Status update 2026-12-29:** items marked Done/Built below shipped in
+> those forms (their "screenshot baseline is owed" lines are 2026-12-13
+> records). Items with no Done marker (12 Profile popup, 13 Progress,
+> 15 Share words, 16 Practice activities) carry no completion claim in
+> this file — verify against the design contracts before scheduling.
+> A duplicated "2. Word Library" block that carried Home's done note
+> was merged into item 1 on 2026-12-29.
+
 ## Governing rules for every screen below
 
 - **Pages, not boxes** [17]. Every destination is designed as a full
@@ -21,14 +29,14 @@ the remaining Gate 1 work: screen by screen, in this priority order.
 
 1. **Home** [1]. The most important page: attractive and clear on every
    screen size, one next step, today's plan obvious at a glance.
-2. **Word Library** [2] (done 2026-12-13). Easy, organized and easy to use on every screen:
    **Done 2026-12-13**: the stage card carries the one next step and, on
    its cream side, today's plan with per-stage counts and the daily goal;
    see [design/home-and-layout.md](../design/home-and-layout.md). The
-   four-width Light and Night screenshot baseline is still owed: the
-   rebuild was checked by code only.
+   four-width Light and Night screenshot baseline note is a 2026-12-13
+   record: the rebuild was checked by code only then.
 2. **Word Library** [2]. Easy, organized and easy to use on every screen:
    find, filter and open words without friction at phone to desktop widths.
+   (No Done claim recorded in this file for this item.)
 3. **Practice page** [3]. Restyle and rebuild its layout and design for
    every screen, keeping the one-next-step chain.
    *Done 2026-12-13:* rebuilt as three sections (Today with the plan's

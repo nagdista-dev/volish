@@ -30,6 +30,7 @@
 .wotd-ipa { font-family: var(--font-ipa); }
 .wotd-rule { border-top: 1px solid var(--line-strong); margin: var(--s-5) 0 var(--s-4); }
 .wotd-block { display: grid; gap: var(--s-2); min-width: 0; }
+.wotd-block + .wotd-block { margin-top: var(--s-5); }
 .wotd-label {
   margin: 0; font-size: var(--text-xs); font-weight: 700; letter-spacing: var(--track-caps);
   text-transform: uppercase; color: var(--ink-3);

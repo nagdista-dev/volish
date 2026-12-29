@@ -89,7 +89,7 @@ html[lang="ar"] body { font-family: var(--font-arabic); letter-spacing: 0; }
    their tracking). Arabic letters join; tracked-out Arabic disconnects. */
 :root[lang="ar"] :is(.summary-kicker, .toast-stamp,
   .nav-group-title, .match-cols-head, .home-kicker, .home-today-title,
-  .home-step-state, .home-strip-kicker, .home-wotd-label, .learn-kicker,
+  .home-step-state, .home-strip-kicker, .home-wotd-door-label, .wotd-label, .learn-kicker,
   .learn-prompt-label, .learn-label, .lib-table-head, .you-stat-label,
   .you-group-title, .pairs-label, .reset-label b, .start-kicker,
   .start-five-label, .word-mistake-lab, .word-prevnext-label) {

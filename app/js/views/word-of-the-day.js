@@ -67,7 +67,7 @@
           <p class="wotd-label">${VS.t("Definition")}</p>
           <p class="wotd-def" lang="en" dir="ltr">${card.definition}</p>
         </div>
-        ${card.example ? html`<div class="wotd-block"><p class="wotd-label">${VS.t("Example")}</p><p class="wotd-ex" lang="en" dir="ltr">“${card.example}”</p></div>` : ""}
+        ${card.example ? html`<div class="wotd-block"><p class="wotd-label">${VS.t("Example")}</p><p class="wotd-ex" lang="en" dir="ltr">“${VS.ui.example(card)}”</p></div>` : ""}
         <div class="wotd-act">
           ${existing
             ? html`<a class="btn btn-lg btn-primary" href="#/word?id=${encodeURIComponent(existing.id)}" data-name="wotd-primary">${icon("cards-new", "icon-sm")} ${VS.t("Study now")}</a>`

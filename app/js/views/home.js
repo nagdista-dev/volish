@@ -436,7 +436,7 @@
                 const short = VS.isAr() ? VS.fmtWeekday(dayDate, "narrow")
                   : VS.fmtWeekday(dayDate, "short").slice(0, 2);
                 const long = VS.fmtWeekday(dayDate, "long");
-                const h = n ? Math.max(8, Math.round((n / max) * 100)) : 0;
+                const h = n ? Math.max(14, Math.round((n / max) * 100)) : 0;
                 return html`
                   <li class="${d.today ? "is-today" : ""} ${d.future ? "is-future" : ""}">
                     <span class="home-week-plot" aria-hidden="true"><i style="--h:${h / 100};--i:${di}"></i></span>

@@ -483,9 +483,9 @@
 /* ── Word of the day door: one ruled row to its own page ────────
    The word moved to views/word-of-the-day.js (2026-12-29): Home keeps a
    single ruled door row, never the boxed card. */
-.home-wotd { display: grid; min-width: 0; }
+.home-wotd { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .home-wotd-door {
-  display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap;
+  display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; min-width: 0;
   min-height: var(--tap); padding: var(--s-3) var(--s-1);
   border-top: 1px solid var(--line); color: var(--ink); text-decoration: none;
 }

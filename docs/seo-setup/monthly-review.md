@@ -567,3 +567,12 @@ Websearch brand (n=1, labeled): VOLISH pages first, snippets
 refreshing (pocket/Shelves clauses appearing; some stale). No site
 edits shipped (sweeps clean), no IndexNow. AlternativeTo not
 rechecked (Dec-27 waiting banner stands).
+2026-12-30 morning addendum (09:00 slot): GSC via Brave — indexed 10
+unchanged; AR features + memorize inspected (both last crawled
+Dec 14, edited Dec-21/23/26) → Request indexing clicked once each
+(features UI: "Temporary processing error"; memorize: no dialog —
+both unverified queueing). /ar/ + best not re-requested (Dec-22
+crawl; /ar/ requested Dec-27). Perplexity brand (n=1): full scope
+correct+cited; Shelves absent. Live surface all 200, sitemap 14
+URLs. No site edits shipped (sweeps clean), no IndexNow.
+AlternativeTo not rechecked (Dec-27 waiting banner stands).

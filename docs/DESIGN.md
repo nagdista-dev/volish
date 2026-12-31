@@ -1,53 +1,114 @@
-# Design
+# Design — The Catalog Desk
 
-<!-- impeccable:design-map -->
-Map: design/patterns-screens.md
-Map: design/design-system.md
-Map: design/tokens-and-type.md
-Map: design/system.md
-Map: design/teacher-marks.md
-Map: design/home-and-layout.md
-Map: design/first-run-and-about.md
-Map: design/patterns-study.md
-Map: design/wallet-page.md
-Map: design/shadow-page.md
-Full: .impeccable/design-full.md (read a section when you need its detail)
+The visual world of VOLISH, written 2026-12-31. One surface, one accent,
+words first. This file is the contract; `app/css/tokens.css` is the values.
 
-## Colors (normative summary; values in tokens.css)
+## Thesis
 
-Light: `--paper #f5f4ef`, `--surface #ffffff`, `--surface-2/3 #ece9e0`,
-`--ink #141b2d`, `--ink-2 #465066`, `--ink-3 #56617a`, `--line #ddd8cc`.
-One temperature per theme (2026-12-29): grounds are warm paper; the blue
-ink and action blue carry the cool.
-Action blue `--brand/--brand-fill #2b48d6` (solid field, line, or text —
-never a tint), rationed by area: at most two saturated blocks per viewport
-(current nav + the one primary action; meters use `--ink-2`); pinned logo
-`--logo-blue #2b48d6`, `--logo-yellow #ffe066`.
-Highlighter `--mark #ffe066` means memory only; `--good #0f744f` /
-`--bad #b3302f` mean right/wrong only. Night is the lamplit desk
-(`--paper #171512` → `--surface-3 #2e2b25`, ink `#e6e3dc`); nine accents
-(teal…graphite) recolor actions only, all AA-gated. Full rules:
-[design/tokens-and-type.md](design/tokens-and-type.md).
+Every word is a catalog entry. The learner's library is a card catalog on a
+warm desk: entries are ruled, numbered, and calm; the day's work is the next
+entry to pull. The design refuses the dashboard: no KPI tiles, no nested
+boxes, no saturated fills. Hierarchy comes from type size, spacing, and
+alignment first; hairlines second; cards last and rarely.
 
-## Typography (normative summary)
+## Palette
 
-One Latin voice: Atkinson Hyperlegible Next (`--font-body`/`--font-word`)
-for all UI and words; Bricolage Grotesque (`--font-brand`) for the
-wordmark only; IBM Plex Sans Arabic (`--font-arabic`, ×1.12) for Arabic;
-Noto Serif (`--font-ipa`) for IPA/examples; Fraunces Bold for the
-exported card image's headword only (canvas exception, 2026-12-19).
-Scale `--text-2xs`…`--text-3xl`
-plus `--text-word` (one size on every study face); no text below 13px
-(12px numerals in badges only); no negative letter-spacing. Tiers and
-leading tokens: [design/tokens-and-type.md](design/tokens-and-type.md).
+Day — warm paper, one temperature:
 
-## Components (normative summary)
+| Role | Value | Token |
+| --- | --- | --- |
+| Ground | `#F4EFE3` | `--paper` |
+| Card | `#FFFDF4` | `--surface` |
+| Quiet fill | `#ECE5D3` | `--surface-2` |
+| Ink | `#24211A` | `--ink` |
+| Secondary ink | `#5C5648` | `--ink-2` |
+| Meta ink | `#655E4B` | `--ink-3` |
+| Accent (deep teal) | `#14665A` | `--brand` / `--brand-fill` |
+| Accent deep | `#0E4D44` | `--brand-hover` |
+| Accent soft | `#E1EDE6` | `--brand-soft` |
+| Learning mark | `#BFE3D8` | `--mark` |
+| Hairline | `#E2D9C4` | `--line` |
+| Strong hairline | `#C9BC9C` | `--line-strong` |
 
-Buttons/chips/cards/badges/progress in `components.css`; sheets, toasts,
-confirm and settings in `overlays.css`; fields in `forms.css`; shell/nav
-in `shell.css`; word bits in `word-bits.css`; AI pieces in `ai-bits.css`;
-profile sheet in `profile-sheet.css`; floors in `system.css`; screens
-combine these by default; a component whose shape is the defect is
-rebuilt in its home file (tokens only), never forked screen-locally.
-Homes, variants and the gate:
-[design/design-system.md](design/design-system.md).
+Night — the same desk under a lamp: ground `#14120E`, card `#1B1913`,
+fill `#24211C`, ink `#EDE6D6`, secondary `#B8B09C`, meta `#A79E88`, accent
+fill `#6FB3A4` with dark label `#0B201B`, text tint `#93C6B8`, mark
+`#5E9C8C`, lines `#35301F` / `#4E4630`.
+
+Rules: the accent is rationed to the one primary action and the current
+state (current nav item, current step). Large areas stay paper or ink.
+No gradients, no glass, no saturated stage fills. Green means right, red
+means wrong, the pale teal mark means "the word being learned" — nothing
+else borrows those meanings. The nine Settings accents still recolor
+actions only, on top of this palette.
+
+## Type
+
+All faces are bundled locally in `app/fonts/` (OFL, via `tools/vendor.py`);
+nothing is fetched.
+
+| Face | Role |
+| --- | --- |
+| Source Serif 4 | `--font-word`: English words, headlines, dictionary entries, examples (italic) |
+| Source Sans 3 | `--font-body`: interface chrome and body text; `--font-brand` for the wordmark |
+| Noto Naskh Arabic | `--font-arabic`: Arabic chrome, set one step larger (`--arabic-scale`) |
+| Source Serif 4 + Noto Serif | `--font-ipa`: pronunciation, Noto behind it for IPA glyphs |
+
+Scale: `--text-xs` (13px) is the floor; headings use the existing token
+scale. Weights are restricted to 400/500/600/700. No negative tracking.
+
+## Layout
+
+- The margin is the navigation, unchanged: labelled rail from 1024px,
+  five-stop floating pill dock below it, You page (`#/more`) holding the
+  rest. No top app bar at any width.
+- Pages sit on the paper ground. A catalog card (double-rule frame,
+  entry number, ruled entries) is the one signature surface: the session
+  panel on Home, the study card in activities. Everything else is ruled
+  sections on the ground, never boxes inside boxes.
+- Home (`#/`): masthead (greeting, date), session grid — catalog card
+  (next step sentence, the one primary button at natural width, words
+  waiting as numbered entries) beside today's plan as a plain ruled
+  list with the daily goal at its foot — then Your progress as three
+  typographic columns (streak, seven-slot week ruler, mastery), then
+  Word of the day as an editorial plate, Your words as ruled rows, and
+  Quick actions only while they hold words. Wide screens run one
+  12-column grid (session 8 + plan/progress companions); phones stack in
+  DOM order with the primary action in the first viewport.
+- Responsive bands are the canonical four: under 600, 600–1023, from
+  1024, from 1200. Content measures are tokens (`--content-max`,
+  `--home-max` for Home). Nothing scrolls sideways; touch targets stay
+  at least 44px.
+
+## Components
+
+Shared pieces live in their existing CSS homes and take all color and
+type from tokens: buttons (`.btn`), chips, sheets, progress meters, word
+rows, the study card. The catalog frame is one pattern, defined once
+for the session/study card: outer hairline, inner hairline offset by
+8px, entry number top-right. Meters use ink or the mark, never a second
+saturated fill.
+
+## Motion
+
+Opacity and transform only, 140–320ms on the token easings. State changes
+answer the learner's action; nothing animates on a timer. Reduced motion
+collapses movement (system.css); forced-colors keeps every state legible
+without color.
+
+## Language and data rules that shape the pixels
+
+- Learning content is English and left-to-right in both interface
+  languages; chrome follows the learner's language (Arabic MSA
+  pre-selected for a new learner, English available), with full RTL via
+  CSS logical properties.
+- A word's Arabic meaning appears only in its four established homes
+  (Library word card, lookup page, exported card image, Shelves
+  catalogue card). It never appears on Home.
+- Home never fetches the word of the day; it reads the day cache only.
+
+## Accessibility floors
+
+WCAG AA contrast on every text token pair (enforced in `tools/check.py`);
+visible 2px focus ring on keyboard focus only; state always in words,
+never color alone; layouts hold at 1.25× text size.

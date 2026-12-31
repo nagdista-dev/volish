@@ -7,8 +7,8 @@
 <title>VOLISH — مساحة عمل مجانية لتعلم الإنجليزية للعرب</title>
 <meta name="description" content="ڤوليش مساحة عمل مجانية ومفتوحة المصدر للعرب اللي بيتعلموا إنجليزي: كلمات ومراجعة متباعدة، ومقالات، وقنوات وكورسات يوتيوب، ومسارات موجهة، ونوتس. من غير حساب، وبيشتغل من غير نت.">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f4ef">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171512">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4efe3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14120e">
 <script>
 /* Theme before first paint: app.js mirrors the learner's Theme/Accent
    choice to localStorage (the setting itself lives in IndexedDB), so a
@@ -18,7 +18,7 @@ var t=localStorage.getItem("volish-theme"),a=localStorage.getItem("volish-accent
 var night=t==="night"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
 if(t==="night"||t==="light"||night)document.documentElement.dataset.theme=night?"night":"light";
 if(/^(teal|sky|violet|plum|rose|cocoa|amber|graphite)$/.test(a||""))document.documentElement.dataset.accent=a;
-document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=night?"#171512":"#f5f4ef";});
+document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=night?"#14120e":"#f4efe3";});
 }catch(e){}})();
 </script>
 <meta name="author" content="Mahmoud Elnagdy (@nagdista)">

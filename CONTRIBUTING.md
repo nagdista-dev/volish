@@ -15,7 +15,7 @@ open _site/index.html         # or double-click it — no server needed
 
 ```bash
 python3 tools/check.py        # must say: check OK
-python3 tools/screenshots.py  # required for visual changes (widths/themes in docs/AGENT-DESIGN.md)
+python3 tools/screenshots.py  # required for visual changes (widths/themes in docs/DESIGN.md)
 ```
 
 Then test the screens you changed at phone, tablet and desktop widths in
@@ -27,9 +27,8 @@ The full rules live in one owner each — read them before changing code:
 
 - [docs/CONVENTIONS.md](docs/CONVENTIONS.md): sources vs generated files,
   folder map, naming, code rules, testing, commit style.
-- [docs/AGENT-DESIGN.md](docs/AGENT-DESIGN.md): building UI without a new
-  look — existing components and tokens, page patterns, states,
-  accessibility, and the Arab-identity test.
+- [docs/DESIGN.md](docs/DESIGN.md): the visual system — tokens, type,
+  page patterns, states, and accessibility.
 - [docs/PRODUCT.md](docs/PRODUCT.md): principles, the English-immersion
   rule (Arabic meaning in exactly four places, the Shelves catalogue
   cards included, enforced by `check.py`),

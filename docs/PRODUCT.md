@@ -120,9 +120,10 @@ pitched at Arabic speakers (see The problem it solves and The promise).
 ## Surfaces and mode
 The whole app is an **Operate** surface: a study tool where precision, calm
 and a clear next step outrank expression. Two surfaces share one library.
-**Home** (#/) is today's page: one next step with today's plan beside it,
-the word of the day card under the stage, the Add words door and other
-live shortcuts, recently added, and the week and mastery card.
+**Home** (#/) is today's page: one next step on a catalog card with
+today's plan beside it, your progress (streak, week, mastery), the word
+of the day plate, your newest words with Add words, and live quick
+actions.
 **Library** (#/library) is the whole word list: status tabs, filters, sort,
 and one row per word. Navigation is one list (`VS.NAV`) drawn as a labelled
 rail from 1024px and a five-stop dock below it, with the You page holding

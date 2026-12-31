@@ -301,7 +301,7 @@ website/content/ar, website/content/en  the source fragments for the twelve read
 app/js/views/             one file per screen
 app/js/app.js             routing, navigation, settings, keyboard
 tools/                    build · check · seo_check · build_guides · indexnow · screenshots · tests/
-docs/                     internal docs (not published): PRODUCT, ROADMAP, ARCHITECTURE (+architecture/), DESIGN (+design/), AGENT-DESIGN, CONVENTIONS, CONTENT, DECISIONS, learning guide, sharing, splash (+splash/), brand (+brand/), SEO strategy (+seo-strategy/) and setup (+seo-setup/)
+docs/                     internal docs (not published): PRODUCT, ROADMAP, ARCHITECTURE (+architecture/), DESIGN, CONVENTIONS, CONTENT, DECISIONS, learning guide, sharing, splash (+splash/), brand (+brand/), SEO strategy (+seo-strategy/) and setup (+seo-setup/)
 ```
 
 | Read | to… |
@@ -313,7 +313,6 @@ docs/                     internal docs (not published): PRODUCT, ROADMAP, ARCHI
 | [docs/SEO-SETUP.md](docs/SEO-SETUP.md) | verify Search Console and Bing, submit the sitemap, run IndexNow |
 | [PRODUCT.md](docs/PRODUCT.md) | read who the app is for, its promise and its principles |
 | [DESIGN.md](docs/DESIGN.md) | change colours, fonts, spacing, motion or sounds safely |
-| [docs/AGENT-DESIGN.md](docs/AGENT-DESIGN.md) | build UI without inventing a new look |
 | [docs/CONVENTIONS.md](docs/CONVENTIONS.md) | naming, file placement, code rules, tests and commits |
 | [docs/CONTENT.md](docs/CONTENT.md) | tone, languages by surface, labels and messages |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | the numbered decision log (D-005, D-009, D-016, D-018, D-019) |

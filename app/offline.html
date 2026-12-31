@@ -7,8 +7,8 @@
 <title>You're offline · VOLISH</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f4ef">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171512">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4efe3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14120e">
 <script>
 /* Theme before first paint: app.js mirrors the learner's Theme/Accent
    choice to localStorage (the setting itself lives in IndexedDB), so a
@@ -18,7 +18,7 @@ var t=localStorage.getItem("volish-theme"),a=localStorage.getItem("volish-accent
 var night=t==="night"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
 if(t==="night"||t==="light"||night)document.documentElement.dataset.theme=night?"night":"light";
 if(/^(teal|sky|violet|plum|rose|cocoa|amber|graphite)$/.test(a||""))document.documentElement.dataset.accent=a;
-document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=night?"#171512":"#f5f4ef";});
+document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=night?"#14120e":"#f4efe3";});
 }catch(e){}})();
 </script>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -30,30 +30,30 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
 <style>
 :root {
   color-scheme: light;
-  --paper: #f5f4ef;
-  --surface: #ffffff;
-  --surface-2: #ece9e0;
-  --surface-3: #ece9e0;
-  --line: #ddd8cc;
-  --line-strong: #c9c2b2;
-  --ink: #141b2d;
-  --ink-2: #465066;
-  --ink-3: #56617a;
-  --brand: #2b48d6;
-  --brand-hover: #2039b5;
-  --brand-soft: #e5eaff;
+  --paper: #f4efe3;
+  --surface: #fffdf4;
+  --surface-2: #ece5d3;
+  --surface-3: #ece5d3;
+  --line: #e2d9c4;
+  --line-strong: #c9bc9c;
+  --ink: #24211a;
+  --ink-2: #5c5648;
+  --ink-3: #655e4b;
+  --brand: #14665a;
+  --brand-hover: #0e4d44;
+  --brand-soft: #e1ede6;
   --on-brand: #ffffff;
     --on-bad: #ffffff;
     --brand-fill-hover: var(--brand-hover);
     --brand-fill: var(--brand);
-  --mark: #ffe066;
-  --mark-soft: #fff5c7;
+  --mark: #bfe3d8;
+  --mark-soft: #e1ede6;
   --note: #3b5b8c;
   --note-soft: #f0efe9;
   --note-line: #d6cfbd;
   --note-ink: #22344f;
-  --on-mark: #4a3900;
-  --on-mark-soft: #4a3900;
+  --on-mark: #0e3b34;
+  --on-mark-soft: #0e4d44;
   --mark-band: var(--mark);
   --on-mark-band: var(--on-mark);
   --good: #0f744f;
@@ -65,12 +65,12 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
   --r-sm: 6px;
   --r-md: 8px;
   --r-lg: 12px;
-  --font-word: "Atkinson Hyperlegible Next", "IBM Plex Sans Arabic", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
-  --font-body: var(--font-word);
-  --font-brand: "Bricolage Grotesque", "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+  --font-word: "Source Serif 4", "Noto Naskh Arabic", Georgia, serif;
+  --font-body: "Source Sans 3", "Noto Naskh Arabic", system-ui, sans-serif;
+  --font-brand: "Source Sans 3", "Noto Naskh Arabic", system-ui, sans-serif;
   --logo-track: .02em;
-  --font-arabic: "IBM Plex Sans Arabic", "Atkinson Hyperlegible Next", "Noto Sans Arabic", "Noto Naskh Arabic", "SF Arabic", "Segoe UI", Tahoma, sans-serif;
-  --font-ipa: "Noto Serif", Georgia, serif;
+  --font-arabic: "Noto Naskh Arabic", "Source Sans 3", system-ui, sans-serif;
+  --font-ipa: "Source Serif 4", "Noto Serif", Georgia, serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
   --ease: cubic-bezier(.2, .7, .2, 1);
   --fast: 140ms;
@@ -78,32 +78,32 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --paper: #171512;
-    --surface: #1e1c18;
-    --surface-2: #26241f;
-    --surface-3: #2e2b25;
-    --line: #37332b;
-    --line-strong: #4f4a3e;
-    --ink: #e6e3dc;
-    --ink-2: #b8b4ac;
-    --ink-3: #a8a59c;
-    --brand: #aab6dd;
+    --paper: #14120e;
+    --surface: #1b1913;
+    --surface-2: #24211c;
+    --surface-3: #2c2820;
+    --line: #35301f;
+    --line-strong: #4e4630;
+    --ink: #ede6d6;
+    --ink-2: #b8b09c;
+    --ink-3: #a79e88;
+    --brand: #93c6b8;
     --brand-hover: color-mix(in srgb, var(--brand) 88%, white);
     --brand-soft: color-mix(in srgb, var(--brand-fill) 20%, var(--surface));
-    --on-brand: #ffffff;
+    --on-brand: #0b201b;
     --on-bad: #2e1512;
-    --brand-fill-hover: #4a63d6;
-    --brand-fill: #3a54cf;
-    --mark: #dcb562;
+    --brand-fill-hover: #84c2b3;
+    --brand-fill: #6fb3a4;
+    --mark: #5e9c8c;
     --mark-soft: color-mix(in srgb, var(--mark) 16%, var(--surface));
     --note: #a9b4c6;
     --note-soft: #23211d;
     --note-line: #4a4438;
     --note-ink: #d5dce8;
-    --on-mark: #231900;
-    --on-mark-soft: #efdba4;
-    --mark-band: rgb(242 189 76 / .36);
-    --on-mark-band: #fff3d6;
+    --on-mark: #0b201b;
+    --on-mark-soft: #a8d8c8;
+    --mark-band: rgb(94 156 140 / .38);
+    --on-mark-band: #d8efe6;
     --good: #7cc59d;
     --good-soft: #19302a;
     --bad: #eaa293;
@@ -115,30 +115,30 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
    the device media query in both directions. */
 :root[data-theme="light"] {
   color-scheme: light;
-  --paper: #f5f4ef;
-  --surface: #ffffff;
-  --surface-2: #ece9e0;
-  --surface-3: #ece9e0;
-  --line: #ddd8cc;
-  --line-strong: #c9c2b2;
-  --ink: #141b2d;
-  --ink-2: #465066;
-  --ink-3: #56617a;
-  --brand: #2b48d6;
-  --brand-hover: #2039b5;
-  --brand-soft: #e5eaff;
+  --paper: #f4efe3;
+  --surface: #fffdf4;
+  --surface-2: #ece5d3;
+  --surface-3: #ece5d3;
+  --line: #e2d9c4;
+  --line-strong: #c9bc9c;
+  --ink: #24211a;
+  --ink-2: #5c5648;
+  --ink-3: #655e4b;
+  --brand: #14665a;
+  --brand-hover: #0e4d44;
+  --brand-soft: #e1ede6;
   --on-brand: #ffffff;
     --on-bad: #ffffff;
     --brand-fill-hover: var(--brand-hover);
     --brand-fill: var(--brand);
-  --mark: #ffe066;
-  --mark-soft: #fff5c7;
+  --mark: #bfe3d8;
+  --mark-soft: #e1ede6;
   --note: #3b5b8c;
   --note-soft: #f0efe9;
   --note-line: #d6cfbd;
   --note-ink: #22344f;
-  --on-mark: #4a3900;
-  --on-mark-soft: #4a3900;
+  --on-mark: #0e3b34;
+  --on-mark-soft: #0e4d44;
   --mark-band: var(--mark);
   --on-mark-band: var(--on-mark);
   --good: #0f744f;
@@ -150,44 +150,44 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
   --r-sm: 6px;
   --r-md: 8px;
   --r-lg: 12px;
-  --font-word: "Atkinson Hyperlegible Next", "IBM Plex Sans Arabic", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
-  --font-body: var(--font-word);
-  --font-brand: "Bricolage Grotesque", "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+  --font-word: "Source Serif 4", "Noto Naskh Arabic", Georgia, serif;
+  --font-body: "Source Sans 3", "Noto Naskh Arabic", system-ui, sans-serif;
+  --font-brand: "Source Sans 3", "Noto Naskh Arabic", system-ui, sans-serif;
   --logo-track: .02em;
-  --font-arabic: "IBM Plex Sans Arabic", "Atkinson Hyperlegible Next", "Noto Sans Arabic", "Noto Naskh Arabic", "SF Arabic", "Segoe UI", Tahoma, sans-serif;
-  --font-ipa: "Noto Serif", Georgia, serif;
+  --font-arabic: "Noto Naskh Arabic", "Source Sans 3", system-ui, sans-serif;
+  --font-ipa: "Source Serif 4", "Noto Serif", Georgia, serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
   --ease: cubic-bezier(.2, .7, .2, 1);
   --fast: 140ms;
 }
 :root[data-theme="night"] {
     color-scheme: dark;
-    --paper: #171512;
-    --surface: #1e1c18;
-    --surface-2: #26241f;
-    --surface-3: #2e2b25;
-    --line: #37332b;
-    --line-strong: #4f4a3e;
-    --ink: #e6e3dc;
-    --ink-2: #b8b4ac;
-    --ink-3: #a8a59c;
-    --brand: #aab6dd;
+    --paper: #14120e;
+    --surface: #1b1913;
+    --surface-2: #24211c;
+    --surface-3: #2c2820;
+    --line: #35301f;
+    --line-strong: #4e4630;
+    --ink: #ede6d6;
+    --ink-2: #b8b09c;
+    --ink-3: #a79e88;
+    --brand: #93c6b8;
     --brand-hover: color-mix(in srgb, var(--brand) 88%, white);
     --brand-soft: color-mix(in srgb, var(--brand-fill) 20%, var(--surface));
-    --on-brand: #ffffff;
+    --on-brand: #0b201b;
     --on-bad: #2e1512;
-    --brand-fill-hover: #4a63d6;
-    --brand-fill: #3a54cf;
-    --mark: #dcb562;
+    --brand-fill-hover: #84c2b3;
+    --brand-fill: #6fb3a4;
+    --mark: #5e9c8c;
     --mark-soft: color-mix(in srgb, var(--mark) 16%, var(--surface));
     --note: #a9b4c6;
     --note-soft: #23211d;
     --note-line: #4a4438;
     --note-ink: #d5dce8;
-    --on-mark: #231900;
-    --on-mark-soft: #efdba4;
-    --mark-band: rgb(242 189 76 / .36);
-    --on-mark-band: #fff3d6;
+    --on-mark: #0b201b;
+    --on-mark-soft: #a8d8c8;
+    --mark-band: rgb(94 156 140 / .38);
+    --on-mark-band: #d8efe6;
     --good: #7cc59d;
     --good-soft: #19302a;
     --bad: #eaa293;
@@ -456,25 +456,25 @@ h1 {
 @media print {
   :root {
     color-scheme: light;
-    --paper: #ffffff;
-    --surface: #ffffff;
-    --surface-2: #ffffff;
-    --line: #c9c2b2;
+    --paper: #fffdf4;
+    --surface: #fffdf4;
+    --surface-2: #fffdf4;
+    --line: #c9bc9c;
     --line-strong: #8a94a6;
     --ink: #000000;
     --ink-2: #222222;
     --ink-3: #333333;
-    --brand: #2b48d6;
-    --brand-soft: #e5eaff;
+    --brand: #14665a;
+    --brand-soft: #e1ede6;
     --on-brand: #ffffff;
-    --mark: #ffe066;
-    --on-mark: #000000;
+    --mark: #bfe3d8;
+    --on-mark: #0b201b;
     --shadow-2: none;
   }
-  body { background: #ffffff; color: #000000; }
+  body { background: #fffdf4; color: #000000; }
   .site-header,
-  .site-footer { background: #ffffff; border-color: #c9c2b2; }
-  .panel { background: #ffffff; box-shadow: none; }
+  .site-footer { background: #fffdf4; border-color: #c9bc9c; }
+  .panel { background: #fffdf4; box-shadow: none; }
   .actions,
   .quiet-links,
   .skip-link { display: none !important; }
@@ -487,7 +487,7 @@ h1 {
 <header class="site-header">
   <div class="header-inner">
     <a class="brand-link" href="/" aria-label="VOLISH — home">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#2b48d6"/><path d="M6.4 21.6h19.2" stroke="#ffe066" stroke-width="4.8" stroke-linecap="round"/><path d="M8.6 8.4 16 22.2 23.4 8.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#14665a"/><path d="M6.4 21.6h19.2" stroke="#f4efe3" stroke-width="4.8" stroke-linecap="round"/><path d="M8.6 8.4 16 22.2 23.4 8.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="brand-name">VOLISH</span>
     </a>
   </div>

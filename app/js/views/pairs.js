@@ -16,7 +16,7 @@
      #/pairs/new    the two words → ask an AI → paste its answer → save
      #/pairs/<id>   one comparison as a page, your other pairs beside it
 
-   Rebuilt as pages in screen rebuild 10 (docs/design/pairs-page.md): the
+   Rebuilt as pages in screen rebuild 10 (docs/DESIGN.md): the
    shared page head, no card around a whole page. The way in is the rail's
    Your words row, the You page, the word page's More actions
    (#/pairs/new?one=<word>) and the Practice page's Focus row.

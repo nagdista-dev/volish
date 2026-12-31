@@ -42,7 +42,10 @@ GOOGLE = ("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:w
           "&family=Fraunces:opsz,wght@9..144,700"
           "&family=Amiri:wght@400;700"
           "&family=Playpen+Sans+Arabic:wght@400;600;700"
-          "&family=Instrument+Serif:ital@0;1&display=swap")
+          "&family=Instrument+Serif:ital@0;1"
+          "&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600"
+          "&family=Source+Sans+3:wght@400;500;600;700"
+          "&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap")
 PDF_LIB = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
 QR_LIBS = {
     "qrcode.js": "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js",
@@ -61,6 +64,9 @@ SUBSETS_BY_FAMILY: dict[str, set[str]] = {
     "Playpen Sans Arabic": {"arabic", "latin", "latin-ext"},
     "Instrument Serif": {"latin", "latin-ext"},
     "IBM Plex Sans Arabic": {"arabic"},
+    "Source Serif 4": {"latin", "latin-ext"},
+    "Source Sans 3": {"latin", "latin-ext"},
+    "Noto Naskh Arabic": {"arabic"},
     "Aref Ruqaa": {"arabic"},
     "Noto Serif": {"latin", "latin-ext", "greek"},  # greek restricted to normal in fonts()
 }

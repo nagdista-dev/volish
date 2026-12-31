@@ -1,32 +1,23 @@
 /* views/home.js — Home, the daily page at #/.
    ------------------------------------------------------------------
    Home answers one question — what do I do now? — and then gets out
-   of the way. It is not a dashboard of widgets: it is today's session
-   on one wide desk page (redesigned 2026-12-31; the old narrow day
-   column and its door list are gone).
+   of the way. The Catalog Desk (2026-12-31): today's session is one
+   catalog card — the next step as a sentence, the page's one primary
+   action at natural width, the actual English words waiting in that
+   step as numbered entries (headwords only — never a definition
+   beside a recall word) — with today's plan as a plain ruled list
+   beside it and the daily goal at the list's foot. Under it, ruled
+   sections on the paper ground: Your progress (streak, the week
+   ruler, mastery as typographic columns), Word of the day as an
+   editorial plate (cache only, never fetched), Your words with an
+   Add words door that never duplicates the primary action, Quick
+   actions only while they hold words (Quick 5, Mix-ups, Pocket),
+   and to-do / active Path / backup rows while they hold.
 
-     · a masthead: the greeting and the date
-     · the session panel (the pinned blue hero surface): the day's next
-       step as one sentence, the page's one primary action, a few of
-       the actual English words waiting in that step (headwords only —
-       never a definition beside a recall word), today's plan as a
-       journey (Recall → Learn → Practise, state in words) and the
-       daily goal at its foot
-     · Your progress: streak, this week's ruler and mastery, drawn so
-       a zero week reads as empty ruled slots, not as a broken chart
-     · Word of the day: an editorial door (large word, up to three
-       lines of sense) reading the day cache only, never fetching
-     · Your words: the three newest words as ruled rows, with Add
-       words as a quiet tonal door (never a second primary action)
-     · Quick actions: only live doors that exist today (Quick 5,
-       Mix-ups, Pocket) — nothing the rail or the session already says
-     · to-do / active Path / backup rows, each only while it holds
-
-   Chrome follows the interface language; learning content (word heads
-   and senses) stays English. No Arabic meaning appears on Home (the
-   four D-019 homes live elsewhere). Behaviour kept: the study-reminder
-   dialog Settings opens, the backup dismissal, and a redraw when
-   auto-fill lands a word.
+   Chrome follows the interface language; learning content stays
+   English. No Arabic meaning appears on Home. Behaviour kept: the
+   study-reminder dialog Settings opens, the backup dismissal, and a
+   redraw when auto-fill lands a word.
    ------------------------------------------------------------------ */
 (function () {
   "use strict";
@@ -164,13 +155,11 @@
   }
 
   function actionTile(act) {
-    const inner = html`
-      <span class="home-cta-copy">
-        <span class="home-cta-label">${VS.t(act.label)}</span>
-        <span class="home-cta-sub">${VS.t(act.sub)}</span>
-      </span>
-      <span class="home-cta-go" aria-hidden="true">${icon("arrow-right")}</span>`;
-    return html`<a class="home-cta" href="${act.href}">${inner}</a>`;
+    return html`
+      <span class="home-cta-row">
+        <a class="home-cta" href="${act.href}">${VS.t(act.label)}${icon("arrow-right", "icon-sm")}</a>
+        <span class="home-cta-note">${VS.t(act.sub)}</span>
+      </span>`;
   }
 
   /* ── The words waiting in the next step ───────────────────────── */
@@ -189,12 +178,13 @@
     if (!w.words.length) return "";
     const shown = w.words.slice(0, 5);
     const extra = w.total - shown.length;
+    const pad = (n) => String(n).padStart(2, "0");
     return html`
       <div class="home-waiting">
         <p class="home-today-title">${VS.t(w.label)}</p>
         <ul class="home-waiting-words" lang="en" dir="ltr">
-          ${shown.map((word) => html`<li>${VS.cap(word.word)}</li>`)}
-          ${extra > 0 ? html`<li class="is-more" aria-hidden="true">+${extra}</li>` : ""}
+          ${shown.map((word, i) => html`<li><span class="home-waiting-idx" aria-hidden="true">${pad(i + 1)}</span><span class="home-waiting-word">${VS.cap(word.word)}</span></li>`)}
+          ${extra > 0 ? html`<li class="is-more"><span class="home-waiting-idx" aria-hidden="true">${pad(shown.length + 1)}</span><span class="home-waiting-word">+${extra}</span></li>` : ""}
         </ul>
         ${extra > 0 ? html`<span class="sr-only">${VS.msg("+{count} more", { count: extra })}</span>` : ""}
       </div>`;
@@ -427,7 +417,7 @@
     if (!shown.length) return "";
     return html`
       <section class="home-quick" aria-labelledby="homeQuickTitle">
-        ${secHead("homeQuickTitle", "Quick actions")}
+        ${secLabel("homeQuickTitle", "Quick actions")}
         <div class="home-tools-grid">
           ${shown.map((d, i) => html`
             <a class="home-tool" href="${d.href}" data-shortcut="${d.key}" style="--i:${i}">
@@ -442,10 +432,12 @@
       </section>`;
   }
 
-  function secHead(id, title, href, label) {
+  /* Section labels are <p> label roles, not headings: the session
+     headline is the page's one h1 and these read as folio labels. */
+  function secLabel(id, title, href, label) {
     return html`
       <header class="home-sec-head">
-        <h2 id="${id}">${VS.t(title)}</h2>
+        <p class="home-sec-title" id="${id}">${VS.t(title)}</p>
         ${href ? html`<a class="home-card-link" href="${href}">${VS.t(label)}${icon("arrow-right", "icon-sm")}</a>` : ""}
       </header>`;
   }
@@ -462,7 +454,7 @@
     const max = Math.max(20, ...week.days.map((d) => (d.row ? d.row.answered : 0)));
     return html`
       <section class="home-progress" aria-labelledby="homeProgressTitle">
-        ${secHead("homeProgressTitle", "Your progress", "#/progress", "Full progress")}
+        ${secLabel("homeProgressTitle", "Your progress", "#/progress", "Full progress")}
         <div class="home-progress-card">
           <div class="home-streak-row ${streakFresh ? "is-fresh" : ""}">
             <span class="home-streak-ico" aria-hidden="true">${icon("flame")}</span>
@@ -523,7 +515,7 @@
       .slice(-3).reverse();
     return html`
       <section class="home-recent-sec" aria-labelledby="homeWordsTitle">
-        ${secHead("homeWordsTitle", "Your words", "#/library", "Open library")}
+        ${secLabel("homeWordsTitle", "Your words", "#/library", "Open library")}
         <div class="home-words">
           ${newest.map((w, wi) => {
             const s = VS.store.status(w.id);
@@ -542,7 +534,7 @@
           })}
         </div>
         ${!act || act.href !== "#/add" ? html`
-          <a class="btn btn-tonal home-add-btn" href="#/add">${icon("plus", "icon-sm")}${VS.t("Add words")}</a>` : ""}
+          <a class="home-add-btn" href="#/add">${icon("plus", "icon-sm")}${VS.t("Add words")}</a>` : ""}
       </section>`;
   }
 
@@ -642,6 +634,7 @@
           <span class="home-wotd-door-label">${VS.t("Word of the day")}</span>
           ${card ? html`
             <span class="home-wotd-door-word" lang="en" dir="ltr">${VS.cap(card.word)}</span>
+            <span class="home-wotd-rule" aria-hidden="true"></span>
             <span class="home-wotd-door-def" lang="en" dir="ltr">${card.definition}</span>` : html`
             <span class="home-wotd-door-word is-empty">${VS.t("Open today's word")}</span>
             <span class="home-wotd-door-def is-empty">${VS.t("One word a day")}</span>`}
@@ -698,27 +691,40 @@
       const wotdHtml = wotdDoor();
       const stripsHtml = (todoHtml || roadmapHtml || backupHtml) ? html`
         <div class="home-strips">${todoHtml}${roadmapHtml}${backupHtml}</div>` : "";
+      const waiting = waitingWords(p);
+      const stepName = p.next ? (p.next.key === "recall" ? "Recall" : p.next.key === "learn" ? "Learn" : "Practise") : "";
+      const catLabel = p.next ? VS.t(stepName) + " · " + VS.t(waiting.label) : VS.t(c.kicker);
+      const catEntry = waiting.total ? VS.msg("Entry {count}", { count: String(waiting.total).padStart(2, "0") }) : "";
       return html`
         <div class="page home-page view-enter">
           <header class="home-head">
             <a class="brand home-brand" href="${VS.homeHref}" aria-label="VOLISH — home">${VS.brandMark}<span class="brand-text"><span class="brand-name">VOLISH</span></span></a>
             <div class="home-head-row">
               <p class="home-hello">${VS.t(greeting())}.</p>
-              <p class="home-date"><time datetime="${VS.todayKey()}">${dateText()}</time></p>
+              <div class="home-folio">
+                <p class="home-date"><time datetime="${VS.todayKey()}">${dateText()}</time></p>
+                ${streak ? html`<p class="home-folio-streak">${icon("flame", "icon-sm")} ${VS.msg("Streak: {count}", { count: VS.uiCount(streak, "day") })}</p>` : ""}
+              </div>
             </div>
           </header>
 
-          <section class="home-session" aria-labelledby="home-title">
-            <div class="home-stage-main">
-              <h1 id="home-title" tabindex="-1">${c.markup}</h1>
-              <p class="home-stage-line">${VS.t(c.line)}</p>
-              ${actionTile(act)}
-              ${waitingMarkup(p)}
-              ${cheer ? html`
-                <p class="home-cheer" role="status">${icon("flame", "icon-sm")}<span>${cheer}</span></p>` : ""}
-            </div>
+          <div class="home-session">
+            <section class="home-cat" aria-labelledby="home-title">
+              <div class="home-cat-inner">
+                <div class="home-cat-head">
+                  <span class="home-cat-label">${catLabel}</span>
+                  ${catEntry ? html`<span class="home-cat-no">${catEntry}</span>` : ""}
+                </div>
+                <h1 id="home-title" tabindex="-1">${c.markup}</h1>
+                <p class="home-stage-line">${VS.t(c.line)}</p>
+                ${waitingMarkup(p)}
+                ${actionTile(act)}
+                ${cheer ? html`
+                  <p class="home-cheer" role="status">${icon("flame", "icon-sm")}<span>${cheer}</span></p>` : ""}
+              </div>
+            </section>
             ${todayPlan(p, g.markup)}
-          </section>
+          </div>
 
           ${hasWords ? progressPanel(streak, streakFresh) : ""}
           ${wotdHtml}

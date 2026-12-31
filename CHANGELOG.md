@@ -324,7 +324,7 @@ stamps inside specs are spec versions, not releases — release naming is TBD.
   app. Headings a screen reader meets are now strictly ordered
   (one h1 per screen, no skipped levels — including the Notes editor,
   which announced none). Decisions D-013–D-019 in
-  [design-system/DECISIONS.md](design-system/DECISIONS.md).
+  `design-system/DECISIONS.md`.
 - Design unification pass: every selected chip, filter and toggle now uses
   the same solid logo-blue "chosen" look (the profile region chips and the
   reminder week included), disabled controls share one dimming, error lines

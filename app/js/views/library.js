@@ -2,7 +2,7 @@
    ------------------------------------------------------------------
    Its own page at #/library (Home is the dashboard, views/home.js).
    Rebuilt for screen-rebuilds item 2: find, filter and open words without
-   friction at every width (docs/design/home-and-layout.md → The Library).
+   friction at every width (docs/DESIGN.md).
 
    Top to bottom: the title and the numbers, then the finding tools in the
    order a learner reaches for them — search, Filters, the status tabs —

@@ -3,8 +3,8 @@
 How code and documents are organized in this repository. One home per fact:
 [PRODUCT.md](PRODUCT.md) owns scope and principles, [ARCHITECTURE.md](ARCHITECTURE.md)
 owns structure and data, [DESIGN.md](DESIGN.md) owns the visual system,
-[CONTENT.md](CONTENT.md) owns voice and copy, [AGENT-DESIGN.md](AGENT-DESIGN.md)
-owns how an agent builds UI, and [DECISIONS.md](DECISIONS.md) owns the decision
+[CONTENT.md](CONTENT.md) owns voice and copy, and
+[DECISIONS.md](DECISIONS.md) owns the decision
 log. This file owns naming, file placement, code rules, testing and commits,
 and links to the owners instead of restating them.
 
@@ -111,7 +111,7 @@ docs/               internal docs (not published)
 2. Add the file to `SCRIPTS` in `tools/build.py`.
 3. Add its route in `app.js` → `parse()`.
 4. Add its CSS to `app/css/views/`, reusing existing components and tokens
-   ([AGENT-DESIGN.md](AGENT-DESIGN.md)).
+   ([DESIGN.md](DESIGN.md)).
 5. Run `python3 tools/build.py` and test at phone width (375px) and desktop.
 
 ## Testing and verification
@@ -122,14 +122,14 @@ docs/               internal docs (not published)
 | `python3 tools/check.py` | missing files, unstyled classes, duplicated helpers, design-token rules, Arabic-display gate, starter-card shape; also runs the unit tests in `tools/tests/` |
 | `python3 tools/seo_check.py` | metadata, canonical, hreflang, sitemap, JSON-LD, links, discovery files |
 | `node tools/tests/test_traps.js` | every usage trap catches its own mistake and leaves good English alone |
-| `python3 tools/screenshots.py` | phone / tablet / desktop screenshots of every screen (required for visual changes, at the widths and themes in [AGENT-DESIGN.md](AGENT-DESIGN.md)) |
+| `python3 tools/screenshots.py` | phone / tablet / desktop screenshots of every screen (required for visual changes, at the widths and themes in [DESIGN.md](DESIGN.md)) |
 
 Unit tests live in `tools/tests/` (store, db, traps, ai-prompt, paths, pairs,
 sessions, boot, celebrate, votube, worker, tapwords, arabic gate, i18n).
 `build.py` and `check.py` run on every commit; `seo_check.py` only when
 guides or metadata changed, and `test_traps.js` only when usage traps
 changed. Visual and interaction changes also need the manual keyboard,
-focus and both-theme checks in [AGENT-DESIGN.md](AGENT-DESIGN.md).
+focus and both-theme checks in [DESIGN.md](DESIGN.md).
 
 ## Commits
 

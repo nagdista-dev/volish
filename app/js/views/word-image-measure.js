@@ -184,7 +184,7 @@
      stay visibly separate ("address a god" never collapses to one
      blob) while the phrase still holds together. This is the
      exported artifact's display exception — the app UI keeps the
-     no-negative-tracking rule (docs/design/tokens-and-type.md) — and
+     no-negative-tracking rule (docs/DESIGN.md) — and
      measurement and painting share this one function. */
   const HEAD_TRACK_SINGLE = -0.02;
   const HEAD_TRACK_PHRASE = -0.01;
@@ -911,7 +911,7 @@
       const closeW = quoted || rtl(sample) ? 0 : ctx.measureText("”").width + quote * 0.02;
       /* The example is a quotation, so it speaks in a quotation's
          voice: Newsreader italic — the app's own example face
-         (docs/design/tokens-and-type.md) and the card's quote-mark
+         (docs/DESIGN.md) and the card's quote-mark
          voice — set against the upright Atkinson definition. A
          synthesized oblique of Atkinson would only lean the sans.
          Arabic examples keep their upright Plex via the RTL branch

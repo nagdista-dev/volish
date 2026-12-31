@@ -7,8 +7,8 @@
 <meta name="author" content="Mahmoud Elnagdy (@nagdista)">
 <meta name="description" content="{{DESCRIPTION}}">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f4ef">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171512">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4efe3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14120e">
 <script>
 /* Theme before first paint: app.js mirrors the learner's Theme/Accent
    choice to localStorage (the setting itself lives in IndexedDB), so a
@@ -26,7 +26,7 @@ var lg=l==="ar"?"ar":"en";
 document.documentElement.lang=lg;
 document.documentElement.dir=lg==="ar"?"rtl":"ltr";
 document.documentElement.dataset.lang=lg;
-document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=night?"#171512":"#f5f4ef";});
+document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=night?"#14120e":"#f4efe3";});
 }catch(e){}})();
 </script>
 <style>
@@ -34,11 +34,11 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
    page or unstyled markup before the splash. This is only the tile, the
    paper and the centring; shell.css/motion.css own the real splash. The
    two colour pairs must stay in step with --paper/--ink in tokens.css. */
-html{background:#f5f4ef}
-html[data-theme="night"]{background:#171512}
+html{background:#f4efe3}
+html[data-theme="night"]{background:#14120e}
 body{margin:0;background:inherit}
-.boot{position:fixed;inset:0;z-index:62;display:grid;place-items:center;overflow:hidden;background:#f5f4ef;color:#141b2d;text-align:center}
-html[data-theme="night"] .boot{background:#171512;color:#e6e3dc}
+.boot{position:fixed;inset:0;z-index:62;display:grid;place-items:center;overflow:hidden;background:#f4efe3;color:#24211a;text-align:center}
+html[data-theme="night"] .boot{background:#14120e;color:#ede6d6}
 .boot-content{display:flex;flex-direction:column;align-items:center;gap:14px}
 .boot-lockup{display:flex;align-items:center;justify-content:center;gap:12px}
 .boot-mark-wrap{position:relative;width:96px;aspect-ratio:1}

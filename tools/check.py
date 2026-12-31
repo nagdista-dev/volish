@@ -313,7 +313,7 @@ def check_brand(errors: list[str]) -> None:
     """The mark and wordmark are duplicated for offline-first static pages.
     Every copy must carry the canonical geometry, no retired geometry may
     survive, and every lockup must bind its face and tracking to the brand
-    tokens. `docs/BRAND.md` is the contract."""
+    tokens. `tools/check.py brand gate` is the contract."""
     underline = 'd="M6.4 21.6h19.2"'
     veed = 'd="M8.6 8.4 16 22.2 23.4 8.4"'
     copies = (
@@ -329,14 +329,14 @@ def check_brand(errors: list[str]) -> None:
     for rel in copies:
         path = ROOT / rel
         if not path.exists():
-            errors.append(f"{rel}: brand copy is missing — docs/BRAND.md §5")
+            errors.append(f"{rel}: brand copy is missing — tools/check.py brand gate §5")
             continue
         text = path.read_text(encoding="utf-8")
         for label, needle in (("underline", underline), ("V", veed)):
             if needle not in text:
                 errors.append(
                     f"{rel}: brand mark drifted — {label} is not the canonical "
-                    f"{needle} (docs/brand/mark-and-wordmark.md §1)")
+                    f"{needle} (tools/check.py brand gate §1)")
 
     retired = ("M6 21.5h20", "M9.5 8.5 16 23l6.5-14.5")
     for base in ("app", "website", "tools"):
@@ -351,12 +351,12 @@ def check_brand(errors: list[str]) -> None:
                     rel = path.relative_to(ROOT).as_posix()
                     errors.append(
                         f"{rel}: retired logo geometry {old!r} — replace it with "
-                        f"the canonical mark (docs/brand/mark-and-wordmark.md §1)")
+                        f"the canonical mark (tools/check.py brand gate §1)")
 
     tokens = (ROOT / "app" / "css" / "tokens.css").read_text(encoding="utf-8")
     for token in ("--font-brand", "--logo-track"):
         if not re.search(rf"{re.escape(token)}\s*:", tokens):
-            errors.append(f"app/css/tokens.css: missing {token} (docs/brand/mark-and-wordmark.md §2)")
+            errors.append(f"app/css/tokens.css: missing {token} (tools/check.py brand gate §2)")
     lockups = (
         ("app/css/shell.css", ".brand"),
         ("app/css/shell.css", ".boot-word"),
@@ -380,21 +380,21 @@ def check_brand(errors: list[str]) -> None:
 def check_static_summary(errors: list[str]) -> None:
     """The static crawlable summary is for no-JS readers / HTML source only:
     the inline boot controller hides it at init, so it never shows in the
-    slow-store handover (docs/splash/timing.md → Exit and handover)."""
+    slow-store handover (app/page.html boot controller → Exit and handover)."""
     page = (ROOT / "app" / "page.html").read_text(encoding="utf-8")
     if '<div class="page" data-static-summary>' not in page:
         errors.append(
             "app/page.html: static summary div must carry data-static-summary "
-            "(docs/splash/timing.md → Exit and handover)")
+            "(app/page.html boot controller → Exit and handover)")
     if 'querySelector("[data-static-summary]")' not in page or "summary.hidden = true" not in page:
         errors.append(
             "app/page.html: inline boot controller must hide [data-static-summary] "
-            "(docs/splash/timing.md → Exit and handover)")
+            "(app/page.html boot controller → Exit and handover)")
     shell = (ROOT / "app" / "css" / "shell.css").read_text(encoding="utf-8")
     if not re.search(r"\[data-static-summary\]\[hidden\]\s*\{\s*display:\s*none;\s*\}", shell):
         errors.append(
             "app/css/shell.css: [data-static-summary][hidden] must be display:none "
-            "(docs/splash/timing.md → Exit and handover)")
+            "(app/page.html boot controller → Exit and handover)")
 
 
 def check_traps(errors: list[str]) -> None:
@@ -1408,8 +1408,7 @@ def check_arabic_display(errors: list[str]) -> None:
                     f"{rel}:{n}: arabic-display R3 — 'cardFront' (Arabic-first study cards are abolished)")
     # R4 — banned docs claims, app docs only.
     for rel in ("docs/PRODUCT.md", "docs/DESIGN.md", "website/features.md",
-                "website/facts.md", "website/llms.txt", "README.md", "CONTRIBUTING.md",
-                *(f"docs/design/{p.name}" for p in sorted((ROOT / "docs" / "design").glob("*.md")))):
+                "website/facts.md", "website/llms.txt", "README.md", "CONTRIBUTING.md"):
         f = ROOT / rel
         if not f.exists():
             continue
@@ -1435,7 +1434,7 @@ _DESIGN_MEDIA_WIDTHS = {374, 599, 600, 1023, 1024, 1199, 1200}
 _DESIGN_MEDIA_HEIGHTS = {540, 820, 821}
 _DESIGN_CONTAINER_WIDTHS = {374, 420, 599, 600, 680, 680.01, 1023, 1024, 1200}
 # Website surface widths: canonical plus the two documented reading-page
-# widths (700px scroll-padding, 860px about hero — docs/design/design-system.md).
+# widths (700px scroll-padding, 860px about hero — tools/check.py).
 _DESIGN_WEBSITE_WIDTHS = _DESIGN_MEDIA_WIDTHS | {700, 860}
 def _website_surface_files() -> list[str]:
     # Globbed at run time (not a fixed tuple) so a future website
@@ -1456,7 +1455,7 @@ _DESIGN_LAZY_EXCLUDED = {
 # Explicit allowlist — each entry carries its written reason (Round 2:
 # the confetti z-index wart and the .final radius are tokenised now
 # (--z-rain / --r-xl), so those entries are gone). New entries need a
-# reason a reviewer can falsify, per DESIGN_SYSTEM.md "how to add an
+# reason a reviewer can falsify, per tools/check.py "how to add an
 # exception".
 DESIGN_TOKEN_ALLOWLIST = [
     # font-size: the about-page .mini-* mock is a miniature of the phone UI
@@ -1508,6 +1507,7 @@ TYPE_LABEL_EXEMPTIONS = {  # (file, selector needle) — label role, verified no
     ("app/css/components.css", ".pd-side-title"),            # <p> practice-desk label
     ("app/css/overlays.css", ".toast-title"),                # <p> toast title (vs.js creates <p>)
     ("app/css/views/home.css", ".home-today-title"),         # <p> label (converted)
+    ("app/css/views/home.css", ".home-sec-title"),           # <p> section label (catalog desk)
     ("app/css/views/home.css", ".home-mastery-head"),        # label row (non-heading)
     ("app/css/views/articles.css", ".reading-mini-title"),   # <span> mini label
     ("app/css/views/articles.css", ".reading-head-meta"),    # meta line under title (non-heading)
@@ -1662,7 +1662,7 @@ def _design_radius_bad(value: str, defined_r: set[str]) -> str | None:
 
 def check_design_tokens(errors: list[str], warnings: list[str] | None = None) -> None:
     """The DESIGN.md contract, enforced per surface (gate table in
-    docs/design/design-system.md):
+    tools/check.py):
 
     - app-core (build.py STYLES minus tokens.css and the lazy four):
       breakpoints canonical, radius token-only, z-index token-only,
@@ -2144,7 +2144,7 @@ def check_design_tokens(errors: list[str], warnings: list[str] | None = None) ->
         warnings.append(
             f"{rel}:{first_line}: design-token {kind} (warn-only ratchet) — "
             f"{count} literal(s) outside tokens.css; baseline in "
-            "docs/design/design-system.md gate table")
+            "tools/check.py gate table")
     if DESIGN_TOKENS_WARN_ONLY:
         warnings.extend(findings)
     else:
@@ -2322,7 +2322,7 @@ def check_cascade_order(errors: list[str]) -> None:
 
 
 def check_a11y_floors(errors: list[str], warnings: list[str] | None = None) -> None:
-    """The static accessibility floors (docs/design/design-system.md):
+    """The static accessibility floors (tools/check.py):
     --tap ≥ 44px in tokens.css; system.css carries a :focus-visible ring
     in var(--focus-ring), a prefers-reduced-motion block and a
     forced-colors block; token contrast pairs (light + night) hold
@@ -2394,7 +2394,7 @@ def check_a11y_floors(errors: list[str], warnings: list[str] | None = None) -> N
             warnings.append(
                 f"{rel}: a11y outline (warn-only inventory) — {count} outline:none/0 "
                 "declaration(s); delegated-ring patterns are sanctioned "
-                "(docs/design/design-system.md)")
+                "(tools/check.py)")
     # Contrast pairs. Values resolve through var() chains and simple
     # two-colour color-mix() mixes; anything unresolvable is skipped
     # with a warning, never silently passed.
@@ -2479,7 +2479,7 @@ def check_a11y_floors(errors: list[str], warnings: list[str] | None = None) -> N
                 errors.append(
                     f"app/css/tokens.css: design-token a11y — contrast {fg} on {bg} "
                     f"({theme_name}) is {value:.2f}:1, below the {threshold}:1 floor; "
-                    "report, do not silently retune (docs/design/design-system.md)")
+                    "report, do not silently retune (tools/check.py)")
     for theme_name, theme in (("light", light), ("night", night)):
         pairs = [(fg, bg, 4.5) for fg, bg in text_pairs]
         pairs += [("--focus-ring", "--paper", 3.0), ("--focus-ring", "--surface", 3.0),
@@ -2578,7 +2578,7 @@ def main(argv: list[str]) -> int:
         print(f"  WARN     design-tokens: {w}")
     if design_warnings:
         print(f"design-tokens WARN ratchet: {len(design_warnings)} warning(s) "
-              "(lazy hex/radius + outline inventory — docs/design/design-system.md)")
+              "(lazy hex/radius + outline inventory — tools/check.py)")
     for e in errors:
         print(f"  ERROR    {e}")
     print(f"check {'FAILED' if errors else 'OK'}: {len(errors)} error(s)")

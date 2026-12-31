@@ -4,11 +4,11 @@
    duration lives here.
    Other files only use var(--…). To re-theme the app, edit this file.
 
-   Identity: "Study desk" — cool paper, ink-blue for actions,
-   a highlighter yellow for the words you are learning and for rewards.
+   Identity: "The catalog desk" — warm paper, deep teal for actions,
+   a pale teal mark for the words you are learning.
    Green and red mean right and wrong — never decoration.
 
-   Light by default, with a Night theme (V6, at the end of this file):
+   Light by default, with a Night theme (at the end of this file):
    a bright, calm page keeps a learner alert through long study days;
    night is for the dark room. Contrast is tuned for hours of reading.
    --------------------------------------------------------------- */
@@ -16,21 +16,22 @@
 :root {
   color-scheme: light;
 
-  /* Surfaces */
-  --paper:      #f5f4ef;   /* page background — warmed 2026-12-29 to the paper family: one temperature per theme, blue ink carries the cool */
-  --surface:    #ffffff;   /* cards, panels */
-  --surface-2:  #ece9e0;   /* quiet fills: inputs, tracks, chips */
-  --surface-3:  #ece9e0;   /* raised panels (night toast); day = surface-2 */
-  --paper-card: color-mix(in srgb, var(--mark-soft) 16%, var(--surface)); /* warm paper: study cards, word dialog, Articles — softened 38%→16% 2026-12-29 (founder-delegated call): at 38% large faces read as a yellow wash */
+  /* Surfaces — the catalog desk (Direction A, 2026-12-31): warm paper
+     grounds, one temperature per theme; the accent carries the colour. */
+  --paper:      #f4efe3;   /* page background */
+  --surface:    #fffdf4;   /* cards, panels */
+  --surface-2:  #ece5d3;   /* quiet fills: inputs, tracks, chips */
+  --surface-3:  #ece5d3;   /* raised panels (night toast); day = surface-2 */
+  --paper-card: color-mix(in srgb, var(--mark-soft) 16%, var(--surface)); /* warm paper: study cards, word dialog, Articles */
   --scrim:      rgb(25 22 14 / .45); /* dialog and sheet backdrop */
   --scrim-menu: rgb(25 22 14 / .28); /* menu dimmer under the rail/dock; fixed in both themes (library.css) */
-  --line:       #ddd8cc;   /* borders and dividers — warm grey, warmed with --paper 2026-12-29 */
-  --line-strong:#c9c2b2;
+  --line:       #e2d9c4;   /* borders and dividers */
+  --line-strong:#c9bc9c;
 
   /* Text — all pass WCAG AA on --surface and --paper */
-  --ink:   #141b2d;        /* headings, body */
-  --ink-2: #465066;        /* secondary text */
-  --ink-3: #56617a;        /* hints, meta (5.3:1 on quiet fills) */
+  --ink:   #24211a;        /* headings, body */
+  --ink-2: #5c5648;        /* secondary text */
+  --ink-3: #655e4b;        /* hints, meta */
 
   /* Brand: ink blue — actions, links, current place.
      --brand is the colour as TEXT and lines (links, icons, focus rings);
@@ -38,9 +39,9 @@
      they are one hex; at night a fill pale enough to read as text would
      wash out as a button, so the fill stays the deep ink blue (white
      label) while the text tint lightens. Fills must use --brand-fill. */
-  --brand:      #2b48d6;
-  --brand-hover:#2039b5;
-  --brand-soft: #e5eaff;
+  --brand:      #14665a;
+  --brand-hover:#0e4d44;
+  --brand-soft: #e1ede6;
   --brand-fill: var(--brand);
   --brand-fill-hover: var(--brand-hover);
   --chart-brand: var(--brand-fill);
@@ -52,42 +53,38 @@
      accent automatically; Night keeps the pale tint (below). */
   --focus-ring:   color-mix(in srgb, var(--brand) 80%, white); /* Round 3: 72% left soft grounds at 2.79-2.99:1 for teal/rose accents; 80% clears 3:1 (matrix-verified) */
 
-  /* Logo primitives (brand identity): sampled exact from
-     assets/favicon.svg + icon-192.png — blue field, yellow dash, white
-     mark. The logo never recolours with accent or theme: these hexes
-     live in :root only and no accent/night block overrides them, so the
-     in-app mark always matches the favicon. */
-  --logo-blue:      #2b48d6;
-  --logo-yellow:    #ffe066;
+  /* Logo primitives: sampled exact from assets/favicon.svg — teal
+     field, cream dash, white mark. The logo never recolours with accent
+     or theme: these hexes live in :root only and no accent/night block
+     overrides them, so the in-app mark always matches the favicon. */
+  --logo-blue:      #14665a;
+  --logo-yellow:    #f4efe3;
   --logo-white:     #ffffff;
-  --logo-track: .02em;   /* the wordmark's tracking, every size (docs/BRAND.md) */
+  --logo-track: .02em;   /* the wordmark's tracking, every size */
 
-  /* The stage (home hero + first-run hero): PINNED logo blue in both
-     themes — the founder identity. The stage never follows the learner's
-     accent: personalization lives in content actions (buttons, chips,
-     rings on paper), the stage hue is the brand's. Yellow stays
-     memory-only here too: the due-count chip and the goal fill wear
-     --mark, nothing else on the panel does. */
-  --hero-bg:        var(--logo-blue);
-  --hero-ink:       var(--logo-white);
-  --hero-focus:     var(--hero-ink);
+  /* Stage panels (paths/courses/shelves heroes): quiet paper sheets in
+     the new world — no saturated fills. Ink and lines derive from the
+     theme ink so both themes stay in step; the button is the accent. */
+  --hero-bg:        var(--surface);
+  --hero-ink:       var(--ink);
+  --hero-focus:     var(--brand);
   --hero-ink-2:     color-mix(in srgb, var(--hero-ink) 84%, transparent);
-  --hero-line:      color-mix(in srgb, var(--hero-ink) 58%, transparent);
+  --hero-line:      color-mix(in srgb, var(--hero-ink) 22%, transparent);
   --hero-track:     color-mix(in srgb, var(--hero-ink) 8%, transparent);
-  --hero-btn-bg:    var(--logo-white);
-  --hero-btn-ink:   var(--logo-blue);
+  --hero-btn-bg:    var(--brand-fill);
+  --hero-btn-ink:   var(--on-brand);
 
-  /* Highlighter — the signature: marks the word being learned, rewards */
-  --mark:      #ffe066;
-  --mark-soft: #fff5c7;
+  /* The learning mark: a pale teal wash behind the word being learned */
+  --mark:      #bfe3d8;
+  --mark-soft: #e1ede6;
   /* Notes and questions ("Did you mean…?", a service that isn't answering):
      a calm slate, so yellow keeps ONE meaning — the word you're learning (v10, V3.7). */
   --note:      #3b5b8c;   /* icon / accent line */
   --note-soft: #f0efe9;   /* background — warmed with the grounds 2026-12-29 */
   --note-line: #d6cfbd;   /* border */
   --note-ink:  #22344f;   /* text: 11.6:1 on --note-soft */
-  --on-mark:   #4a3900;
-  --on-mark-soft: #4a3900;   /* text on --mark-soft (light: the same brown; night differs) */
+  --on-mark:   #0e3b34;
+  --on-mark-soft: #0e4d44;   /* text on --mark-soft */
   /* The highlighter as a band behind words being read (.mark and its kin).
      By day it is the solid --mark with dark ink (drawn as a half band by
      .mark); at night it turns into a lamplit glow with cream ink. */
@@ -105,36 +102,26 @@
   --on-bad:    #ffffff;   /* label on a solid --bad fill (danger button, count badge) */
 
   /* CEFR level badges — three calm steps, information only */
-  --lvl-a: #0c665b;  --lvl-a-soft: #d9f2ee;
-  --lvl-b: #2b48d6; /* fixed in both themes: a level is information, not the action colour */
+  --lvl-a: #2f6b4f;  --lvl-a-soft: #e1ede6;
+  --lvl-b: #14665a; /* a level is information, not the action colour */
   --lvl-c: #7a3fb8;
 
-  /* Type — one Latin voice, one Arabic voice, one dictionary serif.
-     --font-word / --font-body  Atkinson Hyperlegible Next: made so
-                  look-alike letters (l I 1, rn m, cl d, O 0) can't be
-                  confused. Every English word you learn, and all body
-                  text, uses it. The shipped file is one variable face
-                  exposed as discrete 400/500/600/700 @font-face
-                  descriptors, so canvas and PDF rendering stay safe;
-                  weights anywhere are restricted to {400, 500, 600, 700}
-                  (no 650). IBM Plex Sans Arabic sits second in the stack
-                  so Arabic inside mixed fields routes to Plex.
-     --font-arabic   IBM Plex Sans Arabic from its arabic-subset files
-                  only, set a step larger by --arabic-scale (Arabic looks
-                  smaller at the same size); Atkinson Hyperlegible Next
-                  follows so stray Latin digits and punctuation keep the
-                  word voice.
-     --font-ipa      Noto Serif: the dictionary face and the italic voice
-                  of example sentences. It replaces Charis SIL — the
-                  shipped Charis subsets lacked ˈ ˌ ː and θ. */
-  --font-word:    "Atkinson Hyperlegible Next", "IBM Plex Sans Arabic", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
-  --font-body:    var(--font-word);
-  /* The brand display face. Bricolage Grotesque sets the VOLISH wordmark
-     and the launch film's name only; it is never a reading face. Atkinson
-     stays the product's voice, Bricolage is its signature (docs/BRAND.md). */
-  --font-brand:   "Bricolage Grotesque", "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
-  --font-arabic:  "IBM Plex Sans Arabic", "Atkinson Hyperlegible Next", "Noto Sans Arabic", "Noto Naskh Arabic", "SF Arabic", "Segoe UI", Tahoma, sans-serif;
-  --font-ipa: "Noto Serif", Georgia, serif;
+  /* Type — the catalog desk voices (Direction A).
+     --font-word   Source Serif 4: every English word, headline and
+                  dictionary entry. Weights restricted to
+                  {400, 500, 600, 700} so canvas and PDF stay safe.
+     --font-body   Source Sans 3: interface chrome and body text.
+     --font-brand  Source Sans 3 bold for the wordmark only.
+     --font-arabic Noto Naskh Arabic (arabic subset), set a step larger
+                  by --arabic-scale; Source Sans 3 follows so Latin
+                  digits and punctuation keep the interface voice.
+     --font-ipa     Source Serif 4 with Noto Serif behind it for IPA
+                  glyphs (ˈ ˌ ː θ …) the serif may lack. */
+  --font-word:    "Source Serif 4", "Noto Naskh Arabic", Georgia, serif;
+  --font-body:    "Source Sans 3", "Noto Naskh Arabic", system-ui, sans-serif;
+  --font-brand:   "Source Sans 3", "Noto Naskh Arabic", system-ui, sans-serif;
+  --font-arabic:  "Noto Naskh Arabic", "Source Sans 3", system-ui, sans-serif;
+  --font-ipa: "Source Serif 4", "Noto Serif", Georgia, serif;
   --font-mono:    ui-monospace, "Cascadia Mono", Consolas, monospace; /* file types, reset counts, lost paths */
   --arabic-scale: 1.12;    /* Arabic text is drawn this much larger */
 
@@ -168,7 +155,7 @@
   --lh-normal:  1.5;
   --lh-relaxed: 1.6;
   /* Unification (2026-12-15): the other documented tiers, tokenised so no
-     raw leading remains (docs/design/tokens-and-type.md → Type). */
+     raw leading remains (docs/DESIGN.md → Type). */
   --lh-word:    1.25;  /* the word / hero tier */
   --lh-none:    1;     /* single-line numerals and discs */
   --lh-display: 1.12;  /* first-run display */
@@ -398,12 +385,12 @@
 }
 
 /* Swatch dots in the picker read these, so the hexes live only here. */
-:root { --sw-blue: #2b48d6; --sw-teal: #0a6f6a; --sw-sky: #0e6688; --sw-violet: #6a3fc4;
+:root { --sw-blue: #14665a; --sw-teal: #0a6f6a; --sw-sky: #0e6688; --sw-violet: #6a3fc4;
         --sw-plum: #8a2f6b; --sw-rose: #b8325f; --sw-cocoa: #7a4a2b; --sw-amber: #8a5600; --sw-graphite: #3d4452; }
 
 /* Theme thumbnails in Settings → Look: the Light and Night desk colours,
    constants in both themes — a thumbnail always previews the desk it picks. */
-:root { --thumb-light: #f5f4ef; --thumb-night: #171512; --thumb-night-line: #2e2b25; }
+:root { --thumb-light: #f4efe3; --thumb-night: #14120e; --thumb-night-line: #35301f; }
 
 /* Accent colours (Settings → Look). Only the action colour changes;
    the highlighter, right and wrong keep their meaning. All pass AA. */
@@ -442,46 +429,46 @@
     /* Surfaces: soft charcoal ladder, warmed 2026-12-29 to the paper-card
        family (one temperature per theme, as in Light); the borders do as
        much as the steps. */
-    --paper:      #171512;
-    --surface:    #1e1c18;
-    --surface-2:  #26241f;
-    --surface-3:  #2e2b25;  /* the raised toast / update panel at night */
-    --surface-hover: rgb(230 227 220 / .05);  /* a wash: lightens whatever it sits on */
-    --line:       #37332b;
-    --line-strong:#4f4a3e;
-    --hairline:   rgb(230 227 220 / .09);
+    --paper:      #14120e;
+    --surface:    #1b1913;
+    --surface-2:  #24211c;
+    --surface-3:  #2c2820;  /* the raised toast / update panel at night */
+    --surface-hover: rgb(237 230 214 / .05);  /* a wash: lightens whatever it sits on */
+    --line:       #35301f;
+    --line-strong:#4e4630;
+    --hairline:   rgb(237 230 214 / .09);
     --shadow-rgb: 10 8 5;
     --scrim:      rgb(12 10 6 / .62);
 
-    --ink:   #e6e3dc;      /* lamplit ink: 13.3:1 on --surface */
-    --ink-2: #b8b4ac;      /* 8.1:1 on --surface */
-    --ink-3: #a8a59c;      /* Round 3 A2: lifted from #a3a097 so --ink-3 on --mark-soft holds ≥4.72:1 with the expanded gate */
+    --ink:   #ede6d6;
+    --ink-2: #b8b09c;
+    --ink-3: #a79e88;
 
-    /* The action blue: the logo blue's own family, a step deeper than the
-       old night fill so a full-width button glows less in a dark room;
-       white labels keep ≥ 5:1 on fill and hover. */
-    --brand:      #aab6dd; /* quiet slate-blue tint: links, icons, focus rings */
-    --focus-ring: #aab6dd; /* already a soft tint: high contrast on the dark desk, nothing to soften */
-    --brand-fill: #3a54cf;
-    --brand-fill-hover: #4a63d6;
-    --on-brand:   #ffffff;
+    /* The accent at night: a light teal tint for text and rings, and a
+       pale teal fill with a dark label so a full-width button does not
+       glare in a dark room. */
+    --brand:      #93c6b8;
+    --focus-ring: #93c6b8; /* already a soft tint: high contrast on the dark desk, nothing to soften */
+    --brand-fill: #6fb3a4;
+    --brand-fill-hover: #84c2b3;
+    --on-brand:   #0b201b;
     --caret:        var(--ink);
     --switch-off:   #6b727e;   /* ≥ 3:1 against the surface it sits on, no glare */
 
-    /* The stage at night: the same pinned logo blue and white ink (one
-       stage hex in both themes, logo parity). The hero key softens to the
-       night ink (never pure white glare). */
-    --hero-btn-bg:    var(--ink);
+    /* Stage panels at night are the same quiet paper sheets as by day;
+       only the button follows the night fill above. */
+    --hero-btn-bg:    var(--brand-fill);
+    --hero-btn-ink:   var(--on-brand);
 
-    --mark:      #dcb562;  /* lamp gold for small solid marks */
+    --mark:      #5e9c8c;  /* muted teal for small solid marks */
     --mark-soft: color-mix(in srgb, var(--mark) 16%, var(--surface));
-    --on-mark:   #231900;  /* text ON the solid gold */
-    --on-mark-soft: #efdba4;  /* text on the soft gold */
-    --mark-band:    rgb(242 189 76 / .36);  /* the highlighter's glow behind a word */
-    --on-mark-band: #fff3d6;                /* cream ink on the glow: ≥ 5.5:1 on every surface */
+    --on-mark:   #0b201b;  /* text ON the solid mark */
+    --on-mark-soft: #a8d8c8;  /* text on the soft mark */
+    --mark-band:    rgb(94 156 140 / .38);  /* the glow behind a word */
+    --on-mark-band: #d8efe6;                /* pale ink on the glow */
     /* The study card keeps its paper at night as the pool of lamplight: a
        warm charcoal of its own, never the quiet-fill grey, never olive. */
-    --paper-card: #24211c;
+    --paper-card: #221e16;
 
     --note:      #a9b4c6;
     --note-soft: #23211d;
@@ -495,12 +482,12 @@
     --provider-openai: #74dfbb;  --provider-openai-soft: #12332b;
     --provider-claude: #f0a58a;  --provider-claude-soft: #3a251f;
 
-    --lvl-a: #6fc3b2;  --lvl-a-soft: #1b322e;
-    --lvl-b: #aab4d6; /* a step lighter than actions, information only */
+    --lvl-a: #6fc3a6;  --lvl-a-soft: #1b2e24;
+    --lvl-b: #93c6b8; /* a step lighter than actions, information only */
     --lvl-c: #c3aaea;
 
     /* Picker dots read at night: the day hexes go dim on a dark track. */
-    --sw-blue: #5b76f0; --sw-teal: #3fb8ab; --sw-sky: #4aa3d4; --sw-violet: #9a82e8;
+    --sw-blue: #6fb3a4; --sw-teal: #3fb8ab; --sw-sky: #4aa3d4; --sw-violet: #9a82e8;
     --sw-plum: #c46aa8; --sw-rose: #dd7195; --sw-cocoa: #b08a5e; --sw-amber: #c48f2e; --sw-graphite: #8a97ab;
 
     --shadow-1: 0 1px 2px rgb(6 7 10 / .32);
@@ -536,11 +523,11 @@
 /* Paper is always light: the printed page, the PDF and its preview keep
    the day colours even when the screen around them is at night. */
 .print-doc {
-  --paper: #f3f5f9; --surface: #ffffff; --surface-2: #eaeef5; --line: #d9dfe9; --line-strong: #b9c2d3;
-  --ink: #141b2d; --ink-2: #465066; --ink-3: #56617a;
-  --mark: #ffe066; --mark-soft: #fff5c7; --on-mark: #4a3900; --on-mark-soft: #4a3900;
+  --paper: #f4efe3; --surface: #fffdf4; --surface-2: #ece5d3; --line: #e2d9c4; --line-strong: #c9bc9c;
+  --ink: #24211a; --ink-2: #5c5648; --ink-3: #655e4b;
+  --mark: #bfe3d8; --mark-soft: #e1ede6; --on-mark: #0e3b34; --on-mark-soft: #0e4d44;
   --good: #0f744f; --bad: #b3302f;
-  --brand-fill: #2b48d6; --brand-fill-hover: #2039b5; --on-bad: #ffffff;
+  --brand-fill: #14665a; --brand-fill-hover: #0e4d44; --on-bad: #ffffff;
   /* Paper greys (views/print.css): fixed, paper is always light. */
   --print-ink: #111; --print-mid: #444; --print-mid-soft: #555; --print-soft: #666;
   --print-line: #ddd; --print-line-strong: #999;

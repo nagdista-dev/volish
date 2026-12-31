@@ -2168,7 +2168,7 @@
 
     /**
      * The word page (#/word?id=…): one word as a two-register study spread
-     * (docs/design/patterns-word.md → The word page). A running head carries the word and
+     * (docs/DESIGN.md). A running head carries the word and
      * the chapters; the dictionary register holds meaning and usage, the
      * cream memory register holds what the learner has made of it. The page
      * is the canvas: no sheet, no card frame, no aside. Only the behaviour

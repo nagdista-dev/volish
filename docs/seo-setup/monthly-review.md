@@ -576,3 +576,13 @@ crawl; /ar/ requested Dec-27). Perplexity brand (n=1): full scope
 correct+cited; Shelves absent. Live surface all 200, sitemap 14
 URLs. No site edits shipped (sweeps clean), no IndexNow.
 AlternativeTo not rechecked (Dec-27 waiting banner stands).
+2026-12-31 morning addendum (09:00 slot; Dec-30 evening slot left no
+row — covered here): GSC via Brave — indexed 10 unchanged, 5 AR
+pages pending; sitemap last-update Dec-28 in UI. No new index
+requests (outstanding: /ar/ Dec-27, AR offline Dec-29 temp-error,
+AR features+memorize Dec-30 — all unverified). Perplexity brand
+(n=1): FIRST answer naming Shelves ("Library and Shelves: word
+cards and catalogue cards") with Courses/Paths/Notes — full
+six-section scope, correct + cited. AlternativeTo (Brave): 200
+"waiting to be reviewed" banner again (free queue). Live surface
+all 200; build green. No site edits shipped (sweeps clean).

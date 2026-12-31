@@ -262,6 +262,7 @@
 
   /* Layout */
   --content-max: 1120px;
+  --home-max: 1360px;     /* Home page measure only: a 12-column desk beside the rail (views/home.css) */
   --articles-wide: 1280px;   /* Articles index measure from 1200px: two slip columns, lines stay short */
   --reading-max: 1240px;     /* reader measure from 1024px: text column + margin column */
   --reading-margin-w: 300px; /* the reader margin beside the text from 1200px */

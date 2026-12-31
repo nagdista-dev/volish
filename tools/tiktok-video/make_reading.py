@@ -5,7 +5,9 @@ over the paper identity — no voice; a generated human-beatbox percussion loop
 at a constant rhythm from the bottom like end credits, the marker stroke
 drawing word by word at a steady virtual reading pace (WPM by level) to guide
 the eye; scrolling continues past the end of the text until the viewport is
-blank paper, then it fades out. No closing screen — the piece ends on the text.
+blank paper, then (founder creative touch, 2026-12-23) a clean end screen
+with a vocab table — the story's key words with their Arabic meanings —
+fades in on the same paper, holds, and fades out.
 
 Shares the paper ground/header/footer/marker machinery with make_video.py
 (the word-video generator in this folder).
@@ -70,7 +72,7 @@ def load_reading(args):
     return args.title, args.level, body
 
 
-def build_text_layer(body, font, max_w, title=""):
+def build_text_layer(body, font, max_w, title="", vocab_words=frozenset()):
     """Render the passage once onto a tall transparent layer, opening with
     the big centred story title; return
     (layer, line_tops, line_token_counts, line_widths, space_w, lh, asc)."""
@@ -106,12 +108,30 @@ def build_text_layer(body, font, max_w, title=""):
     line_tops, tok_counts, line_widths = [], [], []
     space_w = d.textlength(" ", font=font)
     y = pad_top
+    def _hl(x, yy, tw_, hh):
+        # Founder 2026-12-23: NO marker box (distracts the eye) — a small
+        # blue dotted underline under the word only.
+        uy = yy + hh - 10
+        cx = x
+        while cx < x + tw_:
+            d.line([(cx, uy), (min(cx + 12, x + tw_), uy)], fill=(47, 111, 178, 255), width=5)
+            cx += 22
+    def _is_vocab(tok):
+        return tok.strip(".,!?;:'\"()[]").lower() in vocab_words
     for kind, text in entries:
         line_tops.append(y)
         if kind == "title":
             tw = d.textlength(text, font=tf_big)
             tok_counts.append(0)
             line_widths.append(tw)
+            if vocab_words:
+                cx = (max_w - tw) / 2
+                _sp = d.textlength(" ", font=tf_big)
+                for tok in text.split(" "):
+                    otw = d.textlength(tok, font=tf_big)
+                    if _is_vocab(tok):
+                        _hl(cx, y, otw, lh_t)
+                    cx += otw + _sp
             d.text(((max_w - tw) / 2, y), text, font=tf_big, fill=INK + (255,))
             y += lh_t
         elif kind in ("gap", "titlegap"):
@@ -120,9 +140,18 @@ def build_text_layer(body, font, max_w, title=""):
             y += _h(kind)
         else:
             toks = text.split(" ")
-            line_widths.append(d.textlength(text, font=font))
+            lw = d.textlength(text, font=font)
+            line_widths.append(lw)
             tok_counts.append(len(toks))
-            d.text((0, y), text, font=font, fill=INK + (255,))
+            # Founder 2026-12-23: scrolling lines are CENTERED, not left-aligned.
+            if vocab_words:
+                cx = (max_w - lw) / 2
+                for tok in toks:
+                    otw = d.textlength(tok, font=font)
+                    if _is_vocab(tok):
+                        _hl(cx, y, otw, lh)
+                    cx += otw + space_w
+            d.text(((max_w - lw) / 2, y), text, font=font, fill=INK + (255,))
             y += lh
     return layer, line_tops, tok_counts, line_widths, space_w, lh, asc
 
@@ -130,19 +159,31 @@ def build_text_layer(body, font, max_w, title=""):
 # (Per-line marker strokes are drawn live in the frame loop — see sweep_band.)
 
 
-def make_vocal_percussion(duration, out_wav):
+# Calm reading-bed rotation (founder 2026-12-23: vary the background bed
+# every story, always calm/comfortable for reading). The pack passes an
+# explicit --bg-seed (logged in manifest/status); variant + tempo derive
+# deterministically from it so every story gets a different bed:
+#   seed % 4 == 0 -> variant 0, 76 BPM (original sparse pulse)
+#   seed % 4 == 1 -> variant 1, 72 BPM (sparser, softer ticks)
+#   seed % 4 == 2 -> variant 2, 80 BPM (gentle even pulse, brushed offbeats)
+#   seed % 4 == 3 -> variant 3, 74 BPM (soft sway, kick on 0/+10)
+BG_VARIANTS = [(76, 0), (72, 1), (80, 2), (74, 3)]
+
+
+def make_vocal_percussion(duration, out_wav, seed=20261222, bpm=76, variant=0):
     """Generate a calm human-beatbox rhythm track (mouth percussion only:
     soft kick / brush ticks synthesized from pitch-swept sines and filtered
-    noise — no instruments, no melody/music) at 76 BPM with light
-    humanization, kept quiet so it supports reading instead of competing."""
+    noise — no instruments, no melody/music) with light humanization, kept
+    quiet so it supports reading instead of competing. `seed` rotates the
+    bed per story (see BG_VARIANTS); velocities stay soft in every variant."""
     import wave as _wave
     import numpy as np
 
     sr = 44100
-    rng = np.random.default_rng(20261222)
+    rng = np.random.default_rng(seed)
     n = int(duration * sr)
     mix = np.zeros(n, dtype=np.float64)
-    step = 60.0 / 76 / 4.0  # 16th note at 76 BPM (calm reading tempo)
+    step = 60.0 / bpm / 4.0  # 16th note at the variant tempo (calm reading pace)
 
     def add(sig, at):
         s = int(at * sr)
@@ -181,8 +222,38 @@ def make_vocal_percussion(duration, out_wav):
                            0.09 if open_ else 0.018, hp=True)
 
     def pattern(bar):
-        # Sparse and soft: brushed ticks carry the pulse, kicks stay low.
+        # Sparse and soft in every variant: brushed ticks carry the pulse,
+        # kicks stay low. Variants only reshuffle where the soft hits land.
         ev = []
+        if variant == 1:
+            # sparsest: root kick, one soft snare, eighth-note ticks only
+            ev.append((0, "k", 0.50))
+            if bar % 2 == 1:
+                ev.append((10, "k", 0.36))
+            ev.append((4, "s", 0.26))
+            for s in range(0, 16, 2):
+                ev.append((s, "h", 0.16 if s % 4 == 0 else 0.10))
+            return ev
+        if variant == 2:
+            # even gentle pulse, brushed lowpass ticks lean on the offbeats
+            for s in ([0, 8] if bar % 2 == 0 else [0, 6, 8]):
+                ev.append((s, "k", 0.52 if s == 0 else 0.40))
+            for s in (4, 12):
+                ev.append((s, "s", 0.30))
+            for s in range(16):
+                ev.append((s, "h", 0.12 if s % 2 == 0 else 0.17))
+            return ev
+        if variant == 3:
+            # soft sway: kick answers on 0 and +10, ticks breathe in eighths
+            for s in ([0, 10] if bar % 2 == 0 else [0, 8]):
+                ev.append((s, "k", 0.54 if s == 0 else 0.40))
+            for s in (4, 12):
+                ev.append((s, "s", 0.28))
+            for s in range(0, 16, 2):
+                ev.append((s, "h", 0.20 if s % 4 == 0 else 0.11))
+            if bar % 4 == 3:
+                ev.append((14, "o", 0.10))
+            return ev
         kicks = [0, 8] if bar % 2 == 0 else [0, 7, 10]
         for s in kicks:
             ev.append((s, "k", 0.55 if s == 0 else 0.42))
@@ -226,6 +297,56 @@ def make_vocal_percussion(duration, out_wav):
         wf.writeframes(pcm.tobytes())
 
 
+def build_vocab_layer(pairs, end_question=""):
+    """End card (founder 2026-12-23): clean vocab table + story question on
+    transparent layer; the frame loop rises it from the bottom of the
+    viewport and settles it at rest (no blank gap after the story)."""
+    M = 100
+    VW = W - 2 * M
+    x0, x1 = 30, VW - 30
+    hf = mv.F("fraunces", 64)
+    heading = "Words from the story"
+    word_font = mv.F("fraunces", 46)
+    ar_font = mv.F("amiri-b", 50)
+    row_h = 88
+    hy = 64
+    rule_y = hy + 112
+    top = rule_y + 56
+    en_lines, ar_lines = [], []
+    qf_en = mv.F("atkinson", 44)
+    qf_ar = mv.F("amiri-b", 44)
+    en_lh, ar_lh = 62, 64
+    qdiv = top + len(pairs) * row_h + 26
+    q_h = 0
+    if end_question:
+        parts = end_question.split(" | ")
+        scratch = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+        en_lines = mv.wrap(scratch, parts[0].strip(), qf_en, x1 - x0)
+        if len(parts) > 1 and parts[1].strip():
+            ar_lines = mv.wrap(scratch, parts[1].strip(), qf_ar, x1 - x0)
+        q_h = 32 + len(en_lines) * en_lh + (12 + len(ar_lines) * ar_lh if ar_lines else 0)
+    card_h = (qdiv + q_h + 24) if end_question else (top + len(pairs) * row_h + 24)
+    layer = Image.new("RGBA", (VW, int(card_h)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    d.text((VW / 2, hy), heading, font=hf, fill=INK + (255,), anchor="ma")
+    d.line([(x0, rule_y), (x1, rule_y)], fill=(193, 180, 150, 255), width=4)
+    for i, (w, a) in enumerate(pairs):
+        ry = top + i * row_h
+        if i > 0:
+            d.line([(x0, ry - 14), (x1, ry - 14)], fill=(214, 204, 182, 255), width=3)
+        d.text((x0, ry), w, font=word_font, fill=INK + (255,))
+        d.text((x1, ry), a, font=ar_font, fill=INK + (255,), anchor="ra")
+    if end_question:
+        # Founder 2026-12-23: plain English question only — no marker boxes,
+        # no Arabic translation line.
+        d.line([(x0, qdiv), (x1, qdiv)], fill=(193, 180, 150, 255), width=4)
+        qy = qdiv + 32
+        cx = VW / 2
+        for line in en_lines:
+            d.text((cx, qy), line, font=qf_en, fill=INK + (255,), anchor="ma")
+            qy += en_lh
+    return layer
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--text", help="passage .txt (paragraphs separated by blank lines)")
@@ -237,6 +358,12 @@ def main():
                     help="reading pace override (words/min; default by level)")
     ap.add_argument("--no-bg-sound", action="store_true",
                     help="keep the reading track silent (default: vocal-percussion loop)")
+    ap.add_argument("--vocab", default="",
+                    help="end-screen vocab table: 'umbrella=شمسية;bench=مقعد;...' (founder 2026-12-23 creative touch; 4-8 word=arabic pairs; omit for no end screen)")
+    ap.add_argument("--end-question", default="",
+                    help="story question shown under the vocab table on the end screen, inviting comment answers (founder 2026-12-23)")
+    ap.add_argument("--bg-seed", type=int, default=20261222,
+                    help="reading-bed rotation seed (founder 2026-12-23: pass a new seed per story; seed%%4 picks variant+tempo from BG_VARIANTS; log it in the pack manifest/status)")
     ap.add_argument("--rate", help="(ignored: reading videos are silent)")
     ap.add_argument("--voice", default="en-US-GuyNeural",
                     help="(ignored: reading videos are silent; word videos keep Aria)")
@@ -253,6 +380,12 @@ def main():
         ap.error("give --text, --json or --demo")
 
     title, level, body = load_reading(args)
+    _early_vocab = []
+    for _chunk in (args.vocab or "").split(";"):
+        if "=" in _chunk:
+            _w, _a = _chunk.split("=", 1)
+            if _w.strip() and _a.strip():
+                _early_vocab.append((_w.strip(), _a.strip()))
     work = Path(args.workdir)
     work.mkdir(parents=True, exist_ok=True)
     out = Path(args.out) if args.out else SCRIPT_DIR / "out" / "reading-video.mp4"
@@ -265,7 +398,7 @@ def main():
     CW = W - 2 * M
     VX, VW = M, CW
     font = mv.F("atkinson", 62)
-    layer, line_tops, tok_counts, line_widths, space_w, lh, asc = build_text_layer(body, font, VW, title)
+    layer, line_tops, tok_counts, line_widths, space_w, lh, asc = build_text_layer(body, font, VW, title, vocab_words=frozenset(w.lower() for w, _ in _early_vocab))
     text_h = layer.height
     # cumulative token index at each line start
     line_tok_start = []
@@ -338,13 +471,35 @@ def main():
     slice_dur = read_dur / max(len(flat_tokens), 1)
     bounds = [(tok, i * slice_dur, slice_dur) for i, tok in enumerate(flat_tokens)]
     speech_dur = read_dur
+    vocab_pairs = []
+    for _chunk in (args.vocab or "").split(";"):
+        if "=" in _chunk:
+            _w, _a = _chunk.split("=", 1)
+            if _w.strip() and _a.strip():
+                vocab_pairs.append((_w.strip(), _a.strip()))
+    vocab_pairs = vocab_pairs[:8]
+    ext = 2.5
+    vocab_dur = (3.8 if args.end_question else 3.5) if vocab_pairs else 0.0
+    hold_dur = 0.0 if vocab_pairs else 2.0  # founder 2026-12-23: no blank gap before the end card
+    total_dur = round(0.35 + speech_dur + ext + hold_dur + vocab_dur, 3)
+    # Founder 2026-12-23: the end card is the story's outro in the SAME
+    # continuous scroll (no blank gap): it follows the last story line at
+    # the scroll velocity and stops when it reaches its rest position.
+    card_gap = 80  # heading rides 80px below the last story line: one continuous scroll, no blank stretch
+    off_rest = (text_h - 400) + card_gap
+    _v1_0 = (max(float(OFF_MIN), float(text_h - 120)) - OFF_MIN) / max(speech_dur + ext, 0.1)
+    scroll_dur = max(speech_dur + ext, (off_rest - OFF_MIN) / _v1_0) if vocab_pairs else (speech_dur + ext)
+    if vocab_pairs:
+        total_dur = round(0.35 + scroll_dur + 4.0, 3)  # scroll to rest + 4s settled hold
     if args.no_bg_sound:
         mv.run(["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=cl=mono:r=44100",
-                "-t", str(read_dur), stem.with_suffix(".wav")])
+                "-t", str(total_dur), stem.with_suffix(".wav")])
     else:
         # Human-beatbox background (mouth percussion only, no music):
         # generated rhythm loop under the silent reading, gently normalized.
-        make_vocal_percussion(read_dur, stem.with_suffix(".wav"))
+        _bpm, _variant = BG_VARIANTS[args.bg_seed % 4]
+        make_vocal_percussion(total_dur, stem.with_suffix(".wav"),
+                              seed=args.bg_seed, bpm=_bpm, variant=_variant)
         stats = mv.measure_loudness(stem.with_suffix(".wav"))
         gain = (min(-23.5 - stats["input_i"], -1.5 - stats["input_tp"])
                 if stats["input_i"] > -60 else 0.0)
@@ -362,10 +517,9 @@ def main():
     # to off_end (blank paper) across the whole scroll duration, then a hold.
     off_end = max(float(OFF_MIN), float(text_h - 120))
     # One constant-velocity rise for the whole piece (reading + 2.5s exit),
-    # then a 2s blank-paper hold before the fade closes.
-    ext = 2.5
+    # then a blank-paper hold, then the optional vocab end screen.
     v1 = (off_end - OFF_MIN) / max(speech_dur + ext, 0.1)
-    total = round(0.35 + speech_dur + ext + 2.0, 3)  # head + reading + exit scroll + 2s blank hold
+    total = total_dur  # head + reading + exit scroll + hold + vocab end screen
     padded = work / "reading.audio.wav"
     mv.run(["ffmpeg", "-y", "-i", str(stem.with_suffix(".wav")),
             "-af", f"adelay=350,apad=whole_dur={total}",
@@ -399,13 +553,16 @@ def main():
     # (No marker in reading videos — removed by founder ruling: the scroll
     # and the beatbox carry it; text stays plain ink throughout.)
 
+    rise_t = 0.35 + speech_dur + hold_dur  # overlaps the final text exit: no blank gap
+    vocab_layer = build_vocab_layer(vocab_pairs, args.end_question) if vocab_pairs else None
+
     seg = stem.with_suffix(".mp4")
     cmd = ["ffmpeg", "-y", "-f", "image2pipe", "-vcodec", "png",
            "-framerate", str(FPS), "-i", "-",
            "-i", str(padded),
            "-filter_complex",
            f"[0:v]scale={W}:{H},fps={FPS},"
-           f"fade=t=in:st=0:d=0.25,fade=t=out:st={max(total - 0.45, 0):.3f}:d=0.45,format=yuv420p[v]",
+           f"fade=t=out:st={max(total - 0.45, 0):.3f}:d=0.45,format=yuv420p[v]",
            "-map", "[v]", "-map", "1:a", "-t", str(total),
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-r", str(FPS),
            "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-movflags", "+faststart",
@@ -436,17 +593,28 @@ def main():
             li, cur_x = token_at(state["tp"])
             # Constant-rhythm credits scroll: one linear rise over the whole
             # scroll duration (reading + exit), then a blank-paper hold.
-            _prog = min(max((t - 0.35) / max(speech_dur + ext, 0.1), 0.0), 1.0)
-            target_off = OFF_MIN + (off_end - OFF_MIN) * _prog
+            _prog = min(max((t - 0.35) / max(scroll_dur, 0.1), 0.0), 1.0)
+            _off_end_now = off_rest if vocab_pairs else off_end
+            target_off = OFF_MIN + (_off_end_now - OFF_MIN) * _prog
             if dt > 0:
                 step = max(-scroll_vmax * dt,
                            min(scroll_vmax * dt, (target_off - state["off"]) / 0.16 * dt))
-                state["off"] = min(max(state["off"] + step, float(OFF_MIN)), float(off_end))
+                state["off"] = min(max(state["off"] + step, float(OFF_MIN)), float(off_rest if vocab_pairs else off_end))
             offset = int(round(state["off"]))
+            # Story text always drawn first; the end card then rides over
+            # the same scroll below it (never cut the story when the card
+            # enters — founder 2026-12-23: that cut read as a blank gap).
             frame = base_frame.copy()
             window = layer.crop((0, offset, VW, offset + VH))
             window.putalpha(ImageChops.darker(window.getchannel("A"), fade_mask))
             frame.paste(window, (VX, VY), window)
+            if vocab_layer is not None and t >= 0.35:
+                cy = int(round(VY + (text_h - 400 + card_gap) - state["off"]))
+                if cy < (VY + VH):
+                    vis_h = min(vocab_layer.height, (VY + VH) - cy)
+                    if vis_h > 0:
+                        piece = vocab_layer.crop((0, 0, VW, vis_h))
+                        frame.paste(piece, (VX, cy), piece)
             # (No marker strokes in reading videos — plain ink, scroll only.)
             buf = io.BytesIO()
             frame.save(buf, format="PNG")
@@ -458,8 +626,9 @@ def main():
     if proc.wait() != 0:
         raise SystemExit(err[-3000:])
 
-    # No closing screen for reading videos (founder ruling): the piece ends
-    # on the text itself with the standard fade-out.
+    # End screen (founder 2026-12-23 creative touch, supersedes the earlier
+    # no-closing-screen ruling): vocab table fades in after the blank-paper
+    # hold and the piece fades out on it. Without --vocab, ends on the text.
     if seg.resolve() != out.resolve():
         shutil.copyfile(seg, out)
     print(f"\nDONE  {out}  ({mv.probe_duration(out):.1f}s, reading {level}, {total_tokens} tokens)")

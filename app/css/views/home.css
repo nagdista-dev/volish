@@ -1,38 +1,46 @@
 /* views/home.css — Home, the daily page at #/.
    ------------------------------------------------------------------
-   The page answers one question: what do I do now? A masthead, then
-   the stage: one white index card that carries the next step as a
-   sentence and one blue action, with today's plan and the daily goal
-   on its cream margin. Under it: doors that lead somewhere today, the
-   newest words as index cards, and (in a side column from 1200px) the
-   week and mastery report, the roadmap and the backup nudge.
+   Redesigned 2026-12-31: one wide desk page instead of the narrow day
+   column. The session is a single pinned-blue surface (--hero-*): the
+   next step as a sentence, the page's one primary action (a white
+   button on the blue), the words waiting in that step as headword
+   chips, today's plan as a journey at its side, and the daily goal at
+   the plan's foot. Beside it / under it, quiet ruled sections on the
+   paper ground: Your progress (a white sheet), an editorial Word of
+   the day, Your words, and Quick actions (live doors only).
 
-   Home is English only. The two Arabic homes are the Library word card
-   and the lookup page (D-019). Every colour, type size, radius, space
-   and duration comes from tokens.css. */
+   Grid: one column under 600px; two columns 600–1199px (session full
+   width, progress/word-of-day pair, words/quick pair); a 12-column
+   grid from 1200px (session 8 + progress 4, then three unlike sections
+   of 4). The page measure is --home-max. Every colour, type size,
+   radius, space and duration comes from tokens.css. */
 
 .home-page {
   display: grid;
-  gap: var(--s-6);
-  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-6) var(--s-5);
+  max-width: var(--home-max);
+  align-items: start;
 }
-.home-intro { display: grid; gap: var(--s-5); }
+.home-head, .home-session, .home-strips { grid-column: 1 / -1; }
+.home-progress, .home-wotd, .home-recent-sec, .home-quick {
+  display: grid; gap: var(--s-3); align-content: start; min-width: 0;
+}
 
 /* ── Masthead ─────────────────────────────────────────────────── */
-/* Below 1024 there is no rail: Home carries the wordmark, then the
-   greeting and the streak on one line. From 1024 the rail owns the
-   brand, so the masthead starts at the greeting. */
+/* Below 1024 there is no rail: Home carries the wordmark. From 1024
+   the rail owns the brand, so the masthead is greeting and date only.
+   The streak lives in Your progress now, not in the masthead. */
 .home-head { display: grid; gap: var(--s-3); min-width: 0; }
 .home-head-row {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: var(--s-3) var(--s-5); flex-wrap: wrap; min-width: 0;
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: var(--s-1) var(--s-5); flex-wrap: wrap; min-width: 0;
 }
 .home-brand { justify-self: start; padding-inline: var(--s-2); margin-inline-start: calc(-1 * var(--s-2)); }
 @media (hover: hover) {
   .home-brand:hover { background: var(--surface-2); }
 }
 @media (min-width: 1024px) { .home-head .home-brand { display: none; } }
-.home-head-copy { display: grid; gap: var(--s-05); min-width: 0; }
 .home-hello {
   margin: 0; color: var(--ink);
   font-size: var(--text-md); font-weight: 600; line-height: var(--lh-tight); letter-spacing: 0;
@@ -41,242 +49,14 @@
   margin: 0; color: var(--ink-3);
   font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-compact);
 }
-/* The streak is a quiet chip: the highlighter band is rationed to small
-   marks (today's week bar), so the count reads in ink on the ground. */
-.home-streak {
-  display: inline-flex; align-items: center; gap: var(--s-2);
-  padding: var(--s-1) var(--s-2);
-  border: 1px solid var(--line); border-radius: var(--r-pill);
-  background: var(--surface-2); color: var(--ink-2);
-}
-.home-streak-ico { display: grid; place-items: center; flex: none; color: var(--ink-2); }
-.home-streak-ico .icon { width: 16px; height: 16px; }
-.home-streak-copy { display: flex; align-items: center; gap: var(--s-15); }
-.home-streak-copy b {
-  font-size: var(--text-md); font-weight: 700; line-height: var(--lh-none);
-  font-variant-numeric: tabular-nums;
-}
-.home-streak-copy span {
-  color: var(--ink-3);
-  font-size: var(--text-xs); font-weight: 600; line-height: var(--lh-display);
-}
 
-/* ── The stage: one index card, the step and today's plan ────── */
-/* Phone first: the step on white, then the plan as the card's cream
-   footer band. From a 680px page the plan becomes the card's cream
-   margin at its end, the width of the side column below it. */
-.home-stage {
-  display: grid; grid-template-columns: minmax(0, 1fr);
-  overflow: visible; min-width: 0;
-  background: none;
-  border: 0; border-radius: 0;
-  box-shadow: none;
-}
-.home-stage-main {
-  display: grid; grid-template-columns: minmax(0, 1fr);
-  justify-items: start; align-content: center;
-  gap: var(--s-3); min-width: 0;
-  padding: 0;
-}
-.home-stage h1 {
-  margin: 0; max-width: 19ch;
-  color: var(--ink); font-family: var(--font-body);
-  font-size: var(--text-2xl);
-  font-weight: 700; line-height: var(--lh-display); letter-spacing: 0;
-  text-wrap: balance; overflow-wrap: normal;
-}
-.home-stage h1:focus { outline: none; }
-.home-stage h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: var(--r-xs); }
-/* Phrase segments are separate inline spans, so a line can break
-   between them; a segment that is a whole counted sentence may also
-   break inside itself — such a sentence is wider than the stage
-   column on a phone, and wider than the main column beside the plan
-   margin at tablet widths, above all in Arabic, and clipped at the
-   card edge before (widening the CTA with it). The h1's balance and
-   19ch cap keep those lines even instead of orphaned. */
-.home-phrase { white-space: normal; }
-.home-stage h1 .mark {
-  background: var(--mark); color: var(--on-mark);
-  padding: 0 .12em; border-radius: var(--r-xs);
-  -webkit-box-decoration-break: clone; box-decoration-break: clone;
-}
-:root[data-theme="night"] .home-stage h1 .mark {
-  background: var(--mark-band); color: var(--on-mark-band);
-}
-.home-stage-line {
-  margin: 0; max-width: 46ch;
-  color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-145);
-  text-wrap: pretty;
-}
-
-/* One action, one large tile. The icon is the only yellow field on the
-   stage besides the highlighter; the arrow is the way in. */
-.home-cta {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center; gap: var(--s-2) var(--s-3);
-  width: 100%; max-width: 32rem; min-height: 84px;
-  margin-top: var(--s-1); padding: var(--s-3) var(--s-4);
-  border: 1px solid var(--brand-fill); border-radius: var(--r-lg);
-  background: var(--brand-fill); color: var(--on-brand);
-  text-align: start; text-decoration: none;
-  box-shadow: var(--shadow-2);
-  transition: background var(--fast), transform var(--fast), box-shadow var(--fast);
-}
-.home-cta:visited { color: var(--on-brand); }
-@media (hover: hover) {
-  .home-cta:hover { background: var(--brand-fill-hover); border-color: var(--brand-fill-hover); }
-}
-.home-cta:active { transform: translateY(1px); box-shadow: var(--shadow-1); }
-.home-cta:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.home-cta-copy { display: grid; gap: 3px; min-width: 0; }
-.home-cta-label {
-  font-size: var(--text-lg); font-weight: 700; line-height: var(--lh-tight);
-  letter-spacing: 0; text-wrap: balance;
-}
-.home-cta-sub {
-  color: var(--hero-ink-2);
-  font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-compact);
-}
-.home-cta-go {
-  display: grid; place-items: center; flex: none;
-  width: var(--icon-xl); height: var(--icon-xl); border-radius: var(--r-pill);
-  border: 1px solid color-mix(in srgb, var(--on-brand) 34%, transparent);
-  color: var(--on-brand);
-  transition: transform var(--fast) var(--ease), background var(--fast);
-}
-@media (hover: hover) {
-  .home-cta:hover .home-cta-go {
-    transform: translateX(2px);
-    background: color-mix(in srgb, var(--on-brand) 10%, transparent);
-  }
-  [dir="rtl"] .home-cta:hover .home-cta-go { transform: translateX(-2px); }
-}
-.home-cheer {
-  display: flex; align-items: flex-start; gap: var(--s-2);
-  margin: var(--s-1) 0 0; padding: var(--s-2) var(--s-3);
-  max-width: 32rem;
-  border-radius: var(--r-md);
-  background: var(--mark-soft); color: var(--on-mark-soft);
-  font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-normal);
-}
-.home-cheer .icon { flex: none; margin-top: 1px; color: var(--on-mark-soft); }
-
-/* ── Today's plan: the stage's cream margin ──────────────────── */
-/* Read, not pressed: the CTA is the one action. Every row says what the
-   stage holds today; "Now" and "Done" are words, not colour alone. */
-.home-today {
-  display: grid; align-content: start; gap: var(--s-3); min-width: 0;
-  margin-top: var(--s-5);
-  padding: var(--s-4) 0 0;
-  background: none;
-  border-top: 1px solid var(--line);
-}
-.home-today-title {
-  margin: 0; color: var(--ink-3);
-  font-size: var(--text-xs); font-weight: 600;
-  letter-spacing: var(--track-caps); line-height: var(--lh-tight); text-transform: uppercase;
-}
-.home-steps {
-  display: grid; gap: 0;
-  list-style: none; margin: 0; padding: 0;
-}
-.home-step {
-  position: relative;
-  display: grid; grid-template-columns: auto minmax(0, 1fr);
-  align-items: center; gap: var(--s-3);
-  min-height: 52px; padding: var(--s-2) 0;
-}
-/* The line that joins the marks, drawn through every row like a ruled
-   margin; it starts at the first mark and ends at the last. */
-.home-step::before {
-  content: ""; position: absolute;
-  inset-inline-start: 13px; top: 0; bottom: 0;
-  width: 1px; background: var(--line-strong);
-}
-.home-step:first-child::before { top: 50%; }
-.home-step:last-child::before { bottom: 50%; }
-.home-step:only-child::before { display: none; }
-.home-step-node {
-  position: relative; z-index: var(--z-base);
-  display: grid; place-items: center; flex: none;
-  width: 28px; height: 28px; border-radius: var(--r-pill);
-  border: 1px solid var(--line-strong); background: var(--surface);
-  color: var(--ink-3);
-  font-size: var(--text-badge); font-weight: 700;
-  line-height: var(--lh-none); font-variant-numeric: tabular-nums;
-}
-.home-step-node .icon { width: var(--icon-xs); height: var(--icon-xs); }
-.home-step-copy { display: grid; gap: 1px; min-width: 0; }
-.home-step-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-05) var(--s-2); }
-.home-step-name {
-  color: var(--ink-2); font-size: var(--text-md);
-  font-weight: 600; line-height: var(--lh-tight);
-}
-.home-step-detail {
-  color: var(--ink-3); font-size: var(--text-xs);
-  font-weight: 500; line-height: var(--lh-145);
-}
-.home-step.is-now .home-step-node {
-  border-color: var(--brand-fill);
-  background: var(--brand-fill); color: var(--on-brand);
-}
-.home-step.is-now .home-step-name { color: var(--ink); font-weight: 700; }
-.home-step.is-now .home-step-detail { color: var(--ink-2); }
-.home-step.is-done .home-step-node { background: var(--surface-2); color: var(--ink-2); }
-
-/* The daily goal: a line and a bar at the plan's foot. The unit is said
-   where it is seen and again in the bar's aria-label. */
-.home-goal {
-  display: grid; gap: var(--s-15);
-  padding-top: var(--s-3);
-  border-top: 1px solid var(--line);
-}
-.home-goal-head {
-  display: flex; align-items: baseline; justify-content: space-between;
-  gap: var(--s-3); margin: 0;
-}
-.home-goal-label { color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-tight); }
-.home-goal-value {
-  color: var(--ink-3); font-size: var(--text-xs); font-weight: 600;
-  font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-.home-goal-value b { color: var(--ink); font-size: var(--text-md); font-weight: 700; }
-.home-goal-bar {
-  display: block; width: 100%; height: 8px;
-  overflow: hidden; border-radius: var(--r-pill);
-  background: var(--surface-2);
-}
-.home-goal-bar i {
-  display: block; width: 100%; height: 100%;
-  border-radius: inherit; background: var(--ink-2); /* rationed accent: meters stay ink (2026-12-29) */
-  transform: scaleX(var(--w, 0)); transform-origin: left center;
-  transition: transform var(--slow) var(--ease);
-}
-[dir="rtl"] .home-goal-bar i { transform-origin: right center; }
-.home-goal.is-done .home-goal-bar i { background: var(--mark); }
-.home-goal-unit {
-  margin: 0; color: var(--ink-3);
-  font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-145);
-}
-
-/* The shared .field-xl base lives in forms.css (Spell resizes it in activities.css). */
-
-/* ── Below the stage: a main column and a side column ────────── */
-/* One column below 1200px, in reading order: the doors, the roadmap
-   when one is active, the week, the newest words, the backup nudge.
-   From 1200px the week, roadmap and backup move to a side column the
-   width of the stage's margin. */
-.home-more { display: grid; gap: var(--s-6); min-width: 0; }
-.home-main, .home-side { display: contents; }
-
-/* ── Doors that lead somewhere today ─────────────────────────── */
-.home-tools { display: grid; gap: var(--s-3); min-width: 0; }
+/* ── Section heads ────────────────────────────────────────────── */
 .home-sec-head {
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--s-3); flex-wrap: wrap;
   /* One head height everywhere: a head carrying the 44px card link
-     otherwise sits taller than a link-less head, pushing its title
-     and the card under it down against the neighbouring column. */
+     otherwise sits taller than a link-less head, pushing its content
+     down against the neighbouring column. */
   min-height: var(--tap);
 }
 .home-sec-head h2 {
@@ -300,57 +80,254 @@
      replaces it and the arrow points backward. Same pattern as start.css. */
   [dir="rtl"] .home-card-link:hover .icon { transform: translateX(-2px) scaleX(-1); }
 }
-/* One door per row on a phone; side by side once each door has room
-   for its name and note on two short lines. */
-.home-tools-grid {
+.home-card-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--r-xs); }
+
+/* ── The session panel: one blue surface for today ────────────── */
+/* Pinned logo blue in both themes (--hero-*): the stage never follows
+   the learner's accent. On a phone the plan is the panel's footer;
+   from 1024px it becomes the panel's end column, ruled off. */
+.home-session {
+  display: grid; gap: var(--s-5); min-width: 0;
+  padding: var(--s-5);
+  background: var(--hero-bg); color: var(--hero-ink);
+  border-radius: var(--r-hero);
+  box-shadow: var(--shadow-2);
+}
+.home-stage-main {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  justify-items: start; align-content: start;
+  gap: var(--s-3); min-width: 0;
+}
+.home-session h1 {
+  margin: 0; max-width: 21ch;
+  color: var(--hero-ink); font-family: var(--font-body);
+  font-size: var(--text-2xl);
+  font-weight: 700; line-height: var(--lh-display); letter-spacing: 0;
+  text-wrap: balance; overflow-wrap: normal;
+}
+.home-session h1:focus { outline: none; }
+.home-session h1:focus-visible { outline: 2px solid var(--hero-focus); outline-offset: 4px; border-radius: var(--r-xs); }
+/* Phrase segments are separate inline spans, so a line can break
+   between them; a segment that is a whole counted sentence may also
+   break inside itself — such a sentence is wider than the panel's
+   main column on a phone, above all in Arabic, and clipped at the
+   panel edge before. The h1's balance and 21ch cap keep those lines
+   even instead of orphaned. */
+.home-phrase { white-space: normal; }
+.home-stage-line {
+  margin: 0; max-width: 46ch;
+  color: var(--hero-ink-2); font-size: var(--text-md); line-height: var(--lh-145);
+  text-wrap: pretty;
+}
+
+/* One action, one large white tile on the blue. The label is the
+   learner's accent-independent ink (--hero-btn-ink) and the subline
+   is plain secondary ink, because the tile itself is white. */
+.home-cta {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center; gap: var(--s-2) var(--s-3);
+  width: 100%; max-width: 36rem; min-height: 64px;
+  margin-top: var(--s-1); padding: var(--s-3) var(--s-4);
+  border: 1px solid transparent; border-radius: var(--r-lg);
+  background: var(--hero-btn-bg); color: var(--hero-btn-ink);
+  text-align: start; text-decoration: none;
+  transition: background var(--fast), transform var(--fast);
+}
+.home-cta:visited { color: var(--hero-btn-ink); }
+@media (hover: hover) {
+  .home-cta:hover { background: var(--mark-soft); }
+}
+.home-cta:active { transform: translateY(1px); }
+.home-cta:focus-visible { outline: 2px solid var(--hero-focus); outline-offset: 3px; }
+.home-cta-copy { display: grid; gap: 3px; min-width: 0; }
+.home-cta-label {
+  font-size: var(--text-lg); font-weight: 700; line-height: var(--lh-tight);
+  letter-spacing: 0; text-wrap: balance;
+}
+.home-cta-sub {
+  color: var(--ink-2);
+  font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-compact);
+}
+.home-cta-go {
+  display: grid; place-items: center; flex: none;
+  width: var(--icon-xl); height: var(--icon-xl); border-radius: var(--r-pill);
+  border: 1px solid color-mix(in srgb, var(--hero-btn-ink) 35%, transparent);
+  color: var(--hero-btn-ink);
+  transition: background var(--fast);
+}
+.home-cheer {
+  display: flex; align-items: flex-start; gap: var(--s-2);
+  margin: var(--s-1) 0 0; padding: 0; max-width: 36rem;
+  color: var(--hero-ink);
+  font-size: var(--text-sm); font-weight: 500; line-height: var(--lh-normal);
+}
+.home-cheer .icon { flex: none; margin-top: 1px; color: var(--mark); }
+
+/* The words waiting in the next step: headwords only, never answers. */
+.home-waiting { display: grid; gap: var(--s-2); min-width: 0; margin-top: var(--s-1); }
+.home-waiting-words {
+  display: flex; flex-wrap: wrap; gap: var(--s-2);
+  list-style: none; margin: 0; padding: 0; min-width: 0;
+}
+.home-waiting-words li {
+  padding: var(--s-1) var(--s-3);
+  border: 1px solid var(--hero-line); border-radius: var(--r-pill);
+  background: var(--hero-track); color: var(--hero-ink);
+  font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-tight);
+  overflow-wrap: break-word;
+}
+.home-waiting-words li.is-more {
+  border-color: transparent;
+  background: var(--mark); color: var(--on-mark); font-weight: 700;
+}
+
+/* ── Today's plan, inside the session panel ───────────────────── */
+/* Read, not pressed: the CTA is the one action. Every row says what
+   the stage holds today; "Now" and "Done" are words, not colour alone. */
+.home-today {
+  display: grid; align-content: start; gap: var(--s-3); min-width: 0;
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--hero-line);
+}
+.home-today-title {
+  margin: 0; color: var(--hero-ink-2);
+  font-size: var(--text-xs); font-weight: 600;
+  letter-spacing: var(--track-caps); line-height: var(--lh-tight); text-transform: uppercase;
+}
+.home-steps {
   display: grid; gap: 0;
-  grid-template-columns: minmax(0, 1fr);
+  list-style: none; margin: 0; padding: 0;
 }
-.home-tool {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline; gap: var(--s-3);
-  min-height: var(--tap); min-width: 0;
-  padding: var(--s-3) 0;
-  background: none;
-  border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
-  box-shadow: none;
-  color: var(--ink); text-decoration: none;
-  transition: background var(--fast), color var(--fast);
+.home-step {
+  position: relative;
+  display: grid; grid-template-columns: auto minmax(0, 1fr);
+  align-items: center; gap: var(--s-3);
+  min-height: 52px; padding: var(--s-2) 0;
 }
-.home-tool:visited { color: var(--ink); }
-@media (hover: hover) {
-  .home-tool:hover { color: var(--brand); }
-  [dir="rtl"] .home-tool:hover .home-tool-go { transform: translateX(-2px); }
+/* The line that joins the marks, drawn through every row like a ruled
+   margin; it starts at the first mark and ends at the last. */
+.home-step::before {
+  content: ""; position: absolute;
+  inset-inline-start: 13px; top: 0; bottom: 0;
+  width: 1px; background: var(--hero-line);
 }
-.home-tool:active { background: var(--surface-3); }
-.home-tool-copy { display: grid; gap: var(--s-05); min-width: 0; }
-.home-tool-name { color: var(--ink); font-size: var(--text-md); font-weight: 600; line-height: var(--lh-tight); }
-.home-tool-note { color: var(--ink-3); font-size: var(--text-sm); font-weight: 500; line-height: var(--lh-145); }
-.home-tool-go { color: var(--ink-3); transition: transform var(--fast) var(--ease), color var(--fast); }
-@media (hover: hover) {
-  .home-tool:hover .home-tool-go { transform: translateX(2px); color: var(--brand); }
+.home-step:first-child::before { top: 50%; }
+.home-step:last-child::before { bottom: 50%; }
+.home-step:only-child::before { display: none; }
+.home-step-node {
+  position: relative; z-index: var(--z-base);
+  display: grid; place-items: center; flex: none;
+  width: 28px; height: 28px; border-radius: var(--r-pill);
+  border: 1px solid var(--hero-line); background: transparent;
+  color: var(--hero-ink-2);
+  font-size: var(--text-badge); font-weight: 700;
+  line-height: var(--lh-none); font-variant-numeric: tabular-nums;
 }
-/* ── The week and mastery: one section header over one card ──── */
-.home-week { display: grid; gap: var(--s-3); min-width: 0; }
-.home-week-card {
+.home-step-node .icon { width: var(--icon-xs); height: var(--icon-xs); }
+.home-step-copy { display: grid; gap: 1px; min-width: 0; }
+.home-step-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-05) var(--s-2); }
+.home-step-name {
+  color: var(--hero-ink-2); font-size: var(--text-md);
+  font-weight: 600; line-height: var(--lh-tight);
+}
+.home-step-now { color: var(--hero-ink); font-weight: 700; }
+.home-step-detail {
+  color: var(--hero-ink-2); font-size: var(--text-xs);
+  font-weight: 500; line-height: var(--lh-145);
+}
+.home-step.is-now .home-step-node {
+  border-color: var(--mark);
+  background: var(--mark); color: var(--on-mark);
+}
+.home-step.is-now .home-step-name { color: var(--hero-ink); font-weight: 700; }
+.home-step.is-now .home-step-detail { color: var(--hero-ink); }
+.home-step.is-done .home-step-node { background: var(--hero-track); color: var(--hero-ink); }
+.home-step.is-done .home-step-name { color: var(--hero-ink); }
+
+/* The daily goal: a line and a bar at the plan's foot. The unit is said
+   where it is seen and again in the bar's aria-label. On the blue the
+   fill is the highlighter (the hero's one small mark besides the
+   current step's node); the empty track is the panel's own tint. */
+.home-goal {
+  display: grid; gap: var(--s-15);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--hero-line);
+}
+.home-goal-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: var(--s-3); margin: 0;
+}
+.home-goal-label { color: var(--hero-ink); font-size: var(--text-sm); font-weight: 600; line-height: var(--lh-tight); }
+.home-goal-value {
+  color: var(--hero-ink-2); font-size: var(--text-xs); font-weight: 600;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.home-goal-value b { color: var(--hero-ink); font-size: var(--text-md); font-weight: 700; }
+.home-goal-bar {
+  display: block; width: 100%; height: 8px;
+  overflow: hidden; border-radius: var(--r-pill);
+  background: var(--hero-track);
+}
+.home-goal-bar i {
+  display: block; width: 100%; height: 100%;
+  border-radius: inherit; background: var(--mark);
+  transform: scaleX(var(--w, 0)); transform-origin: left center;
+  transition: transform var(--slow) var(--ease);
+}
+[dir="rtl"] .home-goal-bar i { transform-origin: right center; }
+.home-goal-unit {
+  margin: 0; color: var(--hero-ink-2);
+  font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-145);
+}
+
+/* ── Your progress: the white companion sheet ─────────────────── */
+.home-progress-card {
   display: grid; gap: var(--s-4);
-  padding: 0;
-  background: none;
-  border: 0; border-radius: 0;
-  box-shadow: none;
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  min-width: 0;
 }
-.home-week-grid { display: grid; gap: var(--s-5); min-width: 0; }
+/* Streak: a ruled stat row, present at zero as well — the flame tile
+   and the count stay, and one quiet line says how a streak starts. */
+.home-streak-row {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3); min-width: 0;
+}
+.home-streak-ico {
+  display: grid; place-items: center; flex: none;
+  width: var(--tap); height: var(--tap); border-radius: var(--r-md);
+  background: var(--mark-soft); color: var(--on-mark-soft);
+}
+.home-streak-ico .icon { width: var(--icon-md); height: var(--icon-md); }
+.home-streak-row.is-fresh .home-streak-ico { background: var(--mark); color: var(--on-mark); }
+.home-streak-copy { display: flex; align-items: baseline; gap: var(--s-15); }
+.home-streak-copy b {
+  font-size: var(--text-2xl); font-weight: 700; line-height: var(--lh-none);
+  letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--ink);
+}
+.home-streak-copy span {
+  color: var(--ink-3);
+  font-size: var(--text-xs); font-weight: 600; line-height: var(--lh-display);
+}
+.home-streak-hint {
+  flex-basis: 100%;
+  margin-inline-start: calc(var(--tap) + var(--s-3));
+  color: var(--ink-3);
+  font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-145);
+}
+/* This week's answers over a seven-day ruler. A day with no answers is
+   a hollow slot (dashed ahead of today, gold-soft today), so a zero
+   week reads as seven ruled empty cells, not a broken chart. */
 .home-week-figure { display: grid; gap: var(--s-05); align-content: center; min-width: 0; }
 .home-week-number { display: flex; align-items: baseline; gap: var(--s-2); margin: 0; color: var(--ink); }
 .home-week-number b {
-  /* One tier below the stage headline (--text-3xl): the week's figure
-     reports, it never competes with the day's next step. */
-  font-size: var(--text-2xl); font-weight: 700; line-height: var(--lh-none);
+  font-size: var(--text-xl); font-weight: 700; line-height: var(--lh-none);
   letter-spacing: 0; font-variant-numeric: tabular-nums;
 }
 .home-week-number span { color: var(--ink-3); font-size: var(--text-sm); font-weight: 600; }
 .home-week-meta {
-  margin: 0; max-width: 26ch;
+  margin: 0; max-width: 34ch;
   color: var(--ink-3); font-size: var(--text-xs);
   font-weight: 500; line-height: var(--lh-145);
 }
@@ -361,7 +338,7 @@
 .home-week-days li { display: grid; gap: var(--s-15); min-width: 0; }
 .home-week-plot {
   display: flex; align-items: flex-end;
-  height: 72px; padding: 0 3px;
+  height: 48px; padding: 0 3px;
   border-bottom: 1px solid var(--line);
 }
 .home-week-plot i {
@@ -373,12 +350,23 @@
 }
 .home-week-days li.is-today .home-week-plot i { background: var(--mark); }
 .home-week-days li.is-future .home-week-plot i { background: var(--line); }
+.home-week-days li.is-zero .home-week-plot i {
+  transform: none;
+  background: transparent; border: 1px solid var(--line-strong);
+}
+.home-week-days li.is-future.is-zero .home-week-plot i { border-style: dashed; }
+.home-week-days li.is-today.is-zero .home-week-plot i { background: var(--mark-soft); }
 .home-week-days small {
   text-align: center; color: var(--ink-3);
   font-size: var(--text-badge); font-weight: 600; line-height: var(--lh-tight);
 }
 .home-week-days li.is-today small { color: var(--ink); }
-.home-mastery { display: grid; gap: var(--s-2); align-content: center; min-width: 0; }
+/* Mastery: a segmented track — ink and line-strong segments, never a
+   solid yellow bar — with the three counts spoken under it. */
+.home-mastery {
+  display: grid; gap: var(--s-2); align-content: center; min-width: 0;
+  padding-top: var(--s-4); border-top: 1px solid var(--line);
+}
 .home-mastery-head {
   display: flex; align-items: baseline; justify-content: space-between;
   gap: var(--s-3); margin: 0;
@@ -391,12 +379,16 @@
 }
 .home-mastery-track i {
   display: block; height: 100%; width: var(--w, 0%);
-  /* Documented exception (2026-12-15): flex segments whose widths ARE the
-     data cannot scaleX without overlapping neighbours mid-animation. */
+  /* Segmented widths ARE the data and cannot scaleX without
+     overlapping neighbours mid-animation. */
   transition: width var(--slow) var(--ease);
 }
 .home-mastery-track .is-mastered { background: var(--ink); }
 .home-mastery-track .is-learning { background: var(--line-strong); }
+.home-mastery-zero {
+  margin: 0; color: var(--ink-3);
+  font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-145);
+}
 .home-mastery-counts {
   display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3);
   margin: 0; color: var(--ink-2);
@@ -408,37 +400,122 @@
 .home-mastery-counts i.is-learning { background: var(--line-strong); }
 .home-mastery-counts i.is-new { background: var(--surface-2); border: 1px solid var(--line-strong); }
 
-/* ── Recently added: ruled rows (2026-12-29 day column) ─────── */
-.home-recent-sec { display: grid; gap: var(--s-3); min-width: 0; }
+/* ── Word of the day: an editorial door ───────────────────────── */
+/* The word itself carries the section — large, with the highlighter
+   band under it — and its sense gets up to three lines. The door reads
+   the day cache only; it never fetches. */
+.home-wotd-door {
+  display: grid; gap: var(--s-2); min-width: 0;
+  min-height: var(--tap); padding: var(--s-3) var(--s-1);
+  border-top: 1px solid var(--line);
+  color: var(--ink); text-decoration: none;
+}
+.home-wotd-door-label {
+  font-size: var(--text-xs); font-weight: 700; letter-spacing: var(--track-caps);
+  text-transform: uppercase; color: var(--ink-3);
+}
+.home-wotd-door-word {
+  font-weight: 700; font-size: var(--text-3xl); line-height: var(--lh-word);
+  letter-spacing: var(--track-word); overflow-wrap: break-word;
+  box-shadow: inset 0 -.16em 0 var(--mark-band);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.home-wotd-door-word.is-empty {
+  font-size: var(--text-2xl); color: var(--ink-2); box-shadow: none;
+}
+.home-wotd-door-def {
+  color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-145);
+  display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
+.home-wotd-door-def.is-empty { color: var(--ink-3); }
+.home-wotd-go {
+  display: inline-flex; align-items: center; gap: var(--s-1);
+  justify-self: start; margin-top: var(--s-1);
+  color: var(--brand); font-size: var(--text-sm); font-weight: 600;
+}
+.home-wotd-go .icon { transition: transform var(--fast) var(--ease); }
+@media (hover: hover) {
+  .home-wotd-door:hover .home-wotd-door-word { color: var(--brand); }
+  .home-wotd-door:hover .home-wotd-go { text-decoration: underline; text-underline-offset: 3px; }
+  .home-wotd-door:hover .home-wotd-go .icon { transform: translateX(2px); }
+  [dir="rtl"] .home-wotd-door:hover .home-wotd-go .icon { transform: translateX(-2px) scaleX(-1); }
+}
+.home-wotd-door:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--r-xs); }
+
+/* ── Your words: the three newest, ruled ──────────────────────── */
 .home-words { display: grid; gap: 0; min-width: 0; }
 .home-recent-row {
-  display: flex; align-items: baseline; gap: var(--s-3);
+  display: flex; align-items: flex-start; gap: var(--s-3);
   padding: var(--s-3) 0; border-bottom: 1px solid var(--line); min-width: 0;
 }
 .home-recent-open {
-  display: flex; align-items: baseline; gap: var(--s-3); flex: 1; min-width: 0;
+  display: grid; gap: var(--s-05); flex: 1; min-width: 0;
   min-height: var(--tap); padding: 0; border: 0; background: none;
   color: inherit; font: inherit; text-align: start; cursor: pointer;
 }
-.home-recent-word { flex: none; max-width: 60%; font-weight: 700; font-size: var(--text-lg); overflow-wrap: break-word; }
-.home-recent-sense { flex: 1 1 auto; min-width: 0; color: var(--ink-2); font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-recent-word {
+  font-weight: 700; font-size: var(--text-lg); line-height: var(--lh-tight);
+  overflow-wrap: break-word; justify-self: start;
+}
+.home-recent-sense {
+  color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-145);
+  display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
 .home-recent-meta {
   display: inline-flex; align-items: center; gap: var(--gap-icon); flex: none;
+  padding-top: var(--s-1);
   color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; white-space: nowrap;
 }
 .home-recent-meta i { display: block; flex: none; width: var(--dot); height: var(--dot); border-radius: var(--r-pill); background: var(--ink-3); }
 .home-recent-meta[data-s="new"] i { background: var(--brand); }
-.home-recent-meta[data-s="learning"] i { background: var(--mark); }
+.home-recent-meta[data-s="learning"] i { background: var(--mark); border: 1px solid var(--line-strong); }
 .home-recent-meta[data-s="mastered"] i { background: var(--ink); }
+.home-recent-open:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--r-xs); }
+@media (hover: hover) {
+  .home-recent-row:hover .home-recent-word { color: var(--brand); }
+}
+.home-add-btn { justify-self: start; margin-top: var(--s-3); }
 
-/* ── Roadmap and backup ──────────────────────────────────────── */
+/* ── Quick actions: live doors only ───────────────────────────── */
+.home-tools-grid {
+  display: grid; gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.home-tool {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center; gap: var(--s-3);
+  min-height: var(--tap); min-width: 0;
+  padding: var(--s-3) var(--s-1);
+  color: var(--ink); text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+.home-tool:visited { color: var(--ink); }
+.home-tool-ico {
+  display: grid; place-items: center; flex: none;
+  width: 40px; height: 40px; border-radius: var(--r-md);
+  background: var(--surface-2); color: var(--ink-2);
+}
+.home-tool-copy { display: grid; gap: var(--s-05); min-width: 0; }
+.home-tool-name { color: var(--ink); font-size: var(--text-md); font-weight: 600; line-height: var(--lh-tight); }
+.home-tool-note { color: var(--ink-3); font-size: var(--text-sm); font-weight: 500; line-height: var(--lh-145); }
+.home-tool-go { color: var(--ink-3); transition: transform var(--fast) var(--ease), color var(--fast); }
+@media (hover: hover) {
+  .home-tool:hover .home-tool-name { color: var(--brand); }
+  .home-tool:hover .home-tool-go { color: var(--brand); transform: translateX(2px); }
+  [dir="rtl"] .home-tool:hover .home-tool-go { transform: translateX(-2px) scaleX(-1); }
+}
+.home-tool:active { background: var(--surface-3); }
+.home-tool:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--r-xs); }
+
+/* ── To-do, active Path and backup rows ───────────────────────── */
+.home-strips { display: grid; min-width: 0; }
 .home-strip {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center; gap: var(--s-3);
   min-width: 0; padding: var(--s-3) 0;
-  background: none;
-  border: 0; border-top: 1px solid var(--line); border-radius: 0;
-  box-shadow: none;
+  border-top: 1px solid var(--line);
 }
 .home-strip-ico {
   display: grid; place-items: center; flex: none;
@@ -462,117 +539,100 @@
 .home-strip-bar { max-width: 220px; margin-top: var(--s-1); }
 .home-roadmap .home-strip-bar { max-width: 260px; }
 .home-strip-bar .progress { height: 6px; }
-.home-strip-btn { justify-self: end; padding-inline: var(--s-3); white-space: nowrap; }
-/* The to-do strip: at page width the 1fr copy column strands the
-   button at the card's far edge with a void between (2026-12-20).
-   The button sits under the copy instead; in the narrow side
-   column from 1200px the row form below takes over again. */
+.home-strip-btn { justify-self: end; align-self: start; padding-inline: var(--s-3); white-space: nowrap; }
+/* The to-do strip: the button sits under the copy on a phone, where
+   the row form strands it at the far edge; beside the copy from 600px. */
 .home-todo-strip { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
 .home-todo-strip .home-strip-btn { grid-column: 2; justify-self: start; margin-top: var(--s-2); }
-/* The roadmap's Continue rises to its title line (kicker + its gap)
-   instead of floating centred against the whole copy block. */
 .home-roadmap { align-items: start; }
 .home-roadmap .home-strip-btn { margin-top: var(--s-4); }
-.home-backup-btn { justify-self: end; padding-inline: var(--s-3); white-space: nowrap; }
-.home-backup-x { color: var(--ink-3); }
 .home-backup { grid-template-columns: minmax(0, 1fr) auto auto; }
 .home-backup .home-strip-copy { grid-column: 1; grid-row: 1; }
-.home-backup .home-backup-x { grid-column: 3; grid-row: 1; align-self: start; }
-.home-backup .home-backup-btn { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+.home-backup .home-backup-btn { grid-column: 2; grid-row: 1; justify-self: end; align-self: start; }
+.home-backup .home-backup-x { grid-column: 3; grid-row: 1; align-self: start; color: var(--ink-3); }
 
-/* ── Word of the day door: one ruled row to its own page ────────
-   The word moved to views/word-of-the-day.js (2026-12-29): Home keeps a
-   single ruled door row, never the boxed card. */
-.home-wotd { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
-.home-wotd-door {
-  display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; min-width: 0;
-  min-height: var(--tap); padding: var(--s-3) var(--s-1);
-  border-top: 1px solid var(--line); color: var(--ink); text-decoration: none;
-}
-.home-wotd-door-label {
-  font-size: var(--text-xs); font-weight: 700; letter-spacing: var(--track-caps);
-  text-transform: uppercase; color: var(--ink-3);
-}
-.home-wotd-door-word { flex: none; max-width: 45%; font-family: var(--font-word); font-weight: 700; font-size: var(--text-lg); overflow-wrap: break-word; }
-.home-wotd-door-def { flex: 1 1 0; min-width: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-145); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.home-wotd-door-def.is-empty { color: var(--ink-3); }
-.home-wotd-door > .icon { margin-inline-start: auto; flex: none; color: var(--ink-3); }
-[dir="rtl"] .home-wotd-door > .icon { transform: scaleX(-1); }
-@media (hover: hover) {
-  .home-wotd-door:hover { color: var(--brand); }
-  .home-wotd-door:hover > .icon { color: var(--brand); }
-}
-
-/* Fixed typography (2026-12-29): no font-size steps inside media or
-   container queries at any width — a role keeps its token size on phone,
-   tablet and desk alike; only the page width is fluid, to its cap. */
-
+/* ── Tablet and up: two columns, session full width ───────────── */
 @media (min-width: 600px) {
-
-  .home-week-card { padding: 0; }
-  .home-week-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
-  .home-mastery {
-    grid-column: 1 / -1;
-    padding-top: var(--s-4); border-top: 1px solid var(--line);
+  .home-page { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-quick { grid-column: 1 / -1; }
+  /* Two live doors side by side once each has room for name and note. */
+  .home-quick .home-tools-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s-5);
   }
-
-  .home-strip { padding: var(--s-3) 0; }
-  .home-backup { grid-template-columns: auto minmax(0, 1fr) auto auto; }
-  .home-backup .home-strip-copy { grid-column: 2; grid-row: 1; }
-  .home-backup .home-backup-btn { grid-column: 3; grid-row: 1; justify-self: end; }
-  .home-backup .home-backup-x { grid-column: 4; grid-row: 1; align-self: center; }
+  .home-todo-strip { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .home-todo-strip .home-strip-btn { grid-column: auto; justify-self: end; align-self: start; margin-top: 0; }
 }
 
+/* ── Desk widths: the rail is here, the plan joins the panel ──── */
+@media (min-width: 1024px) {
+  .home-session {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+  }
+  .home-today {
+    margin-top: 0; padding-top: 0;
+    border-top: 0;
+    border-inline-start: 1px solid var(--hero-line);
+    padding-inline-start: var(--s-5);
+  }
+}
 
-
-/* From 1200px the stage's margin and the side column below it share one
-   width (--home-rail-w), so the page reads as two clean columns. */
+/* ── Wide desk: one 12-column grid, session 8 + progress 4 ────── */
 @media (min-width: 1200px) {
-
-  /* The week report stacks in the side column: number, bars, mastery. */
-  .home-week-card { padding: 0; }
-  .home-week-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
-  .home-mastery { grid-column: auto; padding-top: var(--s-4); border-top: 1px solid var(--line); }
-  .home-strip { grid-template-columns: minmax(0, 1fr) auto; }
-  .home-todo-strip { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-  .home-todo-strip .home-strip-btn { grid-column: 2; justify-self: end; margin-top: 0; }
-  .home-backup { grid-template-columns: minmax(0, 1fr) auto; }
-  .home-backup .home-strip-copy { grid-column: 1; grid-row: 1; }
-  .home-backup .home-backup-x { grid-column: 2; grid-row: 1; align-self: start; }
-  .home-backup .home-backup-btn { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+  .home-page { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .home-session { grid-column: span 8; align-self: stretch; }
+  .home-progress { grid-column: span 4; align-self: stretch; }
+  .home-progress-card { height: 100%; box-sizing: border-box; }
+  .home-wotd, .home-recent-sec, .home-quick { grid-column: span 4; }
+  .home-quick { grid-column: span 4; }
+  .home-quick .home-tools-grid { grid-template-columns: minmax(0, 1fr); column-gap: 0; }
 }
 
-@media (hover: hover) {
-  .home-cta:hover { transform: translateY(-2px); }
-  .home-cta:active { transform: translateY(0); }
-}
-
-/* ── Phones ──────────────────────────────────────────────────── */
+/* ── Phones ────────────────────────────────────────────────────── */
 @media (max-width: 599px) {
-  .home-page { gap: var(--s-6); }
+  .home-session { padding: var(--s-4); }
   .home-week-days { gap: var(--s-1); }
   .home-strip { gap: var(--s-2); padding: var(--s-3) 0; }
   .home-strip-btn,
   .home-backup-btn { padding-inline: var(--s-2); }
+  .home-backup .home-backup-btn { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+  .home-backup .home-backup-x { align-self: start; }
 }
 
-/* ── The system must be able to redraw us ───────────────────── */
+/* ── The system must be able to redraw us ────────────────────── */
 @media (forced-colors: active) {
-  .home-streak,
+  .home-session,
   .home-cta {
     forced-color-adjust: none;
     background: ButtonFace; color: ButtonText; border: 1px solid ButtonText;
     box-shadow: none; transform: none;
   }
-  .home-streak .icon,
-  .home-cta .icon { color: ButtonText; }
+  .home-session h1,
+  .home-session .home-today-title,
+  .home-session .home-stage-line,
+  .home-session .home-step-name,
+  .home-session .home-step-detail,
+  .home-session .home-step-now,
+  .home-session .home-goal-label,
+  .home-session .home-goal-unit,
+  .home-session .home-cheer { color: ButtonText; }
   .home-cta-sub { color: ButtonText; }
-  .home-step.is-now .home-step-node { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .home-cta .icon,
+  .home-cheer .icon { forced-color-adjust: none; color: ButtonText; }
+  .home-waiting-words li {
+    forced-color-adjust: none;
+    background: ButtonFace; color: ButtonText; border: 1px solid ButtonText;
+  }
+  .home-step.is-now .home-step-node { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: ButtonText; }
+  .home-step-node { border-color: ButtonText; }
   .home-goal-bar { border: 1px solid CanvasText; background: Canvas; }
   .home-goal-bar i { forced-color-adjust: none; background: Highlight; }
-  .home-stage h1 .mark { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .home-week-plot i,
   .home-mastery-track i { forced-color-adjust: none; background: Highlight; }
+  .home-week-days li.is-zero .home-week-plot i { border-color: CanvasText; background: Canvas; }
+  .home-wotd-door-word { box-shadow: none; text-decoration: underline; }
+  .home-streak-ico { forced-color-adjust: none; background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; }
   .home-cta:focus-visible { outline-color: Highlight; }
 }
 
@@ -608,48 +668,3 @@
 .empty-home .empty-actions { margin-top: var(--s-4); justify-content: center; }
 .empty-home .empty-actions .btn { margin-top: 0; }
 .empty-home .hint { margin-top: var(--s-3); }
-
-/* ── Home as a day column (2026-12-29 redesign) ───────────────────
-   One narrow column on the open page: stage, today plan, doors, recent
-   and week are ruled sections in the rules above (edited in place);
-   only the pieces with no earlier home live here. */
-.home-page { max-width: var(--content-max); }
-/* ── The grid system (2026-12-29 founder correction) ─────────────
-   One 12-column grid is the layout law at 1024px and up: every section
-   is a direct grid item spanning whole columns, all share one gutter
-   (--s-5) and one row gap (--s-6), and tops align because sections in
-   a row sit in the same grid row — no floating columns, no ad-hoc
-   widths. Below 1024px the same sections stack in DOM order in one
-   column (the mobile grid is one column; the order never changes).
-   The wrappers (intro/stage/more/main/side) dissolve so the grid —
-   not the markup nesting — owns placement. */
-@media (min-width: 1024px) {
-  .home-page {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--s-6) var(--s-5);
-    align-items: start;
-  }
-  .home-intro, .home-stage, .home-more { display: contents; }
-  .home-head { grid-column: 1 / -1; }
-  .home-stage-main { grid-column: span 7; }
-  .home-today {
-    grid-column: span 5; align-self: stretch;
-    margin-top: 0; border-top: 0;
-    border-inline-start: 1px solid var(--line);
-    padding-top: 0; padding-inline-start: var(--s-5);
-  }
-  .home-wotd { grid-column: 1 / -1; }
-  .home-tools, .home-recent-sec, .home-week { grid-column: span 4; margin-top: 0; }
-  .home-todo-strip, .home-roadmap, .home-backup { grid-column: 1 / -1; }
-  /* In a 4-column share the sense keeps the word's line and the meta
-     drops under it, so neither the word nor the sense is squeezed. */
-  .home-recent-row { flex-wrap: wrap; }
-  .home-recent-meta { flex-basis: 100%; }
-}
-.home-step-now { color: var(--ink-2); font-weight: 600; }
-.home-tool-copy { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-1) var(--s-3); }
-@media (hover: hover) {
-  .home-cta:hover { transform: none; }
-  .home-cta:hover .home-cta-go { transform: none; background: none; }
-  [dir="rtl"] .home-cta:hover .home-cta-go { transform: none; }
-}

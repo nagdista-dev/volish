@@ -511,6 +511,7 @@ body[data-mode="start"] main[data-view] { padding-inline-start: 0; padding-botto
   .activity.pd-desk .action-bar .btn-lg { min-height: calc(var(--tap) + var(--s-3)); }
   /* Slab flattening: elevation declared once by the slab. */
   .pd-desk .pd-main .study-surface { border: 0; box-shadow: none; border-radius: 0; background: transparent; }
+  .pd-desk .pd-main .study-surface::after { display: none; }
   .pd-desk .pd-main .feedback-quiz { padding-inline: var(--card-pad); padding-bottom: var(--s-5); }
   .pd-desk .match-score { display: none; }
   /* Spell listens from the same start edge as every other desk stage. */

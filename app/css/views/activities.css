@@ -13,11 +13,21 @@
 .recall { display: grid; min-width: 0; gap: var(--s-3); padding: var(--card-pad); }
 .recall-badges { gap: var(--s-2); }
 .recall-from { margin-inline-start: auto; overflow-wrap: anywhere; }
-.recall-gap { font-size: var(--text-xl); font-weight: 500; line-height: var(--lh-compact); overflow-wrap: anywhere; }
-.recall-def { font-size: var(--text-lg); color: var(--ink-2); overflow-wrap: anywhere; }
+.recall-gap { font-family: var(--font-word); font-size: var(--text-xl); font-weight: 600; line-height: var(--lh-compact); overflow-wrap: anywhere; }
+.recall-def { font-family: var(--font-word); font-size: var(--text-xl); font-weight: 600; color: var(--ink); line-height: var(--lh-compact); overflow-wrap: anywhere; }
 .recall-form { margin-top: var(--s-3); }
-.recall-form .field { min-height: var(--row-lg); border-color: var(--line-strong); }
-.recall-form .field input { font-size: var(--text-xl); }
+/* The answer line is ruled, not boxed (catalog desk): a hairline under
+   the writing, deepening to the accent while it has focus. */
+.recall-form .field {
+  min-height: var(--row-lg);
+  border: 0; border-bottom: 2px solid var(--line-strong); border-radius: 0;
+  background: transparent;
+}
+.recall-form .field:focus-within { border-bottom-color: var(--brand); }
+.recall-form .field input {
+  font-family: var(--font-word); font-style: italic;
+  font-size: var(--text-xl); background: transparent;
+}
 .recall-answer {
   display: grid; gap: var(--s-2); margin-top: var(--s-3); padding-top: var(--s-4);
   border-top: 1px dashed var(--line-strong);
@@ -61,7 +71,7 @@
 .answer-cell-word { display: inline-flex; gap: var(--s-05); margin-inline-end: var(--s-2); }
 .answer-cell {
   width: 34px; height: 44px; display: grid; place-items: center;
-  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: transparent; border: 0; border-bottom: 2px solid var(--line-strong); border-radius: 0;
   font-family: var(--font-word); font-weight: 700; font-size: var(--text-md); color: var(--ink);
 }
 .answer-cell.is-hint { background: var(--note-soft); color: var(--note-ink); border-color: var(--note-line); }

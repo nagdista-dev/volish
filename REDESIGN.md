@@ -13,8 +13,8 @@ Groups (one commit each, build green + screenshots per group):
       Home rebuilt as catalog card. Screenshots: Home at
       360/768/1024/1440/1920, light/night, EN/AR spot checks
       (`tools/.screenshots/home-a-*.png`).
-- [ ] G2 Study — study card frame, Recall/Quiz/Spell/Match/Use it/Speak/
-      Cards/Pairs shared desk.
+- [x] G2 Study — study card frame, Recall/Quiz/Spell/Match/Use it/Speak/
+      Cards/Pairs shared desk. Screenshots: `recall-a-*.png`.
 - [ ] G3 Words — Library, word page, lookup, Add, Pocket, Shelves, Pairs.
 - [ ] G4 Explore — Articles, VoTube, Courses, Shadowing.
 - [ ] G5 Plan & settings — Paths, Today, To-do, Progress, Notes, Share,

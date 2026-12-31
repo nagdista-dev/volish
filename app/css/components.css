@@ -114,9 +114,16 @@
    declared once by the desk slab or sheet around it, 2026-12-29). A study
    face never wears .card. */
 .study-surface {
+  position: relative;
   background: var(--paper-card);
   border: 1px solid var(--line-strong);
-  border-radius: var(--r-lg);
+  border-radius: var(--r-sm);
+}
+/* The catalog frame (Direction A): one inner hairline inset 8px. */
+.study-surface::after {
+  content: ""; position: absolute; inset: var(--s-2);
+  border: 1px solid var(--line); border-radius: var(--r-xs);
+  pointer-events: none;
 }
 
 /* ── Small parts ───────────────────────────────────────────────── */

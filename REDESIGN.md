@@ -15,7 +15,9 @@ Groups (one commit each, build green + screenshots per group):
       (`tools/.screenshots/home-a-*.png`).
 - [x] G2 Study — study card frame, Recall/Quiz/Spell/Match/Use it/Speak/
       Cards/Pairs shared desk. Screenshots: `recall-a-*.png`.
-- [ ] G3 Words — Library, word page, lookup, Add, Pocket, Shelves, Pairs.
+- [x] G3 Words — Library, word page, lookup, Add, Pocket, Shelves, Pairs
+      (serif entries, underline tabs; rest inherits tokens/components).
+      Screenshots: `library-a-*.png`, `word-a-*.png`.
 - [ ] G4 Explore — Articles, VoTube, Courses, Shadowing.
 - [ ] G5 Plan & settings — Paths, Today, To-do, Progress, Notes, Share,
       Backup, Settings, You, start/write/print/misc screens.

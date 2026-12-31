@@ -85,9 +85,10 @@
 .lib-tabs {
   grid-area: tabs; justify-self: start;
   display: flex; align-items: center; gap: var(--s-05);
-  width: fit-content; max-width: 100%; padding: var(--s-1);
+  width: fit-content; max-width: 100%; padding: 0;
   overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
-  border-radius: var(--r-lg); background: var(--surface-2);
+  border-radius: 0; background: transparent;
+  border-bottom: 1px solid var(--line);
 }
 .lib-tabs::-webkit-scrollbar { display: none; }
 .lib-tab {
@@ -101,7 +102,8 @@
 .lib-tab:active { transform: translateY(1px); }
 .lib-tab:focus-visible { outline-offset: -3px; }
 .lib-tab[aria-pressed="true"] {
-  background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1);
+  background: transparent; color: var(--ink);
+  border-radius: 0; box-shadow: inset 0 -2px 0 var(--brand-fill);
 }
 .lib-tab-n {
   color: var(--ink-3); font-weight: 500; font-variant-numeric: tabular-nums;
@@ -219,7 +221,8 @@
 
 .lib-word { display: flex; align-items: baseline; gap: var(--s-15); min-width: 0; }
 .lib-word b {
-  min-width: 0; color: var(--ink); font-size: var(--text-md); font-weight: 700;
+  min-width: 0; color: var(--ink);
+  font-family: var(--font-word); font-size: var(--text-lg); font-weight: 700;
   line-height: var(--lh-tight);
   overflow-wrap: anywhere; hyphens: auto;
 }

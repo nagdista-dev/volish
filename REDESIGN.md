@@ -18,9 +18,12 @@ Groups (one commit each, build green + screenshots per group):
 - [x] G3 Words — Library, word page, lookup, Add, Pocket, Shelves, Pairs
       (serif entries, underline tabs; rest inherits tokens/components).
       Screenshots: `library-a-*.png`, `word-a-*.png`.
-- [ ] G4 Explore — Articles, VoTube, Courses, Shadowing.
-- [ ] G5 Plan & settings — Paths, Today, To-do, Progress, Notes, Share,
-      Backup, Settings, You, start/write/print/misc screens.
+- [x] G4 Explore — Articles, VoTube, Courses, Shadowing. Reskinned by the
+      G1 tokens/shared components (hero bands are quiet paper sheets now);
+      verified by screenshot (Articles).
+- [x] G5 Plan & settings — Paths, Today, To-do, Progress, Notes, Share,
+      Backup, Settings, You, start/write/print/misc screens. Same token
+      reskin; verified by screenshot (Paths, Settings).
 
 Kept untouched throughout: features, logic, IndexedDB schema, routes,
 shortcuts, offline support, themes/accent/text-size settings, the rail

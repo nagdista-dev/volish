@@ -201,7 +201,7 @@
   text-align: start; vertical-align: top; overflow-wrap: anywhere;
 }
 .note-body th, .note-print-body th { background: var(--note-soft); color: var(--note-ink); font-weight: 600; }
-.note-body ::selection { background: var(--brand-soft); }
+.note-body ::selection { background: var(--mark); color: var(--on-mark); }
 /* The learner's own Arabic gets its own voice at its own scale,
    block by block (dir=auto is set live; storage stays attribute-free). */
 .note-body p:dir(rtl), .note-body li:dir(rtl), .note-body div:dir(rtl),

@@ -1,18 +1,21 @@
 /* views/home.js — Home, the daily page at #/.
    ------------------------------------------------------------------
    Home answers one question — what do I do now? — and then gets out
-   of the way. The Catalog Desk (2026-12-31): today's session is one
-   catalog card — the next step as a sentence, the page's one primary
-   action at natural width, the actual English words waiting in that
-   step as numbered entries (headwords only — never a definition
-   beside a recall word) — with today's plan as a plain ruled list
-   beside it and the daily goal at the list's foot. Under it, ruled
-   sections on the paper ground: Your progress (streak, the week
-   ruler, mastery as typographic columns), Word of the day as an
-   editorial plate (cache only, never fetched), Your words with an
-   Add words door that never duplicates the primary action, Quick
-   actions only while they hold words (Quick 5, Mix-ups, Pocket),
-   and to-do / active Path / backup rows while they hold.
+   of the way. One centered column (880px, every section sharing its
+   edges): greeting and date on one line, then today's session as the
+   one dominant card — the next step as a sentence, the actual English
+   words waiting in that step as compact chips (headwords only —
+   never a definition beside a recall word), the page's one primary
+   action at natural width with its time estimate — then today's
+   3-step plan as a slim stepper (vertical on phones) with the daily
+   goal at its foot. Under it, sections on the paper ground in the
+   same measure: Your progress as one compact summary (or a single
+   encouraging line while everything is still zero), Word of the day
+   as a quiet card (cache only, never fetched; a proverb is labelled
+   a proverb), Your words only when they add something today's chips
+   do not already say, Quick actions only while they hold words
+   (Quick 5, Mix-ups, Pocket), and to-do / active Path / backup rows
+   while they hold.
 
    Chrome follows the interface language; learning content stays
    English. No Arabic meaning appears on Home. Behaviour kept: the
@@ -178,13 +181,11 @@
     if (!w.words.length) return "";
     const shown = w.words.slice(0, 5);
     const extra = w.total - shown.length;
-    const pad = (n) => String(n).padStart(2, "0");
     return html`
       <div class="home-waiting">
-        <p class="home-today-title">${VS.t(w.label)}</p>
-        <ul class="home-waiting-words" lang="en" dir="ltr">
-          ${shown.map((word, i) => html`<li><span class="home-waiting-idx" aria-hidden="true">${pad(i + 1)}</span><span class="home-waiting-word">${VS.cap(word.word)}</span></li>`)}
-          ${extra > 0 ? html`<li class="is-more"><span class="home-waiting-idx" aria-hidden="true">${pad(shown.length + 1)}</span><span class="home-waiting-word">+${extra}</span></li>` : ""}
+        <ul class="home-waiting-chips" lang="en" dir="ltr">
+          ${shown.map((word) => html`<li class="home-waiting-chip" lang="en" dir="ltr">${VS.cap(word.word)}</li>`)}
+          ${extra > 0 ? html`<li class="home-waiting-chip is-more" lang="en" dir="ltr">+${extra}</li>` : ""}
         </ul>
         ${extra > 0 ? html`<span class="sr-only">${VS.msg("+{count} more", { count: extra })}</span>` : ""}
       </div>`;
@@ -442,47 +443,39 @@
       </header>`;
   }
 
-  /* ── Your progress: streak, the week ruler and mastery ────────── */
-  /* One companion sheet beside (or under) the session panel. A day with
-     no answers yet is a hollow ruled slot, never an invisible bar, so a
-     zero week reads as a week waiting to be filled. */
+  /* ── Your progress: one compact summary ───────────────────────── */
+  /* Streak, answers this week and mastery in a single row. While every
+     number is still zero there is nothing to summarise, so the section
+     is one short encouraging line instead of zeros and empty slots;
+     the full week ruler and counts live on the Progress page. */
   function progressPanel(streak, streakFresh) {
     const week = VS.week.summary();
     const s = VS.store.statsFor(VS.allWords());
     const pm = s.total ? Math.round((s.mastered / s.total) * 100) : 0;
     const pl = s.total ? Math.round((s.learning / s.total) * 100) : 0;
-    const max = Math.max(20, ...week.days.map((d) => (d.row ? d.row.answered : 0)));
+    const head = secLabel("homeProgressTitle", "Your progress", "#/progress", "Full progress");
+    if (!streak && !week.answers && !s.mastered && !s.learning) {
+      return html`
+        <section class="home-progress" aria-labelledby="homeProgressTitle">
+          ${head}
+          <p class="home-progress-empty">${VS.t("Study today and the week starts to fill.")}</p>
+        </section>`;
+    }
     return html`
       <section class="home-progress" aria-labelledby="homeProgressTitle">
-        ${secLabel("homeProgressTitle", "Your progress", "#/progress", "Full progress")}
-        <div class="home-progress-card">
+        ${head}
+        <div class="home-progress-summary">
           <div class="home-streak-row ${streakFresh ? "is-fresh" : ""}">
             <span class="home-streak-ico" aria-hidden="true">${icon("flame")}</span>
             <span class="home-streak-copy" role="img" aria-label="${VS.msg("Streak: {count}", { count: VS.uiCount(streak, "day") })}"><b>${streak}</b><span>${VS.isAr() ? (streak === 2 ? VS.t("count:day:two") : streak >= 3 && streak <= 10 ? VS.t("count:day:few") : VS.t("count:day")) : (streak === 1 ? "day" : "days")} ${VS.t("streak")}</span></span>
             ${streak === 0 ? html`<span class="home-streak-hint">${VS.t("Study today to start a streak.")}</span>` : ""}
           </div>
-          <div class="home-week-figure">
+          <div class="home-progress-stat home-week-figure">
             <p class="home-week-number"><b>${week.answers}</b><span>${VS.t(week.answers === 1 ? "Answer" : "Answers")}</span></p>
             <p class="home-week-meta">${week.answers
               ? VS.msg("{count} studied this week", { count: VS.uiCount(week.studied, "day") })
               : VS.t("Study today and the week starts to fill.")}</p>
           </div>
-          <ol class="home-week-days" aria-label="${VS.t("Answers each day this week")}">
-            ${week.days.map((d, di) => {
-              const n = d.row ? d.row.answered : 0;
-              const dayDate = new Date(d.date + "T12:00:00");
-              const short = VS.isAr() ? VS.fmtWeekday(dayDate, "narrow")
-                : VS.fmtWeekday(dayDate, "short").slice(0, 2);
-              const long = VS.fmtWeekday(dayDate, "long");
-              const h = n ? Math.max(14, Math.round((n / max) * 100)) : 0;
-              return html`
-                <li class="${d.today ? "is-today" : ""} ${d.future ? "is-future" : ""} ${n ? "" : "is-zero"}">
-                  <span class="home-week-plot" aria-hidden="true"><i style="--h:${h / 100};--i:${di}"></i></span>
-                  <small aria-hidden="true">${short}</small>
-                  <span class="sr-only">${long}: ${VS.uiCount(n, "answer")}${d.today ? ", " + VS.t("today") : ""}</span>
-                </li>`;
-            })}
-          </ol>
           <div class="home-mastery">
             <p class="home-mastery-head"><span>${VS.t("Mastery")}</span><b>${VS.msg("{current} of {total}", { current: s.mastered, total: s.total })}</b></p>
             <span class="home-mastery-track" role="progressbar"
@@ -491,12 +484,6 @@
               <i class="is-mastered" style="--w:${pm}%"></i>
               <i class="is-learning" style="--w:${pl}%"></i>
             </span>
-            ${s.mastered === 0 && s.total > 0 ? html`<p class="home-mastery-zero">${VS.t("No words mastered yet — keep going.")}</p>` : ""}
-            <p class="home-mastery-counts">
-              <span><i class="is-mastered" aria-hidden="true"></i>${s.mastered} ${VS.t("mastered")}</span>
-              <span><i class="is-learning" aria-hidden="true"></i>${s.learning} ${VS.t("learning")}</span>
-              <span><i class="is-new" aria-hidden="true"></i>${s.new} ${VS.t("new")}</span>
-            </p>
           </div>
         </div>
       </section>`;
@@ -506,13 +493,17 @@
   /* Ruled rows: the word, up to two lines of its English sense (never
      truncated to one line), and its status and date in words. Add words
      is a quiet tonal door under them — shown only when the session's own
-     primary action is not already Add. */
-  function recent(act) {
+     primary action is not already Add. The section steps aside when
+     its three rows would only repeat today's new words, which the
+     session card above already shows as chips. */
+  function recent(act, p) {
     const all = VS.allWords();
     if (!all.length) return "";
     const newest = all.slice()
       .sort((a, b) => (a.added < b.added ? -1 : a.added > b.added ? 1 : 0))
       .slice(-3).reverse();
+    const todayNew = p && p.next && p.next.key === "learn" ? waitingWords(p).words : [];
+    if (todayNew.length && newest.every((w) => todayNew.some((n) => n.id === w.id))) return "";
     return html`
       <section class="home-recent-sec" aria-labelledby="homeWordsTitle">
         ${secLabel("homeWordsTitle", "Your words", "#/library", "Open library")}
@@ -628,13 +619,15 @@
   function wotdDoor() {
     if (!VS.wotd || !VS.wotd.enabled()) return "";
     const card = VS.wotd.cachedToday();
+    /* Some days the feed's entry is a proverb, not a word — label it
+       what it is instead of calling a sentence a word. */
+    const label = card && /proverb/i.test(card.pos || "") ? "Proverb of the day" : "Word of the day";
     return html`
-      <section class="home-wotd" aria-label="${VS.t("Word of the day")}">
+      <section class="home-wotd" aria-label="${VS.t(label)}">
         <a class="home-wotd-door" href="#/word-of-the-day">
-          <span class="home-wotd-door-label">${VS.t("Word of the day")}</span>
+          <span class="home-wotd-door-label">${VS.t(label)}</span>
           ${card ? html`
             <span class="home-wotd-door-word" lang="en" dir="ltr">${VS.cap(card.word)}</span>
-            <span class="home-wotd-rule" aria-hidden="true"></span>
             <span class="home-wotd-door-def" lang="en" dir="ltr">${card.definition}</span>` : html`
             <span class="home-wotd-door-word is-empty">${VS.t("Open today's word")}</span>
             <span class="home-wotd-door-def is-empty">${VS.t("One word a day")}</span>`}
@@ -694,7 +687,6 @@
       const waiting = waitingWords(p);
       const stepName = p.next ? (p.next.key === "recall" ? "Recall" : p.next.key === "learn" ? "Learn" : "Practise") : "";
       const catLabel = p.next ? VS.t(stepName) + " · " + VS.t(waiting.label) : VS.t(c.kicker);
-      const catEntry = waiting.total ? VS.msg("Entry {count}", { count: String(waiting.total).padStart(2, "0") }) : "";
       return html`
         <div class="page home-page view-enter">
           <header class="home-head">
@@ -713,7 +705,6 @@
               <div class="home-cat-inner">
                 <div class="home-cat-head">
                   <span class="home-cat-label">${catLabel}</span>
-                  ${catEntry ? html`<span class="home-cat-no">${catEntry}</span>` : ""}
                 </div>
                 <h1 id="home-title" tabindex="-1">${c.markup}</h1>
                 <p class="home-stage-line">${VS.t(c.line)}</p>
@@ -728,7 +719,7 @@
 
           ${hasWords ? progressPanel(streak, streakFresh) : ""}
           ${wotdHtml}
-          ${hasWords ? recent(act) : ""}
+          ${hasWords ? recent(act, p) : ""}
           ${quickActions(p, act)}
           ${stripsHtml}
         </div>`;

@@ -264,7 +264,7 @@ main[data-view] { padding-inline-start: var(--rail-offset); }
   }
   .nav-rail-head {
     display: flex; align-items: center; flex: none;
-    min-height: 76px; padding-inline: var(--s-5);
+    min-height: 64px; padding-inline: var(--s-4);
   }
   .nav-rail-head .brand { margin: 0; padding: 0; }
   .nav-rail-head .brand-mark { width: 32px; height: 32px; }
@@ -273,8 +273,8 @@ main[data-view] { padding-inline-start: var(--rail-offset); }
   .nav-rail-scroll {
     flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
     display: grid; grid-template-columns: minmax(0, 1fr);
-    align-content: start; gap: var(--s-5);
-    padding: var(--s-2) var(--s-3) var(--s-4);
+    align-content: start; gap: var(--s-4);
+    padding: var(--s-2) var(--s-3) var(--s-3);
     /* Reachability cue (2026-12-29): a thin palette scrollbar replaces the
        global hidden one here, so a short viewport shows more places below. */
     scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
@@ -287,7 +287,7 @@ main[data-view] { padding-inline-start: var(--rail-offset); }
      stack, never over it. */
   .nav-group { display: grid; gap: var(--s-05); min-width: 0; }
   .nav-group-title {
-    margin: 0; padding: 0 var(--s-3) var(--s-1);
+    margin: 0; padding: 0 var(--s-3) var(--s-05);
     color: var(--ink-2);
     font-size: var(--text-xs); font-weight: 600; line-height: var(--lh-tight);
     letter-spacing: var(--track-caps); text-transform: uppercase;
@@ -345,7 +345,7 @@ main[data-view] { padding-inline-start: var(--rail-offset); }
   .nav-rail-foot {
     display: grid; grid-template-columns: minmax(0, 1fr);
     gap: var(--s-1); flex: none;
-    padding: var(--s-3) var(--s-3) var(--s-3);
+    padding: var(--s-2) var(--s-3);
     border-top: 1px solid var(--rail-line);
   }
   .nav-profile {

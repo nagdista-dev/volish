@@ -23,17 +23,17 @@ Day — warm paper, one temperature:
 | Ink | `#24211A` | `--ink` |
 | Secondary ink | `#5C5648` | `--ink-2` |
 | Meta ink | `#655E4B` | `--ink-3` |
-| Accent (deep teal) | `#14665A` | `--brand` / `--brand-fill` |
-| Accent deep | `#0E4D44` | `--brand-hover` |
-| Accent soft | `#E1EDE6` | `--brand-soft` |
-| Learning mark | `#BFE3D8` | `--mark` |
+| Accent (ink blue) | `#2B48D6` | `--brand` / `--brand-fill` |
+| Accent deep | `#2039B5` | `--brand-hover` |
+| Accent soft | `#E5EAFF` | `--brand-soft` |
+| Learning mark | `#FFE066` | `--mark` |
 | Hairline | `#E2D9C4` | `--line` |
 | Strong hairline | `#C9BC9C` | `--line-strong` |
 
 Night — the same desk under a lamp: ground `#14120E`, card `#1B1913`,
 fill `#24211C`, ink `#EDE6D6`, secondary `#B8B09C`, meta `#A79E88`, accent
-fill `#6FB3A4` with dark label `#0B201B`, text tint `#93C6B8`, mark
-`#5E9C8C`, lines `#35301F` / `#4E4630`.
+fill `#3A54CF` with a white label, text tint `#AAB6DD`, mark
+`#DCB562` (the yellow highlighter, lamplit at night), lines `#35301F` / `#4E4630`.
 
 Rules: the accent is rationed to the one primary action and the current
 state (current nav item, current step). Large areas stay paper or ink.
@@ -61,19 +61,24 @@ scale. Weights are restricted to 400/500/600/700. No negative tracking.
 - The margin is the navigation, unchanged: labelled rail from 1024px,
   five-stop floating pill dock below it, You page (`#/more`) holding the
   rest. No top app bar at any width.
-- Pages sit on the paper ground. A catalog card (double-rule frame,
-  entry number, ruled entries) is the one signature surface: the session
-  panel on Home, the study card in activities. Everything else is ruled
-  sections on the ground, never boxes inside boxes.
-- Home (`#/`): masthead (greeting, date), session grid — catalog card
-  (next step sentence, the one primary button at natural width, words
-  waiting as numbered entries) beside today's plan as a plain ruled
-  list with the daily goal at its foot — then Your progress as three
-  typographic columns (streak, seven-slot week ruler, mastery), then
-  Word of the day as an editorial plate, Your words as ruled rows, and
-  Quick actions only while they hold words. Wide screens run one
-  12-column grid (session 8 + plan/progress companions); phones stack in
-  DOM order with the primary action in the first viewport.
+- Pages sit on the paper ground. A catalog card is the one signature
+  surface: the study card in activities keeps its double-rule frame
+  and entry number; the session panel on Home is a single-rule card
+  (the words waiting as chips, no entry number). Everything else is
+  ruled sections on the ground, never boxes inside boxes.
+- Home (`#/`): one centered column at `--home-max` (880px) at every
+  width, every section sharing its edges, 48px between sections and
+  16px inside them — masthead (greeting and date on one line), the
+  session card as the one dominant element (next-step sentence, the
+  words waiting as compact chips, the one primary button at natural
+  width with its time estimate; a single hairline, no inner frame),
+  then today's plan as a slim stepper (vertical on phones) with the
+  daily goal bar under it, Your progress as one compact summary
+  (streak, answers this week, mastery — or a single encouraging line
+  while everything is zero), Word of the day as a quiet card with the
+  phrase capped at 30px (a proverb is labelled a proverb), Your words
+  as ruled rows only when they do not merely repeat the session
+  card's chips, and Quick actions only while they hold words.
 - Responsive bands are the canonical four: under 600, 600–1023, from
   1024, from 1200. Content measures are tokens (`--content-max`,
   `--home-max` for Home). Nothing scrolls sideways; touch targets stay
@@ -84,8 +89,8 @@ scale. Weights are restricted to 400/500/600/700. No negative tracking.
 Shared pieces live in their existing CSS homes and take all color and
 type from tokens: buttons (`.btn`), chips, sheets, progress meters, word
 rows, the study card. The catalog frame is one pattern, defined once
-for the session/study card: outer hairline, inner hairline offset by
-8px, entry number top-right. Meters use ink or the mark, never a second
+for the study card: outer hairline, inner hairline offset by 8px,
+entry number top-right. Meters use ink or the mark, never a second
 saturated fill.
 
 ## Motion

@@ -4,7 +4,7 @@
    duration lives here.
    Other files only use var(--…). To re-theme the app, edit this file.
 
-   Identity: "The catalog desk" — warm paper, deep teal for actions,
+   Identity: "The catalog desk" — warm paper, ink blue for actions,
    a pale teal mark for the words you are learning.
    Green and red mean right and wrong — never decoration.
 
@@ -39,9 +39,9 @@
      they are one hex; at night a fill pale enough to read as text would
      wash out as a button, so the fill stays the deep ink blue (white
      label) while the text tint lightens. Fills must use --brand-fill. */
-  --brand:      #14665a;
-  --brand-hover:#0e4d44;
-  --brand-soft: #e1ede6;
+  --brand:      #2b48d6;
+  --brand-hover:#2039b5;
+  --brand-soft: #e5eaff;
   --brand-fill: var(--brand);
   --brand-fill-hover: var(--brand-hover);
   --chart-brand: var(--brand-fill);
@@ -53,11 +53,11 @@
      accent automatically; Night keeps the pale tint (below). */
   --focus-ring:   color-mix(in srgb, var(--brand) 80%, white); /* Round 3: 72% left soft grounds at 2.79-2.99:1 for teal/rose accents; 80% clears 3:1 (matrix-verified) */
 
-  /* Logo primitives: sampled exact from assets/favicon.svg — teal
+  /* Logo primitives: sampled exact from assets/favicon.svg — blue
      field, cream dash, white mark. The logo never recolours with accent
      or theme: these hexes live in :root only and no accent/night block
      overrides them, so the in-app mark always matches the favicon. */
-  --logo-blue:      #14665a;
+  --logo-blue:      #2b48d6;
   --logo-yellow:    #f4efe3;
   --logo-white:     #ffffff;
   --logo-track: .02em;   /* the wordmark's tracking, every size */
@@ -74,17 +74,19 @@
   --hero-btn-bg:    var(--brand-fill);
   --hero-btn-ink:   var(--on-brand);
 
-  /* The learning mark: a pale teal wash behind the word being learned */
-  --mark:      #bfe3d8;
-  --mark-soft: #e1ede6;
+  /* The learning mark: the yellow highlighter behind the word being
+     learned — and the text-selection colour, so selecting text wears
+     the same marker. */
+  --mark:      #ffe066;
+  --mark-soft: #fff5c7;
   /* Notes and questions ("Did you mean…?", a service that isn't answering):
      a calm slate, so yellow keeps ONE meaning — the word you're learning (v10, V3.7). */
   --note:      #3b5b8c;   /* icon / accent line */
   --note-soft: #f0efe9;   /* background — warmed with the grounds 2026-12-29 */
   --note-line: #d6cfbd;   /* border */
   --note-ink:  #22344f;   /* text: 11.6:1 on --note-soft */
-  --on-mark:   #0e3b34;
-  --on-mark-soft: #0e4d44;   /* text on --mark-soft */
+  --on-mark:   #4a3900;
+  --on-mark-soft: #4a3900;   /* text on --mark-soft */
   /* The highlighter as a band behind words being read (.mark and its kin).
      By day it is the solid --mark with dark ink (drawn as a half band by
      .mark); at night it turns into a lamplit glow with cream ink. */
@@ -103,7 +105,7 @@
 
   /* CEFR level badges — three calm steps, information only */
   --lvl-a: #2f6b4f;  --lvl-a-soft: #e1ede6;
-  --lvl-b: #14665a; /* a level is information, not the action colour */
+  --lvl-b: #2b48d6; /* a level is information, not the action colour */
   --lvl-c: #7a3fb8;
 
   /* Type — Playpen for English, IBM Plex Sans Arabic for Arabic.
@@ -249,7 +251,7 @@
 
   /* Layout */
   --content-max: 1120px;
-  --home-max: 1360px;     /* Home page measure only: a 12-column desk beside the rail (views/home.css) */
+  --home-max: 880px;      /* Home page measure only: one centered column, every section sharing its edges (views/home.css) */
   --articles-wide: 1280px;   /* Articles index measure from 1200px: two slip columns, lines stay short */
   --reading-max: 1240px;     /* reader measure from 1024px: text column + margin column */
   --reading-margin-w: 300px; /* the reader margin beside the text from 1200px */
@@ -385,7 +387,7 @@
 }
 
 /* Swatch dots in the picker read these, so the hexes live only here. */
-:root { --sw-blue: #14665a; --sw-teal: #0a6f6a; --sw-sky: #0e6688; --sw-violet: #6a3fc4;
+:root { --sw-blue: #2b48d6; --sw-teal: #0a6f6a; --sw-sky: #0e6688; --sw-violet: #6a3fc4;
         --sw-plum: #8a2f6b; --sw-rose: #b8325f; --sw-cocoa: #7a4a2b; --sw-amber: #8a5600; --sw-graphite: #3d4452; }
 
 /* Theme thumbnails in Settings → Look: the Light and Night desk colours,
@@ -444,14 +446,13 @@
     --ink-2: #b8b09c;
     --ink-3: #a79e88;
 
-    /* The accent at night: a light teal tint for text and rings, and a
-       pale teal fill with a dark label so a full-width button does not
-       glare in a dark room. */
-    --brand:      #93c6b8;
-    --focus-ring: #93c6b8; /* already a soft tint: high contrast on the dark desk, nothing to soften */
-    --brand-fill: #6fb3a4;
-    --brand-fill-hover: #84c2b3;
-    --on-brand:   #0b201b;
+    /* The accent at night: a pale blue tint for text and rings, and a
+       saturated blue fill with a white label. */
+    --brand:      #aab6dd;
+    --focus-ring: #aab6dd; /* already a soft tint: high contrast on the dark desk, nothing to soften */
+    --brand-fill: #3a54cf;
+    --brand-fill-hover: #4a63d6;
+    --on-brand:   #ffffff;
     --caret:        var(--ink);
     --switch-off:   #6b727e;   /* ≥ 3:1 against the surface it sits on, no glare */
 
@@ -460,12 +461,12 @@
     --hero-btn-bg:    var(--brand-fill);
     --hero-btn-ink:   var(--on-brand);
 
-    --mark:      #5e9c8c;  /* muted teal for small solid marks */
+    --mark:      #dcb562;  /* lamp gold for small solid marks */
     --mark-soft: color-mix(in srgb, var(--mark) 16%, var(--surface));
-    --on-mark:   #0b201b;  /* text ON the solid mark */
-    --on-mark-soft: #a8d8c8;  /* text on the soft mark */
-    --mark-band:    rgb(94 156 140 / .38);  /* the glow behind a word */
-    --on-mark-band: #d8efe6;                /* pale ink on the glow */
+    --on-mark:   #231900;  /* text ON the solid gold */
+    --on-mark-soft: #efdba4;  /* text on the soft gold */
+    --mark-band:    rgb(242 189 76 / .36);  /* the highlighter's glow behind a word */
+    --on-mark-band: #fff3d6;                /* cream ink on the glow */
     /* The study card keeps its paper at night as the pool of lamplight: a
        warm charcoal of its own, never the quiet-fill grey, never olive. */
     --paper-card: #221e16;
@@ -483,11 +484,11 @@
     --provider-claude: #f0a58a;  --provider-claude-soft: #3a251f;
 
     --lvl-a: #6fc3a6;  --lvl-a-soft: #1b2e24;
-    --lvl-b: #93c6b8; /* a step lighter than actions, information only */
+    --lvl-b: #aab6dd; /* a step lighter than actions, information only */
     --lvl-c: #c3aaea;
 
     /* Picker dots read at night: the day hexes go dim on a dark track. */
-    --sw-blue: #6fb3a4; --sw-teal: #3fb8ab; --sw-sky: #4aa3d4; --sw-violet: #9a82e8;
+    --sw-blue: #5b76f0; --sw-teal: #3fb8ab; --sw-sky: #4aa3d4; --sw-violet: #9a82e8;
     --sw-plum: #c46aa8; --sw-rose: #dd7195; --sw-cocoa: #b08a5e; --sw-amber: #c48f2e; --sw-graphite: #8a97ab;
 
     --shadow-1: 0 1px 2px rgb(6 7 10 / .32);
@@ -525,9 +526,9 @@
 .print-doc {
   --paper: #f4efe3; --surface: #fffdf4; --surface-2: #ece5d3; --line: #e2d9c4; --line-strong: #c9bc9c;
   --ink: #24211a; --ink-2: #5c5648; --ink-3: #655e4b;
-  --mark: #bfe3d8; --mark-soft: #e1ede6; --on-mark: #0e3b34; --on-mark-soft: #0e4d44;
+  --mark: #ffe066; --mark-soft: #fff5c7; --on-mark: #4a3900; --on-mark-soft: #4a3900;
   --good: #0f744f; --bad: #b3302f;
-  --brand-fill: #14665a; --brand-fill-hover: #0e4d44; --on-bad: #ffffff;
+  --brand-fill: #2b48d6; --brand-fill-hover: #2039b5; --on-bad: #ffffff;
   /* Paper greys (views/print.css): fixed, paper is always light. */
   --print-ink: #111; --print-mid: #444; --print-mid-soft: #555; --print-soft: #666;
   --print-line: #ddd; --print-line-strong: #999;

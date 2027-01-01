@@ -1506,8 +1506,6 @@ TYPE_LABEL_EXEMPTIONS = {  # (file, selector needle) — label role, verified no
     ("app/css/shell.css", ".nav-group-title"),               # <p> rail group label
     ("app/css/components.css", ".pd-side-title"),            # <p> practice-desk label
     ("app/css/overlays.css", ".toast-title"),                # <p> toast title (vs.js creates <p>)
-    ("app/css/views/home.css", ".home-today-title"),         # <p> label (converted)
-    ("app/css/views/home.css", ".home-sec-title"),           # <p> section label (catalog desk)
     ("app/css/views/home.css", ".home-mastery-head"),        # label row (non-heading)
     ("app/css/views/articles.css", ".reading-mini-title"),   # <span> mini label
     ("app/css/views/articles.css", ".reading-head-meta"),    # meta line under title (non-heading)

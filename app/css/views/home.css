@@ -28,13 +28,13 @@
 }
 @media (min-width: 1024px) { .home-head .home-brand { display: none; } }
 .home-head-row {
-  display: flex; align-items: baseline; justify-content: space-between;
+  display: flex; align-items: baseline; justify-content: flex-start;
   gap: var(--s-1) var(--s-5); flex-wrap: wrap; min-width: 0;
 }
 .home-hello {
   margin: 0; color: var(--ink);
   font-family: var(--font-word);
-  font-size: var(--text-xl); font-weight: 600; line-height: var(--lh-tight); letter-spacing: 0;
+  font-size: var(--text-2xl); font-weight: 700; line-height: var(--lh-tight); letter-spacing: 0;
 }
 .home-folio {
   display: inline-flex; align-items: baseline; flex-wrap: wrap;
@@ -62,11 +62,13 @@
   margin: 0; color: var(--ink);
   font-size: var(--text-xl); font-weight: 600; line-height: var(--lh-tight);
 }
-/* Section label role (<p>, not a heading): small caps folio text. */
+/* Section title role (<p>, not a heading): the section's visual
+   anchor, at the same tier on every section so the eye finds each
+   section start in one sweep. */
 .home-sec-title {
   margin: 0;
-  font-size: var(--text-xs); font-weight: 700;
-  letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink-3);
+  font-size: var(--text-lg); font-weight: 700;
+  letter-spacing: 0; color: var(--ink);
   line-height: var(--lh-tight);
 }
 .home-card-link {
@@ -175,16 +177,20 @@
 }
 .home-cheer .icon { flex: none; margin-top: 1px; color: var(--brand); }
 
-/* ── Today's plan: a slim stepper under the card ──────────────── */
+/* ── Today's plan: a slim stepper band under the card ─────────── */
 /* Read, not pressed: the CTA is the one action. State is in words.
-   Vertical on phones; from 600px the three steps run in one row. */
+   Vertical on phones; from 600px the three steps run in one row.
+   The quiet fill sets the plan apart from the white session card
+   above and the plain progress section below it. */
 .home-today {
   display: grid; align-content: start; gap: var(--s-4); min-width: 0;
+  background: var(--surface-2); border-radius: var(--r-lg);
+  padding: var(--s-5);
 }
 .home-today-title {
-  margin: 0; color: var(--ink-3);
-  font-size: var(--text-xs); font-weight: 600;
-  letter-spacing: var(--track-caps); line-height: var(--lh-tight); text-transform: uppercase;
+  margin: 0; color: var(--ink);
+  font-size: var(--text-lg); font-weight: 700;
+  letter-spacing: 0; line-height: var(--lh-tight);
 }
 .home-steps {
   display: grid; gap: 0;
@@ -222,7 +228,7 @@
 }
 .home-step-now { color: var(--brand); font-weight: 700; }
 .home-step-detail {
-  color: var(--ink-3); font-size: var(--text-xs);
+  color: var(--ink-3); font-size: var(--text-sm);
   font-weight: 500; line-height: var(--lh-145);
 }
 .home-step.is-now .home-step-node {
@@ -231,7 +237,7 @@
 }
 .home-step.is-now .home-step-name { color: var(--ink); font-weight: 700; }
 .home-step.is-now .home-step-detail { color: var(--ink-2); }
-.home-step.is-done .home-step-node { background: var(--surface-2); color: var(--ink-2); }
+.home-step.is-done .home-step-node { background: var(--surface); color: var(--ink-2); }
 @media (min-width: 600px) {
   .home-steps { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .home-step {
@@ -270,6 +276,9 @@
   overflow: hidden; border-radius: var(--r-pill);
   background: var(--surface-2);
 }
+/* The goal sits inside the plan band, whose fill is the track's usual
+   colour — the track takes the card surface there so it still reads. */
+.home-today .home-goal-bar { background: var(--surface); }
 .home-goal-bar i {
   display: block; width: 100%; height: 100%;
   border-radius: inherit; background: var(--chart-brand);
@@ -331,7 +340,7 @@
 .home-week-figure { display: grid; gap: var(--s-05); align-content: start; min-width: 0; }
 .home-week-number { display: flex; align-items: baseline; gap: var(--s-2); margin: 0; color: var(--ink); font-family: var(--font-word); }
 .home-week-number b {
-  font-size: var(--text-2xl); font-weight: 700; line-height: var(--lh-none);
+  font-size: var(--text-3xl); font-weight: 700; line-height: var(--lh-none);
   letter-spacing: 0; font-variant-numeric: tabular-nums;
 }
 .home-week-number span { color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; font-family: var(--font-body); }
@@ -538,6 +547,7 @@
 /* ── Phones ────────────────────────────────────────────────────── */
 @media (max-width: 599px) {
   .home-cat { padding: var(--s-5) var(--s-4) var(--s-4); }
+  .home-today { padding: var(--s-4); }
   .home-wotd { padding: var(--s-4); }
   .home-strip { gap: var(--s-2); padding: var(--s-3) 0; }
   .home-strip-btn,

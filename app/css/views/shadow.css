@@ -202,12 +202,13 @@
 .shadow-word {
   display: inline; padding: 1px 0; border: 0; background: none; color: inherit;
   font: inherit; line-height: inherit; text-align: inherit; cursor: pointer;
-  text-decoration: underline 1px solid var(--line-strong);
-  text-underline-offset: 4px; text-decoration-skip-ink: auto;
+  text-decoration: none;
   border-radius: var(--r-sm);
   -webkit-tap-highlight-color: transparent;
 }
-.shadow-word:hover, .shadow-word:focus-visible { text-decoration-color: var(--brand); }
+.shadow-word:hover, .shadow-word:focus-visible {
+  text-decoration: underline 1px solid var(--brand); text-underline-offset: 3px;
+}
 .shadow-word.is-selected { background: var(--mark); text-decoration-color: transparent; }
 .shadow-word.is-dim { color: var(--ink-3); }
 .shadow-progress {

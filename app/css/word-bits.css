@@ -40,7 +40,7 @@
 .stress i.is-on { width: 12px; height: 12px; border: 0; background: var(--brand-fill); }
 
 /* A milestone reached (100, 500, 1000… mastered): shown once, on the results screen */
-.milestone-hit { display: flex; gap: var(--s-3); align-items: center; padding: var(--s-4); margin-bottom: var(--s-4);
+.milestone-hit { display: flex; gap: var(--s-3); align-items: center; padding: var(--s-4);
   border-radius: var(--r-lg); background: var(--note-soft); color: var(--note-ink); border: 1px solid var(--note-line); text-align: start; }
 .milestone-hit .icon { color: var(--note); }
 .milestone-hit .icon { flex: none; }

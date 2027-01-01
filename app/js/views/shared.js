@@ -2672,14 +2672,6 @@
       return html`
         <section class="summary view-enter ${lists ? "has-lists" : ""}" aria-live="polite">
           <div class="summary-main">
-            ${reached ? html`
-              <div class="milestone-hit">
-                ${icon("trophy", "icon-lg")}
-                <p><b>${reached === 1 ? (firstWord ? VS.msg("“{word}” is yours now.", { word: firstWord }) : VS.t("Your first word mastered.")) : VS.msg("{count} words mastered.", { count: VS.isAr() ? VS.uiCount(reached, "word") : VS.fmtNumber(reached) })}</b>
-                  <span>${reached === 1 ? VS.t("You remembered it after a week or more.")
-                    : VS.msg("{count} words you remembered after a week or more — they're yours now.", { count: VS.isAr() ? VS.uiCount(reached, "word") : VS.fmtNumber(reached) })}</span></p>
-              </div>` : ""}
-            ${sessionBlocks}
             <header class="summary-head">
               <p class="summary-kicker">Round finished</p>
               <h1 class="summary-title"><span class="mark">${VS.t(title)}</span></h1>
@@ -2692,6 +2684,14 @@
               </div>
               ${split}
             </div>
+            ${reached ? html`
+              <div class="milestone-hit">
+                ${icon("trophy", "icon-lg")}
+                <p><b>${reached === 1 ? (firstWord ? VS.msg("“{word}” is yours now.", { word: firstWord }) : VS.t("Your first word mastered.")) : VS.msg("{count} words mastered.", { count: VS.isAr() ? VS.uiCount(reached, "word") : VS.fmtNumber(reached) })}</b>
+                  <span>${reached === 1 ? VS.t("You remembered it after a week or more.")
+                    : VS.msg("{count} words you remembered after a week or more — they're yours now.", { count: VS.isAr() ? VS.uiCount(reached, "word") : VS.fmtNumber(reached) })}</span></p>
+              </div>` : ""}
+            ${sessionBlocks}
             <div class="summary-actions">
               ${actions.filter(Boolean).map((a) =>
                 a.href

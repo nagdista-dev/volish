@@ -93,6 +93,16 @@
   touch-action: pan-y;
   transition: transform var(--fast) var(--ease);
 }
+/* A light lift for the learning sheet (founder ask): one soft step
+   above the desk — softer corners and a single soft shadow. The
+   inner catalog frame is gone here: the sheet reads as one clean
+   sheet of paper, sections separated by space alone. Inside the
+   desk slab the sheet goes flat again (shell.css owns that). */
+.learn-sheet.study-surface {
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+}
+.learn-sheet.study-surface::after { display: none; }
 .learn-sheet--meet .learn-prompt { padding-bottom: var(--s-4); }
 
 /* The index line: what this sheet is, and the word's facts as one run. */
@@ -100,7 +110,6 @@
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: var(--s-1) var(--s-3); min-width: 0;
   padding: var(--s-3) var(--card-pad);
-  border-bottom: 1px solid var(--line);
 }
 .learn-kicker {
   display: inline-flex; align-items: center; gap: var(--s-15); margin: 0;
@@ -155,6 +164,15 @@
   line-height: var(--lh-word); letter-spacing: var(--track-word); overflow-wrap: anywhere; hyphens: auto;
 }
 .learn-sound { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-height: var(--tap); max-width: 100%; }
+/* The sheet's own sound buttons sit on the paper like small raised
+   keys (the speaking state keeps its solid brand fill). */
+.learn-sound .speak-btn:not(.is-speaking),
+.learn-quote .speak-btn:not(.is-speaking) {
+  background: var(--surface); box-shadow: var(--shadow-1);
+}
+/* The stress dots read as clutter next to the IPA, which already
+   carries the stress mark — the dots go on this sheet. */
+.learn-sound .stress { display: none; }
 .learn-sound .ipa { min-width: 0; color: var(--ink-2); font-size: var(--text-md); }
 .learn-sound.is-bare { min-height: 0; }
 .learn-sense {
@@ -229,8 +247,7 @@
 .learn-rel { align-content: start; }
 .learn-block {
   display: grid; gap: var(--s-2); min-width: 0; text-align: start;
-  margin: 0; padding: var(--s-4) var(--card-pad) var(--s-5);
-  border-top: 1px solid var(--line);
+  margin: 0; padding: var(--s-4) var(--card-pad);
 }
 .learn-label {
   margin: 0; color: var(--ink-3);
@@ -267,8 +284,7 @@
 
 /* Where you met it: the same margin quotation, never a second panel. */
 .learn-read {
-  margin: 0; padding: var(--s-4) var(--card-pad) var(--s-5);
-  border-top: 1px solid var(--line); min-width: 0;
+  margin: 0; padding: var(--s-4) var(--card-pad); min-width: 0;
 }
 .learn-met .met {
   width: 100%; max-width: 52ch; margin: 0; padding: 0 0 0 var(--s-3);
@@ -293,8 +309,7 @@
 /* The foot of the sheet: one quiet reading instruction. */
 .learn-foot {
   display: flex; align-items: center; gap: var(--s-15); margin: 0;
-  padding: var(--s-3) var(--card-pad);
-  border-top: 1px dashed var(--line-strong);
+  padding: var(--s-3) var(--card-pad) var(--s-4);
   color: var(--ink-3); font-size: var(--text-sm); line-height: var(--lh-145);
 }
 .learn-foot .icon { flex: none; }

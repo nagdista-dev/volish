@@ -188,7 +188,7 @@
     return html`<div class="learn-hero">
       <p class="learn-word" lang="en" style="--word-fit:${fit}"><span class="mark">${VS.cap(w.word)}</span></p>
       ${sound(w)}
-      ${w.sense ? html`<p class="learn-sense">${w.sense}</p>` : ""}
+      ${w.sense && !w.definition ? html`<p class="learn-sense">${w.sense}</p>` : ""}
     </div>`;
   }
 
@@ -248,7 +248,7 @@
         ${exampleBlock(w)}
         ${contextBlock(w, true)}
         ${related(w, true)}
-        ${foot(w.example ? "translate" : "volume", w.example ? "Tap a dotted word to translate or keep it" : "Read it, listen, say it once")}
+        ${foot(w.example ? "translate" : "volume", w.example ? "Tap any word to translate or keep it" : "Read it, listen, say it once")}
       </article>`;
   }
 

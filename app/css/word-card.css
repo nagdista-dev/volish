@@ -497,8 +497,7 @@
   min-height: 0; padding: 0; border: 0; border-radius: 0;
   background: none; color: var(--ink-3);
   font-size: var(--text-xs); font-weight: 600;
-  text-decoration: underline 1px dotted color-mix(in srgb, var(--ink-3) 46%, transparent);
-  text-underline-offset: 4px;
+  text-decoration: none;
 }
 @media (hover: hover) {
   .word-tags-list .tag:hover { background: none; color: var(--brand); text-decoration-color: var(--brand); }

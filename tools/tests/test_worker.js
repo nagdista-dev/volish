@@ -154,7 +154,7 @@ globalThis.fetch = async (url, opts) => {
   /* ── Origin gate (feed/channel only; health stays open) ──────── */
   canned = { status: 200, body: "<feed/>", type: "text/xml" };
   const allowedOrigins = [
-    ["https://volish.nagdista.com", "prod origin"],
+    ["https://nagdista-dev.github.io", "prod origin"],
     ["http://localhost:3000", "localhost any port"],
     ["http://127.0.0.1:8791", "127.0.0.1 any port"],
     ["null", "file:// origin (null)"],
@@ -165,7 +165,7 @@ globalThis.fetch = async (url, opts) => {
     eq("origin allowed: " + label, res.status, 200);
     eq("origin allowed upstream called: " + label, calls.length, 1);
   }
-  for (const origin of ["https://evil.example", "https://volish.nagdista.com.evil.example"]) {
+  for (const origin of ["https://evil.example", "https://nagdista-dev.github.io.evil.example"]) {
     res = await call("https://worker.test/feed?id=" + UC, "GET", origin);
     eq("origin denied: " + origin, res.status, 403);
     eq("origin denied body: " + origin, await res.json(), { error: "origin not allowed" });
@@ -174,7 +174,7 @@ globalThis.fetch = async (url, opts) => {
   }
   res = await call("https://worker.test/feed?id=" + UC, "OPTIONS", "https://evil.example");
   eq("OPTIONS from evil origin → 403", res.status, 403);
-  res = await call("https://worker.test/feed?id=" + UC, "OPTIONS", "https://volish.nagdista.com");
+  res = await call("https://worker.test/feed?id=" + UC, "OPTIONS", "https://nagdista-dev.github.io");
   eq("OPTIONS from prod origin → 204", res.status, 204);
   res = await call("https://worker.test/health", "GET", "https://evil.example");
   eq("health is not gated by origin", res.status, 200);
@@ -191,7 +191,7 @@ globalThis.fetch = async (url, opts) => {
     { status: 302, headers: { location: "https://www.youtube.com/feedback?done=1" } },
     { status: 200, body: "<feed>ok</feed>", headers: { "content-type": "text/xml" } },
   ];
-  res = await call("https://worker.test/feed?id=" + UC, "GET", "https://volish.nagdista.com");
+  res = await call("https://worker.test/feed?id=" + UC, "GET", "https://nagdista-dev.github.io");
   eq("same-host redirect followed → 200", res.status, 200);
   eq("same-host redirect body", await res.text(), "<feed>ok</feed>");
   eq("same-host redirect made 2 upstream calls", calls.length, 2);
@@ -199,13 +199,13 @@ globalThis.fetch = async (url, opts) => {
   eq("upstream uses redirect:manual", calls[0].opts.redirect, "manual");
 
   redirectQueue = [{ status: 302, body: "evil-body", headers: { location: "https://evil.example/x" } }];
-  res = await call("https://worker.test/feed?id=" + UC, "GET", "https://volish.nagdista.com");
+  res = await call("https://worker.test/feed?id=" + UC, "GET", "https://nagdista-dev.github.io");
   eq("evil redirect → 502", res.status, 502);
   ok("evil redirect body not returned", !(await res.text()).includes("evil-body"));
   eq("evil redirect made 1 upstream call", calls.length, 1);
 
   redirectQueue = [{ status: 302, body: "redirect-body", headers: {} }];
-  res = await call("https://worker.test/feed?id=" + UC, "GET", "https://volish.nagdista.com");
+  res = await call("https://worker.test/feed?id=" + UC, "GET", "https://nagdista-dev.github.io");
   eq("3xx without Location passes through", res.status, 302);
   eq("3xx without Location body passthrough", await res.text(), "redirect-body");
   globalThis.fetch = outerStub;
@@ -224,10 +224,10 @@ globalThis.fetch = async (url, opts) => {
   canned = { status: 200, body: CHANNEL_HTML, type: "text/html; charset=utf-8" };
   const waits = [];
   const cacheCtx = { waitUntil: (p) => { waits.push(Promise.resolve(p)); } };
-  res = await call("https://worker.test/channel?id=" + UC, "GET", "https://volish.nagdista.com", cacheCtx);
+  res = await call("https://worker.test/channel?id=" + UC, "GET", "https://nagdista-dev.github.io", cacheCtx);
   eq("channel cache first request 200 + upstream called", [res.status, calls.length], [200, 1]);
   await Promise.all(waits);
-  res = await call("https://worker.test/channel?id=" + UC, "GET", "https://volish.nagdista.com", cacheCtx);
+  res = await call("https://worker.test/channel?id=" + UC, "GET", "https://nagdista-dev.github.io", cacheCtx);
   eq("channel cache second request served from cache (0 upstream)", calls.length, 0);
   eq("channel cache second body is the JSON", await res.json(), { id: UC, avatar: CHAN_AV });
   ok("channel cache carries max-age=3600", (res.headers.get("cache-control") || "").includes("max-age=3600"));
@@ -238,13 +238,13 @@ globalThis.fetch = async (url, opts) => {
     status: 200, type: "text/html; charset=utf-8",
     body: CHANNEL_HTML.split(CHAN_AV).join(CHAN_AV_NEW),
   };
-  res = await call("https://worker.test/channel?id=" + UC + "&fresh=1", "GET", "https://volish.nagdista.com", cacheCtx);
+  res = await call("https://worker.test/channel?id=" + UC + "&fresh=1", "GET", "https://nagdista-dev.github.io", cacheCtx);
   eq("channel fresh re-reads upstream with the current picture",
     [res.status, calls.length, await res.json()], [200, 1, { id: UC, avatar: CHAN_AV_NEW }]);
   await Promise.all(waits);
   waits.length = 0;
   canned = { status: 200, body: CHANNEL_HTML, type: "text/html; charset=utf-8" };
-  res = await call("https://worker.test/channel?id=" + UC, "GET", "https://volish.nagdista.com", cacheCtx);
+  res = await call("https://worker.test/channel?id=" + UC, "GET", "https://nagdista-dev.github.io", cacheCtx);
   eq("plain lookup after fresh serves the new picture from cache (0 upstream)",
     [res.status, calls.length, await res.json()], [200, 0, { id: UC, avatar: CHAN_AV_NEW }]);
   ok("fresh never mints its own cache key",
@@ -323,7 +323,7 @@ globalThis.fetch = async (url, opts) => {
   });
   canned = { status: 200, body: YTI_OK, type: "application/json" };
   res = await call("https://worker.test/resolve?handle=" + encodeURIComponent("@FooBar"),
-    "GET", "https://volish.nagdista.com");
+    "GET", "https://nagdista-dev.github.io");
   eq("resolve handle → 200 JSON", [res.status, await res.json()],
     [200, { id: UC, title: "", handle: "FooBar", avatar: "" }]);
   eq("resolve handle posts to the public navigation resolver",
@@ -337,40 +337,40 @@ globalThis.fetch = async (url, opts) => {
     (calls[0].opts.headers["user-agent"] || "").startsWith("Mozilla/5.0"));
 
   res = await call("https://worker.test/resolve?handle=" + encodeURIComponent("@FooBar"),
-    "GET", "https://volish.nagdista.com");
+    "GET", "https://nagdista-dev.github.io");
   eq("resolve cached second request → 0 upstream calls", calls.length, 0);
   eq("resolve cached body", await res.json(), { id: UC, title: "", handle: "FooBar", avatar: "" });
   ok("resolve cache carries max-age=3600", (res.headers.get("cache-control") || "").includes("max-age=3600"));
 
-  res = await call("https://worker.test/resolve?id=" + UC, "GET", "https://volish.nagdista.com");
+  res = await call("https://worker.test/resolve?id=" + UC, "GET", "https://nagdista-dev.github.io");
   eq("resolve id → echoes the valid id with no upstream call",
     [res.status, await res.json(), calls.length],
     [200, { id: UC, title: "", handle: "", avatar: "" }, 0]);
 
   res = await call("https://worker.test/resolve?handle=" + encodeURIComponent("@bad handle"),
-    "GET", "https://volish.nagdista.com");
+    "GET", "https://nagdista-dev.github.io");
   eq("resolve bad handle → 400", res.status, 400);
   eq("resolve bad handle → zero upstream calls", calls.length, 0);
-  res = await call("https://worker.test/resolve?id=short", "GET", "https://volish.nagdista.com");
+  res = await call("https://worker.test/resolve?id=short", "GET", "https://nagdista-dev.github.io");
   eq("resolve bad id → 400", res.status, 400);
   eq("resolve bad id → zero upstream calls", calls.length, 0);
-  res = await call("https://worker.test/resolve", "GET", "https://volish.nagdista.com");
+  res = await call("https://worker.test/resolve", "GET", "https://nagdista-dev.github.io");
   eq("resolve no params → 400", res.status, 400);
 
   canned = { status: 404, body: JSON.stringify({ error: { code: 404 } }), type: "application/json" };
   res = await call("https://worker.test/resolve?handle=" + encodeURIComponent("@NobodyHere"),
-    "GET", "https://volish.nagdista.com");
+    "GET", "https://nagdista-dev.github.io");
   eq("resolver 404 → 404 channel not found", [res.status, await res.json()],
     [404, { error: "channel not found" }]);
 
   canned = { status: 200, body: JSON.stringify({ endpoint: { browseEndpoint: {} } }), type: "application/json" };
   res = await call("https://worker.test/resolve?handle=" + encodeURIComponent("@NoChannel"),
-    "GET", "https://volish.nagdista.com");
+    "GET", "https://nagdista-dev.github.io");
   eq("resolver answer without a UC id → 404", res.status, 404);
 
   canned = { status: 500, body: "down", type: "text/plain" };
   res = await call("https://worker.test/resolve?handle=" + encodeURIComponent("@BrokenChan"),
-    "GET", "https://volish.nagdista.com");
+    "GET", "https://nagdista-dev.github.io");
   eq("resolver 500 → worker 502", res.status, 502);
 
   canned = { status: 200, body: YTI_OK, type: "application/json" };
@@ -388,12 +388,12 @@ globalThis.fetch = async (url, opts) => {
       `<link rel="alternate" type="application/atom+xml" href="https://www.youtube.com/feeds/videos.xml?channel_id=UC1234567890abcdefghijkl">` +
       `</head></html>`,
   };
-  res = await call("https://worker.test/channel?id=" + UC, "GET", "https://volish.nagdista.com");
+  res = await call("https://worker.test/channel?id=" + UC, "GET", "https://nagdista-dev.github.io");
   eq("canonical/rss mismatch → 502", res.status, 502);
   eq("mismatch body", await res.json(), { error: "channel page mismatch" });
 
   canned = { status: 404, body: YT404, type: "text/html; charset=utf-8" };
-  res = await call("https://worker.test/channel?id=" + UC, "GET", "https://volish.nagdista.com");
+  res = await call("https://worker.test/channel?id=" + UC, "GET", "https://nagdista-dev.github.io");
   eq("upstream channel 404 → worker 404 JSON", [res.status, await res.json()],
     [404, { error: "channel not found" }]);
 
@@ -421,7 +421,7 @@ globalThis.fetch = async (url, opts) => {
     return new Response(CHANNEL_HTML, { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
   };
   res = await call("https://worker.test/channel?handle=" + encodeURIComponent("@BBCLearning"),
-    "GET", "https://volish.nagdista.com");
+    "GET", "https://nagdista-dev.github.io");
   eq("consent retry ends in extracted JSON", [res.status, await res.json()],
     [200, { id: UC, avatar: CHAN_AV }]);
   eq("consent flow made 3 upstream calls (orig, consent, refetch)", consentCalls.length, 3);
@@ -465,7 +465,7 @@ globalThis.fetch = async (url, opts) => {
     return new Response(CHANNEL_HTML, { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
   };
   res = await call("https://worker.test/channel?handle=" + encodeURIComponent("@BBCLearning"),
-    "GET", "https://volish.nagdista.com");
+    "GET", "https://nagdista-dev.github.io");
   eq("consent form flow ends in extracted JSON", [res.status, await res.json()],
     [200, { id: UC, avatar: CHAN_AV }]);
   eq("consent form flow made 4 upstream calls (orig, consent GET, form POST, refetch)", formCalls.length, 4);

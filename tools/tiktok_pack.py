@@ -19,11 +19,11 @@ Why file:// instead of an http server: the app's shareUrl() (word-image.js)
 bakes location.origin into the QR link for http(s) pages — a 127.0.0.1
 export would print a localhost QR no phone can open. For non-http(s)
 protocols (file:) the app itself returns the canonical
-https://volish.nagdista.com/#/shared?d=... link. So this tool serves a
+https://nagdista-dev.github.io/volish/#/shared?d=... link. So this tool serves a
 temp copy of _site/ over file:// with an injected automation script
 (temp copy only; app/ and _site/ in the repo are never modified), which
 is also how the QR payload byte-matches the Dec 13 exports. The script
-asserts the painted link host is canonical volish.nagdista.com before
+asserts the painted link host is canonical nagdista-dev.github.io/volish before
 accepting a download (fail loud otherwise).
 
 Outputs (in the manifest's own directory, the "pack dir"):
@@ -71,7 +71,7 @@ Manifest schema (UTF-8 JSON):
          "example": "Sara told a joke to break the ice …",
          "source_ref": "authored; see <provenance text>"}
       ],
-      "caption": "… ڤوليش … https://volish.nagdista.com/ …",
+      "caption": "… ڤوليش … https://nagdista-dev.github.io/volish/ …",
       "alt_texts": ["card 1: …"]       // optional
     }
 
@@ -97,7 +97,7 @@ tatweel (U+0640) and Arabic diacritics (U+064B–U+0652) are stripped.
   * Brand: caption must contain ڤوليش. After normalization, فوليش and
     vocab\\s*-?\\s*study (case-insensitive) must be absent everywhere
     scanned, and no vocab-study OLD DOMAIN (vocab…study.<tld>) may appear.
-    Caption must contain https://volish.nagdista.com/ exactly.
+    Caption must contain https://nagdista-dev.github.io/volish/ exactly.
   * No daily-app claim (normalized): English any-number + ≤2 filler +
     word(s) + daily tail (a/per/every day, daily, /day); Arabic
     number + ≤2 filler + كلمة/كلمات + daily marker within ~20 chars.
@@ -168,7 +168,7 @@ tatweel (U+0640) and Arabic diacritics (U+064B–U+0652) are stripped.
     word-image.css, tokens.css) must have a built _site counterpart
     with mtime >= the source, else fail loud naming the stale pair(s)
     (run `python3 tools/build.py` first); the
-    studio's painted QR link must be canonical volish.nagdista.com;
+    studio's painted QR link must be canonical nagdista-dev.github.io/volish;
     downloads must be 2160x2160 PNGs; slide 1 gets a PIL dark-pixel
     smoke check in the QR stamp region. Decode verification is still
     unavailable locally (no cv2/pyzbar/zbarimg) — status.json says so.
@@ -267,9 +267,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE_DIR = ROOT / "_site"
 USAGE_TRAPS_JS = ROOT / "app" / "js" / "core" / "usage-traps.js"
 OVERRIDES_JS = ROOT / "app" / "data" / "overrides.js"
-SITE_URL = "https://volish.nagdista.com/"
+SITE_URL = "https://nagdista-dev.github.io/volish/"
 BRAND_AR = "ڤوليش"
-CANONICAL_QR_PREFIX = "https://volish.nagdista.com/#/shared?d="
+CANONICAL_QR_PREFIX = "https://nagdista-dev.github.io/volish/#/shared?d="
 
 # Card Studio-relevant app sources and their built counterparts under
 # _site/ (build copies app/ -> _site/assets/). The freshness gate below
@@ -1629,7 +1629,7 @@ def render_pack(manifest: dict, pack_dir: Path, manifest_path: Path,
                           "(not for publish), #/image studio (Square/Daylight asserted), "
                           "app's own Download button; PNG captured from the download dir"),
             "why_file_protocol": "app shareUrl() bakes location.origin into the QR on http(s); "
-                                 "file: yields the canonical https://volish.nagdista.com QR (verified per card)",
+                                 "file: yields the canonical https://nagdista-dev.github.io/volish QR (verified per card)",
             "qr_links": qr_links,
             "qr_smoke_check_slide1": qr_smoke,
             "qr_decode_check": "unavailable locally (no cv2/pyzbar/zbarimg); "

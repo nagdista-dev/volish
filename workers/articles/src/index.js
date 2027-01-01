@@ -51,7 +51,7 @@ function jsonResponse(status, obj, extraHeaders) {
 function originAllowed(origin) {
   if (origin === null || origin === undefined || origin === "") return true;
   if (origin === "null") return true;
-  if (origin === "https://volish.nagdista.com") return true;
+  if (origin === "https://nagdista-dev.github.io") return true;
   return /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
 }
 

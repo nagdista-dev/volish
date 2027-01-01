@@ -223,8 +223,9 @@ def render(root: str, title: str, description: str, body_attrs: str, startup: st
 # Static sources copied verbatim into _site/ — and nothing else (no tools,
 # no docs). Pairs are (source, destination under _site/): the app's system
 # pages and manifest come from app/, the public root files from website/,
-# and CNAME/.nojekyll stay in the repo root (the GitHub Pages markers).
-# CNAME pins the GitHub Pages custom domain (volish.nagdista.com).
+# and .nojekyll stays in the repo root (the GitHub Pages marker).
+# No CNAME: the site publishes on the GitHub Pages project address
+# (nagdista-dev.github.io/volish); the old custom domain is retired.
 SITE_COPIES = [
     ("app/404.html", "404.html"),
     ("app/offline.html", "offline.html"),
@@ -235,7 +236,6 @@ SITE_COPIES = [
     ("website/facts.md", "facts.md"),
     ("website/features.md", "features.md"),
     ("website/pricing.md", "pricing.md"),
-    ("CNAME", "CNAME"),
     (".nojekyll", ".nojekyll"),
 ]
 

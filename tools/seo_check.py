@@ -28,7 +28,7 @@ from urllib.parse import urljoin, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "_site"   # reads the generated site, never the sources
-SITE = "https://volish.nagdista.com"
+SITE = "https://nagdista-dev.github.io/volish"
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 XHTML_NS = "http://www.w3.org/1999/xhtml"
 
@@ -189,7 +189,13 @@ def internal_links(rel: str, text: str) -> list[tuple[str, str]]:
             continue
         if parsed.netloc != urlparse(SITE).netloc:
             continue
-        found.append((href, parsed.path + (("/" if parsed.path.endswith("/") else ""))))
+        # The site lives under a project path (/volish/): only URLs under
+        # it map to files in _site/; anything else on the host is outside
+        # this site (e.g. the GitHub user-site root).
+        base_path = urlparse(SITE).path.rstrip("/")
+        if parsed.path != base_path and not parsed.path.startswith(base_path + "/"):
+            continue
+        found.append((href, parsed.path[len(base_path):] + (("/" if parsed.path.endswith("/") else ""))))
     return found
 
 
@@ -444,11 +450,11 @@ def check_guide_header_nav(errors: list[str]) -> None:
             continue
         lang = rel.split("/")[0]
         expected = {
-            f"/{lang}/",
-            f"/{lang}/features/",
-            f"/{lang}/best-vocabulary-apps/",
-            f"/{lang}/how-to-memorize-english-words/",
-            "/about.html",
+            urlparse(url_for(f"{lang}/index.html")).path,
+            urlparse(url_for(f"{lang}/features/index.html")).path,
+            urlparse(url_for(f"{lang}/best-vocabulary-apps/index.html")).path,
+            urlparse(url_for(f"{lang}/how-to-memorize-english-words/index.html")).path,
+            urlparse(url_for("about.html")).path,
         }
         pair_rel = pair_by_rel.get(rel)
         if pair_rel:
@@ -485,7 +491,8 @@ def check_homepage_links(errors: list[str]) -> None:
         href = tag_attr(tag, "href")
         if href:
             paths.add(urlparse(urljoin(SITE + "/", href)).path)
-    for required in ("/en/", "/ar/", "/en/features/", "/ar/features/", "/about.html"):
+    for required_rel in ("en/index.html", "ar/index.html", "en/features/index.html", "ar/features/index.html", "about.html"):
+        required = urlparse(url_for(required_rel)).path
         if required not in paths:
             errors.append(f"index.html: no non-noscript link to {required} (crawlers without JavaScript cannot reach it)")
 
@@ -535,8 +542,9 @@ def check_about(errors: list[str]) -> None:
             if not href:
                 continue
             resolved = urlparse(urljoin(SITE + "/about.html", href))
-            if href in ("./", "/", SITE + "/") or (
-                resolved.netloc == urlparse(SITE).netloc and resolved.path == "/"
+            site_root_path = urlparse(SITE).path.rstrip("/") + "/"
+            if href in ("./", SITE + "/") or (
+                resolved.netloc == urlparse(SITE).netloc and resolved.path == site_root_path
             ):
                 has_root_link = True
                 break

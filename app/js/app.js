@@ -1171,7 +1171,7 @@
        mode wins over the separate-copy notice; at most one bar shows. */
     const memoryMode = VS.store.storageMode() === "memory";
     const host = location.hostname || "";
-    const nonCanonical = !memoryMode && host !== "volish.nagdista.com" &&
+    const nonCanonical = !memoryMode && host !== "nagdista-dev.github.io" &&
       (location.protocol === "file:" || host === "localhost" || host === "127.0.0.1" || host.endsWith(".github.io"));
     const barHiddenAt = VS.store.storageBarHiddenAt ? VS.store.storageBarHiddenAt() : "";
     const barHiddenMs = barHiddenAt ? new Date(barHiddenAt + "T00:00:00").getTime() : 0;
@@ -1182,7 +1182,7 @@
       bar.setAttribute("role", "status");
       bar.innerHTML = String(memoryMode
         ? html`<span>${VS.t("This browser couldn't open its database, so words won't be saved after you close this tab. Use Backup & move to keep a copy.")}</span>`
-        : html`<span>${VS.raw(VS.msg("This copy keeps its own separate library. Open {url} for your main library.", { url: '<a href="https://volish.nagdista.com" dir="ltr">https://volish.nagdista.com</a>' }))}</span>`);
+        : html`<span>${VS.raw(VS.msg("This copy keeps its own separate library. Open {url} for your main library.", { url: '<a href="https://nagdista-dev.github.io/volish" dir="ltr">https://nagdista-dev.github.io/volish</a>' }))}</span>`);
       const dismiss = document.createElement("button");
       dismiss.type = "button";
       dismiss.className = "btn btn-primary";

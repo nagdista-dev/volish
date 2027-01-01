@@ -98,7 +98,7 @@
       document.fonts.load("600 100px 'Caveat'", data.sentence.slice(0, 120) || "note"),
       document.fonts.load("500 100px 'Caveat'", data.signature || data.source || "a word for you"),
       document.fonts.load("700 100px 'Atkinson Hyperlegible Next'", "VOLISH"),
-      document.fonts.load("400 100px 'Atkinson Hyperlegible Next'", "volish.nagdista.com"),
+      document.fonts.load("400 100px 'Atkinson Hyperlegible Next'", "nagdista-dev.github.io/volish"),
     ];
     /* Playpen carries every Arabic glyph on the sheet — the
        translation, an Arabic-written sentence, an Arabic signature —

@@ -683,7 +683,7 @@
         pdf.line(12, 9.3, width - 12, 9.3);
       }
       pdf.setTextColor(130);
-      const made = "Made with VOLISH · volish.nagdista.com · by ";
+      const made = "Made with VOLISH · nagdista-dev.github.io/volish · by ";
       pdf.text(made, 12, height - 5.5);
       pdf.textWithLink("nagdista.com", 12 + pdf.getTextWidth(made), height - 5.5, { url: VS.credit.url });
       pdf.text("Page " + i + " of " + total, width - 12, height - 5.5, { align: "right" });
@@ -973,7 +973,7 @@
             <h1 class="note-print-title">${shownTitle(doc)}</h1>
             <p class="note-print-meta">${VS.msg("Edited {date} · VOLISH paper note", { date: VS.ui.dateText(VS.dateKey(new Date(doc.updated))) })}</p>
             <div class="note-print-body">${VS.raw(doc.body || "<p></p>")}</div>
-            <p class="note-print-foot">${VS.raw(VS.msg("Made with VOLISH · volish.nagdista.com · by {credit}", { credit: String(VS.credit.link()) }))}</p>
+            <p class="note-print-foot">${VS.raw(VS.msg("Made with VOLISH · nagdista-dev.github.io/volish · by {credit}", { credit: String(VS.credit.link()) }))}</p>
           </article>
         </div>`;
     },

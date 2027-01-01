@@ -167,8 +167,8 @@ def check_system_pages(errors: list[str]) -> None:
             errors.append(f"{name}: expected exactly one <h1>")
         if "<script src" in text:
             errors.append(f"{name}: must not load an external script")
-        if 'href="/"' not in text:
-            errors.append(f"{name}: no absolute link home (it is served at any depth)")
+        if 'href="/volish/"' not in text:
+            errors.append(f"{name}: no absolute link home (it is served at any depth, pinned to the /volish/ project path)")
         if tokens_light:
             stripped = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
             inline_blocks = {

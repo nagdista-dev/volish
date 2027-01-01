@@ -1793,7 +1793,7 @@
   "{name} (opens in a new tab)": "{name} (يُفتح في تبويب جديد)",
   "Edited {date}": "حُرّرت في {date}",
   "Edited {date} · VOLISH paper note": "حُرّرت في {date} · ملاحظة ورقية في ڤوليش",
-  "Made with VOLISH · volish.nagdista.com · by {credit}": "صُنع بـ VOLISH · volish.nagdista.com · بواسطة {credit}",
+  "Made with VOLISH · nagdista-dev.github.io/volish · by {credit}": "صُنع بـ VOLISH · nagdista-dev.github.io/volish · بواسطة {credit}",
   "Started": "بدأ تعلّمها",
   "No level": "بلا مستوى",
   "not studied yet": "لم تُدرس بعد",

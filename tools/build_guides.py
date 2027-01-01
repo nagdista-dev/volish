@@ -29,7 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "website" / "guide.html"
-SITE = "https://volish.nagdista.com"
+SITE = "https://nagdista-dev.github.io/volish"
 UPDATED = "2026-12-01"
 OG_IMAGE = SITE + "/assets/icons/og.png"
 AUTHOR_URL = "https://nagdista.com/"
@@ -308,27 +308,31 @@ def lastmod(*rels: str) -> str:
 
 def nav_html(page: dict) -> str:
     ar = page["lang"] == "ar"
+    # Relative to the site root (the project path prefix is stripped by
+    # depth): the site now lives under /volish/ on GitHub Pages, so a
+    # leading "/" would leave the project.
+    root = "../" * output_path(page).count("/")
     if ar:
         links = [
-            ("/ar/", "الدليل"),
-            ("/ar/features/", "المميزات"),
-            ("/ar/best-vocabulary-apps/", "المقارنة"),
-            ("/ar/how-to-memorize-english-words/", "طريقة الحفظ"),
-            ("/about.html", "عن التطبيق"),
+            (f"{root}ar/", "الدليل"),
+            (f"{root}ar/features/", "المميزات"),
+            (f"{root}ar/best-vocabulary-apps/", "المقارنة"),
+            (f"{root}ar/how-to-memorize-english-words/", "طريقة الحفظ"),
+            (f"{root}about.html", "عن التطبيق"),
         ]
     else:
         links = [
-            ("/en/", "Guide"),
-            ("/en/features/", "Features"),
-            ("/en/best-vocabulary-apps/", "Compare"),
-            ("/en/how-to-memorize-english-words/", "How to memorize"),
-            ("/about.html", "About"),
+            (f"{root}en/", "Guide"),
+            (f"{root}en/features/", "Features"),
+            (f"{root}en/best-vocabulary-apps/", "Compare"),
+            (f"{root}en/how-to-memorize-english-words/", "How to memorize"),
+            (f"{root}about.html", "About"),
         ]
     pair_url = url_for_output(page["pair"])
     pair_lang = other_lang(page)
     label = "English" if ar else "العربية"
     attrs = f' hreflang="{pair_lang}" lang="{pair_lang}"' + (' dir="rtl"' if pair_lang == "ar" else "")
-    current = "/" + output_path(page)[: -len("index.html")]
+    current = f'{root}{output_path(page)[: -len("index.html")]}'
     out = [
         f'<a href="{href}"{" aria-current=\"page\"" if href == current else ""}>{text}</a>'
         for href, text in links
@@ -634,7 +638,8 @@ def footer_html(page: dict) -> str:
         '<path d="M8.6 8.4 16 22.2 23.4 8.4" fill="none" stroke="var(--logo-white)" '
         'stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     )
-    current = "/" + output_path(page)[: -len("index.html")]
+    root = "../" * output_path(page).count("/")
+    current = root + output_path(page)[: -len("index.html")]
 
     def cur(href: str) -> str:
         return ' aria-current="page"' if href == current else ""
@@ -645,7 +650,7 @@ def footer_html(page: dict) -> str:
     if ar:
         return f"""<div class="foot-inner">
   <div class="foot-brand">
-    <a class="foot-brand-link" href="/" lang="en" dir="ltr" aria-label="VOLISH — افتح التطبيق">{brand_mark}<span>VOLISH</span></a>
+    <a class="foot-brand-link" href="{root}" lang="en" dir="ltr" aria-label="VOLISH — افتح التطبيق">{brand_mark}<span>VOLISH</span></a>
     <p class="foot-tagline">مساحة عمل مجانية ومفتوحة المصدر للعرب الذين يتعلمون الإنجليزية.</p>
     <p class="foot-note">{lock}<span>من غير حساب ولا سيرفر. كلماتك على جهازك.</span></p>
   </div>
@@ -653,44 +658,44 @@ def footer_html(page: dict) -> str:
     <div class="foot-col">
       <p class="foot-head">استكشف</p>
       <div class="foot-links">
-        <a href="/">افتح التطبيق</a>
-        <a href="/ar/"{cur("/ar/")}>الدليل العربي</a>
-        <a href="/ar/features/"{cur("/ar/features/")}>المميزات</a>
-        <a href="/about.html">عن التطبيق</a>
+        <a href="{root}">افتح التطبيق</a>
+        <a href="{root}ar/"{cur(root + 'ar/')}>الدليل العربي</a>
+        <a href="{root}ar/features/"{cur(root + 'ar/features/')}>المميزات</a>
+        <a href="{root}about.html">عن التطبيق</a>
       </div>
     </div>
     <div class="foot-col">
       <p class="foot-head">تعلّم</p>
       <div class="foot-links">
-        <a href="/ar/best-vocabulary-apps/"{cur("/ar/best-vocabulary-apps/")}>أفضل التطبيقات</a>
-        <a href="/ar/how-to-memorize-english-words/"{cur("/ar/how-to-memorize-english-words/")}>طريقة الحفظ</a>
-        <a href="/ar/volish-vs-anki/"{cur("/ar/volish-vs-anki/")}>مقارنة Anki</a>
-        <a href="/ar/vocabulary-app-without-internet/"{cur("/ar/vocabulary-app-without-internet/")}>تطبيق بدون نت</a>
+        <a href="{root}ar/best-vocabulary-apps/"{cur(root + 'ar/best-vocabulary-apps/')}>أفضل التطبيقات</a>
+        <a href="{root}ar/how-to-memorize-english-words/"{cur(root + 'ar/how-to-memorize-english-words/')}>طريقة الحفظ</a>
+        <a href="{root}ar/volish-vs-anki/"{cur(root + 'ar/volish-vs-anki/')}>مقارنة Anki</a>
+        <a href="{root}ar/vocabulary-app-without-internet/"{cur(root + 'ar/vocabulary-app-without-internet/')}>تطبيق بدون نت</a>
       </div>
     </div>
     <div class="foot-col foot-col-machines">
       <p class="foot-head">للآلات</p>
       <div class="foot-links">
-        <a href="/llms.txt">llms.txt</a>
-        <a href="/llms-full.txt">llms-full.txt</a>
-        <a href="/facts.md">facts.md</a>
-        <a href="/pricing.md">pricing.md</a>
-        <a href="/features.md">features.md</a>
-        <a href="/sitemap.xml">sitemap.xml</a>
+        <a href="{root}llms.txt">llms.txt</a>
+        <a href="{root}llms-full.txt">llms-full.txt</a>
+        <a href="{root}facts.md">facts.md</a>
+        <a href="{root}pricing.md">pricing.md</a>
+        <a href="{root}features.md">features.md</a>
+        <a href="{root}sitemap.xml">sitemap.xml</a>
       </div>
     </div>
   </nav>
 </div>
 <div class="foot-meta">
   <p>عمله <a href="https://nagdista.com/?utm_source=volish&amp;utm_medium=guide&amp;utm_campaign=credit" lang="en" dir="ltr">Mahmoud Elnagdy (@nagdista)</a>&nbsp;· مفتوح المصدر برخصة MIT&nbsp;· <a href="{GITHUB_URL}" lang="en" dir="ltr">GitHub</a></p>
-  <p class="foot-lang"><span lang="ar">العربية</span> <span aria-hidden="true">·</span> <a href="/en/" hreflang="en" lang="en" dir="ltr">English</a></p>
+  <p class="foot-lang"><span lang="ar">العربية</span> <span aria-hidden="true">·</span> <a href="{root}en/" hreflang="en" lang="en" dir="ltr">English</a></p>
 </div>
 <div class="foot-fine">
   <p>آخر تحديث: {updated} · أرقام شيوع الكلمات من <a href="https://github.com/rspeer/wordfreq" lang="en">wordfreq</a> <span class="foot-nowrap" lang="en" dir="ltr">(CC BY-SA 4.0).</span></p>
 </div>"""
     return f"""<div class="foot-inner">
   <div class="foot-brand">
-    <a class="foot-brand-link" href="/" aria-label="VOLISH — open the app">{brand_mark}<span>VOLISH</span></a>
+    <a class="foot-brand-link" href="{root}" aria-label="VOLISH — open the app">{brand_mark}<span>VOLISH</span></a>
     <p class="foot-tagline">A free, open-source English learning workspace for Arabic speakers.</p>
     <p class="foot-note">{lock}<span>No account, no server. Your words stay on this device.</span></p>
   </div>
@@ -698,37 +703,37 @@ def footer_html(page: dict) -> str:
     <div class="foot-col">
       <p class="foot-head">Explore</p>
       <div class="foot-links">
-        <a href="/">Open the app</a>
-        <a href="/en/"{cur("/en/")}>English guide</a>
-        <a href="/en/features/"{cur("/en/features/")}>Features</a>
-        <a href="/about.html">About</a>
+        <a href="{root}">Open the app</a>
+        <a href="{root}en/"{cur(root + 'en/')}>English guide</a>
+        <a href="{root}en/features/"{cur(root + 'en/features/')}>Features</a>
+        <a href="{root}about.html">About</a>
       </div>
     </div>
     <div class="foot-col">
       <p class="foot-head">Learn</p>
       <div class="foot-links">
-        <a href="/en/best-vocabulary-apps/"{cur("/en/best-vocabulary-apps/")}>Best vocabulary apps</a>
-        <a href="/en/how-to-memorize-english-words/"{cur("/en/how-to-memorize-english-words/")}>How to memorize words</a>
-        <a href="/en/volish-vs-anki/"{cur("/en/volish-vs-anki/")}>VOLISH vs Anki</a>
-        <a href="/en/vocabulary-app-without-internet/"{cur("/en/vocabulary-app-without-internet/")}>Works offline</a>
+        <a href="{root}en/best-vocabulary-apps/"{cur(root + 'en/best-vocabulary-apps/')}>Best vocabulary apps</a>
+        <a href="{root}en/how-to-memorize-english-words/"{cur(root + 'en/how-to-memorize-english-words/')}>How to memorize words</a>
+        <a href="{root}en/volish-vs-anki/"{cur(root + 'en/volish-vs-anki/')}>VOLISH vs Anki</a>
+        <a href="{root}en/vocabulary-app-without-internet/"{cur(root + 'en/vocabulary-app-without-internet/')}>Works offline</a>
       </div>
     </div>
     <div class="foot-col foot-col-machines">
       <p class="foot-head">For machines</p>
       <div class="foot-links">
-        <a href="/llms.txt">llms.txt</a>
-        <a href="/llms-full.txt">llms-full.txt</a>
-        <a href="/facts.md">facts.md</a>
-        <a href="/pricing.md">pricing.md</a>
-        <a href="/features.md">features.md</a>
-        <a href="/sitemap.xml">sitemap.xml</a>
+        <a href="{root}llms.txt">llms.txt</a>
+        <a href="{root}llms-full.txt">llms-full.txt</a>
+        <a href="{root}facts.md">facts.md</a>
+        <a href="{root}pricing.md">pricing.md</a>
+        <a href="{root}features.md">features.md</a>
+        <a href="{root}sitemap.xml">sitemap.xml</a>
       </div>
     </div>
   </nav>
 </div>
 <div class="foot-meta">
   <p>Built by <a href="https://nagdista.com/?utm_source=volish&amp;utm_medium=guide&amp;utm_campaign=credit">Mahmoud Elnagdy (@nagdista)</a>&nbsp;· open source under the MIT licence&nbsp;· <a href="{GITHUB_URL}">GitHub</a></p>
-  <p class="foot-lang"><span lang="en">English</span> <span aria-hidden="true">·</span> <a href="/ar/" hreflang="ar" lang="ar" dir="rtl">العربية</a></p>
+  <p class="foot-lang"><span lang="en">English</span> <span aria-hidden="true">·</span> <a href="{root}ar/" hreflang="ar" lang="ar" dir="rtl">العربية</a></p>
 </div>
 <div class="foot-fine">
   <p>Last updated: {updated} · Word frequency data from <a href="https://github.com/rspeer/wordfreq">wordfreq</a> <span class="foot-nowrap" lang="en" dir="ltr">(CC BY-SA 4.0).</span></p>
@@ -831,7 +836,7 @@ def build_llms_full(out_dir: Path) -> None:
         "# VOLISH — full text",
         "",
         "> The complete text of the VOLISH reading pages, for AI search engines and agents.",
-        "> Canonical domain: https://volish.nagdista.com/",
+        "> Canonical domain: https://nagdista-dev.github.io/volish/",
         "> Product: free, open-source English learning workspace for Arabic speakers. MIT licence.",
         "> Maker: Mahmoud Elnagdy (@nagdista). The name blends Vo- (vocabulary) with -lish (English); in Arabic the brand is ڤوليش. Formerly VocabStudy (renamed 9 December 2026; site moved 10 December 2026).",
         "> Not Lovish, Velish, Voloco or Volish Echo (vape) — unrelated products. VOLISH has no App Store or Google Play app by design; it is an installable web app.",
@@ -875,13 +880,14 @@ def build_redirect_stubs(out_dir: Path) -> None:
         label = "ڤوليش مقابل Anki" if is_ar else "VOLISH vs Anki"
         moved = "انتقلت هذه الصفحة إلى" if is_ar else "This page has moved to"
         direction = ' dir="rtl"' if is_ar else ""
-        target = f"/{lang}/volish-vs-anki/"
+        target = f"{SITE}/{lang}/volish-vs-anki/"  # absolute: stubs sit at two depths
+        canonical_target = target
         html = f"""<!doctype html>
 <html lang="{lang}"{direction}>
 <head>
 <meta charset="utf-8">
 <title>{label}</title>
-<link rel="canonical" href="{SITE}{target}">
+<link rel="canonical" href="{canonical_target}">
 <meta name="robots" content="noindex">
 <meta http-equiv="refresh" content="0;url={target}">
 <script>location.replace("{target}");</script>

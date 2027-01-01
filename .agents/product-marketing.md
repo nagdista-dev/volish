@@ -119,7 +119,7 @@ Costs us: no user counts, ratings, testimonials or "#1" claims in any copy. Enfo
 
 ## Goals
 **Business goal:** Arabic-speaking learners find VOLISH, open it, and keep their own words.
-**Conversion action:** Open VOLISH (volish.nagdista.com) and add your first own word. Observable proxies only: TikTok profile visits, domain typed/link tapped, aggregate landing visits — in-app activation is intentionally unmeasured (local-first).
+**Conversion action:** Open VOLISH (nagdista-dev.github.io/volish) and add your first own word. Observable proxies only: TikTok profile visits, domain typed/link tapped, aggregate landing visits — in-app activation is intentionally unmeasured (local-first).
 **Current metrics:** TikTok @vocabstudy.nagdista (frozen handle; display VOLISH): 34 followers at the 2026-12-28 local STATE snapshot, posting daily (2/day max since 2026-12-20 per founder directive). Bio link field unavailable (personal account <1,000 followers); domain shown as plain text in bio. Current aim: reach the 100-follower unlock (active-times/demographics data), judged on saves/profile views/search traffic at the Dec 29/31 medians per local marketing memory — not a follower promise.
 
 ## Paid Ads (optional)

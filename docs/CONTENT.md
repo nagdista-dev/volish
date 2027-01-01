@@ -15,7 +15,7 @@ links to those owners instead of restating them.
 | The learner's own Arabic (typed words, notes, sentences) | Shown as they wrote it |
 | Reading the learner's chosen dialect | Dialect display names follow the interface language (Arabic names in the Arabic UI, English names in the English UI; founder ruling 2026-12-21 — the name is chrome, never the stored meaning's wording); the dialect anchors AI prompts for the stored Arabic meaning ([architecture/routes-and-first-run.md](architecture/routes-and-first-run.md) → First run) |
 | Marketing pages (`about.html`, `/ar/` and `/en/` guides) | Arabic by design (clear, warm MSA for all Arab countries; English terms in Latin script); `about.html` is currently Egyptian — whether to unify it is still open ([DOCS-AUDIT.md](DOCS-AUDIT.md) decision 9) |
-| TikTok photo-post slides + captions (marketing) | Egyptian Arabic gloss on designed marketing slides is allowed as a marketing layer (never claimed as in-app display); every slide carries the footer disclaimer `الشرح بالعربي للبوست ده بس. جوه ڤوليش التعريف والمثال بالإنجليزي.`; captions are Egyptian Arabic + `volish.nagdista.com` as plain text until a clickable bio link is verified live (2026-12-14: personal account, no link field). D-019 app rule unchanged |
+| TikTok photo-post slides + captions (marketing) | Egyptian Arabic gloss on designed marketing slides is allowed as a marketing layer (never claimed as in-app display); every slide carries the footer disclaimer `الشرح بالعربي للبوست ده بس. جوه ڤوليش التعريف والمثال بالإنجليزي.`; captions are Egyptian Arabic + `nagdista-dev.github.io/volish` as plain text until a clickable bio link is verified live (2026-12-14: personal account, no link field). D-019 app rule unchanged |
 
 ## Tone
 

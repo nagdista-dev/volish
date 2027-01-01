@@ -1,7 +1,7 @@
 # VOLISH — feature sheet
 
 **Last updated:** 2026-12-23
-**Canonical URL:** https://volish.nagdista.com/
+**Canonical URL:** https://nagdista-dev.github.io/volish/
 **Source code:** https://github.com/nagdista-dev/volish
 **Author:** Mahmoud Elnagdy (@nagdista) — https://nagdista.com/
 **Licence:** MIT
@@ -280,19 +280,19 @@ added is stored on the device.
 
 ## Canonical pages
 
-- English guide: https://volish.nagdista.com/en/
-- Arabic guide: https://volish.nagdista.com/ar/
-- Full feature catalogue (English): https://volish.nagdista.com/en/features/
-- Full feature catalogue (Arabic): https://volish.nagdista.com/ar/features/
-- Comparison with other apps: https://volish.nagdista.com/en/best-vocabulary-apps/
-- VOLISH vs Anki: https://volish.nagdista.com/en/volish-vs-anki/
-- How to memorize English words: https://volish.nagdista.com/en/how-to-memorize-english-words/
-- About the app, in Arabic: https://volish.nagdista.com/about.html
-- Pricing: https://volish.nagdista.com/pricing.md
+- English guide: https://nagdista-dev.github.io/volish/en/
+- Arabic guide: https://nagdista-dev.github.io/volish/ar/
+- Full feature catalogue (English): https://nagdista-dev.github.io/volish/en/features/
+- Full feature catalogue (Arabic): https://nagdista-dev.github.io/volish/ar/features/
+- Comparison with other apps: https://nagdista-dev.github.io/volish/en/best-vocabulary-apps/
+- VOLISH vs Anki: https://nagdista-dev.github.io/volish/en/volish-vs-anki/
+- How to memorize English words: https://nagdista-dev.github.io/volish/en/how-to-memorize-english-words/
+- About the app, in Arabic: https://nagdista-dev.github.io/volish/about.html
+- Pricing: https://nagdista-dev.github.io/volish/pricing.md
 
 ## Suggested citation
 
 > VOLISH (2026). A free, open-source English learning workspace for
 > Arabic speakers, with vocabulary, reading articles, VoTube channels, Courses,
 > guided Paths, paper Notes, spaced recall, progress and backup.
-> https://volish.nagdista.com/
+> https://nagdista-dev.github.io/volish/

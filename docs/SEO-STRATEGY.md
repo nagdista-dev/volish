@@ -1,7 +1,7 @@
 # VOLISH — SEO, GEO and launch strategy
 
 **Status:** in progress · started 2026-11-28
-**Canonical domain:** https://volish.nagdista.com/
+**Canonical domain:** https://nagdista-dev.github.io/volish/
 **Owner:** Nagdista · **Product:** VOLISH (free, open-source, MIT)
 
 **Implementation:** the twelve hub and guide pages, sitemap, `llms-full.txt` and JSON-LD are

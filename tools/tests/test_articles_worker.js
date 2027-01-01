@@ -50,7 +50,7 @@ globalThis.fetch = async (url, opts) => {
   const req = (pathAndQuery, origin) => new Request("https://volish-articles.nagdista.workers.dev" + pathAndQuery, {
     headers: origin ? { origin } : {},
   });
-  const PROD = "https://volish.nagdista.com";
+  const PROD = "https://nagdista-dev.github.io";
 
   let res = await worker.fetch(req("/health", PROD));
   eq("health status", res.status, 200);

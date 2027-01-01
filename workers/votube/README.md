@@ -103,7 +103,7 @@ https://volish-votube.<your-subdomain>.workers.dev/health
 ## الأمان وإساءة الاستخدام (Security & abuse)
 
 - **بوابة الـ Origin**: مسارات `/feed` و`/feeds` و`/channel` و`/resolve` و`/captions`
-  تقبل فقط طلبات بأصل التطبيق (`https://volish.nagdista.com`
+  تقبل فقط طلبات بأصل التطبيق (`https://nagdista-dev.github.io`
   بالضبط، أو `localhost`/`127.0.0.1` بأي منفذ للتطوير المحلي،
   أو `null` لنسخة `file://`، أو بلا Origin مثل `curl`). أي أصل
   آخر يرجع `403` قبل أي اتصال بيوتيوب. هذا يمنع الإساءة العابرة

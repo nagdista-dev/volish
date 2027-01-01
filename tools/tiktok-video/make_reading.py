@@ -17,7 +17,8 @@ Examples (from the repo root):
   python3 tools/tiktok-video/make_reading.py --json reading.json --out video.mp4
   python3 tools/tiktok-video/make_reading.py --demo --out demo.mp4
 
-Requires: Pillow, edge-tts, qrcode, ffmpeg on PATH (see make_video.py).
+Requires: Pillow, qrcode, ffmpeg on PATH (see make_video.py; reading
+videos are silent, so no TTS engine is needed here).
 """
 
 import argparse
@@ -365,8 +366,8 @@ def main():
     ap.add_argument("--bg-seed", type=int, default=20261222,
                     help="reading-bed rotation seed (founder 2026-12-23: pass a new seed per story; seed%%4 picks variant+tempo from BG_VARIANTS; log it in the pack manifest/status)")
     ap.add_argument("--rate", help="(ignored: reading videos are silent)")
-    ap.add_argument("--voice", default="en-US-GuyNeural",
-                    help="(ignored: reading videos are silent; word videos keep Aria)")
+    ap.add_argument("--voice", default="am_michael",
+                    help="(ignored: reading videos are silent; word videos use Kokoro, see make_video.py)")
     ap.add_argument("--bg", help="background image under the paper wash")
     ap.add_argument("--date", default="", help="postmark date YYYY-MM-DD (default today)")
     ap.add_argument("--no-tts", action="store_true", help="silent scroll check (3s/10 lines)")
@@ -438,7 +439,7 @@ def main():
     stamp_x = (W - M) - stamp_s
     fy = stamp_y + 20
     d.text((M - 2, fy), "Keep reading.", font=mv.F("caveat", 64), fill=INK)
-    d.text((M, fy + 100), "volish.nagdista.com", font=mv.F("atkinson", 27), fill=(76, 85, 101))
+    d.text((M, fy + 100), "nagdista-dev.github.io/volish", font=mv.F("atkinson", 27), fill=(76, 85, 101))
     import datetime as _dt
     try:
         _pd = _dt.date.fromisoformat(str(date_str)[:10])

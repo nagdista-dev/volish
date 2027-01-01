@@ -31,7 +31,7 @@
 
 ## The link
 
-`https://volish.nagdista.com/#/shared?d=<payload>`
+`https://nagdista-dev.github.io/volish/#/shared?d=<payload>`
 
 - payload = `z.` + base64url( deflate-raw( JSON ) ) (`u.` + plain base64url where `CompressionStream` is missing), JSON
   `{ v: 1, t: title, f: from, m: note, k: fields, w: [[word, …fields], …] }`

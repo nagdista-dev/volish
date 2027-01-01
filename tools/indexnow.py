@@ -22,8 +22,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE = "https://volish.nagdista.com"
-HOST = "volish.nagdista.com"
+SITE = "https://nagdista-dev.github.io/volish"
+HOST = "nagdista-dev.github.io"
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 ENDPOINTS = [
     "https://api.indexnow.org/indexnow",

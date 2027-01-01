@@ -254,7 +254,7 @@ def syspage(meta_dark="#15171c", night_theme_paper="#15171c", boot_hex="#f3f5f9"
         + _block(':root[data-theme="night"]', night_theme)
         + "@media print { :root { --paper: #ffffff; } }"
         + "</style><script>m.content=night?\"#15171c\":\"#f3f5f9\";</script>"
-        "</head><body><h1>Lost</h1><a href=\"/\">Home</a></body></html>")
+        "</head><body><h1>Lost</h1><a href=\"/volish/\">Home</a></body></html>")
 
 
 def syspages(overrides):

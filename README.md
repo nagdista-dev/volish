@@ -14,14 +14,14 @@ and follow guided Paths with a daily plan. First open asks for your country, the
 CEFR level, and fills your library with five complete starter words for that
 level; after that the library is yours to edit, extend or empty.
 
-**Open it: https://volish.nagdista.com/** — then
+**Open it: https://nagdista-dev.github.io/volish/** — then
 *Install app* / *Add to Home Screen*. No account, no ads, and no server that
 stores your words: your words and progress stay on your device. The core
 works offline; a few optional online helpers (including the word of the
 day) need a connection only when used.
 
-**Full feature catalogue:** [English](https://volish.nagdista.com/en/features/) ·
-[العربية](https://volish.nagdista.com/ar/features/) — Articles, VoTube,
+**Full feature catalogue:** [English](https://nagdista-dev.github.io/volish/en/features/) ·
+[العربية](https://nagdista-dev.github.io/volish/ar/features/) — Articles, VoTube,
 Courses, Paths, Notes, pocket, seven print and PDF layouts, card images,
 sharing, AI-assisted cards, progress, tags, backup and themes. It is more
 than a flashcard app.
@@ -50,11 +50,11 @@ gloss beside its English definition).
 
 Read the complete machine-readable sources here:
 
-- https://volish.nagdista.com/llms.txt
-- https://volish.nagdista.com/llms-full.txt
-- https://volish.nagdista.com/facts.md
-- https://volish.nagdista.com/features.md
-- https://volish.nagdista.com/pricing.md
+- https://nagdista-dev.github.io/volish/llms.txt
+- https://nagdista-dev.github.io/volish/llms-full.txt
+- https://nagdista-dev.github.io/volish/facts.md
+- https://nagdista-dev.github.io/volish/features.md
+- https://nagdista-dev.github.io/volish/pricing.md
 
 ## How it works
 

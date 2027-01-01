@@ -1,10 +1,17 @@
 # Search Console, Bing and IndexNow — setup runbook
 
 **Status:** deployed on 2026-11-28; verified 2026-12-10 in GSC under domain property `sc-domain:nagdista.com` (covers `volish.nagdista.com`); Bing property `nagdista.com` verified 2026-12-10; `volish.nagdista.com/sitemap.xml` status **Success** (verified live 2026-12-14: 14 URLs discovered, last crawl 2026-12-12; all 14 URLs also submitted via Bing URL Submission 2026-12-14).
-**Canonical domain:** https://volish.nagdista.com/
-**Sitemap:** https://volish.nagdista.com/sitemap.xml
+**Canonical domain:** https://nagdista-dev.github.io/volish/
+**Sitemap:** https://nagdista-dev.github.io/volish/sitemap.xml
 **IndexNow key:** `76c5101da7d1c6ad4a579e18a35016d9`
-**Key file:** https://volish.nagdista.com/76c5101da7d1c6ad4a579e18a35016d9.txt
+**Key file:** https://nagdista-dev.github.io/volish/76c5101da7d1c6ad4a579e18a35016d9.txt
+
+> Domain retired: the custom domain `volish.nagdista.com` was removed
+> (2027-01-01); the site now publishes only on the GitHub Pages project
+> address above. The GSC/Bing verifications below named the old domain
+> property — a new URL-prefix property for the GitHub Pages address is
+> needed before resubmitting the sitemap. Historical status/changelog
+> entries keep the old domain as evidence of their time.
 
 Everything below is free. None of it adds a script to the app, so the
 "no account, no tracking" promise stays intact.

@@ -301,11 +301,11 @@ main[data-view] { padding-inline-start: var(--rail-offset); }
   }
   @media (hover: hover) {
     .nav-link:hover { background: var(--rail-hover); color: var(--ink); }
-    .nav-link[aria-current="page"]:hover { background: var(--rail-current); color: var(--hero-ink); }
+    .nav-link[aria-current="page"]:hover { background: var(--rail-current); color: var(--logo-white); }
   }
   .nav-link:active { background: var(--rail-hover); }
   .nav-link[aria-current="page"] {
-    background: var(--rail-current); color: var(--hero-ink);
+    background: var(--rail-current); color: var(--logo-white);
     box-shadow: var(--shadow-nav-current);
   }
   .nav-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
@@ -315,22 +315,23 @@ main[data-view] { padding-inline-start: var(--rail-offset); }
      every session starts, so its labels set at 600 instead of competing
      at equal weight with the Explore shelves. */
   .nav-group--study .nav-label { font-weight: 600; }
-  .nav-link[aria-current="page"] .nav-ico { color: var(--hero-ink); }
+  .nav-link[aria-current="page"] .nav-ico { color: var(--logo-white); }
   .nav-ico .icon { width: var(--icon-md); height: var(--icon-md); }
   .nav-label {
-    flex: 1; min-width: 0;
+    flex: 0 1 auto; min-width: 0;
     font-size: var(--text-sm); font-weight: 500; line-height: var(--lh-tight);
   }
   .nav-link[aria-current="page"] .nav-label { font-weight: 600; }
   .nav-link .count {
-    flex: none; min-width: 22px; padding: var(--s-05) var(--s-15); border-radius: var(--r-sm);
+    flex: none; margin-inline-start: var(--s-2);
+    min-width: 22px; padding: var(--s-05) var(--s-15); border-radius: var(--r-sm);
     background: var(--surface-2); color: var(--ink-2);
     font-family: var(--font-body); font-size: var(--text-badge); font-weight: 700; line-height: var(--lh-compact); text-align: center;
     font-variant-numeric: tabular-nums;
   }
   .nav-link[aria-current="page"] .count {
-    background: color-mix(in srgb, var(--hero-ink) 18%, transparent);
-    color: var(--hero-ink);
+    background: color-mix(in srgb, var(--logo-white) 18%, transparent);
+    color: var(--logo-white);
   }
   .nav-link .count.is-due { background: var(--mark); color: var(--on-mark); }
   /* Arabic rail labels at lh-tight clip their ascenders, the same
@@ -355,7 +356,7 @@ main[data-view] { padding-inline-start: var(--rail-offset); }
   }
   @media (hover: hover) { .nav-profile:hover { background: var(--rail-hover); color: var(--ink); } }
   .nav-profile[aria-current="page"] {
-    background: var(--rail-current); color: var(--hero-ink);
+    background: var(--rail-current); color: var(--logo-white);
     box-shadow: var(--shadow-nav-current);
   }
   .nav-profile:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
@@ -368,8 +369,8 @@ main[data-view] { padding-inline-start: var(--rail-offset); }
     font-variant-numeric: tabular-nums;
   }
   .nav-profile[aria-current="page"] .nav-profile-avatar {
-    background: color-mix(in srgb, var(--hero-ink) 18%, transparent);
-    color: var(--hero-ink);
+    background: color-mix(in srgb, var(--logo-white) 18%, transparent);
+    color: var(--logo-white);
   }
   .nav-profile-copy { display: grid; gap: 1px; min-width: 0; flex: 1; }
   .nav-profile-level {
@@ -381,9 +382,9 @@ main[data-view] { padding-inline-start: var(--rail-offset); }
     font-size: var(--text-xs); font-weight: 500; line-height: var(--lh-tight);
     color: var(--ink-2);
   }
-  .nav-profile[aria-current="page"] .nav-profile-meta { color: var(--hero-ink-2); }
+  .nav-profile[aria-current="page"] .nav-profile-meta { color: color-mix(in srgb, var(--logo-white) 84%, transparent); }
   .nav-profile > .icon { flex: none; color: var(--ink-2); }
-  .nav-profile[aria-current="page"] > .icon { color: var(--hero-ink); }
+  .nav-profile[aria-current="page"] > .icon { color: var(--logo-white); }
 }
 
 /* ── The floating dock (<1024): five icon-only stops under the thumb ──

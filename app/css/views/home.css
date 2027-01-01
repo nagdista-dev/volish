@@ -326,6 +326,7 @@
 .home-streak-copy span {
   color: var(--ink-3);
   font-size: var(--text-xs); font-weight: 600; line-height: var(--lh-display);
+  white-space: nowrap;
 }
 .home-streak-hint {
   flex-basis: 100%;
@@ -464,7 +465,7 @@
 /* ── Your words: ruled rows ───────────────────────────────────── */
 .home-words { display: grid; gap: 0; min-width: 0; }
 .home-recent-row {
-  display: flex; align-items: flex-start; gap: var(--s-3);
+  display: grid;
   padding: var(--s-3) 0; border-bottom: 1px solid var(--line); min-width: 0;
 }
 .home-recent-open {
@@ -484,7 +485,7 @@
 }
 .home-recent-meta {
   display: inline-flex; align-items: center; gap: var(--gap-icon); flex: none;
-  padding-top: var(--s-1);
+  justify-self: start; margin-top: var(--s-1);
   color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; white-space: nowrap;
 }
 .home-recent-meta i { display: block; flex: none; width: var(--dot); height: var(--dot); border-radius: var(--r-pill); background: var(--ink-3); }
@@ -510,7 +511,8 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .home-tool {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  display: grid; grid-template-columns: auto minmax(0, auto) auto;
+  justify-content: start;
   align-items: center; gap: var(--s-3);
   min-height: var(--tap); min-width: 0;
   padding: var(--s-3) var(--s-1);
@@ -579,8 +581,10 @@
 @media (min-width: 600px) {
   .home-page { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-quick { grid-column: 1 / -1; }
+  /* Doors sit in content-width columns from the start edge, so a
+     single live door never stretches across a stranded row. */
   .home-quick .home-tools-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(230px, 340px));
     column-gap: var(--s-5);
   }
   .home-todo-strip { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
@@ -602,8 +606,14 @@
   }
 }
 
-/* ── Wide desk: 12 columns, bottom trio in fours ──────────────── */
-@media (min-width: 1200px) {
+/* Below the desk widths the quick-actions row is its own ruled
+   section, so a single live door still reads as a section. */
+@media (max-width: 1023px) {
+  .home-quick { border-top: 1px solid var(--line); padding-top: var(--s-4); }
+}
+
+/* ── Desk widths: 12 columns, bottom trio in fours ────────────── */
+@media (min-width: 1024px) {
   .home-page { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .home-wotd, .home-recent-sec, .home-quick { grid-column: span 4; }
   .home-quick .home-tools-grid { grid-template-columns: minmax(0, 1fr); column-gap: 0; }

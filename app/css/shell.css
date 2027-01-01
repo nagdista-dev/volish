@@ -311,7 +311,10 @@ main[data-view] { padding-inline-start: var(--rail-offset); }
   }
   .nav-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
   .nav-link[aria-current="page"]:focus-visible { outline-color: var(--hero-focus); }
-  .nav-ico { display: grid; place-items: center; flex: none; width: 22px; height: 22px; color: var(--ink-3); }
+  /* Text-only rail (founder ask): the dotted icon column strained the
+     eye — the margin reads as a calm index of labels now, aligned
+     under their group titles. The dock below 1024 keeps its icons. */
+  .nav-ico { display: none; }
   /* Daily drivers carry more weight (2026-12-29): the Study group is where
      every session starts, so its labels set at 600 instead of competing
      at equal weight with the Explore shelves. */
@@ -323,7 +326,10 @@ main[data-view] { padding-inline-start: var(--rail-offset); }
     font-size: var(--text-sm); font-weight: 400; line-height: var(--lh-tight);
   }
   .nav-link[aria-current="page"] .nav-label { font-weight: 600; }
+  /* Plain counts rest hidden (their words stay in the aria-label);
+     only the due count and the current place's count show. */
   .nav-link .count {
+    display: none;
     flex: none; margin-inline-start: var(--s-2);
     min-width: 22px; padding: var(--s-05) var(--s-15); border-radius: var(--r-sm);
     background: transparent; color: var(--ink-3);
@@ -331,10 +337,11 @@ main[data-view] { padding-inline-start: var(--rail-offset); }
     font-variant-numeric: tabular-nums;
   }
   .nav-link[aria-current="page"] .count {
+    display: inline-block;
     background: color-mix(in srgb, var(--logo-white) 18%, transparent);
     color: var(--logo-white);
   }
-  .nav-link .count.is-due { background: var(--mark); color: var(--on-mark); }
+  .nav-link .count.is-due { display: inline-block; background: var(--mark); color: var(--on-mark); }
   /* Arabic rail labels at lh-tight clip their ascenders, the same
      defect the to-do titles had (2026-12-20): the tall Arabic line
      height wins here too, so labels and counts share one centre. */

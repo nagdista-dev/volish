@@ -106,22 +106,22 @@
   --lvl-b: #14665a; /* a level is information, not the action colour */
   --lvl-c: #7a3fb8;
 
-  /* Type — the catalog desk voices (Direction A).
-     --font-word   Source Serif 4: every English word, headline and
-                  dictionary entry. Weights restricted to
-                  {400, 500, 600, 700} so canvas and PDF stay safe.
-     --font-body   Source Sans 3: interface chrome and body text.
-     --font-brand  Source Sans 3 bold for the wordmark only.
-     --font-arabic Noto Naskh Arabic (arabic subset), set a step larger
-                  by --arabic-scale; Source Sans 3 follows so Latin
-                  digits and punctuation keep the interface voice.
-     --font-ipa     Source Serif 4 with Noto Serif behind it for IPA
-                  glyphs (ˈ ˌ ː θ …) the serif may lack. */
-  --font-word:    "Source Serif 4", "Noto Naskh Arabic", Georgia, serif;
-  --font-body:    "Source Sans 3", "Noto Naskh Arabic", system-ui, sans-serif;
-  --font-brand:   "Source Sans 3", "Noto Naskh Arabic", system-ui, sans-serif;
-  --font-arabic:  "Noto Naskh Arabic", "Source Sans 3", system-ui, sans-serif;
-  --font-ipa: "Source Serif 4", "Noto Serif", Georgia, serif;
+  /* Type — Playpen for English, IBM Plex Sans Arabic for Arabic.
+     --font-word   Playpen Sans: every English word and headline.
+     --font-body   Playpen Sans: interface chrome and body text.
+     --font-brand  Playpen Sans bold for the wordmark only.
+     --font-arabic IBM Plex Sans Arabic (arabic subset), set a step
+                  larger by --arabic-scale; Playpen Sans Arabic follows
+                  for Latin digits and punctuation in Arabic text.
+     --font-ipa     Playpen Sans with Noto Serif behind it for IPA
+                  glyphs (ˈ ˌ ː θ …) Playpen may lack. Weights stay
+                  within {400, 500, 600, 700} (+800 display) so canvas
+                  and PDF rendering stay safe. */
+  --font-word:    "Playpen Sans", "Playpen Sans Arabic", "IBM Plex Sans Arabic", cursive, system-ui, sans-serif;
+  --font-body:    "Playpen Sans", "Playpen Sans Arabic", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-brand:   "Playpen Sans", "Playpen Sans Arabic", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-arabic:  "IBM Plex Sans Arabic", "Playpen Sans Arabic", "Noto Naskh Arabic", system-ui, sans-serif;
+  --font-ipa: "Playpen Sans", "Noto Serif", Georgia, serif;
   --font-mono:    ui-monospace, "Cascadia Mono", Consolas, monospace; /* file types, reset counts, lost paths */
   --arabic-scale: 1.12;    /* Arabic text is drawn this much larger */
 

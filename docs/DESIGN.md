@@ -49,10 +49,9 @@ nothing is fetched.
 
 | Face | Role |
 | --- | --- |
-| Source Serif 4 | `--font-word`: English words, headlines, dictionary entries, examples (italic) |
-| Source Sans 3 | `--font-body`: interface chrome and body text; `--font-brand` for the wordmark |
-| Noto Naskh Arabic | `--font-arabic`: Arabic chrome, set one step larger (`--arabic-scale`) |
-| Source Serif 4 + Noto Serif | `--font-ipa`: pronunciation, Noto behind it for IPA glyphs |
+| Playpen Sans | `--font-word`: English words and headlines; `--font-body`: interface chrome and body text; `--font-brand` for the wordmark |
+| IBM Plex Sans Arabic | `--font-arabic`: Arabic chrome, set one step larger (`--arabic-scale`) |
+| Playpen Sans + Noto Serif | `--font-ipa`: pronunciation, Noto behind it for IPA glyphs |
 
 Scale: `--text-xs` (13px) is the floor; headings use the existing token
 scale. Weights are restricted to 400/500/600/700. No negative tracking.

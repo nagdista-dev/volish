@@ -458,7 +458,7 @@
         <div class="home-progress-card">
           <div class="home-streak-row ${streakFresh ? "is-fresh" : ""}">
             <span class="home-streak-ico" aria-hidden="true">${icon("flame")}</span>
-            <span class="home-streak-copy" role="img" aria-label="${VS.msg("Streak: {count}", { count: VS.uiCount(streak, "day") })}"><b>${streak}</b><span>${VS.isAr() ? (streak === 2 ? VS.t("count:day:two") : streak >= 3 && streak <= 10 ? VS.t("count:day:few") : VS.t("count:day")) : (streak === 1 ? "day" : "days")}<br>${VS.t("streak")}</span></span>
+            <span class="home-streak-copy" role="img" aria-label="${VS.msg("Streak: {count}", { count: VS.uiCount(streak, "day") })}"><b>${streak}</b><span>${VS.isAr() ? (streak === 2 ? VS.t("count:day:two") : streak >= 3 && streak <= 10 ? VS.t("count:day:few") : VS.t("count:day")) : (streak === 1 ? "day" : "days")} ${VS.t("streak")}</span></span>
             ${streak === 0 ? html`<span class="home-streak-hint">${VS.t("Study today to start a streak.")}</span>` : ""}
           </div>
           <div class="home-week-figure">

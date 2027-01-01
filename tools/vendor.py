@@ -41,6 +41,7 @@ GOOGLE = ("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:w
           "&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700"
           "&family=Fraunces:opsz,wght@9..144,700"
           "&family=Amiri:wght@400;700"
+          "&family=Playpen+Sans:wght@400;500;600;700;800"
           "&family=Playpen+Sans+Arabic:wght@400;600;700"
           "&family=Instrument+Serif:ital@0;1"
           "&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600"

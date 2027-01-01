@@ -315,11 +315,11 @@
   --studio-error:     #f0a6a6;
   --state-max: 560px;      /* system states (404, load failure) */
   /* The margin: navigation is the paper edge of the desk, never a strip
-     over the page. The rail is 15rem so it widens with the learner's text
+     over the page. The rail is 16rem so it widens with the learner's text
      scale; --rail-offset is the layout shift it causes (0 below 1024).
      --rail-current is logo blue: the current place is the one index card
      pulled out of the stack, in every accent, its ink rides --hero-ink. */
-  --rail-w: 15rem;
+  --rail-w: 16rem;
   --rail-offset: 0px;
   --rail-bg: var(--paper);
   --rail-line: var(--line);

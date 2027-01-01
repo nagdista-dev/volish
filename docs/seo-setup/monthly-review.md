@@ -586,3 +586,13 @@ cards and catalogue cards") with Courses/Paths/Notes — full
 six-section scope, correct + cited. AlternativeTo (Brave): 200
 "waiting to be reviewed" banner again (free queue). Live surface
 all 200; build green. No site edits shipped (sweeps clean).
+2027-01-01 morning addendum (09:00 slot; Dec-31 evening slot left
+no row — covered here): GSC via Brave — indexed 10 unchanged;
+CRAWL DATES MOVED: AR offline Dec 29 (was Dec 14), /ar/ hub Dec 27
+(was Dec 22) after the Dec-27/29 request clicks — both still
+"Crawled - currently not indexed"; best still Dec 22; features +
+memorize still Dec 14 despite Dec-30 clicks (unverified; next
+follow-up Jan-03). Perplexity brand (n=1): correct+cited full
+scope, Shelves absent this run (variance). Live all 200. No site
+edits shipped (sweeps clean), no IndexNow. AlternativeTo not
+rechecked (Dec-31 waiting banner stands).

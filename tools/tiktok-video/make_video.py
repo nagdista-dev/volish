@@ -3,9 +3,12 @@
 
 Renders one full-bleed 1080x1920 paper card per word with Pillow (matching
 the app's word-image card identity), narrates word -> "The meaning: <core
-meaning>" -> "For example: <sentence>" with edge-tts WordBoundary timings
-driving a synced marker sweep/karaoke, adds a silent Arabic closing screen,
-and stitches segments with ffmpeg (fade in/out, H.264 + AAC). Decisions:
+meaning>" -> "For example: <sentence>" with a human local Kokoro voice by
+default (D-054 locked engine, D-056 am_michael main male, D-061 uniform
+speed 0.90); timings driving the synced marker sweep/karaoke are estimated
+proportionally (Kokoro returns no WordBoundary), adds a silent Arabic
+closing screen, and stitches segments with ffmpeg (fade in/out, H.264 +
+AAC). The old edge-tts engine stays available via --engine edge. Decisions:
 marketing/tiktok/DECISIONS.md D-036 (core-meaning definitions), D-037/D-038
 (video cadence/sound/comments).
 
@@ -14,11 +17,14 @@ the same item fields: word, ipa, definition, example, arabic_gloss, type, level.
 
 Examples (from the repo root):
   python3 tools/tiktok-video/make_video.py --manifest marketing/tiktok/<pack>/manifest.json --out marketing/tiktok/<pack>/video.mp4
-  python3 tools/tiktok-video/make_video.py --words words.json --bg wallpaper.jpg --voice en-US-AvaNeural
+  python3 tools/tiktok-video/make_video.py --words words.json --bg wallpaper.jpg --voice am_michael
   python3 tools/tiktok-video/make_video.py --demo
 
-Requires: Pillow, edge-tts, qrcode (pip install edge-tts pillow qrcode),
-ffmpeg on PATH. See README.md in this folder.
+Requires: Pillow, qrcode (pip install pillow qrcode), ffmpeg on PATH.
+Kokoro speaks via the HyperFrames `tts` CLI (npx) and needs kokoro-onnx +
+soundfile in the venv named by HYPERFRAMES_PYTHON (auto-detected: the
+jan-short-prototype .venv, else ~/.venvs/volish-hyperframes). edge-tts is
+only needed for --engine edge. See README.md in this folder.
 """
 
 import argparse
@@ -29,11 +35,11 @@ import io
 import json
 import re
 import math
+import os
 import subprocess
 import sys
 from pathlib import Path
 
-import edge_tts
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H = 1080, 1920
@@ -314,7 +320,7 @@ def _qr_image(size=640):
     import qrcode
     qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,
                        border=0, box_size=12)
-    qr.add_data("https://volish.nagdista.com/")
+    qr.add_data("https://nagdista-dev.github.io/volish/")
     qr.make(fit=True)
     img = qr.make_image(fill_color=(20, 27, 45), back_color=(255, 253, 246)).convert("RGB")
     img = img.resize((size, size), Image.NEAREST)
@@ -389,18 +395,18 @@ def _paper_header(d, with_counter=None, signature_text=None, signature_kind="cav
     INK2 = (76, 85, 101)
     INK3 = (90, 97, 110)
     HAIR = (216, 207, 189)
-    BLUE = (43, 72, 214)
+    GOOD = (15, 116, 79)            # --good #0f744f: logo tile identity (D-064)
     MARKC = (245, 217, 79)
     M = 100
     RIGHT = W - M
     y = 104
     mark = 56
-    d.rounded_rectangle([M, y, M + mark, y + mark], radius=round(mark * 0.25), fill=BLUE)
+    d.rounded_rectangle([M, y, M + mark, y + mark], radius=round(mark * 0.25), fill=GOOD)
     s = mark / 32
     d.line([(M + 6 * s, y + 21.5 * s), (M + 26 * s, y + 21.5 * s)], fill=MARKC, width=max(3, round(5 * s)))
     d.line([(M + 9.5 * s, y + 8.5 * s), (M + 16 * s, y + 23 * s), (M + 22.5 * s, y + 8.5 * s)],
            fill=(255, 255, 255), width=max(2, round(3.2 * s)), joint="curve")
-    bf = F("bold", 36)
+    bf = F("playpen", 42)
     bw = d.textlength("VOLISH", font=bf)
     draw_centered(d, "VOLISH", bf, M + mark + 14 + bw / 2, y + mark / 2, INK)
     sig_txt = signature_text or "follow for a word a day"
@@ -411,17 +417,19 @@ def _paper_header(d, with_counter=None, signature_text=None, signature_kind="cav
             sig_size -= 2
             sig_f = F("fraunces", sig_size)
     else:
-        sig_size = 44
-        sig_f = F("caveat", sig_size)
-        while d.textlength(sig_txt, font=sig_f) > 520 and sig_size > 32:
+        # Unified Playpen English (D-064); the fraunces branch above stays
+        # only for reading-video titles that explicitly ask for it.
+        sig_size = 40
+        sig_f = F("playpen", sig_size)
+        while d.textlength(sig_txt, font=sig_f) > 520 and sig_size > 28:
             sig_size -= 2
-            sig_f = F("caveat", sig_size)
+            sig_f = F("playpen", sig_size)
     sw = d.textlength(sig_txt, font=sig_f)
     draw_centered(d, sig_txt, sig_f, RIGHT - sw / 2, y + mark / 2, INK)
     rule_y = y + mark + 26
     d.line([(M, rule_y), (RIGHT, rule_y)], fill=HAIR, width=2)
     if with_counter:
-        cf = F("atkinson", 27)
+        cf = F("playpen", 30)
         cw_ = d.textlength(with_counter, font=cf)
         draw_centered(d, with_counter, cf, RIGHT - cw_ / 2, rule_y + 32, INK3)
     return rule_y + 84
@@ -439,9 +447,9 @@ def _paper_footer(d, canvas, stamp_y, date_str, cta_text="Keep this word."):
     stamp_s = 262
     stamp_x = RIGHT - stamp_s
     fy = stamp_y + 20
-    d.text((M - 2, fy), cta_text, font=F("caveat", 64), fill=INK)
-    d.text((M, fy + 96), "Scan the code to keep it.", font=F("atkinson", 27), fill=INK)
-    d.text((M, fy + 138), "volish.nagdista.com", font=F("atkinson", 26), fill=INK2)
+    d.text((M - 2, fy), cta_text, font=F("playpen", 58), fill=INK)
+    d.text((M, fy + 96), "Scan the code to keep it.", font=F("playpen", 30), fill=INK)
+    d.text((M, fy + 138), "nagdista-dev.github.io/volish", font=F("playpen", 28), fill=INK2)
     d.rounded_rectangle([stamp_x + 6, stamp_y + 9, stamp_x + stamp_s + 6, stamp_y + stamp_s + 9],
                         radius=6, fill=(215, 206, 186))
     d.rectangle([stamp_x, stamp_y, stamp_x + stamp_s, stamp_y + stamp_s], fill=(255, 253, 246))
@@ -460,9 +468,9 @@ def _paper_footer(d, canvas, stamp_y, date_str, cta_text="Keep this word."):
     ld.ellipse([170 - int(pmr * 0.83), 170 - int(pmr * 0.83), 170 + int(pmr * 0.83), 170 + int(pmr * 0.83)],
                outline=POSTMARK + (184,), width=3)
     day_txt = f"{dt.day} {dt.strftime('%b').upper()}"
-    draw_centered(ld, day_txt, F("atkinson", 40), 170, 170 - 14, POSTMARK)
-    draw_centered(ld, str(dt.year), F("atkinson", 30), 170, 170 + 30, POSTMARK)
-    draw_centered(ld, "VOLISH", F("bold", 24), 170, 170 + 68, POSTMARK)
+    draw_centered(ld, day_txt, F("playpen", 40), 170, 170 - 14, POSTMARK)
+    draw_centered(ld, str(dt.year), F("playpen", 30), 170, 170 + 30, POSTMARK)
+    draw_centered(ld, "VOLISH", F("playpen", 26), 170, 170 + 68, POSTMARK)
     layer = layer.rotate(-8, expand=False, resample=Image.BICUBIC)
     pmx, pmy = stamp_x - 132 + 24, stamp_y + stamp_s // 2
     canvas.paste(layer, (int(pmx - 170), int(pmy - 170)), layer)
@@ -472,18 +480,18 @@ def _paper_footer(d, canvas, stamp_y, date_str, cta_text="Keep this word."):
 def _paper_def_lines(d, definition, max_w):
     """Core-meaning definition lines at the card's shrink-to-fit size."""
     def_text = spoken_meaning(definition)
-    dsize = 52
-    dfont = F("atkinson", dsize)
+    dsize = 50
+    dfont = F("playpen", dsize)
     dlines = wrap(d, def_text, dfont, max_w)
-    while len(dlines) > 5 and dsize > 40:
+    while len(dlines) > 5 and dsize > 38:
         dsize -= 4
-        dfont = F("atkinson", dsize)
+        dfont = F("playpen", dsize)
         dlines = wrap(d, def_text, dfont, max_w)
     return dsize, dfont, dlines[:6]
 
 
 def _paper_ex_lines(d, example, max_w):
-    ef = F("newsreader-it", 48)
+    ef = F("playpen", 48)
     return ef, wrap(d, example, ef, max_w)[:4]
 
 
@@ -491,8 +499,10 @@ def render_card_paper(item, idx, total, bg_path, out_png, marker_progress=1.0,
                       def_line_progs=None, ex_line_progs=None):
     """Paper-note style matching the app's word-image card (Daylight paper,
     Story 1080x1920 metrics) but full-bleed: the cream sheet fills the whole
-    frame instead of sitting on the desk. Palette/faces from
-    word-image-measure.js THEMES.paper + story FORMATS."""
+    frame instead of sitting on the desk. Paper palette from
+    word-image-measure.js THEMES.paper; faces/colours follow the adopted
+    shorts identity (D-055/D-064): unified Playpen English, Playpen SemiBold
+    Arabic, green (--good) accents instead of blue/ink2 (app card unchanged)."""
     import datetime
     import random as _random
 
@@ -513,7 +523,7 @@ def render_card_paper(item, idx, total, bg_path, out_png, marker_progress=1.0,
     INK3 = (90, 97, 110)
     LABEL = (86, 93, 106)
     HAIR = (216, 207, 189)
-    BLUE = (43, 72, 214)
+    GOOD = (15, 116, 79)            # --good #0f744f: adopted gloss identity (D-064)
     MARKC = (245, 217, 79)          # ACCENTS.highlighter on paper
     POSTMARK = (158, 80, 70)
 
@@ -572,22 +582,22 @@ def render_card_paper(item, idx, total, bg_path, out_png, marker_progress=1.0,
         multiplied = ImageChops.multiply(region, Image.new("RGB", (mw, mh), MARKC))
         canvas.paste(Image.composite(multiplied, region, mask), (rx0, ry0))
 
-    # --- header: logo tile + VOLISH, Caveat signature, hair rule ---
+    # --- header: green logo tile + VOLISH, Playpen signature, hair rule ---
     y = _paper_header(d, with_counter=f"{idx + 1} / {total}")
 
-    # --- hero word (Fraunces) with marker band ---
+    # --- hero word (unified Playpen English, D-064) with marker band ---
     size = 250
-    wfont = F("fraunces", size)
+    wfont = F("playpen", size)
     while size > 64 and d.textlength(word, font=wfont) > CW:
         size -= 6
-        wfont = F("fraunces", size)
+        wfont = F("playpen", size)
     if d.textlength(word, font=wfont) <= CW:
         lines = [word]
         widths = [d.textlength(word, font=wfont)]
         lh = int(size * 1.1)
     else:
         size = 118
-        wfont = F("fraunces", size)
+        wfont = F("playpen", size)
         lines = wrap(d, word, wfont, CW)[:3]
         widths = [d.textlength(t, font=wfont) for t in lines]
         lh = int(size * 1.1)
@@ -602,10 +612,10 @@ def render_card_paper(item, idx, total, bg_path, out_png, marker_progress=1.0,
 
     # --- sense ---
     if sense:
-        sf = F("atkinson", 60)
+        sf = F("playpen", 54)
         for line in wrap(d, sense, sf, CW)[:2]:
             d.text((M, y), line, font=sf, fill=INK2)
-            y += int(60 * 1.26)
+            y += int(54 * 1.26)
         y += 6
 
     # --- meta row: type · IPA, circled level ---
@@ -613,30 +623,34 @@ def render_card_paper(item, idx, total, bg_path, out_png, marker_progress=1.0,
     row_h = 58
     mx = M
     if wtype:
-        tf = F("bold", 30)
+        tf = F("playpen", 34)
         d.text((mx, y + 10), wtype.lower(), font=tf, fill=INK2)
         mx += d.textlength(wtype.lower(), font=tf)
     if wtype and ipa:
         d.ellipse([mx + 10, y + 24, mx + 20, y + 34], fill=INK3)
         mx += 30
     if ipa:
+        # IPA exception to unified Playpen (D-064): Playpen Sans Arabic has
+        # no IPA glyphs (ə ɪ ˈ … render as tofu boxes) — serif stays here.
         ipf = F("serif", 40)
         d.text((mx, y + 4), ipa, font=ipf, fill=INK3)
         mx += d.textlength(ipa, font=ipf)
     if level:
         lx = mx + 44
         d.ellipse([lx, y, lx + 92, y + row_h], outline=INK, width=3)
-        draw_centered(d, level.upper(), F("atkinson", 28), lx + 46, y + row_h / 2, INK)
+        draw_centered(d, level.upper(), F("playpen", 30), lx + 46, y + row_h / 2, INK)
     y += row_h + 22
 
-    # --- Arabic gloss (Amiri Bold; Ruqaa for 1-2 words, per the card) ---
+    # --- Arabic gloss: adopted shorts identity (D-055, D-064): Playpen Sans
+    # Arabic SemiBold in one green (--good #0f744f) for main + alternative,
+    # alt smaller on the SAME baseline — not the app card's Amiri/Ruqaa
+    # ink/ink2 two-tone, which read as a broken two-font/two-colour crop. ---
     if gloss:
         gwords = gloss.split()
-        face = "ruqaa" if len(gwords) <= 2 else "amiri-b"
-        gsize = 84 if face == "ruqaa" else 80
+        gsize = 104
         single = len(gwords) == 1 and len(gloss) <= 5
         if single:
-            gsize = int(gsize * 1.25)
+            gsize = int(gsize * 1.15)
         # split a trailing translation at the first comma/dash (<=8 words)
         main_text, alt_text = gloss, ""
         if len(gwords) <= 8:
@@ -646,28 +660,29 @@ def render_card_paper(item, idx, total, bg_path, out_png, marker_progress=1.0,
                     if parts[1].strip():
                         main_text, alt_text = parts[0].strip(), parts[1].strip()
                     break
-        mf = F(face, gsize)
+        mf = find_font(["PlaypenSansArabic-SemiBold.ttf"], gsize)
         asc_m, desc_m = mf.getmetrics()
         box_h = asc_m + desc_m
-        mw = d.textlength(main_text, font=mf, direction="rtl")
-        d.text((RIGHT - mw, y), main_text, font=mf, fill=INK, direction="rtl")
+        # Draw main+comma ONCE, right-aligned as one run: drawing the bare
+        # main first and the comma version over it offset the two copies by
+        # the comma width and smeared the glyphs (double-draw, D-064 fix).
+        display_main = main_text + "،" if alt_text else main_text
+        mw = d.textlength(display_main, font=mf, direction="rtl")
+        d.text((RIGHT - mw, y), display_main, font=mf, fill=GOOD, direction="rtl")
         if alt_text:
-            af = F("amiri", int(gsize * 0.8))
-            comma_w = int(gsize * 0.3)
+            af = find_font(["PlaypenSansArabic-SemiBold.ttf"], int(gsize * 0.8))
+            asc_a, desc_a = af.getmetrics()
             gap_x = int(gsize * 0.35)
             aw = d.textlength(alt_text, font=af, direction="rtl")
-            if mw + comma_w + gap_x + aw <= CW:
-                # comma after the main meaning, alt riding its left at same top
-                d.text((RIGHT - mw, y), main_text + "،", font=mf, fill=INK, direction="rtl")
-                d.text((RIGHT - mw - comma_w - gap_x - aw, y + (box_h - sum(af.getmetrics())) // 2),
-                       alt_text, font=af, fill=INK2, direction="rtl")
+            if mw + gap_x + aw <= CW:
+                # alt riding left on the main baseline (app drawArabic parity)
+                d.text((RIGHT - mw - gap_x - aw, y + (asc_m - asc_a)),
+                       alt_text, font=af, fill=GOOD, direction="rtl")
             else:
-                d.text((RIGHT - mw, y), main_text + "،", font=mf, fill=INK, direction="rtl")
-                asc_a, desc_a = af.getmetrics()
                 y += box_h + int(gsize * 0.3)
                 for aline in wrap(d, alt_text, af, CW, direction="rtl")[:2]:
                     aw2 = d.textlength(aline, font=af, direction="rtl")
-                    d.text((RIGHT - aw2, y), aline, font=af, fill=INK2, direction="rtl")
+                    d.text((RIGHT - aw2, y), aline, font=af, fill=GOOD, direction="rtl")
                     y += asc_a + desc_a
                 y -= asc_a + desc_a
         y += box_h + 22
@@ -675,8 +690,8 @@ def render_card_paper(item, idx, total, bg_path, out_png, marker_progress=1.0,
     # --- body: the meaning / as in ---
     y += 42
     if definition:
-        d.text((M, y), "the meaning", font=F("atkinson", 34), fill=LABEL)
-        y += 34 * 1.35 + 17
+        d.text((M, y), "the meaning", font=F("playpen", 36), fill=LABEL)
+        y += 36 * 1.35 + 17
         # Core meaning only on the card too (founder ruling 2026-12-22, D-036)
         dsize, dfont, dlines = _paper_def_lines(d, definition, CW)
         if def_line_progs is None:
@@ -705,10 +720,10 @@ def render_card_paper(item, idx, total, bg_path, out_png, marker_progress=1.0,
         y += 16
     if example:
         y += 34
-        d.text((M, y), "as in", font=F("atkinson", 34), fill=LABEL)
-        y += 34 * 1.35 + 17
+        d.text((M, y), "as in", font=F("playpen", 36), fill=LABEL)
+        y += 36 * 1.35 + 17
         ef, elines = _paper_ex_lines(d, example, CW - 12)
-        qf = F("newsreader-it", 58)
+        qf = F("playpen", 58)
         qcol = tuple(round(PAPER[i] * 0.3 + INK[i] * 0.7) for i in range(3))
         d.text((M - 38, y - 6), "“", font=qf, fill=qcol)
         if ex_line_progs is not None:
@@ -743,9 +758,9 @@ def render_card_paper(item, idx, total, bg_path, out_png, marker_progress=1.0,
     stamp_s = 262
     stamp_x, stamp_y = RIGHT - stamp_s, H - 104 - stamp_s
     fy = stamp_y + 20
-    d.text((M - 2, fy), "Keep this word.", font=F("caveat", 64), fill=INK)
-    d.text((M, fy + 96), "Scan the code to keep it.", font=F("atkinson", 27), fill=INK)
-    d.text((M, fy + 138), "volish.nagdista.com", font=F("atkinson", 26), fill=INK2)
+    d.text((M - 2, fy), "Keep this word.", font=F("playpen", 50), fill=INK)
+    d.text((M, fy + 96), "Scan the code to keep it.", font=F("playpen", 30), fill=INK)
+    d.text((M, fy + 138), "nagdista-dev.github.io/volish", font=F("playpen", 28), fill=INK2)
 
     d.rounded_rectangle([stamp_x + 6, stamp_y + 9, stamp_x + stamp_s + 6, stamp_y + stamp_s + 9],
                         radius=6, fill=(215, 206, 186))
@@ -770,9 +785,9 @@ def render_card_paper(item, idx, total, bg_path, out_png, marker_progress=1.0,
     ld.ellipse([170 - int(pmr * 0.83), 170 - int(pmr * 0.83), 170 + int(pmr * 0.83), 170 + int(pmr * 0.83)],
                outline=POSTMARK + (184,), width=3)
     day_txt = f"{dt.day} {dt.strftime('%b').upper()}"
-    draw_centered(ld, day_txt, F("atkinson", 40), 170, 170 - 14, POSTMARK)
-    draw_centered(ld, str(dt.year), F("atkinson", 30), 170, 170 + 30, POSTMARK)
-    draw_centered(ld, "VOLISH", F("bold", 24), 170, 170 + 68, POSTMARK)
+    draw_centered(ld, day_txt, F("playpen", 40), 170, 170 - 14, POSTMARK)
+    draw_centered(ld, str(dt.year), F("playpen", 30), 170, 170 + 30, POSTMARK)
+    draw_centered(ld, "VOLISH", F("playpen", 26), 170, 170 + 68, POSTMARK)
     layer = layer.rotate(-8, expand=False, resample=Image.BICUBIC)
     pmx, pmy = stamp_x - 132 + 24, stamp_y + stamp_s // 2
     canvas.paste(layer, (int(pmx - 170), int(pmy - 170)), layer)
@@ -787,7 +802,7 @@ def render_outro_paper(bg_path, date_str, out_png):
     then the usual Keep-this-word footer with QR stamp + postmark."""
     INK = (28, 36, 51)
     INK2 = (76, 85, 101)
-    BLUE = (43, 72, 214)
+    GOOD = (15, 116, 79)            # --good #0f744f: badge identity (D-064)
     M = 100
     CW = W - 2 * M
     RIGHT = W - M
@@ -807,14 +822,14 @@ def render_outro_paper(bg_path, date_str, out_png):
     d.text(((W - hw) / 2, y), head, font=hf, fill=INK, direction="rtl")
     y += asc_h + desc_h + 30
     sub = "احفظه وتابعنا، وخلّي الإنجليزي عادة يومية"
-    sf = find_font(["IBMPlexSansArabic-600.ttf"], 42)
+    sf = find_font(["PlaypenSansArabic-SemiBold.ttf"], 44)
     sw2 = d.textlength(sub, font=sf, direction="rtl")
     d.text(((W - sw2) / 2, y), sub, font=sf, fill=INK2, direction="rtl")
     y += 42 + 58
 
     def badge(cx, cy, kind):
         r = 46
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=BLUE)
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=GOOD)
         if kind == "save":  # bookmark
             d.polygon([(cx - 20, cy - 26), (cx + 20, cy - 26), (cx + 20, cy + 28),
                        (cx, cy + 12), (cx - 20, cy + 28)], fill=(255, 255, 255))
@@ -859,7 +874,7 @@ def render_outro_paper(bg_path, date_str, out_png):
     q1f = F("playpen", 56)
     draw_centered(d, q1, q1f, W / 2, y + panel_h / 2 - 34, INK, direction="rtl")
     q2 = "جملة من تأليفك بكلمة من الفيديو"
-    q2f = find_font(["IBMPlexSansArabic-600.ttf"], 42)
+    q2f = find_font(["PlaypenSansArabic-SemiBold.ttf"], 44)
     draw_centered(d, q2, q2f, W / 2, y + panel_h / 2 + 42, INK2, direction="rtl")
     y += panel_h + 40
 
@@ -1032,7 +1047,7 @@ def render_card_full(item, idx, total, bg_path, out_png):
         foot_y = y
     else:
         foot_y = max(y, 1756)
-    foot = "VOLISH · volish.nagdista.com"
+    foot = "VOLISH · nagdista-dev.github.io/volish"
     ff = F("bold", 34)
     draw_centered(d, foot, ff, W / 2, foot_y + 20, SOFT)
 
@@ -1040,35 +1055,114 @@ def render_card_full(item, idx, total, bg_path, out_png):
     return y
 
 
+def _edge_tts():
+    try:
+        import edge_tts
+    except ImportError:
+        raise SystemExit("edge-tts is not installed: pip install edge-tts "
+                         "(only needed for --engine edge; Kokoro is the default)")
+    return edge_tts
+
+
 async def speak(text, voice, rate, out_mp3):
     if out_mp3.exists() and out_mp3.stat().st_size > 0:
         return
-    await edge_tts.Communicate(text, voice, rate=rate).save(str(out_mp3))
+    await _edge_tts().Communicate(text, voice, rate=rate).save(str(out_mp3))
 
 
-async def speak_with_timings(text, voice, rate, out_mp3):
-    """Speak and capture WordBoundary timings [(text, offset_s, dur_s), ...]
-    for the moving highlight. Timings are cached in a JSON sidecar next to
-    the mp3 so re-renders don't re-fetch."""
-    sidecar = out_mp3.with_suffix(".json")
-    if out_mp3.exists() and out_mp3.stat().st_size > 0 and sidecar.exists():
+def _estimate_bounds(text, duration):
+    """Kokoro returns no word timings, so spread the clip's duration over
+    its tokens proportionally to letters (+ a pause weight after sentence
+    punctuation). The marker tracker's velocity cap absorbs the drift, so
+    line-level sync stays exact and in-line sweep stays calm."""
+    tokens = text.split()
+    if not tokens or duration <= 0:
+        return []
+    weights = []
+    for tok in tokens:
+        w = max(1.0, float(sum(ch.isalpha() for ch in tok)))
+        if tok.endswith((",", ".", ":", ";", "?", "!")):
+            w += 2.0
+        weights.append(w)
+    total_w = sum(weights)
+    bounds, start = [], 0.0
+    for tok, w in zip(tokens, weights):
+        dur = duration * w / total_w
+        bounds.append((tok, round(start, 3), round(dur, 3)))
+        start += dur
+    return bounds
+
+
+_KOKORO_VENV_PY = [
+    SCRIPT_DIR / ".." / ".." / "marketing" / "tiktok" / "experiments"
+    / "jan-short-prototype" / ".venv" / "bin" / "python",
+    Path.home() / ".venvs" / "volish-hyperframes" / "bin" / "python",
+]
+
+
+def _kokoro_speak(text, voice, speed, out_wav):
+    """Speak one line with Kokoro via the HyperFrames `tts` CLI — the same
+    route the jan-short prototypes used (D-054). HYPERFRAMES_PYTHON wins;
+    otherwise the known venvs with kokoro-onnx are auto-detected."""
+    if out_wav.exists() and out_wav.stat().st_size > 0:
+        return
+    env = dict(os.environ)
+    if not env.get("HYPERFRAMES_PYTHON"):
+        for cand in _KOKORO_VENV_PY:
+            if cand.exists():
+                env["HYPERFRAMES_PYTHON"] = str(cand)
+                break
+    try:
+        run(["npx", "-y", "hyperframes", "tts", text, "--voice", voice,
+             "--speed", f"{speed:.2f}", "-o", str(out_wav)], env=env)
+    except FileNotFoundError:
+        raise SystemExit("npx not found: Kokoro needs Node/npx on PATH "
+                         "(or use --engine edge)")
+
+
+def resolve_engine(engine_arg, voice):
+    """--engine wins; otherwise an edge-style voice name (*Neural) selects
+    edge-tts, anything else (am_michael, af_sky, ...) selects Kokoro."""
+    if engine_arg:
+        return engine_arg
+    return "edge" if "Neural" in (voice or "") else "kokoro"
+
+
+def speak_with_timings(text, voice, rate, out_path, engine="kokoro", speed=0.90):
+    """Speak and return timings [(text, offset_s, dur_s), ...] for the
+    moving highlight. Edge-tts supplies real WordBoundary timings; Kokoro
+    timings are estimated (see _estimate_bounds). Timings are cached in a
+    JSON sidecar next to the audio so re-renders don't re-speak."""
+    sidecar = out_path.with_suffix(".json")
+    if out_path.exists() and out_path.stat().st_size > 0 and sidecar.exists():
         return [(b[0], b[1], b[2]) for b in json.loads(sidecar.read_text())]
+    if engine == "kokoro":
+        _kokoro_speak(text, voice, speed, out_path)
+        bounds = _estimate_bounds(text, probe_duration(out_path))
+        sidecar.write_text(json.dumps(bounds))
+        return bounds
     bounds = []
-    comm = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
-    with open(out_mp3, "wb") as fh:
-        async for chunk in comm.stream():
-            if chunk["type"] == "audio":
-                fh.write(chunk["data"])
-            elif chunk["type"] == "WordBoundary":
-                bounds.append((chunk["text"], chunk["offset"] / 1e7,
-                               chunk["duration"] / 1e7))
+
+    async def _collect():
+        comm = _edge_tts().Communicate(text, voice, rate=rate,
+                                       boundary="WordBoundary")
+        with open(out_path, "wb") as fh:
+            async for chunk in comm.stream():
+                if chunk["type"] == "audio":
+                    fh.write(chunk["data"])
+                elif chunk["type"] == "WordBoundary":
+                    bounds.append((chunk["text"], chunk["offset"] / 1e7,
+                                   chunk["duration"] / 1e7))
+
+    asyncio.run(_collect())
     sidecar.write_text(json.dumps(bounds))
     return bounds
 
 
-def run(cmd):
+def run(cmd, env=None):
     print("+", " ".join(str(c) for c in cmd[:6]), "..." if len(cmd) > 6 else "")
-    r = subprocess.run([str(c) for c in cmd], capture_output=True, text=True)
+    r = subprocess.run([str(c) for c in cmd], capture_output=True, text=True,
+                       env=env)
     if r.returncode != 0:
         print(r.stderr[-3000:], file=sys.stderr)
         raise SystemExit(f"command failed: {cmd[0]}")
@@ -1106,7 +1200,7 @@ def spoken_meaning(definition):
 
 
 def build_segment(idx, item, work, voice, word_rate, ex_rate, bg, no_tts, lufs=-16.0,
-                  style="paper"):
+                  style="paper", engine="kokoro", speed=0.90):
     stem = work / f"seg-{idx:02d}"
     quoted = " ".join(item["word"].split())
     render = {"paper": render_card_paper, "full": render_card_full}.get(style, render_card_classic)
@@ -1117,25 +1211,31 @@ def build_segment(idx, item, work, voice, word_rate, ex_rate, bg, no_tts, lufs=-
         run(["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=cl=mono:r=44100",
              "-t", "3", stem.with_suffix(".wav")])
     else:
-        # Cache keyed by text+voice+rate hash: changing any of them re-speaks.
+        # Cache keyed by engine+text+voice+rate/speed hash: changing any of
+        # them re-speaks (old edge mp3 caches never collide with Kokoro wav).
         def tts_path(kind, text, rate):
-            h = hashlib.md5(f"{voice}|{rate}|{text}".encode()).hexdigest()[:10]
-            return work / f"tts-{idx:02d}-{kind}-{h}.mp3"
+            key = f"{speed:.2f}" if engine == "kokoro" else rate
+            h = hashlib.md5(f"{engine}|{voice}|{key}|{text}".encode()).hexdigest()[:10]
+            ext = "wav" if engine == "kokoro" else "mp3"
+            return work / f"tts-{idx:02d}-{kind}-{h}.{ext}"
 
         w_mp3 = tts_path("word", quoted, word_rate)
         # Paper narration: word -> "Meaning: <definition>" -> "For example: <sentence>"
         ex_text = ("For example: " + item["example"]) if style == "paper" else item["example"]
         e_mp3 = tts_path("ex", ex_text, ex_rate)
-        word_bounds = asyncio.run(speak_with_timings(quoted, voice, word_rate, w_mp3))
-        ex_bounds = asyncio.run(speak_with_timings(ex_text, voice, ex_rate, e_mp3))
+        speak_kwargs = dict(engine=engine, speed=speed)
+        word_bounds = speak_with_timings(quoted, voice, word_rate, w_mp3, **speak_kwargs)
+        ex_bounds = speak_with_timings(ex_text, voice, ex_rate, e_mp3, **speak_kwargs)
         sil = work / f"sil-{idx:02d}.wav"
         run(["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=cl=mono:r=44100",
              "-t", "0.5", str(sil)])
         if style == "paper":
-            # "The meaning" + core meaning only, read a touch slower.
+            # "The meaning" + core meaning only (edge: a touch slower at
+            # -10%; Kokoro: the same uniform speed as every other line).
             mean_text = "The meaning: " + spoken_meaning(item["definition"])
             m_mp3 = tts_path("mean", mean_text, "-10%")
-            mean_bounds = asyncio.run(speak_with_timings(mean_text, voice, "-10%", m_mp3))
+            mean_bounds = speak_with_timings(mean_text, voice, "-10%", m_mp3,
+                                             **speak_kwargs)
             seq = [w_mp3, sil, m_mp3, sil, e_mp3]
         else:
             seq = [w_mp3, sil, e_mp3]
@@ -1304,7 +1404,7 @@ OUTRO_VOICE = "ar-EG-SalmaNeural"
 
 
 async def _speak_fresh(text, voice, out_mp3, rate="+0%"):
-    await edge_tts.Communicate(text, voice, rate=rate).save(str(out_mp3))
+    await _edge_tts().Communicate(text, voice, rate=rate).save(str(out_mp3))
 
 
 def build_outro_segment(work, bg, date_str, no_tts, lufs=-16.0, outro_audio=None):
@@ -1385,9 +1485,19 @@ def main():
     ap.add_argument("--style", choices=["paper", "full", "classic"], default="paper",
                     help="paper = cream word-card identity (default); full = blue poster; "
                          "classic = floating light card")
-    ap.add_argument("--voice", default="en-US-AriaNeural")
-    ap.add_argument("--word-rate", default="-15%")
-    ap.add_argument("--example-rate", default="+0%")
+    ap.add_argument("--engine", choices=["kokoro", "edge"], default=None,
+                    help="narration engine (default: kokoro for Kokoro voice "
+                         "names, edge for *Neural voice names)")
+    ap.add_argument("--voice", default="am_michael",
+                    help="Kokoro voice (default am_michael; per-video casting "
+                         "D-057, e.g. af_sky / bf_isabella / am_adam) or an "
+                         "edge-tts voice such as en-US-AriaNeural with --engine edge")
+    ap.add_argument("--speed", type=float, default=0.90,
+                    help="Kokoro uniform speed for every line (default 0.90, D-061)")
+    ap.add_argument("--word-rate", default="-15%",
+                    help="(edge engine only) word rate")
+    ap.add_argument("--example-rate", default="+0%",
+                    help="(edge engine only) example rate")
     ap.add_argument("--lufs", type=float, default=-16.0,
                     help="per-segment loudnorm target (0 = off)")
     ap.add_argument("--no-tts", action="store_true", help="silent 3s/word (offline card check)")
@@ -1399,6 +1509,10 @@ def main():
 
     if not (args.manifest or args.words or args.demo):
         ap.error("give --manifest, --words or --demo")
+
+    engine = resolve_engine(args.engine, args.voice)
+    print(f"narration: {engine} voice={args.voice}"
+          + (f" speed={args.speed:.2f}" if engine == "kokoro" else ""))
 
     items = load_items(args)
     work = Path(args.workdir)
@@ -1413,7 +1527,7 @@ def main():
         print(f"[{i + 1}/{len(items)}] {item.get('word','?')}")
         seg, dur = build_segment(i, item, work, args.voice,
                                  args.word_rate, args.example_rate, bg, args.no_tts, args.lufs,
-                                 args.style)
+                                 args.style, engine=engine, speed=args.speed)
         segments.append(seg)
         durations.append(dur)
 

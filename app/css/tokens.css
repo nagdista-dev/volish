@@ -104,9 +104,12 @@
   --on-bad:    #ffffff;   /* label on a solid --bad fill (danger button, count badge) */
 
   /* CEFR level badges — three calm steps, information only */
-  --lvl-a: #2f6b4f;  --lvl-a-soft: #e1ede6;
-  --lvl-b: #2b48d6; /* a level is information, not the action colour */
-  --lvl-c: #7a3fb8;
+  /* Levels derive from --brand (A a step lighter, B the brand itself,
+     C toward violet), so re-theming the accent re-themes every badge. */
+  --lvl-a: color-mix(in srgb, var(--brand) 90%, white);
+  --lvl-a-soft: color-mix(in srgb, var(--brand) 12%, var(--surface));
+  --lvl-b: var(--brand); /* a level is information, not the action colour */
+  --lvl-c: color-mix(in srgb, var(--brand) 40%, #7a3fb8);
 
   /* Type — Playpen for English, IBM Plex Sans Arabic for Arabic.
      --font-word   Playpen Sans: every English word and headline.
@@ -483,9 +486,10 @@
     --provider-openai: #74dfbb;  --provider-openai-soft: #12332b;
     --provider-claude: #f0a58a;  --provider-claude-soft: #3a251f;
 
-    --lvl-a: #6fc3a6;  --lvl-a-soft: #1b2e24;
-    --lvl-b: #aab6dd; /* a step lighter than actions, information only */
-    --lvl-c: #c3aaea;
+    --lvl-a: color-mix(in srgb, var(--brand) 82%, white);
+    --lvl-a-soft: color-mix(in srgb, var(--brand) 18%, var(--surface));
+    --lvl-b: var(--brand); /* a step lighter than actions, information only */
+    --lvl-c: color-mix(in srgb, var(--brand) 40%, #c3aaea);
 
     /* Picker dots read at night: the day hexes go dim on a dark track. */
     --sw-blue: #5b76f0; --sw-teal: #3fb8ab; --sw-sky: #4aa3d4; --sw-violet: #9a82e8;

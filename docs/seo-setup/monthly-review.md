@@ -596,3 +596,11 @@ follow-up Jan-03). Perplexity brand (n=1): correct+cited full
 scope, Shelves absent this run (variance). Live all 200. No site
 edits shipped (sweeps clean), no IndexNow. AlternativeTo not
 rechecked (Dec-31 waiting banner stands).
+2027-01-02 morning addendum (09:00 slot): **LIVE OUTAGE** —
+volish.nagdista.com returns HTTP 404 on every path (GitHub Pages),
+while nagdista-dev.github.io/volish/ serves 200 and Publish-site
+runs succeed (latest 2027-01-01). Pages API 404 → repo likely made
+private or Pages/custom-domain settings changed (same signature as
+2026-12-01). Founder action needed: repo public + Pages/custom
+domain intact in Settings. Brave browser disconnected this run
+(GSC/Perplexity probes deferred). No IndexNow sent; no site edits.
